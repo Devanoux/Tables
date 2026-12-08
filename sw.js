@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v3';
+const VERSION = 'tables-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +17,8 @@ self.addEventListener('activate', e => {
 
 // Réseau d'abord (pour récupérer les mises à jour), cache si hors-ligne.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  // On ne gère que les fichiers de l'app : Supabase et le CDN passent directement par le réseau
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
     fetch(e.request)
       .then(res => {

@@ -227,6 +227,114 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <div class="conf" id="conf"></div>
 </section>
 
+<!-- ================= AMIS ================= -->
+<style>
+.me{border-radius:32px;padding:20px;margin-bottom:16px;background:var(--lav2);color:#fff}
+.me h2{font-size:30px}.me .code{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:rgba(255,255,255,.18);border-radius:18px;padding:10px 10px 10px 14px}
+.me .code b{font-size:26px;letter-spacing:4px;font-variant-numeric:tabular-nums}.me .code span{font-size:13px;opacity:.85;display:block}
+.me .code button{min-height:44px;padding:0 14px;border-radius:14px;background:#fff;color:#6C55E0;font-weight:900;font-size:15px;flex:none}
+.me .st{display:flex;gap:16px;margin-top:12px;font-size:14px;opacity:.9}.me .st b{font-size:20px;display:block;opacity:1}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.field{display:flex;gap:10px;margin-bottom:24px}.field[hidden]{display:none}
+.field input{flex:1;min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:800;padding:0 16px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+.field input.nocase{text-transform:none}
+.field input:focus{outline:none;border-color:var(--lav2)}
+.field .btn{width:auto;padding:0 20px;flex:none}
+.lb{display:grid;gap:10px;margin-bottom:24px}
+.lbr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:20px;padding:12px 12px 12px 14px;box-shadow:var(--sh)}
+.lbr .rk{width:28px;font-weight:900;color:var(--mute);text-align:center;flex:none}
+.lbr .nm{flex:1}.lbr .nm b{display:block;font-size:18px}.lbr .nm span{font-size:13px;color:var(--mute)}
+.lbr.self{outline:3px solid var(--lav)}
+.lbr button{min-height:44px;padding:0 14px;border-radius:14px;background:var(--lav2);color:#fff;font-weight:900;font-size:15px;flex:none}
+.lbr button.x{background:var(--line);color:var(--mute);padding:0 12px}
+.inv{background:var(--peach);color:#2E2649}.inv button{background:#2E2649}
+.err{color:var(--rose2);font-weight:800;margin:-14px 4px 18px;font-size:15px;min-height:0}
+.err:empty{display:none}
+.toast{position:fixed;left:12px;right:12px;top:calc(var(--safe) + 10px);z-index:30;max-width:500px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--peach);color:#2E2649;border-radius:22px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(30,25,48,.25);animation:drop .3s ease-out}
+.toast[hidden]{display:none}.toast span{flex:1;font-weight:800}
+.toast button{min-height:44px;padding:0 14px;border-radius:14px;background:#2E2649;color:#fff;font-weight:900;flex:none}
+@keyframes drop{from{transform:translateY(-120%)}}
+</style>
+<section class="screen" id="friends">
+  <div class="top"><h1>Amis</h1></div>
+  <div id="friendsBox"><p class="mute">Chargement…</p></div>
+</section>
+
+<!-- ================= SALON ================= -->
+<style>
+.room{text-align:center;border-radius:32px;padding:22px;margin-bottom:18px;background:var(--peach);color:#2E2649}
+.room .c{font-size:clamp(56px,20vw,84px);font-weight:900;letter-spacing:10px;line-height:1}
+.room p{margin:6px 0 14px;font-size:15px}
+.room .btn{background:#2E2649;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.who{display:grid;gap:10px;margin-bottom:20px}
+.who div{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 14px;font-weight:900;box-shadow:var(--sh)}
+.who i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-style:normal;font-size:24px;flex:none}
+.who small{margin-left:auto;color:var(--mute);font-size:13px}
+.note{font-size:15px;text-align:center;margin:-6px 0 16px}
+</style>
+<section class="screen" id="lobby">
+  <div class="head"><button class="back" id="lobbyQuit" aria-label="Quitter">‹</button><h1>Salon de course</h1></div>
+  <div class="room"><div class="c" id="roomCode">----</div><p>Tes amis tapent ce code dans Amis → Rejoindre</p><button class="btn" id="shareCode">Partager le code</button></div>
+  <h2 class="sec">Sur la ligne de départ</h2>
+  <div class="who" id="who"></div>
+  <p class="note mute" id="lobbyNote"></p>
+  <button class="btn" id="startRace">Lancer la course</button>
+  <h2 class="sec" style="margin-top:26px" id="invTitle">Inviter un ami</h2>
+  <div class="lb" id="lobbyFriends"></div>
+</section>
+
+<!-- ================= COURSE ================= -->
+<style>
+.track{background:light-dark(#CDEFC4,#2B4A33);border-radius:24px;padding:10px 10px 6px;margin-bottom:12px;position:relative}
+.lane{position:relative;height:40px;border-bottom:2px dashed rgba(46,38,73,.18);margin-bottom:4px}
+.lane:last-child{border-bottom:0}
+.lane .nm{position:absolute;left:4px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:rgba(46,38,73,.55);white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.lane .h{position:absolute;top:2px;left:0;width:40px;height:36px;display:grid;place-items:center;font-size:28px;transition:left .35s ease-out}
+.lane .h b{display:inline-block;transform:scaleX(-1)}
+.lane .h em{position:absolute;bottom:-2px;right:-2px;width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.lane .rank{position:absolute;right:30px;top:50%;transform:translateY(-50%);font-weight:900;color:#2E2649;font-size:14px}
+.finish{position:absolute;top:8px;bottom:8px;right:18px;width:10px;background:repeating-conic-gradient(#2E2649 0 25%,#fff 0 50%) 0 0/10px 10px;border-radius:2px;opacity:.8}
+.rcard{border-radius:28px;padding:16px;text-align:center;margin-bottom:12px;color:#2E2649;background:var(--card);position:relative;overflow:hidden}
+.rcard .q{font-size:clamp(44px,14vw,58px);font-weight:900;line-height:1.1}
+.rcard .a{margin:8px auto 0;width:min(200px,70%);height:64px;border-radius:20px;background:var(--bg);display:grid;place-items:center;font-size:40px;font-weight:900;color:var(--ink)}
+.rcard.good{background:var(--mint)}.rcard.bad{background:var(--rose);animation:shake .35s}
+.rcard .pen{position:absolute;left:0;bottom:0;height:6px;background:var(--rose2);width:0}
+.rcard .fixr{font-size:18px;font-weight:900;min-height:24px;margin-top:6px}
+.rstat{display:flex;justify-content:space-between;font-weight:900;margin:0 4px 8px;color:var(--mute);font-size:15px}
+.count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:rgba(244,239,255,.86);font-size:120px;font-weight:900;color:var(--lav2)}
+.count[hidden]{display:none}
+#rpad button{min-height:58px}
+</style>
+<section class="screen" id="race">
+  <div class="qtop"><button class="back" id="raceQuit" aria-label="Quitter">×</button><h1 style="font-size:22px;flex:1">Course</h1><span class="clock" id="rclock">0s</span></div>
+  <div class="track" id="track"></div>
+  <div class="rstat"><span id="rprog">0 / 20</span><span id="rinfo"></span></div>
+  <div class="rcard" id="rcard"><div class="q" id="rq"></div><div class="a" id="ra"></div><div class="fixr" id="rfix"></div><i class="pen" id="rpen"></i></div>
+  <div class="pad" id="rpad"></div>
+  <div class="count" id="count" hidden></div>
+</section>
+
+<!-- ================= PODIUM ================= -->
+<style>
+.podium{display:grid;gap:10px;margin:8px 0 22px}
+.podium div{display:flex;align-items:center;gap:12px;border-radius:20px;padding:14px 16px;background:var(--card);box-shadow:var(--sh);font-weight:900}
+.podium div:first-child{background:#FFE29A;color:#2E2649}
+.podium .p{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);flex:none}
+.podium div:first-child .p{background:#FFC94D;color:#2E2649}
+.podium .t{margin-left:auto;font-variant-numeric:tabular-nums}
+</style>
+<section class="screen" id="podium">
+  <div class="res" style="padding-top:calc(var(--safe) + 24px)">
+    <h1 id="podTitle">Arrivée&nbsp;!</h1>
+    <p class="sub mute" id="podSub"></p>
+  </div>
+  <div class="podium" id="podList"></div>
+  <button class="btn" id="podMain">Revanche</button>
+  <button class="btn soft" id="podQuit" style="margin-top:14px">Quitter le salon</button>
+</section>
+
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button id="toastGo">Rejoindre</button></div>
+
 <!-- ================= DIALOGUES ================= -->
 <style>
 .sheet{position:fixed;inset:0;background:rgba(30,25,48,.45);display:none;align-items:flex-end;z-index:20}
@@ -243,7 +351,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <!-- ================= ONGLETS ================= -->
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:6px;z-index:10}
-.tabs button{display:grid;justify-items:center;gap:2px;flex:1;max-width:140px;min-height:52px;border-radius:16px;font-size:13px;font-weight:900;color:var(--mute)}
+.tabs button{display:grid;justify-items:center;gap:2px;flex:1;max-width:120px;min-height:52px;border-radius:16px;font-size:13px;font-weight:900;color:var(--mute)}
 .tabs svg{width:26px;height:26px}
 .tabs button.on{color:var(--lav2);background:var(--bg)}
 .tabs.hide{display:none}
@@ -252,6 +360,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <nav class="tabs" id="tabs">
   <button class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 21c0-5 10-4 10-9S7 8 7 3"/><circle cx="7" cy="3" r="1"/><circle cx="7" cy="21" r="1"/></svg>Parcours</button>
   <button data-go="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>Entraînement</button>
+  <button data-go="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></svg>Amis</button>
   <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>Progrès</button>
 </nav>
 
@@ -361,8 +470,8 @@ function go(id){
   clearInterval(clockT);
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
-  $('tabs').classList.toggle('hide',!['home','train','stats'].includes(id));
-  if(id==='home')renderHome();if(id==='train')renderTrain();if(id==='stats')renderStats();
+  $('tabs').classList.toggle('hide',!['home','train','friends','stats'].includes(id));
+  if(id==='home')renderHome();if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='friends')renderFriends();
   if(id!=='home')window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
@@ -514,7 +623,9 @@ function showQ(){
 }
 $('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-document.addEventListener('keydown',e=>{if(!$('quiz').classList.contains('on'))return;
+document.addEventListener('keydown',e=>{
+  if($('race').classList.contains('on')){if(/^[0-9]$/.test(e.key))rkey(e.key);else if(e.key==='Backspace')rkey('del');else if(e.key==='Enter')rkey('ok');return}
+  if(!$('quiz').classList.contains('on'))return;
   if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')$('nextBtn').style.display==='block'?next():key('ok')});
 function key(k){
   if(Q.lock)return;
@@ -522,21 +633,21 @@ function key(k){
   $('aText').textContent=Q.input;
 }
 // Met à jour le niveau (0 à 5) d'un calcul : c'est ce qui pilote l'entraînement personnalisé
-function record(it,good){
+function record(it,good,discover=false){
   const k=ck(it.a,it.b),f=S.facts[k]||(S.facts[k]={ok:0,err:0,w:0,box:null,next:null});
   if(good){
     if(it.hinted)return;                        // juste avec indice : ni réussite, ni erreur
     f.ok++;f.w=Math.max(0,f.w-1);
     const slow=Date.now()-it.t0>6000;let lv=f.box??0;
     if(f.up===TODAY())return;                   // le niveau ne monte qu'une fois par jour (révision espacée)
-    if(Q.discover||slow)lv=Math.max(lv,1);      // découverte guidée, ou juste mais lent : pas encore par cœur
+    if(discover||slow)lv=Math.max(lv,1);     // découverte guidée, ou juste mais lent : pas encore par cœur
     else lv=Math.min(5,lv+1);                   // juste et rapide : +1 niveau
     f.box=lv;f.up=TODAY();f.next=dkey(addDays(new Date(),IV[lv]));
   }else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=TODAY()} // erreur : retour à 0, et une réussite plus tard dans la journée le remonte à 1
 }
 function check(){
   Q.lock=true;const it=Q.items[Q.i],good=+Q.input===it.a*it.b,c=$('qcard');
-  if(!it.retry){record(it,good);if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
+  if(!it.retry){record(it,good,Q.discover);if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
   save();$('hintBtn').style.visibility='hidden';
   if(good){c.classList.add('good');setTimeout(next,it.hinted?1100:450)}
   else{
@@ -551,11 +662,15 @@ $('nextBtn').onclick=next;
 $('quitQuiz').onclick=()=>confirmBox('Quitter ?','Cette séance ne comptera pas pour ton streak ni pour le parcours.',()=>go('home'));
 
 // ================= Fin de séance =================
+function dayDone(){
+  if(doneToday())return;
+  S.streak=S.lastDay===YEST()?S.streak+1:1;S.lastDay=TODAY();S.best=Math.max(S.best,S.streak);
+  if(!S.days.includes(TODAY()))S.days.push(TODAY());S.days=S.days.slice(-120);save();
+}
 function finish(){
   clearInterval(clockT);
   const secs=Math.round((Date.now()-Q.start)/1000),score=Q.first/Q.total,pass=!Q.need||Q.first>=Q.need,wasDone=doneToday();
-  // streak : toute séance terminée valide la journée
-  if(!wasDone){S.streak=S.lastDay===YEST()?S.streak+1:1;S.lastDay=TODAY();S.best=Math.max(S.best,S.streak);if(!S.days.includes(TODAY()))S.days.push(TODAY());S.days=S.days.slice(-120)}
+  dayDone(); // streak : toute séance terminée valide la journée
   let newly=false;
   if(Q.lesson!=null&&pass){const id=L[Q.lesson].id,r=S.path[id]||{done:false,best:0,bestTime:null};newly=!r.done;r.done=true;r.best=Math.max(r.best,score);
     if(Q.timer&&(!r.bestTime||secs<r.bestTime))r.bestTime=secs;S.path[id]=r}
@@ -575,9 +690,241 @@ function finish(){
   go('result');
 }
 
+// =====================================================================
+//  AMIS ET COURSES (serveur perso sur le homelab)
+//  - API HTTP en JSON : profils, amis, invitations, résultats
+//  - Temps réel en SSE : une connexion ouverte reçoit les messages poussés par le serveur
+//    (invitations, joueurs présents dans le salon, départ, avancée des chevaux)
+//  - Identité : à la création du pseudo, le serveur donne un jeton secret gardé dans le téléphone
+// =====================================================================
+const API_URL='https://table.devanoux.fr';   // ← adresse publique du serveur via Cloudflare Tunnel, ex. 'https://tables-api.mondomaine.fr'
+const GOAL=20,PENALTY=2000,HORSES=['#FF8A5B','#6C55E0','#1F9D6B','#D9466B','#2E8BD8','#E8A317','#9B4DCA','#3A3158'];
+const TOKEN_KEY='tables-token';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token=null,me=null,friendsCache=[],R=null,es=null,ready=false;
+try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
+
+async function api(p,method='GET',body){
+  let r;
+  try{r=await fetch(API_URL+p,{method,headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error('Serveur injoignable. Vérifie ta connexion.')}
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&token){token=null;me=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}} // jeton inconnu : on repart de zéro
+  if(!r.ok)throw new Error(j.error||'Erreur '+r.status);
+  return j;
+}
+async function initNet(){
+  if(ready)return;
+  if(token){me=await api('/api/me');openEvents()}
+  ready=true;
+}
+// ---------- Flux temps réel (SSE) ----------
+function openEvents(){
+  if(es||!token)return;
+  es=new EventSource(API_URL+'/api/events?token='+encodeURIComponent(token));
+  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onEvent(m)};
+  // reconnexion automatique du navigateur : on se réinscrit dans le salon en cours
+  es.onopen=()=>{if(R&&R.joined)api(`/api/rooms/${R.code}/join`,'POST',{color:R.color,host:R.host,status:R.status==='run'?'run':R.status==='lobby'?'lobby':'done'}).then(j=>{if(R){R.players=j.players;renderLobby();renderTrack()}}).catch(()=>{})};
+}
+function onEvent(m){
+  if(m.type==='invite')return showInvite(m.invite);
+  if(!R||m.room!==R.code)return;
+  if(m.type==='presence'){R.players=m.players;renderLobby();renderTrack();checkDone();return}
+  if(m.type!=='bc')return;
+  const p=m.payload||{};
+  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids);
+  if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
+  if(m.event==='fin'){R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
+  if(m.event==='lobby'&&R.status!=='lobby')backToLobby();
+}
+const sendRoom=(event,payload)=>R&&api(`/api/rooms/${R.code}/send`,'POST',{event,payload}).catch(()=>{});
+const track=status=>R&&api(`/api/rooms/${R.code}/status`,'POST',{status}).catch(()=>{});
+
+// ---------- Écran Amis ----------
+async function renderFriends(){
+  const box=$('friendsBox');
+  if(!API_URL){box.innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:8px">Serveur pas encore branché</h2><p class="mute" style="margin:0">Il faut lancer le serveur sur ton homelab et mettre son adresse dans <b>index.html</b> (API_URL). Les étapes sont dans le message de Claude.</p></div>`;return}
+  try{await initNet()}catch(e){ready=false;box.innerHTML=`<div class="card"><h2 style="font-size:22px;margin-bottom:8px">Serveur injoignable</h2><p class="mute" style="margin:0">Les courses entre amis ont besoin d'internet et du serveur. Le parcours et l'entraînement marchent sans.</p></div>`;return}
+  if(!me){
+    box.innerHTML=`<div class="card" style="margin-bottom:18px"><h2 style="font-size:24px;margin-bottom:6px">Choisis ton pseudo</h2><p class="mute" style="margin:0">C'est le nom que tes amis verront sur ton cheval.</p></div>
+      <div class="field"><input id="pseudoIn" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="off"><button class="btn" id="pseudoGo">OK</button></div><p class="err" id="pseudoErr"></p>`;
+    $('pseudoGo').onclick=async()=>{
+      const p=$('pseudoIn').value.trim();if(p.length<2){$('pseudoErr').textContent='2 caractères minimum.';return}
+      $('pseudoGo').disabled=true;
+      try{const j=await api('/api/register','POST',{pseudo:p});token=j.token;me=j.me;try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}openEvents();renderFriends()}
+      catch(e){$('pseudoErr').textContent=e.message;$('pseudoGo').disabled=false}
+    };return;
+  }
+  let d;try{d=await api('/api/friends')}catch(e){box.innerHTML=`<div class="card"><p class="mute" style="margin:0">${esc(e.message)}</p></div>`;return}
+  me=d.me;friendsCache=d.friends;
+  const board=[me,...friendsCache].sort((a,b)=>(b.wins-a.wins)||((a.best_ms??1e9)-(b.best_ms??1e9)));
+  box.innerHTML=`
+    <div class="me"><h2>${esc(me.pseudo)}</h2>
+      <div class="code"><div><span>Ton code ami</span><b>${esc(me.friend_code)}</b></div><button id="shareMine">Partager</button></div>
+      <div class="st"><div><b>${me.wins}</b>victoires</div><div><b>${me.races}</b>courses</div><div><b>${me.best_ms?fmt(Math.round(me.best_ms/1000)):'–'}</b>record</div></div></div>
+    <div class="acts"><button class="btn" id="newRace">Créer une course</button><button class="btn soft" id="joinBtn">Rejoindre</button></div>
+    <div class="field" id="joinField" hidden><input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off"><button class="btn" id="joinGo">Go</button></div>
+    ${d.invites.length?`<h2 class="sec">Invitations</h2><div class="lb">${d.invites.map(i=>`<div class="lbr inv"><div class="nm"><b>${esc(i.from_pseudo)}</b><span>te défie · salon ${esc(i.code)}</span></div><button data-join="${esc(i.code)}" data-inv="${esc(i.id)}">Rejoindre</button><button class="x" data-del="${esc(i.id)}" aria-label="Refuser">×</button></div>`).join('')}</div>`:''}
+    <h2 class="sec">Classement entre amis</h2>
+    <div class="lb">${board.map((p,i)=>`<div class="lbr ${p.id===me.id?'self':''}"><span class="rk">${i+1}</span><div class="nm"><b>${esc(p.pseudo)}</b><span>${p.wins} victoire${p.wins>1?'s':''} · record ${p.best_ms?fmt(Math.round(p.best_ms/1000)):'–'}</span></div>${p.id===me.id?'':`<button data-dare="${esc(p.id)}">Défier</button>`}</div>`).join('')}</div>
+    ${friendsCache.length?'':'<p class="mute" style="margin:-10px 4px 20px">Ajoute tes copains avec leur code ami pour les voir ici.</p>'}
+    <h2 class="sec">Ajouter un ami</h2>
+    <div class="field"><input id="addIn" maxlength="6" placeholder="Son code ami" autocomplete="off"><button class="btn" id="addGo">Ajouter</button></div><p class="err" id="addErr"></p>`;
+  $('shareMine').onclick=()=>shareText(`Ajoute-moi dans l'app Tables ! Mon code ami : ${me.friend_code}`,$('shareMine'));
+  $('newRace').onclick=()=>createRace();
+  $('joinBtn').onclick=()=>{$('joinField').hidden=false;$('joinIn').focus()};
+  $('joinGo').onclick=()=>{const c=$('joinIn').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))joinRace(c,false)};
+  $('addGo').onclick=async()=>{const c=$('addIn').value.trim();if(!c)return;try{await api('/api/friends','POST',{code:c});renderFriends()}catch(e){$('addErr').textContent=e.message}};
+  box.onclick=async e=>{
+    const j=e.target.closest('[data-join]');if(j){api('/api/invites/'+j.dataset.inv,'DELETE').catch(()=>{});joinRace(j.dataset.join,false);return}
+    const x=e.target.closest('[data-del]');if(x){await api('/api/invites/'+x.dataset.del,'DELETE').catch(()=>{});renderFriends();return}
+    const f=e.target.closest('[data-dare]');if(f){await createRace();invite(f.dataset.dare)}
+  };
+}
+async function shareText(text,btn){
+  try{if(navigator.share){await navigator.share({text});return}}catch(e){return}
+  try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='Copié !';setTimeout(()=>btn.textContent=o,1500)}catch(e){}
+}
+async function invite(friendId){
+  if(!R)return;
+  let ok=true;try{await api('/api/invites','POST',{to:friendId,code:R.code})}catch(e){ok=false}
+  const b=document.querySelector(`#lobbyFriends [data-invite="${friendId}"]`);if(b){b.textContent=ok?'Invité':'Erreur';b.disabled=true}
+}
+
+// ---------- Invitation reçue en direct ----------
+let toastT=null;
+function showInvite(i){
+  if(R&&R.code===i.code)return;
+  $('toastTxt').textContent=`${i.from_pseudo} te défie à la course !`;$('toast').hidden=false;
+  $('toastGo').onclick=async()=>{$('toast').hidden=true;api('/api/invites/'+i.id,'DELETE').catch(()=>{});if(R)await leaveRace(true);joinRace(i.code,false)};
+  clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,15000);
+}
+
+// ---------- Salon ----------
+const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+async function createRace(){const c=newCode();await joinRace(c,true);return c}
+async function joinRace(code,host){
+  if(R)await leaveRace(true);
+  const color=HORSES[Math.random()*HORSES.length|0];
+  R={code,host,color,joined:false,players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
+  $('roomCode').textContent=code;$('lobbyNote').textContent='Connexion…';
+  go('lobby');renderLobby();
+  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color,host,status:'lobby'});if(!R||R.code!==code)return;R.joined=true;R.players=j.players;renderLobby()}
+  catch(e){$('lobbyNote').textContent=e.message}
+}
+function renderLobby(){
+  if(!R)return;
+  const ps=R.players.length?R.players:[{id:me.id,pseudo:me.pseudo,color:R.color,host:R.host}];
+  $('who').innerHTML=ps.map(p=>`<div><i style="background:${esc(p.color)}22">🐎</i>${esc(p.pseudo)}${p.id===me.id?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
+  const running=R.players.some(p=>p.status==='run'),hostHere=R.players.some(p=>p.host);
+  $('startRace').style.display=R.host?'block':'none';
+  $('startRace').disabled=ps.length<2;
+  $('lobbyNote').textContent=!R.joined?'Connexion…':running&&R.status==='lobby'?'Une course est en cours : tu pourras jouer la revanche.'
+    :R.host?(ps.length<2?'En attente d\'au moins un autre joueur…':`${ps.length} chevaux prêts. C'est toi qui lances !`)
+    :hostHere?"En attente du départ donné par l'hôte…":"Personne n'a encore créé ce salon. Vérifie le code.";
+  const fl=friendsCache.filter(f=>!ps.some(p=>p.id===f.id));
+  $('invTitle').style.display=fl.length?'block':'none';
+  $('lobbyFriends').innerHTML=fl.map(f=>`<div class="lbr"><div class="nm"><b>${esc(f.pseudo)}</b></div><button data-invite="${esc(f.id)}">Inviter</button></div>`).join('');
+}
+$('lobbyFriends').onclick=e=>{const b=e.target.closest('[data-invite]');if(b)invite(b.dataset.invite)};
+$('shareCode').onclick=()=>shareText(`Course de multiplications ! Ouvre l'app Tables → Amis → Rejoindre, code : ${R.code}`,$('shareCode'));
+$('startRace').onclick=async()=>{
+  if(!R||R.players.length<2)return;
+  const seed=Math.random()*2**31|0,ids=R.players.map(p=>p.id);
+  sendRoom('start',{seed,ids});
+  countdown(seed,ids);
+};
+async function leaveRace(silent){
+  clearInterval(rclockT);
+  if(R&&R.joined)api(`/api/rooms/${R.code}/leave`,'POST',{}).catch(()=>{});
+  R=null;$('count').hidden=true;
+  if(!silent)go('friends');
+}
+$('lobbyQuit').onclick=()=>leaveRace();
+$('podQuit').onclick=()=>leaveRace();
+$('raceQuit').onclick=()=>confirmBox('Abandonner la course ?','Ton cheval s\'arrêtera là où il est.',()=>leaveRace());
+
+// ---------- Course ----------
+// Générateur pseudo-aléatoire « à graine » : même graine = mêmes calculs sur tous les téléphones
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeQs(seed){const r=rng(seed),q=[];let last='';while(q.length<80){const a=2+(r()*9|0),b=2+(r()*9|0),k=a+'x'+b;if(k!==last){q.push({a,b});last=k}}return q}
+let rclockT=null;
+function countdown(seed,ids){
+  R.status='count';R.qs=makeQs(seed);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;
+  R.racers=R.players.filter(p=>ids.includes(p.id));
+  track('run');go('race');renderTrack();
+  $('rq').textContent='';$('ra').textContent='';$('rfix').textContent='';$('rprog').textContent=`0 / ${GOAL}`;$('rinfo').textContent='';$('rclock').textContent='0s';
+  const c=$('count');c.hidden=false;let k=3;c.textContent=k;
+  const t=setInterval(()=>{k--;if(k>0)c.textContent=k;else if(k===0)c.textContent='Partez !';else{clearInterval(t);c.hidden=true;go_race()}},800);
+}
+function go_race(){
+  if(!R)return;R.status='run';R.start=Date.now();showRQ();
+  rclockT=setInterval(()=>{if(R)$('rclock').textContent=fmt(Math.round((Date.now()-R.start)/1000))},500);
+}
+function showRQ(){
+  const q=R.qs[R.i%R.qs.length];q.t0=Date.now();
+  $('rq').textContent=`${q.a} × ${q.b}`;R.input='';$('ra').textContent='';$('rfix').textContent='';
+  $('rcard').className='rcard';$('rpen').style.transition='none';$('rpen').style.width='0';R.lock=false;
+}
+$('rpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
+$('rpad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)rkey(b.dataset.k)};
+function rkey(k){
+  if(!R||R.status!=='run'||R.lock)return;
+  if(k==='del')R.input=R.input.slice(0,-1);else if(k==='ok'){if(R.input)rcheck();return}else if(R.input.length<3)R.input+=k;
+  $('ra').textContent=R.input;
+}
+function rcheck(){
+  R.lock=true;const q=R.qs[R.i%R.qs.length],good=+R.input===q.a*q.b;
+  record(q,good);save(); // la course compte aussi pour ton entraînement
+  if(good){
+    R.n++;R.prog[me.id]=R.n;$('rcard').classList.add('good');$('rprog').textContent=`${R.n} / ${GOAL}`;renderTrack();
+    sendRoom('prog',{n:R.n});
+    if(R.n>=GOAL){finishRace();return}
+    setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},250);
+  }else{
+    // erreur : la bonne réponse s'affiche et le cheval est bloqué 2 secondes
+    $('rcard').classList.add('bad');$('rfix').textContent=`${q.a} × ${q.b} = ${q.a*q.b}`;
+    const p=$('rpen');p.style.transition='none';p.style.width='100%';requestAnimationFrame(()=>{p.style.transition=`width ${PENALTY}ms linear`;p.style.width='0'});
+    setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},PENALTY);
+  }
+}
+function finishRace(){
+  const ms=Date.now()-R.start;R.status='done';R.fins[me.id]=ms;clearInterval(rclockT);
+  sendRoom('fin',{ms});
+  track('done');dayDone();
+  $('rfix').textContent='';$('rq').textContent='Arrivé !';$('ra').textContent='';
+  const won=Object.keys(R.fins).length===1; // premier arrivé = aucun autre temps reçu avant le mien
+  if(!R.recorded){R.recorded=true;api('/api/race-result','POST',{won,ms}).catch(()=>{})}
+  $('rinfo').textContent=won?'1er !':'Arrivé !';
+  renderTrack();setTimeout(showPodium,900); // petit temps pour voir son cheval franchir la ligne
+}
+function renderTrack(){
+  if(!R||!R.racers.length)return;
+  const order=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  $('track').innerHTML='<i class="finish"></i>'+R.racers.map(p=>{const n=R.prog[p.id]||0,rk=order.indexOf(p.id);
+    return `<div class="lane"><span class="nm">${esc(p.pseudo)}${p.id===me.id?' (toi)':''}</span><span class="h" style="left:calc((100% - 70px) * ${n/GOAL})"><b>🐎</b><em style="background:${esc(p.color)}"></em></span>${rk>=0?`<span class="rank">${rk+1}${rk?'e':'er'}</span>`:''}</div>`}).join('');
+}
+function checkDone(){if(R&&R.status==='podium')renderPodium()}
+function showPodium(){if(!R||R.status!=='done')return;R.status='podium';renderPodium();go('podium')}
+// Podium en direct : il se met à jour à chaque arrivée, jusqu'à ce que tout le monde ait fini
+function renderPodium(){
+  const here=new Set(R.players.map(p=>p.id));
+  const rows=R.racers.map(p=>({p,ms:R.fins[p.id],n:R.prog[p.id]||0,gone:!here.has(p.id)})).sort((a,b)=>(a.ms??1e12)-(b.ms??1e12)||b.n-a.n);
+  const myRank=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).findIndex(x=>x[0]===me.id)+1;
+  const left=rows.filter(r=>r.ms==null&&!r.gone).length;
+  $('podTitle').textContent=myRank===1?'Victoire !':`${myRank}e place`;
+  $('podSub').textContent=left?`Encore ${left} cheva${left>1?'ux':'l'} en course…`:myRank===1?'Ton cheval a été le plus rapide.':"Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
+  $('podList').innerHTML=rows.map((r,i)=>`<div><span class="p">${r.ms!=null?i+1:'…'}</span>${esc(r.p.pseudo)}${r.p.id===me.id?' (toi)':''}<span class="t">${r.ms!=null?(r.ms/1000).toFixed(1)+' s':r.gone?'abandon':'en course · '+r.n+'/'+GOAL}</span></div>`).join('');
+  $('podMain').textContent=!R.host?"L'hôte peut lancer une revanche":left?'Revanche (attends les autres)':'Revanche';
+  $('podMain').disabled=!R.host||left>0;
+}
+$('podMain').onclick=()=>{if(!R||!R.host)return;sendRoom('lobby',{});backToLobby()};
+function backToLobby(){if(!R)return;clearInterval(rclockT);R.status='lobby';R.racers=[];track('lobby');go('lobby');renderLobby()}
+
 // ================= Démarrage =================
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('home').classList.contains('on'))renderHome()});
+if(API_URL&&navigator.onLine)initNet().catch(()=>{ready=false}); // pour recevoir les défis même hors de l'onglet Amis
 renderHome();
 }
 </script>
