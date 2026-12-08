@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Clash des Tables</title>
-<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un hoplite de cette force et on l'envoie sur un des deux couloirs pour faire tomber les temples adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, dont on choisit le diviseur, réduit les grosses troupes. Arène lumineuse sur une île grecque, avec canal, ponts de marbre, cyprès et temples ronds, contre un bot à trois niveaux, dans l'esprit des jeux de cartes et de tours.">
+<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un hoplite de cette force et on l'envoie sur un des deux couloirs pour faire tomber les temples adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, dont on choisit le diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, une série de trois bonnes réponses rapporte de l'élixir et un contre de valeur égale rembourse son coût. Arène lumineuse sur une île grecque, avec canal, ponts de marbre, cyprès et temples ronds, contre un bot à trois niveaux, dans l'esprit des jeux de cartes et de tours.">
 <meta name="theme-color" content="#F6F2EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,6 +67,17 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #elix .dp{position:relative;width:30px;height:34px;flex:none}
 #elix .dp svg{position:absolute;inset:0;width:100%;height:100%}
 #elix .dp span{position:absolute;inset:14px 0 0;text-align:center;font:800 12px/1 Rubik;color:#fff;text-shadow:0 1px 0 #8A4A00}
+#bar{display:flex;gap:6px;flex:none}
+.slot{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px dashed #CDBF9F;background:#ffffffa0;color:#B3A68C;font:800 20px/1 Rubik,system-ui;transition:transform .12s}
+.slot.open{border-color:var(--blue);color:var(--blue);background:#EAF1FF;animation:pulse 1s ease-in-out infinite}
+.slot.full{border:0;background:radial-gradient(circle at 38% 32%,#8DB8FF,#2E6FD8 58%,#1B4AA0);box-shadow:0 0 0 2.5px #DDAA4E,0 3px 0 #B88A3B;color:#fff;font-size:15px;text-shadow:0 1px 0 #0F2A5C}
+.slot.full small{position:absolute;right:-7px;bottom:-6px;width:19px;height:19px;border-radius:50%;background:#F2A72E;border:1.5px solid #fff;font:800 10px/16px Rubik;text-align:center;text-shadow:none}
+.slot.sel{transform:translateY(-4px);box-shadow:0 0 0 3px var(--gold),0 0 16px #F2B53A,0 3px 0 #B88A3B}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.stk{display:inline-flex;gap:3px;margin-right:6px;vertical-align:1px}
+.stk i{width:8px;height:8px;border-radius:50%;background:#E3DAC8}
+.stk i.on{background:var(--gold);box-shadow:0 0 0 1.5px #C48619}
+.pip{width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px #C48619}
 #ebar{position:relative;flex:1;height:18px;border-radius:9px;background:#E3DAC8;overflow:hidden;box-shadow:inset 0 2px 3px #6B5A3A40}
 #efill{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(#FFE7A0,#F6B93B 50%,#D98A1C);border-radius:9px;box-shadow:inset 0 1px 0 #FFF5D0}
 #efill.x2{background:linear-gradient(#FFF3C4,#FFD45E 45%,#F29A1A);box-shadow:inset 0 1px 0 #fff,0 0 12px #F2B53A}
@@ -79,9 +90,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #qt{position:relative;overflow:hidden;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 6px 10px;text-align:center;font:800 clamp(26px,8vw,32px)/1 Rubik,system-ui;white-space:nowrap}
 #qt i{display:inline-block;min-width:1.4em;font-style:normal;color:var(--blue);border-bottom:3px solid var(--gold)}
 #qt small{display:block;font:600 13px/1.2 Rubik,system-ui;color:var(--mute);margin-top:5px}
-#qt .spd{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--gold);transform-origin:left;transform:scaleX(0)}
-#qt .spd.go{animation:spd 3s linear forwards}
-@keyframes spd{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 #qt.ok{background:#E1F5E9;border-color:#6CC497}
 #qt.ok i{color:#167A47}
 #qt.bad{background:#FCE6E3;border-color:#E9968C;animation:shk .3s}
@@ -101,7 +109,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tag{margin:10px auto 16px;max-width:30em;text-align:center;color:var(--mute);font-weight:500;font-size:16px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
 .st{background:var(--stone);border-radius:16px;padding:10px 6px 9px;text-align:center;font-size:13px;line-height:1.25;color:#4A4234;font-weight:600}
-.vis{display:flex;align-items:center;justify-content:center;gap:4px;height:38px;margin-bottom:6px;font:800 16px Rubik,system-ui;color:var(--ink)}
+.vis{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;margin-bottom:5px;font:800 16px Rubik,system-ui;color:var(--ink)}
 .mc{width:24px;height:31px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #CDBF9F;display:grid;place-items:center;color:#fff;font:800 16px Rubik;background:var(--c)}
 .mb{min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center;color:#fff;font:800 13px Rubik;border:2px solid #E7C26A}
 .mb.p{background:var(--blue)}.mb.e{background:var(--red)}
@@ -145,15 +153,15 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <header id="hud">
     <div class="side"><svg class="av" id="avE" viewBox="0 0 40 40" aria-hidden="true"></svg><div class="nm"><span id="eName">Bot Chevalier</span><div class="crw" id="crE"></div></div></div>
     <div id="clock" aria-label="Temps restant">3:00</div>
-    <div class="side me"><div class="nm" style="text-align:right">Toi<div class="crw" id="crP" style="justify-content:flex-end"></div></div><button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/></svg></button></div>
+    <div class="side me"><div class="nm" style="text-align:right"><span class="stk" id="stk" title="Série de bonnes réponses"></span>Toi<div class="crw" id="crP" style="justify-content:flex-end"></div></div><button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/></svg></button></div>
   </header>
   <div id="stage"><canvas id="cv" aria-label="Arène : touche la moitié gauche ou droite pour choisir le couloir"></canvas><div id="banner" class="cz"></div></div>
   <footer id="tray">
     <div id="pre"></div>
     <div id="hand"><div id="next"></div><div id="cards"></div></div>
-    <div id="elix"><div class="dp"><svg viewBox="0 0 24 28"><path d="M12 1C9 6 3 12 3 18a9 9 0 0 0 18 0C21 12 15 6 12 1Z" fill="#F2A72E" stroke="#fff" stroke-width="2"/><ellipse cx="8.5" cy="16" rx="2" ry="3.5" fill="#fff9"/></svg><span id="eNum">10</span></div><div id="ebar"><div id="efill"></div></div></div>
+    <div id="elix"><div class="dp"><svg viewBox="0 0 24 28"><path d="M12 1C9 6 3 12 3 18a9 9 0 0 0 18 0C21 12 15 6 12 1Z" fill="#F2A72E" stroke="#fff" stroke-width="2"/><ellipse cx="8.5" cy="16" rx="2" ry="3.5" fill="#fff9"/></svg><span id="eNum">10</span></div><div id="ebar"><div id="efill"></div></div><div id="bar" aria-label="Caserne"></div></div>
     <div id="pad" role="dialog" aria-label="Calcul">
-      <div class="qrow"><button class="ib" id="padX" aria-label="Annuler"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="qt"><span id="qtxt"></span><div class="spd" id="spd"></div></div><button class="ib" id="padB" aria-label="Effacer"><svg viewBox="0 0 20 20"><path d="M7 4h10v12H7l-5-6z" fill="none" stroke="#1E2A3A" stroke-width="2" stroke-linejoin="round"/><path d="M10 8l4 4M14 8l-4 4" stroke="#1E2A3A" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+      <div class="qrow"><button class="ib" id="padX" aria-label="Annuler"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round"/></svg></button><div id="qt"><span id="qtxt"></span></div><button class="ib" id="padB" aria-label="Effacer"><svg viewBox="0 0 20 20"><path d="M7 4h10v12H7l-5-6z" fill="none" stroke="#1E2A3A" stroke-width="2" stroke-linejoin="round"/><path d="M10 8l4 4M14 8l-4 4" stroke="#1E2A3A" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div class="keys" id="keys"></div>
     </div>
   </footer>
@@ -161,10 +169,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="ov on" id="menu">
     <div class="sheet">
       <h1 class="logo cz"><svg viewBox="0 0 28 44" aria-hidden="true" id="lauL"></svg>Clash des Tables<svg viewBox="0 0 28 44" aria-hidden="true" id="lauR" style="transform:scaleX(-1)"></svg></h1>
-      <p class="tag">Multiplie deux cartes, envoie ton hoplite et fais tomber le temple du roi.</p>
+      <p class="tag">Multiplie deux cartes, envoie ton hoplite et fais tomber le temple du roi. Réfléchir rapporte autant que taper vite.</p>
       <div class="steps">
         <div class="st"><div class="vis"><span class="mc" style="--c:#2F8FC9">7</span>×<span class="mc" style="--c:#4D5FC4">8</span></div>Tape 56 : ta troupe a 56 de force</div>
         <div class="st"><div class="vis"><span class="mb p">56</span><span class="mb e">42</span>→<span class="mb p">14</span></div>Le plus fort gagne et garde la différence</div>
+        <div class="st"><div class="vis"><span class="mb p">42</span><span class="mb e">42</span>→<span style="color:#C48619">+13</span></div>Égalité pile : contre parfait, élixir rendu</div>
+        <div class="st"><div class="vis"><span class="mb p">56</span><span class="mb p">18</span><span class="mb" style="background:#fff;color:#B3A68C;border:2px dashed #CDBF9F">+</span></div>Prépare 3 troupes d'avance dans la caserne</div>
+        <div class="st"><div class="vis"><i class="pip"></i><i class="pip"></i><i class="pip"></i>→<span style="color:#C48619">+3</span></div>3 bonnes réponses d'affilée : +3 d'élixir</div>
         <div class="st"><div class="vis">56 ÷ <span style="color:#C48619">7</span> → <span class="mb e">8</span></div>Le sort ÷ : à toi de choisir le diviseur</div>
       </div>
       <div class="diff" id="diff"></div>
@@ -193,13 +204,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.55,RATE=42,DUR=180,SPELL=6,FAST=3000;
+const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.55,RATE=42,DUR=180,SPELL=6;
 const TEAM={p:{c:'#2E6FD8',l:'#8DB8FF',d:'#1B4AA0',ink:'#0F2A5C'},e:{c:'#D2463A',l:'#FF9C8A',d:'#96261E',ink:'#4E120D'}};
 const DIG={2:'#E0607E',3:'#E8823F',4:'#D9A21B',5:'#7FA83A',6:'#2E9E83',7:'#2F8FC9',8:'#4D5FC4',9:'#8A57C8'};
 const DIFF={
-  apprenti:{name:'Apprenti',desc:'lent, se trompe',think:1.9,regen:.8,err:.25,spell:.08,react:.55,delay:[1.3,2.3]},
-  chevalier:{name:'Chevalier',desc:'équilibré',think:1.25,regen:1,err:.12,spell:.25,react:.8,delay:[.8,1.5]},
-  champion:{name:'Champion',desc:'rapide, précis',think:.8,regen:1.12,err:.05,spell:.45,react:1,delay:[.5,1]}};
+  apprenti:{name:'Apprenti',desc:'lent, se trompe',perfect:.15,think:1.9,regen:.8,err:.25,spell:.08,react:.55,delay:[1.3,2.3]},
+  chevalier:{name:'Chevalier',desc:'équilibré',perfect:.45,think:1.25,regen:1,err:.12,spell:.25,react:.8,delay:[.8,1.5]},
+  champion:{name:'Champion',desc:'rapide, précis',perfect:.8,think:.8,regen:1.12,err:.05,spell:.45,react:1,delay:[.5,1]}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ck=(a,b)=>a<=b?a+'x'+b:b+'x'+a;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -226,12 +237,12 @@ function mkSide(w){const s={el:9,hand:[],next:0,w,crowns:0};for(let i=0;i<4;i++)
 function useCards(s,i,j){for(const x of[i,j]){s.hand[x]=s.next;s.next=drawFor(s)}}
 
 // ---------- état ----------
-let G=null,mode='menu',sel=[],spellMode=false,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
+let G=null,mode='menu',sel=[],selSlot=-1,spellMode=false,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),br=document.createElement('canvas');
 
 function newGame(demo){
-  sel=[];spellMode=false;handKey='';U={};
-  G={t:DUR,demo,ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],pend:[],wait:[],shake:0,x2:false,log:[],fast:0,id:0,clashT:0,
+  sel=[];selSlot=-1;spellMode=false;handKey='';U={};
+  G={t:DUR,demo,ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],pend:[],wait:[],shake:0,x2:false,log:[],streak:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
     p:mkSide(weights(demo)),e:mkSide(weights(true)),
     ai:{p:demo?{cfg:DIFF.chevalier,cd:1.5}:null,e:{cfg:DIFF[demo?'chevalier':ST.diff],cd:demo?.8:3}}};
   for(const s of['p','e']){const top=s==='e';
@@ -278,7 +289,8 @@ function step(dt){
   const pairs=[];
   for(const a of T)if(a.side==='p')for(const b of T)if(b.side==='e'){const d=dist(a,b);if(d<a.r+b.r+3)pairs.push([d,a,b])}
   pairs.sort((x,y)=>x[0]-y[0]);
-  for(const[,a,b]of pairs)if(!a.foe&&!b.foe){a.foe=b;b.foe=a;if(a.pf!==b.id){a.pf=b.id;b.pf=a.id;a.fs=Math.round(a.hp);b.fs=Math.round(b.hp)}}
+  for(const[,a,b]of pairs)if(!a.foe&&!b.foe){a.foe=b;b.foe=a;if(a.pf!==b.id){a.pf=b.id;b.pf=a.id;a.fs=Math.round(a.hp);b.fs=Math.round(b.hp);
+    if(a.fs===b.fs){const late=a.id>b.id?a:b;if(Math.round(late.hp)===late.max)perfect(a,b,late)}}}
   for(const a of T)if(a.side==='p'&&a.foe){const b=a.foe,d=Math.min(RATE*dt,a.hp,b.hp);a.hp-=d;b.hp-=d;
     if(Math.random()<dt*14){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-6;for(let i=0;i<3;i++)G.parts.push({x:mx,y:my,vx:rand(-110,110),vy:rand(-130,30),life:.35,max:.35,col:Math.random()<.5?'#FFF6D0':'#F7C04A',r:rand(1.2,2.4),g:300})}
     if(G.clashT<=0){sfx('clash');G.clashT=.16}}
@@ -299,13 +311,18 @@ function step(dt){
     t.x=nx;t.y=ny;t.dx=dx/L;t.moving=true}
   for(const t of T)if(t.hp<=.01){t.dead=true;const f=t.foe;
     if(f&&f.hp>.01){f.hp=Math.round(f.hp);float(f.x,f.y-f.r-34,`${f.fs} − ${t.fs} = ${f.hp}`,'#fff',1.6,14)}
-    else if(f&&t.side==='p'&&f.hp<=.01)float((t.x+f.x)/2,t.y-30,'égalité !','#fff',1.3,14);
+    else if(f&&t.side==='p'&&f.hp<=.01&&!t.perfect)float((t.x+f.x)/2,t.y-30,'égalité !','#fff',1.3,14);
     if(t.atk&&!t.foe)float(t.atk.x,t.atk.y-t.atk.h-40,'−'+Math.round(t.dealt),'#FFD2CC',1.3,16);
     dust(t.x,t.y+t.r*.6,10);for(let i=0;i<6;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-60,60),vy:rand(-90,-20),life:.5,max:.5,col:TEAM[t.side].c,r:rand(1.5,3),g:240});sfx('pop')}
   G.troops=T.filter(t=>!t.dead);
   for(const o of G.towers)o.hit=Math.max(0,o.hit-dt);
   if(G.t<=0&&!G.ended)end();
 }
+// Contre parfait : la troupe posée pile à la même valeur annule l'autre et rembourse son élixir
+function perfect(a,b,late){a.hp=b.hp=0;a.perfect=b.perfect=true;const c=late.a+late.b,S=G[late.side];S.el=Math.min(MAXE,S.el+c);
+  if(late.side==='p')G.perfect++;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+  for(let i=0;i<26;i++){const an=rand(0,6.28),v=rand(60,170);G.parts.push({x:mx,y:my-8,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7,life:.7,max:.7,col:i%2?'#FFE08A':'#FFFFFF',r:rand(1.5,3.2),g:120})}
+  float(mx,my-40,'Contre parfait !','#FFD873',1.9,18);float(mx,my-20,`${a.fs} = ${b.fs} · +${c} élixir`,'#fff',1.9,14);sfx('perfect')}
 function destroy(tw,by){tw.alive=false;tw.hp=0;const w=G[by];w.crowns=tw.king?3:Math.min(3,w.crowns+1);
   G.shake=reduce?0:9;sfx('boom');
   for(let i=0;i<34;i++)G.parts.push({x:tw.x+rand(-14,14),y:tw.y-rand(0,40),vx:rand(-150,150),vy:rand(-220,-40),life:rand(.6,1.1),max:1.1,col:i%3?'#EFE9DC':TEAM[tw.side].c,r:rand(2,4.5),g:420});
@@ -317,19 +334,20 @@ function end(){if(G.ended)return;G.ended=true;
   else{closePad();setTimeout(showOver,1300)}}
 
 // ---------- bot ----------
-function bestPair(S,need,limit){let best=null;const h=S.hand;
+function bestPair(S,need,limit,exact){let best=null;const h=S.hand;
   for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){const a=h[i],b=h[j],P=a*b,c=a+b;if(c>limit)continue;
-    const sc=need>0?(P>=need?1000-c*10+P*.01:P):P*10-c;
+    const sc=P===exact?3000-c:need>0?(P>=need?1000-c*10+P*.01:P):P*10-c;
     if(!best||sc>best.sc)best={i,j,a,b,P,cost:c,sc}}
   return best}
 function ai(s,dt){const A=G.ai[s];if(!A||G.ended)return;A.cd-=dt;if(A.cd>0)return;const cfg=A.cfg;A.cd=cfg.think*rand(.7,1.3);
   if(G.pend.some(q=>q.side===s))return;
-  const S=G[s],foe=s==='p'?'e':'p',home=y=>s==='e'?y<RIVER+50:y>RIVER-50,thr=[0,0],def=[0,0],big=[];
-  for(const t of G.troops){const l=t.x<W/2?0:1;if(t.side===foe&&home(t.y)){thr[l]+=t.hp;if(t.hp>=30&&canSpell(t))big.push(t)}else if(t.side===s&&home(t.y))def[l]+=t.hp}
+  const S=G[s],foe=s==='p'?'e':'p',home=y=>s==='e'?y<RIVER+50:y>RIVER-50,thr=[0,0],def=[0,0],big=[],cnt=[0,0],one=[0,0];
+  for(const t of G.troops){const l=t.x<W/2?0:1;if(t.side===foe&&home(t.y)){thr[l]+=t.hp;cnt[l]++;one[l]=Math.round(t.hp)===t.max?t.max:0;if(t.hp>=30&&canSpell(t))big.push(t)}else if(t.side===s&&home(t.y))def[l]+=t.hp}
   let lane=-1,need=0;for(const l of[0,1]){const n=thr[l]-def[l];if(n>need){need=n;lane=l}}
   if(lane>=0&&Math.random()<cfg.react){
     if(big.length&&S.el>=SPELL&&Math.random()<cfg.spell){big.sort((a,b)=>b.hp-a.hp);const t=big[0],d=pickDiv(t);S.el-=SPELL;G.pend.push({side:s,kind:'spell',target:t,d,n:Math.round(t.hp),t:rand(...cfg.delay)});return}
-    const p=bestPair(S,need+1,S.el);if(p&&(p.P>=need||S.el>=MAXE-3))aiPlay(s,p,lane);return}
+    const ex=cnt[lane]===1&&!def[lane]&&Math.random()<(cfg.perfect||0)?one[lane]:0;
+    const p=bestPair(S,need+1,S.el,ex);if(p&&(p.P>=need||S.el>=MAXE-3))aiPlay(s,p,lane);return}
   if(S.el>=Math.min(MAXE-1,rand(11,19))){const p=bestPair(S,0,S.el);if(p)aiPlay(s,p,pickLane(s))}}
 function aiPlay(s,p,lane){const S=G[s];S.el-=p.cost;useCards(S,p.i,p.j);G.pend.push({side:s,kind:'troop',lane,a:p.a,b:p.b,t:rand(...G.ai[s].cfg.delay)})}
 function pickLane(s){const L=G.towers.filter(o=>o.side!==s&&!o.king&&o.alive);if(!L.length||Math.random()<.3)return Math.random()*2|0;L.sort((a,b)=>a.hp-b.hp);return L[0].lane}
@@ -352,7 +370,7 @@ function sfx(n){if(ST.muted||!AC||(G&&G.demo))return;const t0=AC.currentTime;
   const o=(f,d,type,v,f2,at=0)=>{const g=AC.createGain(),s=AC.createOscillator(),t=t0+at;s.type=type;s.frequency.setValueAtTime(f,t);if(f2)s.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(AC.destination);s.start(t);s.stop(t+d+.02)};
   ({tap:()=>o(700,.05,'triangle',.06),ok:()=>{o(660,.1,'triangle',.12);o(990,.16,'triangle',.12,0,.07)},bad:()=>o(180,.28,'sawtooth',.07,110),
     spawn:()=>o(300,.14,'sine',.12,620),pop:()=>o(500,.08,'square',.04,240),clash:()=>o(1400,.04,'triangle',.05,700),zap:()=>{o(1500,.18,'sawtooth',.06,200)},
-    boom:()=>{o(120,.5,'sine',.25,40);o(80,.4,'square',.05,30)},x2:()=>{o(520,.1,'triangle',.1);o(780,.18,'triangle',.1,0,.1)},
+    boom:()=>{o(120,.5,'sine',.25,40);o(80,.4,'square',.05,30)},perfect:()=>[784,988,1319].forEach((f,i)=>o(f,.2,'triangle',.11,0,i*.07)),series:()=>{o(880,.12,'triangle',.1);o(1175,.2,'triangle',.1,0,.09)},x2:()=>{o(520,.1,'triangle',.1);o(780,.18,'triangle',.1,0,.1)},
     win:()=>[523,659,784,1047].forEach((f,i)=>o(f,.22,'triangle',.12,0,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>o(f,.3,'triangle',.1,0,i*.16))})[n]?.()}
 function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 
@@ -541,7 +559,7 @@ function render(T){
   for(let i=0;i<22;i++){const v=(10+(i%3)*5)*T,x=((i*47+v)%(W+40)+W+40)%(W+40)-20,y=RIVER-9+(i*5.3)%19,a=.25+.25*Math.sin(T*2+i);c.strokeStyle=`rgba(255,255,255,${a})`;c.lineWidth=1.4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y-2,x+10,y);c.stroke()}
   c.restore();
   c.setTransform(dpr,0,0,dpr,dpr*S[0],dpr*S[1]);c.drawImage(br,0,0,cw,ch);L();
-  if(mode==='play'&&sel.length===2&&!pad){c.fillStyle='rgba(255,255,255,.16)';c.fillRect(0,RIVER+24,W,H-RIVER-24);
+  if(mode==='play'&&(sel.length===2||selSlot>=0)&&!pad){c.fillStyle='rgba(255,255,255,.16)';c.fillRect(0,RIVER+24,W,H-RIVER-24);
     for(const x of LANES){c.fillStyle='rgba(46,111,216,.16)';rr(c,x-38,RIVER+34,76,128,16);c.fill();c.setLineDash([7,6]);c.lineDashOffset=-T*24;c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2.5;rr(c,x-38,RIVER+34,76,128,16);c.stroke();c.setLineDash([]);
       c.strokeStyle='#fff';c.lineWidth=3.5;c.lineCap='round';for(let j=0;j<3;j++){const yy=RIVER+140-((T*34+j*30)%90);c.globalAlpha=Math.max(0,Math.min(1,(yy-RIVER-40)/30));c.beginPath();c.moveTo(x-10,yy+6);c.lineTo(x,yy-4);c.lineTo(x+10,yy+6);c.stroke()}c.globalAlpha=1}}
   [...G.towers].sort((a,b)=>a.y-b.y).forEach(o=>drawTower(c,o,T));
@@ -564,7 +582,8 @@ $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</bu
 function renderDiff(){$('diff').innerHTML=Object.entries(DIFF).map(([id,d])=>`<button data-d="${id}" class="${ST.diff===id?'on':''}" aria-pressed="${ST.diff===id}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('');
   $('record').textContent=ST.played?`${ST.wins} victoire${ST.wins>1?'s':''} sur ${ST.played} partie${ST.played>1?'s':''}`:'Première partie ?';
   $('snd').classList.toggle('on',!ST.muted);$('snd').setAttribute('aria-pressed',String(!ST.muted))}
-function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+sel.join()+'|'+spellMode;if(key===handKey)return;handKey=key;
+function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+sel.join()+'|'+spellMode+'|'+selSlot+'|'+G.bar.map(r=>r?r.P:0).join();if(key===handKey)return;handKey=key;
+  $('bar').innerHTML=G.bar.map((r,i)=>r?`<button class="slot full${selSlot===i?' sel':''}" data-s="${i}" aria-label="Troupe ${r.P} prête, coût ${r.cost}">${r.P}<small>${r.cost}</small></button>`:`<button class="slot${sel.length===2?' open':''}" data-s="${i}" aria-label="Case vide de la caserne">+</button>`).join('');
   $('next').innerHTML=`Après<div class="card mini" style="--c:${DIG[S.next]}"><b>${S.next}</b></div>`;
   $('cards').innerHTML=S.hand.map((d,i)=>{const o=sel.indexOf(i);return `<button class="card${o>=0?' sel':''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}">${dropSVG(d)}<b>${d}</b>${o>=0?`<em>${o+1}</em>`:''}</button>`}).join('')+
     `<button class="card spell${spellMode?' on':''}" id="spellC" aria-label="Sort de division, coût ${SPELL}">${dropSVG(SPELL)}<b>÷</b></button>`}
@@ -577,28 +596,37 @@ function ui(){if(!G||mode==='menu')return;const S=G.p,set=(id,k,v,f)=>{if(U[k]!=
   renderHand();const sp=$('spellC');if(sp)sp.classList.toggle('off',S.el<SPELL&&!spellMode);
   let t;const h=S.hand;
   if(spellMode)t='Touche une troupe <em>ennemie</em> entourée d\'or';
-  else if(sel.length===2){const a=h[sel[0]],b=h[sel[1]],c=a+b;t=`<b>${a} × ${b}</b> · coût <em>${c}</em> · ${S.el>=c?'touche un couloir':`il manque ${Math.ceil(c-S.el)}, tu peux déjà jouer`}`}
+  else if(selSlot>=0){const r=G.bar[selSlot];t=`<b>Troupe ${r.P} prête</b> · coût <em>${r.cost}</em> · touche un couloir`}
+  else if(sel.length===2){const a=h[sel[0]],b=h[sel[1]],c=a+b,free=G.bar.includes(null);t=`<b>${a} × ${b}</b> · coût <em>${c}</em> · ${S.el>=c?(free?'couloir ou caserne':'touche un couloir'):(free?`il manque ${Math.ceil(c-S.el)} : prépare-la`:`il manque ${Math.ceil(c-S.el)}`)}`}
   else if(sel.length===1)t=`<b>${h[sel[0]]} × …</b> choisis une 2<sup>e</sup> carte`;
   else t='Choisis 2 cartes : leur produit = la force de ta troupe';
-  set('pre','pre',t,v=>$('pre').innerHTML=v)}
+  set('pre','pre',t,v=>$('pre').innerHTML=v);
+  set('stk','stk',G.streak,v=>$('stk').innerHTML=[0,1,2].map(i=>`<i class="${i<v?'on':''}"></i>`).join(''))}
 
-function tapCard(i){if(mode!=='play'||pad||G.ended)return;audioOn();spellMode=false;const o=sel.indexOf(i);
+function tapCard(i){if(mode!=='play'||pad||G.ended)return;audioOn();spellMode=false;selSlot=-1;const o=sel.indexOf(i);
   if(o>=0)sel.splice(o,1);else{if(sel.length===2)sel.shift();sel.push(i)}sfx('tap')}
-function tapSpell(){if(mode!=='play'||pad||G.ended)return;audioOn();if(!spellMode&&G.p.el<SPELL){banner(`Il faut ${SPELL} d'élixir`);return}spellMode=!spellMode;sel=[];sfx('tap')}
+function tapSpell(){if(mode!=='play'||pad||G.ended)return;audioOn();if(!spellMode&&G.p.el<SPELL){banner(`Il faut ${SPELL} d'élixir`);return}spellMode=!spellMode;sel=[];selSlot=-1;sfx('tap')}
+function tapSlot(i){if(mode!=='play'||pad||G.ended)return;audioOn();const r=G.bar[i];
+  if(!r){if(sel.length===2){const[a,b]=[G.p.hand[sel[0]],G.p.hand[sel[1]]];openPad({kind:'prep',a,b,op:'×',ans:a*b,slot:i,cards:[sel[0],sel[1]]})}else banner('Choisis 2 cartes');return}
+  spellMode=false;sel=[];selSlot=selSlot===i?-1:i;sfx('tap')}
+function sendReady(lane){const r=G.bar[selSlot],S=G.p;G.bar[selSlot]=null;selSlot=-1;
+  if(S.el>=r.cost&&!G.wait.length){S.el-=r.cost;spawn('p',lane,r.a,r.b)}else G.wait.push({a:r.a,b:r.b,lane,cost:r.cost})}
 function deploy(lane){const[i,j]=sel,a=G.p.hand[i],b=G.p.hand[j];openPad({kind:'troop',a,b,op:'×',ans:a*b,lane,cards:[i,j]})}
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tapSlot(+b.dataset.s)});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='spellC'?tapSpell():tapCard(+b.dataset.i)});
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||pad||G.ended||paused)return;audioOn();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;
   if(spellMode){let best=null,bd=1e9;for(const t of G.troops)if(t.side==='e'&&canSpell(t)){const d=Math.hypot(t.x-x,t.y-8-y);if(d<t.r+26&&d<bd){bd=d;best=t}}
     if(best){spellMode=false;openPad({kind:'spell',a:Math.round(best.hp),op:'÷',b:null,ans:null,target:best,stage:'div'})}return}
+  if(selSlot>=0)return sendReady(x<W/2?0:1);
   if(sel.length===2)deploy(x<W/2?0:1)});
 
 // ---------- pavé : calcul, et choix du diviseur pour le sort ----------
-function openPad(q){pad=q;q.in='';$('pad').classList.add('on');$('qt').className='';markKeys();if(q.stage==='div'){$('spd').classList.remove('go')}else startTimer();showQ()}
-function startTimer(){pad.t0=performance.now();const s=$('spd');s.classList.remove('go');void s.offsetWidth;s.classList.add('go')}
+function openPad(q){pad=q;q.in='';$('pad').classList.add('on');$('qt').className='';markKeys();startTimer();showQ()}
+function startTimer(){pad.t0=performance.now()}
 function markKeys(){for(const b of $('keys').children)b.classList.toggle('no',!!pad&&pad.stage==='div'&&+b.dataset.k<2)}
 function showQ(extra){const q=pad;
   if(q.stage==='div'){$('qtxt').innerHTML=`${q.a} ÷ <i>?</i>${extra||'<small>Par combien veux-tu diviser ?</small>'}`;return}
-  $('qtxt').innerHTML=`${q.a} ${q.op} ${q.b} = <i>${extra!=null?q.ans:(q.in||'?')}</i>${extra||''}`}
+  $('qtxt').innerHTML=`${q.a} ${q.op} ${q.b} = <i>${extra!=null?q.ans:(q.in||'?')}</i>${extra||`<small>${q.kind==='prep'?'pour la caserne · ':''}série ${G.streak}/3</small>`}`}
 function closePad(){pad=null;$('pad').classList.remove('on');markKeys()}
 function key(d){if(!pad||pad.lock)return;sfx('tap');
   if(pad.stage==='div'){const n=+d;if(d==='back'||n<2)return;const N=pad.a;
@@ -609,12 +637,14 @@ function key(d){if(!pad||pad.lock)return;sfx('tap');
 function submit(){const q=pad;q.lock=true;const ms=performance.now()-q.t0,ok=+q.in===q.ans,S=G.p,fk=q.op==='×'?ck(q.a,q.b):ck(q.b,q.ans);
   G.log.push({txt:`${q.a} ${q.op} ${q.b} = ${q.ans}`,ok,ms});
   if(ok){if(ST.miss[fk]){ST.miss[fk]--;if(!ST.miss[fk])delete ST.miss[fk]}}else ST.miss[fk]=(ST.miss[fk]||0)+1;
-  const fast=ok&&ms<FAST;if(fast){S.el=Math.min(MAXE,S.el+2);G.fast++}
-  if(q.kind==='troop'){useCards(S,...q.cards);sel=[];const p=spawnPos('p',q.lane);
-    if(ok){if(fast)float(p.x,p.y+26,'Éclair ! +2','#FFE08A',1.4,15);const c=q.a+q.b;if(S.el>=c&&!G.wait.length){S.el-=c;spawn('p',q.lane,q.a,q.b)}else G.wait.push({a:q.a,b:q.b,lane:q.lane,cost:c})}
+  // Série : 3 bonnes réponses d'affilée = +3 d'élixir, quelle que soit la vitesse
+  if(ok){G.streak++;if(G.streak>=3){G.streak=0;G.series++;S.el=Math.min(MAXE,S.el+3);banner('Série ! +3');sfx('series')}}else G.streak=0;
+  if(q.kind==='prep'){useCards(S,...q.cards);sel=[];if(ok)G.bar[q.slot]={a:q.a,b:q.b,P:q.a*q.b,cost:q.a+q.b};else S.el=Math.max(0,S.el-3)}
+  else if(q.kind==='troop'){useCards(S,...q.cards);sel=[];const p=spawnPos('p',q.lane);
+    if(ok){const c=q.a+q.b;if(S.el>=c&&!G.wait.length){S.el-=c;spawn('p',q.lane,q.a,q.b)}else G.wait.push({a:q.a,b:q.b,lane:q.lane,cost:c})}
     else{S.el=Math.max(0,S.el-3);fizzle(p.x,p.y)}}
   else{S.el=Math.max(0,S.el-SPELL);const t=q.target;
-    if(ok){if(fast)float(t.x,t.y+t.r+16,'Éclair ! +2','#FFE08A',1.4,15);if(G.troops.includes(t))divide(t,q.b);else float(t.x,t.y,'trop tard','#fff',1.2,14)}
+    if(ok){if(G.troops.includes(t))divide(t,q.b);else float(t.x,t.y,'trop tard','#fff',1.2,14)}
     else if(G.troops.includes(t))fizzle(t.x,t.y)}
   if(ok){$('qt').className='ok';sfx('ok');setTimeout(()=>{if(pad===q)closePad()},260)}
   else{$('qt').className='bad';showQ(`<small>tu as tapé ${q.in}</small>`);sfx('bad');setTimeout(()=>{if(pad===q)closePad()},1400)}
@@ -625,8 +655,9 @@ $('padX').onclick=()=>{if(pad&&!pad.lock){closePad();sel=[]}};
 addEventListener('keydown',e=>{if(mode!=='play'||paused)return;
   if(pad){if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('back');else if(e.key==='Escape')$('padX').onclick();return}
   if(/^[1-4]$/.test(e.key))tapCard(+e.key-1);else if(e.key==='5'||e.key==='/')tapSpell();
-  else if(sel.length===2&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))deploy(e.key==='ArrowLeft'?0:1);
-  else if(e.key==='Escape'){sel=[];spellMode=false}});
+  else if(/^[6-8]$/.test(e.key))tapSlot(+e.key-6);
+  else if((sel.length===2||selSlot>=0)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const l=e.key==='ArrowLeft'?0:1;selSlot>=0?sendReady(l):deploy(l)}
+  else if(e.key==='Escape'){sel=[];spellMode=false;selSlot=-1}});
 
 // ---------- écrans ----------
 function show(id,on){$(id).classList.toggle('on',on)}
@@ -639,8 +670,8 @@ function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns;let res,why;
   ST.played++;if(res==='win')ST.wins++;saveST();sfx(res==='lose'?'lose':'win');
   $('resT').textContent=res==='win'?'Victoire !':res==='lose'?'Défaite':'Égalité';$('resT').className='res cz'+(res==='lose'?' lose':'');$('resW').textContent=why;
   $('resC').innerHTML=[0,1,2].map(i=>crownSVG(i<P,TEAM.p.c)).join('');
-  const L=G.log,good=L.filter(x=>x.ok),avg=good.length?good.reduce((a,x)=>a+x.ms,0)/good.length/1000:0;
-  $('resN').innerHTML=`<div><b>${good.length}/${L.length}</b>calculs justes</div><div><b>${avg?avg.toFixed(1).replace('.',','):'–'} s</b>en moyenne</div><div><b>${G.fast}</b>éclairs</div>`;
+  const L=G.log,good=L.filter(x=>x.ok);
+  $('resN').innerHTML=`<div><b>${good.length}/${L.length}</b>calculs justes</div><div><b>${G.series}</b>série${G.series>1?'s':''}</div><div><b>${G.perfect}</b>contre${G.perfect>1?'s':''} parfait${G.perfect>1?'s':''}</div>`;
   const bad=[...new Set(L.filter(x=>!x.ok).map(x=>x.txt))];
   $('resR').innerHTML=bad.length?bad.map(t=>`<span>${t}</span>`).join(''):'<p>Aucune erreur. Ces calculs reviendront moins souvent dans tes cartes.</p>';
   show('over',true)}
