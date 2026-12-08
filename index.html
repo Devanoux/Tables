@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Tables du jour</title>
+<meta name="claude:search" content="Petite application pour réviser les tables de multiplication de 1 à 12, une table par jour, avec un streak de jours consécutifs. On lit la table avec plusieurs astuces et le moyen de retrouver chaque calcul, puis on répond à un quiz sur un pavé numérique, et les erreurs reviennent les jours suivants. Style pastel aux formes arrondies, comme une app mobile de type Duolingo.">
+<meta name="theme-color" content="#F4EFFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tables">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: doux, encourageant, comme un carnet de révision qu'on a envie d'ouvrir
+   IDEA: un carnet de tables à cocher chaque jour, avec une flamme qui grandit
+   PICTURE: la carte « table du jour » géante, puis le pavé numérique du quiz
+   COLOUR and TYPE: lilas dominant, pêche en soutien, menthe pour la réussite; arrondi (SF Rounded / Nunito)
+   LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées */
+:root{color-scheme:light dark;--bg:light-dark(#F4EFFF,#1E1930);--card:light-dark(#FFFFFF,#2A2342);--ink:light-dark(#2E2649,#F3EEFF);--mute:light-dark(#857CA3,#A99FC8);--lav:#B7A4FF;--lav2:light-dark(#6C55E0,#C9BBFF);--peach:#FFC4A3;--mint:#9BE3C4;--mint2:light-dark(#1F9D6B,#7BE0B4);--rose:#FFADC0;--rose2:light-dark(#D9466B,#FF9AB2);--line:light-dark(#E8E1FA,#3A3158);--sh:0 8px 0 light-dark(#E3D9FF,#15111F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.45 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--lav2);outline-offset:3px}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:900;text-wrap:balance}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 96px)}
+.screen{display:none}.screen.on{display:block;animation:pop .28s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{display:block;width:100%;min-height:58px;border-radius:20px;background:var(--lav2);color:#fff;font-weight:900;font-size:19px;box-shadow:0 6px 0 light-dark(#4B37B8,#8F7BE6);transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 light-dark(#4B37B8,#8F7BE6)}
+.btn.soft{background:var(--card);color:var(--lav2);box-shadow:var(--sh)}
+.card{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--sh)}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= ACCUEIL ================= -->
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.top h1{font-size:30px}
+.streak{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:8px 14px 8px 10px;box-shadow:var(--sh);font-weight:900;font-size:20px}
+.streak svg{width:26px;height:26px}
+.streak.off{filter:grayscale(1);opacity:.6}
+.today{position:relative;overflow:hidden;border-radius:32px;padding:22px 22px 24px;color:#2E2649;margin-bottom:22px;box-shadow:0 8px 0 rgba(46,38,73,.12)}
+.today .lbl{font-size:15px;font-weight:800;opacity:.75}
+.today .big{font-size:clamp(96px,32vw,150px);font-weight:900;line-height:.9;letter-spacing:-4px;margin:8px 0 6px}
+.today .big small{font-size:.32em;letter-spacing:0;margin-right:6px;vertical-align:.9em;opacity:.6}
+.today .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:rgba(255,255,255,.6);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:800}
+.today .deco{position:absolute;right:-18px;top:-10px;font-size:170px;font-weight:900;opacity:.18;line-height:1;pointer-events:none}
+.today .btn{background:#2E2649;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.today .chg{display:block;margin:14px auto 0;font-size:15px;font-weight:800;text-decoration:underline;opacity:.75;min-height:44px}
+.done{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.65);border-radius:18px;padding:12px 14px;margin-bottom:14px;font-weight:800}
+.done b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--mint2);color:#fff;flex:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.week div{display:grid;gap:6px;justify-items:center;font-size:13px;font-weight:800;color:var(--mute)}
+.week i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--line);font-style:normal}
+.week i.ok{background:var(--peach)}.week i.ok svg{width:20px;height:20px}
+.week i.now{outline:3px solid var(--lav);outline-offset:2px}
+.sec{font-size:20px;margin:6px 4px 12px}
+.rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.rec .card{padding:16px}.rec b{display:block;font-size:30px;font-weight:900;line-height:1.1}.rec span{font-size:14px}
+</style>
+<section class="screen on" id="home">
+  <div class="top">
+    <h1 id="hello">Salut&nbsp;!</h1>
+    <div class="streak" id="streakPill"></div>
+  </div>
+  <div class="today" id="todayCard"></div>
+  <h2 class="sec">Cette semaine</h2>
+  <div class="card week" id="week"></div>
+  <div class="rec">
+    <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
+    <div class="card"><b id="masterCount">0/12</b><span class="mute">tables maîtrisées</span></div>
+  </div>
+</section>
+
+<!-- ================= PROGRÈS ================= -->
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tcell{border-radius:22px;padding:14px 10px 12px;text-align:center;color:#2E2649;min-height:112px;display:grid;gap:4px;align-content:center;box-shadow:0 5px 0 rgba(46,38,73,.12)}
+.tcell b{font-size:34px;font-weight:900;line-height:1}
+.tcell span{font-size:14px;font-weight:800;opacity:.75}
+.tcell.new{background:var(--card)!important;color:var(--mute);box-shadow:var(--sh)}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.55);overflow:hidden}.bar i{display:block;height:100%;background:#2E2649;border-radius:9px}
+.hard{display:flex;flex-wrap:wrap;gap:8px}
+.hard span{background:var(--card);border-radius:14px;padding:8px 12px;font-weight:900;box-shadow:var(--sh)}
+.hard span em{font-style:normal;color:var(--rose2);font-size:13px;margin-left:6px}
+.legend{font-size:14px;margin:10px 4px 22px}
+</style>
+<section class="screen" id="stats">
+  <div class="top"><h1>Progrès</h1></div>
+  <div class="grid" id="tableGrid"></div>
+  <p class="legend mute">Le pourcentage = bonnes réponses du premier coup lors de ta dernière révision de la table. Touche une table pour la réviser.</p>
+  <h2 class="sec">Tes calculs les plus durs</h2>
+  <div class="hard" id="hardList"></div>
+  <div style="margin-top:34px"><button class="btn soft" id="resetBtn">Réinitialiser mes données</button></div>
+</section>
+
+<!-- ================= APPRENDRE ================= -->
+<style>
+.head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none;font-size:22px;font-weight:900}
+.head h1{font-size:28px}
+.tip{border-radius:22px;padding:14px 16px;margin-bottom:14px;color:#2E2649;font-size:16px}
+.tip b{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
+.tip ul{margin:0;padding:0 0 0 18px;display:grid;gap:8px}
+.tip li::marker{color:#6C55E0}
+.rows{display:grid;gap:8px;margin-bottom:18px}
+.hintline{font-size:14px;margin:-4px 4px 10px}
+.row{display:block;text-align:start;background:var(--card);border-radius:16px;padding:10px 16px;font-size:21px;font-weight:800;min-height:50px;width:100%}
+.row .l{display:flex;justify-content:space-between;align-items:center}
+.row .ft{display:none;font-size:15px;color:var(--mute);margin-top:4px}
+.row.open .ft{display:block}.row.hid .ft{display:none}
+.row .r{font-weight:900;color:var(--lav2);transition:filter .2s}
+.row.hid .r{filter:blur(9px);opacity:.6}
+.toggle{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;font-size:15px;font-weight:800;color:var(--mute);min-height:44px;width:calc(100% - 8px)}
+.sw{width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.15)}
+.sw.on{background:var(--mint2)}.sw.on::after{transform:translateX(20px)}
+</style>
+<section class="screen" id="learn">
+  <div class="head"><button class="back" data-go="home" aria-label="Retour">‹</button><h1 id="learnTitle">Table de 7</h1></div>
+  <div class="tip" id="learnTip"></div>
+  <button class="toggle" id="hideToggle">Cacher les résultats pour me tester <span class="sw" id="hideSw"></span></button>
+  <p class="hintline mute">Touche un calcul pour voir comment le retrouver.</p>
+  <div class="rows" id="learnRows"></div>
+  <button class="btn" id="startQuiz">Je suis prêt, au quiz&nbsp;!</button>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<style>
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.prog{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--mint2);border-radius:99px;transition:width .3s}
+.phase{font-size:15px;font-weight:800;color:var(--mute);margin:0 4px 12px;min-height:22px}
+.qcard{border-radius:32px;padding:22px 16px;text-align:center;margin-bottom:16px;color:#2E2649;transition:background .2s}
+.qcard .q{font-size:clamp(48px,15vw,64px);font-weight:900;line-height:1.1}
+.qcard .a{margin:12px auto 0;width:min(220px,80%);height:76px;border-radius:22px;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:46px;font-weight:900}
+.qcard.good{background:var(--mint)!important}
+.qcard.bad{background:var(--rose)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.fix{font-size:20px;font-weight:900;margin-top:10px;min-height:28px}
+.how{font-size:15px;font-weight:800;opacity:.8;margin-top:4px;min-height:0}
+.hintBtn{display:block;margin:-6px auto 12px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--card);color:var(--lav2);font-size:15px;font-weight:900;box-shadow:var(--sh)}
+.hintBtn[disabled]{opacity:.4}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad button{min-height:64px;border-radius:20px;background:var(--card);font-size:28px;font-weight:900;box-shadow:var(--sh);transition:transform .06s}
+.pad button:active{transform:translateY(4px);box-shadow:0 3px 0 light-dark(#E3D9FF,#15111F)}
+.pad .ok{background:var(--lav2);color:#fff;box-shadow:0 6px 0 light-dark(#4B37B8,#8F7BE6)}
+.pad .del{color:var(--mute)}
+#nextBtn{display:none}
+</style>
+<section class="screen" id="quiz">
+  <div class="qtop"><button class="back" id="quitQuiz" aria-label="Quitter">×</button><div class="prog"><i id="progBar"></i></div></div>
+  <div class="phase" id="phase"></div>
+  <div class="qcard" id="qcard"><div class="q" id="qText">7 × 8</div><div class="a" id="aText"></div><div class="fix" id="fix"></div><div class="how" id="how"></div></div>
+  <button class="hintBtn" id="hintBtn">Besoin d'un indice ?</button>
+  <div class="pad" id="pad"></div>
+  <button class="btn" id="nextBtn">Continuer</button>
+</section>
+
+<!-- ================= RÉSULTAT ================= -->
+<style>
+.res{text-align:center;padding-top:20px}
+.flame{width:130px;height:130px;margin:0 auto 6px;animation:grow .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes grow{from{transform:scale(.3)}to{transform:none}}
+.res h1{font-size:44px;margin-bottom:6px}
+.res .sub{font-size:18px;margin-bottom:22px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.kpi .card{padding:14px 8px}.kpi b{display:block;font-size:26px;font-weight:900}.kpi span{font-size:13px}
+.miss{margin:0 0 22px;font-size:16px}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+<section class="screen" id="result">
+  <div class="res">
+    <div class="flame" id="resFlame"></div>
+    <h1 id="resTitle">Bravo&nbsp;!</h1>
+    <p class="sub mute" id="resSub"></p>
+    <div class="kpi">
+      <div class="card"><b id="kScore">0/12</b><span class="mute">du 1er coup</span></div>
+      <div class="card"><b id="kTime">0s</b><span class="mute">temps</span></div>
+      <div class="card"><b id="kStreak">0</b><span class="mute">jours de suite</span></div>
+    </div>
+    <p class="miss mute" id="resMiss"></p>
+    <button class="btn" data-go="home">Retour à l'accueil</button>
+  </div>
+  <div class="conf" id="conf"></div>
+</section>
+
+<!-- ================= DIALOGUES ================= -->
+<style>
+.sheet{position:fixed;inset:0;background:rgba(30,25,48,.45);display:none;align-items:flex-end;z-index:20}
+.sheet.on{display:flex}
+.sheet .in{width:100%;max-width:520px;margin:0 auto;background:var(--bg);border-radius:32px 32px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet h2{font-size:24px;margin-bottom:6px}.sheet p{margin:0 0 16px}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.pick button{min-height:62px;border-radius:18px;font-size:26px;font-weight:900;color:#2E2649}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+</style>
+<div class="sheet" id="pickSheet"><div class="in"><h2>Choisir une table</h2><p class="mute">Celle que tu veux réviser aujourd'hui.</p><div class="pick" id="pickGrid"></div><button class="btn soft" data-close>Annuler</button></div></div>
+<div class="sheet" id="confirmSheet"><div class="in"><h2 id="cfTitle"></h2><p class="mute" id="cfText"></p><div class="two"><button class="btn soft" data-close>Annuler</button><button class="btn" id="cfOk">Oui</button></div></div></div>
+
+<!-- ================= ONGLETS ================= -->
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:8px 0 calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:12px;z-index:10}
+.tabs button{display:grid;justify-items:center;gap:2px;min-width:120px;min-height:52px;border-radius:16px;font-size:13px;font-weight:900;color:var(--mute)}
+.tabs svg{width:26px;height:26px}
+.tabs button.on{color:var(--lav2);background:var(--bg)}
+.tabs.hide{display:none}
+</style>
+</div>
+<nav class="tabs" id="tabs">
+  <button class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</button>
+  <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>Progrès</button>
+</nav>
+
+<script>
+{
+// ---------- Données ----------
+const KEY='tables-du-jour-v1';
+const COLORS=['','#FFD6E0','#FFC4A3','#FFE29A','#C7F0A8','#9BE3C4','#A7E3F0','#A9C8FF','#C9B8FF','#E6B8FF','#FFB8D9','#FFCFB0','#D8F09A'];
+const ORDER=[2,5,10,3,4,11,9,6,7,8,12,1]; // ordre de découverte : des plus faciles aux plus dures
+// Plusieurs astuces par table : la 1re est la méthode de calcul, les suivantes des repères pour vérifier
+const TIPS={
+ 1:["Tout nombre × 1 reste lui-même : 1 × 8 = 8.","C'est la plus facile : le résultat, c'est juste l'autre nombre."],
+ 2:["C'est le double : 2 × 7 = 7 + 7 = 14.","Le résultat est toujours pair : il finit par 0, 2, 4, 6 ou 8.","Pense à l'argent : 2 billets de 8 € = 16 €."],
+ 3:["Double + une fois : 3 × 8 = 16 + 8 = 24.","Additionne les chiffres du résultat : tu tombes toujours sur 3, 6 ou 9 (24 → 2 + 4 = 6). Sinon, c'est faux.","Compte de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27, 30."],
+ 4:["Double du double : 4 × 7 → 14 → 28.","C'est 2 fois la table de 2 : 4 × 6 = 2 × 12 = 24.","Le résultat est toujours pair. Repères : 4 × 4 = 16, 4 × 8 = 32."],
+ 5:["La moitié de ×10 : 5 × 8 = 80, la moitié = 40.","Ça finit par 0 avec un nombre pair, par 5 avec un impair.","Pense à l'horloge : l'aiguille sur le 7 = 35 minutes, donc 5 × 7 = 35."],
+ 6:["×5 puis + une fois : 6 × 7 = 35 + 7 = 42.","Avec un nombre pair, le résultat finit par le même chiffre : 6 × 4 = 24, 6 × 8 = 48.","C'est le double de la table de 3 : 6 × 7 = 2 × 21 = 42."],
+ 7:["×5 + ×2 : 7 × 8 = 40 + 16 = 56.","Retiens la suite 5, 6, 7, 8 : 56 = 7 × 8.","Pars de 7 × 7 = 49, puis +7 : 7 × 8 = 56, 7 × 9 = 63.","Les deux pièges : 7 × 6 = 42 et 7 × 8 = 56."],
+ 8:["Double trois fois : 8 × 7 → 14 → 28 → 56.","×10 moins ×2 : 8 × 7 = 70 − 14 = 56.","Les unités descendent de 2 en 2 : 8, 16, 24, 32, 40, puis 48, 56, 64, 72, 80."],
+ 9:["×10 moins une fois : 9 × 7 = 70 − 7 = 63.","Jusqu'à 9 × 10, les chiffres du résultat font toujours 9 : 63 → 6 + 3 = 9.","Le chiffre des dizaines = le nombre moins 1 (9 × 7 → 6), puis complète jusqu'à 9 (6 + 3) : 63.","Avec les doigts : baisse le 7e doigt, il en reste 6 à gauche et 3 à droite = 63."],
+ 10:["On ajoute un 0 : 10 × 7 = 70.","Elle sert de base pour 9, 11 et 12 : on part de ×10 et on ajuste."],
+ 11:["Jusqu'à 9, on répète le chiffre : 11 × 7 = 77.","Après : ×10 + une fois, 11 × 12 = 120 + 12 = 132.","Les trois à retenir : 11 × 10 = 110, 11 × 11 = 121, 11 × 12 = 132."],
+ 12:["×10 + ×2 : 12 × 7 = 70 + 14 = 84.","C'est le double de la table de 6 : 12 × 7 = 2 × 42 = 84.","Repère célèbre : 12 × 12 = 144 (une « grosse »)."]
+};
+// Astuce pour UN calcul précis : on prend la table la plus facile des deux nombres
+const EASY=[1,10,2,5,11,3,4,9,6,12,8,7];
+function tipFor(a,b){
+  let t=a,n=b;if(EASY.indexOf(b)<EASY.indexOf(a)){t=b;n=a}
+  const r=t*n,H={
+   1:`${n} × 1 : le nombre ne change pas`,10:`${n} × 10 : on ajoute un 0 à ${n}`,2:`le double : ${n} + ${n}`,
+   5:`${n} × 10 = ${10*n}, puis la moitié`,11:n<=9?`11 × ${n} : on répète le chiffre ${n}`:`10 × ${n} + ${n} = ${10*n} + ${n}`,
+   3:`double + une fois : ${2*n} + ${n}`,4:`double ${n} → ${2*n}, puis encore le double`,9:`10 × ${n} − ${n} = ${10*n} − ${n}`,
+   6:`5 × ${n} + ${n} = ${5*n} + ${n}`,12:`10 × ${n} + 2 × ${n} = ${10*n} + ${2*n}`,8:`double 3 fois : ${n} → ${2*n} → ${4*n} → ?`,
+   7:`5 × ${n} + 2 × ${n} = ${5*n} + ${2*n}`};
+  const hint=H[t],full=hint.endsWith('?')?hint.replace('?',r):hint+(/[0-9]$/.test(hint)?' = ':' → ')+r;
+  return{hint,full};
+}
+const $=id=>document.getElementById(id);
+const pad2=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); // date locale, pas UTC
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TODAY=()=>dkey(new Date());
+const YEST=()=>dkey(addDays(new Date(),-1));
+
+let S;
+function blank(){return{streak:0,best:0,lastDay:null,days:[],facts:{},tables:{},plan:{day:null,table:null}}}
+function load(){try{S=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY))||{})}catch(e){S=blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+
+// Streak visible : si la dernière séance date d'avant-hier ou plus, il est cassé
+const liveStreak=()=>(S.lastDay===TODAY()||S.lastDay===YEST())?S.streak:0;
+const doneToday=()=>S.lastDay===TODAY();
+const mastery=t=>S.tables[t]?S.tables[t].last:null; // 0..1 ou null
+
+function pickTable(){
+  if(S.plan.day===TODAY()&&S.plan.table)return S.plan.table;
+  // 1) une table jamais faite, dans l'ordre de découverte
+  let t=ORDER.find(n=>!S.tables[n]);
+  // 2) sinon, la moins maîtrisée ; à égalité, la plus ancienne
+  if(!t){t=ORDER.slice().sort((a,b)=>(S.tables[a].last-S.tables[b].last)||((S.tables[a].day||'')<(S.tables[b].day||'')?-1:1))[0]}
+  S.plan={day:TODAY(),table:t};save();return t;
+}
+
+const flameSVG=(c1='#FF8A5B',c2='#FFC94D')=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c3 10 16 16 16 32a16 16 0 0 1-32 0c0-8 4-13 8-17 0 6 3 9 6 10-2-9 0-17 2-25z" fill="${c1}"/><path d="M32 30c2 6 9 8 9 16a9 9 0 0 1-18 0c0-5 3-8 5-10 0 3 2 5 3 5-1-4 0-8 1-11z" fill="${c2}"/></svg>`;
+
+// ---------- Navigation ----------
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
+  $('tabs').classList.toggle('hide',!(id==='home'||id==='stats'));
+  if(id==='home')renderHome();if(id==='stats')renderStats();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));
+});
+
+// ---------- Accueil ----------
+function renderHome(){
+  const h=new Date().getHours();
+  $('hello').textContent=h<18?'Salut Devan !':'Bonsoir Devan !';
+  const st=liveStreak();
+  const pill=$('streakPill');pill.className='streak'+(doneToday()?'':' off');pill.innerHTML=flameSVG()+st;
+  const t=pickTable(),m=mastery(t),c=$('todayCard');
+  c.style.background=COLORS[t];
+  const info=S.tables[t];
+  c.innerHTML=`<div class="deco">×</div>
+   ${doneToday()?`<div class="done"><b>✓</b><span>Séance du jour validée. Ton streak est à l'abri, reviens demain&nbsp;!</span></div>`:''}
+   <div class="lbl">${doneToday()?'Réviser encore':'Ta table du jour'}</div>
+   <div class="big"><small>table de</small>${t}</div>
+   <div class="meta"><span class="chip">${m===null?'Nouvelle table':'Maîtrise '+Math.round(m*100)+' %'}</span>${info?`<span class="chip">Révisée ${info.sessions} fois</span>`:''}${!doneToday()&&st>0?`<span class="chip">Garde ton streak de ${st}</span>`:''}</div>
+   <button class="btn" id="goLearn">${doneToday()?'Réviser cette table':'C\'est parti'}</button>
+   <button class="chg" id="chgTable">Changer de table</button>`;
+  $('goLearn').onclick=()=>openLearn(t);
+  $('chgTable').onclick=openPicker;
+  // semaine du lundi au dimanche
+  const now=new Date(),mon=addDays(now,-((now.getDay()+6)%7)),L=['L','M','M','J','V','S','D'];
+  $('week').innerHTML=L.map((l,i)=>{const k=dkey(addDays(mon,i)),ok=S.days.includes(k);
+    return `<div>${l}<i class="${ok?'ok':''} ${k===TODAY()?'now':''}">${ok?flameSVG():''}</i></div>`}).join('');
+  $('bestStreak').textContent=S.best;
+  $('masterCount').textContent=Object.values(S.tables).filter(x=>x.last>=0.9).length+'/12';
+}
+function openPicker(){
+  $('pickGrid').innerHTML=Array.from({length:12},(_,i)=>`<button data-t="${i+1}" style="background:${COLORS[i+1]}">${i+1}</button>`).join('');
+  $('pickGrid').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;
+    S.plan={day:TODAY(),table:+b.dataset.t};save();$('pickSheet').classList.remove('on');renderHome()};
+  $('pickSheet').classList.add('on');
+}
+
+// ---------- Progrès ----------
+function renderStats(){
+  $('tableGrid').innerHTML=Array.from({length:12},(_,i)=>{const t=i+1,m=mastery(t);
+    if(m===null)return `<button class="tcell new" data-t="${t}"><b>${t}</b><span>à découvrir</span></button>`;
+    return `<button class="tcell" data-t="${t}" style="background:${COLORS[t]}"><b>${t}</b><span>${Math.round(m*100)} %</span><div class="bar"><i style="width:${m*100}%"></i></div></button>`}).join('');
+  $('tableGrid').onclick=e=>{const b=e.target.closest('[data-t]');if(b)openLearn(+b.dataset.t)};
+  const hard=Object.entries(S.facts).filter(([,f])=>f.err>0).sort((a,b)=>(b[1].w-a[1].w)||(b[1].err-a[1].err)).slice(0,10);
+  $('hardList').innerHTML=hard.length?hard.map(([k,f])=>{const[a,b]=k.split('x');return `<span>${a} × ${b} = ${a*b}<em>${f.err} erreur${f.err>1?'s':''}</em></span>`}).join('')
+    :'<p class="mute" style="margin:0 4px">Aucune erreur pour l\'instant. Les calculs ratés apparaîtront ici.</p>';
+}
+$('resetBtn').onclick=()=>confirmBox('Tout effacer ?','Ton streak, tes stats et tes erreurs seront supprimés. Impossible d\'annuler.',()=>{S=blank();save();go('home')});
+function confirmBox(title,text,ok){$('cfTitle').textContent=title;$('cfText').textContent=text;$('cfOk').onclick=()=>{$('confirmSheet').classList.remove('on');ok()};$('confirmSheet').classList.add('on')}
+
+// ---------- Apprendre ----------
+let curTable=7,hide=false;
+function openLearn(t){
+  curTable=t;hide=false;$('hideSw').classList.remove('on');
+  $('learnTitle').textContent='Table de '+t;
+  const tip=$('learnTip');tip.style.background=COLORS[t];
+  tip.innerHTML=`<b>Astuces pour la table de ${t}</b><ul>${TIPS[t].map(s=>`<li>${s}</li>`).join('')}</ul>`;
+  renderRows();go('learn');
+}
+function renderRows(){
+  $('learnRows').innerHTML=Array.from({length:12},(_,i)=>`<button class="row ${hide?'hid':''}"><span class="l"><span>${curTable} × ${i+1}</span><span class="r">${curTable*(i+1)}</span></span><small class="ft">${tipFor(curTable,i+1).full}</small></button>`).join('');
+}
+// mode caché : on révèle le résultat ; sinon : on affiche comment le retrouver
+$('learnRows').onclick=e=>{const r=e.target.closest('.row');if(!r)return;hide&&r.classList.contains('hid')?r.classList.remove('hid'):r.classList.toggle('open')};
+$('hideToggle').onclick=()=>{hide=!hide;$('hideSw').classList.toggle('on',hide);renderRows()};
+$('startQuiz').onclick=()=>startQuiz(curTable);
+
+// ---------- Quiz ----------
+let Q=null;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(t){
+  const main=shuffle(Array.from({length:12},(_,i)=>({a:t,b:i+1,rev:false,retry:false})));
+  // révision des erreurs : jusqu'à 5 calculs ratés d'autres tables, les plus fragiles d'abord
+  const rev=Object.entries(S.facts).filter(([k,f])=>f.w>0&&+k.split('x')[0]!==t).sort((x,y)=>y[1].w-x[1].w).slice(0,5)
+    .map(([k])=>{const[a,b]=k.split('x').map(Number);return{a,b,rev:true,retry:false}});
+  Q={t,queue:[...main,...shuffle(rev)],i:0,first:0,missed:new Set(),start:Date.now(),input:'',lock:false,nRev:rev.length};
+  go('quiz');showQ();
+}
+function showQ(){
+  const it=Q.queue[Q.i];
+  // une fois sur deux on inverse l'ordre (8 × 7 au lieu de 7 × 8) pour ancrer les deux sens
+  it.flip=it.flip??Math.random()<.5;
+  $('qText').textContent=it.flip?`${it.b} × ${it.a}`:`${it.a} × ${it.b}`;
+  Q.input='';$('aText').textContent='';$('fix').textContent='';$('how').textContent='';
+  $('hintBtn').disabled=false;$('hintBtn').style.visibility='visible';
+  const c=$('qcard');c.className='qcard';c.style.background=COLORS[it.a];
+  $('phase').textContent=it.retry?'On retente celle-ci':it.rev?'Révision de tes erreurs':'Table de '+Q.t;
+  $('progBar').style.width=(Q.i/Q.queue.length*100)+'%';
+  $('pad').style.display='grid';$('nextBtn').style.display='none';Q.lock=false;
+}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
+$('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+document.addEventListener('keydown',e=>{if(!$('quiz').classList.contains('on'))return;
+  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')$('nextBtn').style.display==='block'?next():key('ok')});
+function key(k){
+  if(Q.lock)return;
+  if(k==='del')Q.input=Q.input.slice(0,-1);
+  else if(k==='ok'){if(Q.input)check();return}
+  else if(Q.input.length<3)Q.input+=k;
+  $('aText').textContent=Q.input;
+}
+function fact(a,b){const k=a+'x'+b;return S.facts[k]||(S.facts[k]={ok:0,err:0,w:0})}
+function check(){
+  Q.lock=true;const it=Q.queue[Q.i],good=+Q.input===it.a*it.b,f=fact(it.a,it.b),c=$('qcard');
+  // juste avec un indice : pas compté « du 1er coup », mais pas compté comme erreur non plus
+  if(!it.retry){ if(good){if(!it.hinted){f.ok++;f.w=Math.max(0,f.w-1);if(!it.rev)Q.first++}} else {f.err++;f.w=Math.min(6,f.w+2);Q.missed.add(it.a+' × '+it.b)} }
+  save();$('hintBtn').style.visibility='hidden';
+  if(good){c.classList.add('good');setTimeout(next,it.hinted?1100:450)}
+  else{
+    c.classList.add('bad');$('fix').textContent=`${it.a} × ${it.b} = ${it.a*it.b}`;$('how').textContent=tipFor(it.a,it.b).full;
+    Q.queue.push({a:it.a,b:it.b,rev:it.rev,retry:true}); // elle revient à la fin jusqu'à être juste
+    $('pad').style.display='none';$('nextBtn').style.display='block';
+  }
+}
+$('hintBtn').onclick=()=>{if(Q.lock)return;const it=Q.queue[Q.i];it.hinted=true;$('how').textContent=tipFor(it.a,it.b).hint;$('hintBtn').disabled=true};
+function next(){Q.i++;Q.i>=Q.queue.length?finish():showQ()}
+$('nextBtn').onclick=next;
+$('quitQuiz').onclick=()=>confirmBox('Quitter la séance ?','Ta progression de cette séance ne validera pas la journée.',()=>go('home'));
+
+// ---------- Fin de séance ----------
+function finish(){
+  const t=Q.t,score=Q.first/12,secs=Math.round((Date.now()-Q.start)/1000),wasDone=doneToday();
+  const tb=S.tables[t]||(S.tables[t]={sessions:0,last:0,best:0,bestTime:null,day:null});
+  tb.sessions++;tb.last=score;tb.best=Math.max(tb.best,score);tb.day=TODAY();
+  if(score===1&&(!tb.bestTime||secs<tb.bestTime))tb.bestTime=secs;
+  if(!wasDone){ S.streak=S.lastDay===YEST()?S.streak+1:1; S.lastDay=TODAY(); S.best=Math.max(S.best,S.streak); if(!S.days.includes(TODAY()))S.days.push(TODAY()); S.days=S.days.slice(-120) }
+  S.plan={day:TODAY(),table:t};save(); // aujourd'hui on garde cette table ; demain pickTable() en choisit une autre
+  $('resFlame').innerHTML=flameSVG();
+  $('resTitle').textContent=score===1?'Parfait !':score>=.75?'Bien joué !':'Bel effort !';
+  $('resSub').textContent=wasDone?'Révision en plus : ton streak était déjà validé.':S.streak===1?'Premier jour de ton streak. On remet ça demain ?':`${S.streak} jours d'affilée, continue comme ça !`;
+  $('kScore').textContent=Q.first+'/12';
+  $('kTime').textContent=secs>=60?Math.floor(secs/60)+'m'+pad2(secs%60):secs+'s';
+  $('kStreak').textContent=S.streak;
+  $('resMiss').textContent=Q.missed.size?'À retravailler : '+[...Q.missed].join(', ')+'. Ces calculs reviendront dans tes prochaines séances.':Q.nRev?'Aucune erreur, même sur la révision. Chapeau.':'Aucune erreur. Chapeau.';
+  const conf=$('conf');conf.innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:${COLORS[1+(Math.random()*12|0)]};animation-delay:${Math.random()*.8}s"></i>`).join('');
+  go('result');
+}
+
+// ---------- Hors-ligne ----------
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('home').classList.contains('on'))renderHome()});
+renderHome();
+}
+</script>
+</body>
+</html>
