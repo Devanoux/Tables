@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Clash des Tables</title>
-<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un hoplite de cette force et on l'envoie sur un des deux couloirs pour faire tomber les temples adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, qui utilise une carte de la main comme diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, une série de trois bonnes réponses rapporte de l'élixir et un contre de valeur égale rembourse son coût. Arène lumineuse sur une île grecque, avec canal, ponts de marbre, cyprès et temples ronds, contre un bot à trois niveaux, dans l'esprit des jeux de cartes et de tours.">
+<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un hoplite de cette force et on l'envoie sur un des deux couloirs pour faire tomber les temples adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, qui utilise une carte de la main comme diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, une série de trois bonnes réponses rapporte de l'élixir et un contre de valeur égale rembourse son coût. Arène lumineuse sur une île grecque, avec canal, ponts de marbre, cyprès et temples ronds, contre un bot qui s'adapte à ton rythme ou en 1 contre 1 en ligne avec un ami ; une carte Joker vaut le chiffre de ton choix. Dans l'esprit des jeux de cartes et de tours.">
 <meta name="theme-color" content="#F6F2EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +113,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mc{width:24px;height:31px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #CDBF9F;display:grid;place-items:center;color:#fff;font:800 16px Rubik;background:var(--c)}
 .mb{min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center;color:#fff;font:800 13px Rubik;border:2px solid #E7C26A}
 .mb.p{background:var(--blue)}.mb.e{background:var(--red)}
-.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .diff button{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 6px;box-shadow:0 4px 0 #DDD2BC;min-height:58px;text-align:center}
 .diff button b{display:block;font:800 16px Rubik,system-ui}
 .diff button span{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-top:2px}
@@ -144,6 +144,33 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .pz{justify-content:center}
 .pz .sheet{border-radius:28px;margin:0 16px;text-align:center}
 .pz h2{margin:6px 0 16px;font-size:34px;color:var(--ink)}
+.card.jk{--c:linear-gradient(140deg,#FFF3C9,#F5CB5C 48%,#E39B2D)}
+.card.jk b{color:#7A4A06;text-shadow:0 1px 0 #fff8}
+.card.jk i{position:absolute;bottom:7px;left:0;right:0;text-align:center;font:800 10px/1 Rubik,system-ui;font-style:normal;color:#7A4A06;letter-spacing:.06em}
+#jk{position:absolute;left:10px;right:10px;bottom:calc(100% + 8px);z-index:4;display:none;align-items:center;gap:5px;padding:8px;border-radius:18px;background:#fff;box-shadow:0 0 0 1.5px #DDBE7A,0 8px 22px #1E2A3A33}
+#jk.on{display:flex}
+#jk span{font:900 14px Cinzel,Georgia,serif;color:var(--goldD);padding:0 3px}
+#jk button{flex:1;height:42px;border-radius:11px;background:var(--c);color:#fff;font:800 19px Rubik,system-ui;text-shadow:0 1px 0 #0004;box-shadow:0 3px 0 #0002}
+.alt{margin-top:12px;font-size:20px}
+.nhd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.nhd h2{margin:0;font-size:28px}
+.netc{text-align:center;margin:2px 0 14px;color:var(--mute);font-weight:500}
+.netc b{display:block;font:900 46px/1 Rubik,system-ui;letter-spacing:.14em;color:var(--blueD);margin:6px 0 10px}
+.nsub{font-size:16px;font-weight:800;margin:0 0 8px}
+.nlist{display:grid;gap:8px;margin:0 0 14px}
+.nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--stone);border-radius:14px;padding:9px 10px 9px 14px;font-weight:700;min-height:52px}
+.nrow small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.nrow button{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--blueD);min-height:40px}
+.nrow button:disabled{opacity:.55}
+.nin{display:flex;gap:8px;margin-bottom:6px}
+.nin input{flex:1;min-height:56px;border-radius:16px;border:1.5px solid var(--line);padding:0 14px;font:800 22px Rubik,system-ui;letter-spacing:.14em;text-transform:uppercase;background:#fff;color:var(--ink)}
+.nin .play{width:auto;padding:0 22px;font-size:20px;min-height:56px}
+.nmsg{color:var(--mute);font-weight:500;margin:0 0 14px;text-align:center}
+.nerr{color:var(--redD);font-weight:600;min-height:1.2em;margin:0 0 10px;text-align:center}
+#toast{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:9;display:none;align-items:center;gap:10px;background:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 0 0 1.5px #DDBE7A,0 10px 26px #0B2A4A44;font-weight:700}
+#toast.on{display:flex}
+#toast span{flex:1}
+#toast button{background:var(--blue);color:#fff;border-radius:12px;padding:10px 14px;font-weight:800;min-height:44px}
 @media (min-width:600px){.sheet{padding-inline:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#banner.on{opacity:1}}
 </style>
@@ -157,6 +184,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   </header>
   <div id="stage"><canvas id="cv" aria-label="Arène : touche la moitié gauche ou droite pour choisir le couloir"></canvas><div id="banner" class="cz"></div></div>
   <footer id="tray">
+    <div id="jk" role="group" aria-label="Chiffre du Joker"></div>
     <div id="pre"></div>
     <div id="hand"><div id="next"></div><div id="cards"></div></div>
     <div id="elix"><div class="dp"><svg viewBox="0 0 24 28"><path d="M12 1C9 6 3 12 3 18a9 9 0 0 0 18 0C21 12 15 6 12 1Z" fill="#F2A72E" stroke="#fff" stroke-width="2"/><ellipse cx="8.5" cy="16" rx="2" ry="3.5" fill="#fff9"/></svg><span id="eNum">10</span></div><div id="ebar"><div id="efill"></div></div><div id="bar" aria-label="Caserne"></div></div>
@@ -177,9 +205,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
         <div class="st"><div class="vis"><span class="mb p">56</span><span class="mb p">18</span><span class="mb" style="background:#fff;color:#B3A68C;border:2px dashed #CDBF9F">+</span></div>Prépare 3 troupes d'avance dans la caserne</div>
         <div class="st"><div class="vis"><i class="pip"></i><i class="pip"></i><i class="pip"></i>→<span style="color:#C48619">+3</span></div>3 bonnes réponses d'affilée : +3 d'élixir</div>
         <div class="st"><div class="vis">56 ÷ <span style="color:#C48619">7</span> → <span class="mb e">8</span></div>Le sort ÷ : divise avec une carte de ta main</div>
+        <div class="st"><div class="vis"><span class="mc" style="--c:linear-gradient(140deg,#FFF3C9,#F5CB5C 48%,#E39B2D);color:#7A4A06">J</span>→<span class="mc" style="--c:#8A57C8">9</span></div>Joker : tu choisis son chiffre</div>
+        <div class="st"><div class="vis">⚖</div>Le bot « à ton rythme » s'adapte à toi</div>
+        <div class="st"><div class="vis"><span class="mb p">1</span>vs<span class="mb e">1</span></div>Défie un ami en ligne</div>
       </div>
       <div class="diff" id="diff"></div>
       <button class="play" id="playBtn">Jouer</button>
+      <button class="play soft alt" id="netBtn">Défier un ami en ligne</button>
       <div class="foot"><span id="record"></span><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button><a href="./" id="back">Retour aux tables</a></div>
     </div>
   </div>
@@ -196,6 +228,14 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     </div>
   </div>
 
+  <div class="ov" id="net">
+    <div class="sheet">
+      <div class="nhd"><button class="ib" id="netBack" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" fill="none" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 class="cz">En ligne</h2></div>
+      <div id="netBox"></div>
+    </div>
+  </div>
+  <div id="toast" role="status"><span id="toastT"></span><button id="toastGo">Jouer</button></div>
+
   <div class="ov pz" id="pause">
     <div class="sheet"><h2 class="cz">Pause</h2><div class="row2"><button class="play soft" id="quit">Abandonner</button><button class="play" id="resume">Reprendre</button></div></div>
   </div>
@@ -208,6 +248,7 @@ const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.8,RATE=42,DUR=180,SPEL
 const TEAM={p:{c:'#2E6FD8',l:'#8DB8FF',d:'#1B4AA0',ink:'#0F2A5C'},e:{c:'#D2463A',l:'#FF9C8A',d:'#96261E',ink:'#4E120D'}};
 const DIG={2:'#E0607E',3:'#E8823F',4:'#D9A21B',5:'#7FA83A',6:'#2E9E83',7:'#2F8FC9',8:'#4D5FC4',9:'#8A57C8'};
 const DIFF={
+  adapt:{name:'À ton rythme',desc:"s'adapte à toi"},
   apprenti:{name:'Apprenti',desc:'lent, se trompe',perfect:.15,think:1.9,regen:.8,err:.25,spell:.08,react:.55,delay:[1.3,2.3]},
   chevalier:{name:'Chevalier',desc:'équilibré',perfect:.45,think:1.25,regen:1,err:.12,spell:.25,react:.8,delay:[.8,1.5]},
   champion:{name:'Champion',desc:'rapide, précis',perfect:.8,think:.8,regen:1.12,err:.05,spell:.45,react:1,delay:[.5,1]}};
@@ -218,8 +259,14 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 // ---------- sauvegarde ----------
 const SK='clash-tables-v1';
-let ST={diff:'chevalier',muted:false,wins:0,played:0,miss:{}};
-try{Object.assign(ST,JSON.parse(localStorage.getItem(SK))||{})}catch(e){}
+let ST={diff:'adapt',muted:false,wins:0,played:0,miss:{},lvl:.35,rh:2.6,v:2,ow:0,op:0};
+try{const o=JSON.parse(localStorage.getItem(SK))||{};if(!o.v)o.diff='adapt';Object.assign(ST,o,{v:2})}catch(e){}
+if(!DIFF[ST.diff])ST.diff='adapt';
+const lerp=(a,b,t)=>a+(b-a)*t;
+// Bot « à ton rythme » : L va de 0 (apprenti) à 1 (champion) ; il met à peu près ton temps de réponse pour calculer
+function tuneBot(cfg,L){const A=DIFF.apprenti,C=DIFF.champion;
+  for(const k of['perfect','think','regen','err','spell','react'])cfg[k]=lerp(A[k],C[k],L);
+  const d=Math.max(.5,Math.min(3.2,ST.rh*lerp(1.3,.8,L)));cfg.delay=[d*.75,d*1.25];return cfg}
 const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 
 // Les cartes tombent plus souvent sur les chiffres de tes calculs fragiles
@@ -232,19 +279,21 @@ function weights(flat){
   for(const[k,n]of Object.entries(ST.miss))add(k,Math.min(n,5)*.35);
   return w}
 function pick(w){let tot=0;for(const d in w)tot+=w[d];let r=Math.random()*tot;for(const d in w){r-=w[d];if(r<=0)return+d}return 9}
-function drawFor(s){let d;for(let i=0;i<6;i++){d=pick(s.w);if(s.hand.filter(x=>x===d).length+(s.next===d?1:0)<2)break}return d}
-function mkSide(w){const s={el:7,hand:[],next:0,w,crowns:0};for(let i=0;i<4;i++)s.hand.push(drawFor(s));s.next=drawFor(s);return s}
-function useCards(s,...ix){for(const x of ix){s.hand[x]=s.next;s.next=drawFor(s)}}
+function drawFor(s){if(s.joker&&!s.hand.includes(0)&&s.next!==0&&Math.random()<.09)return 0;let d;for(let i=0;i<6;i++){d=pick(s.w);if(s.hand.filter(x=>x===d).length+(s.next===d?1:0)<2)break}return d}
+function mkSide(w,joker){const s={el:7,hand:[],next:-1,w,crowns:0,joker,jv:0};for(let i=0;i<4;i++)s.hand.push(drawFor(s));s.next=drawFor(s);return s}
+function useCards(s,...ix){for(const x of ix){if(s.hand[x]===0)s.jv=0;s.hand[x]=s.next;s.next=drawFor(s)}}
+const hv=(s,i)=>s.hand[i]||s.jv; // valeur d'une carte : le Joker vaut le chiffre choisi
 
 // ---------- état ----------
-let G=null,mode='menu',sel=[],selSlot=-1,spellMode=false,spellDiv=-1,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
+let G=null,mode='menu',sel=[],selSlot=-1,spellMode=false,spellDiv=-1,jpick=-1,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),br=document.createElement('canvas');
 
-function newGame(demo){
-  sel=[];selSlot=-1;spellMode=false;spellDiv=-1;handKey='';U={};
-  G={t:DUR,demo,ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],pend:[],wait:[],shake:0,x2:false,log:[],streak:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
-    p:mkSide(weights(demo)),e:mkSide(weights(true)),
-    ai:{p:demo?{cfg:DIFF.chevalier,cd:1.5}:null,e:{cfg:DIFF[demo?'chevalier':ST.diff],cd:demo?.8:3}}};
+function newGame(demo,net){
+  sel=[];selSlot=-1;spellMode=false;spellDiv=-1;jpick=-1;handKey='';U={};showJk();
+  const adapt=!demo&&!net&&ST.diff==='adapt';
+  G={t:DUR,demo,net:net||null,adapt,L:ST.lvl,tuneT:5,seq:0,snapT:0,lastSnap:performance.now(),byId:new Map(),think:{p:null,e:null},outfx:[],ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],pend:[],wait:[],shake:0,x2:false,log:[],streak:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
+    p:mkSide(weights(demo),!demo),e:mkSide(weights(true),false),
+    ai:{p:demo?{cfg:DIFF.chevalier,cd:1.5}:null,e:net?null:{cfg:demo?DIFF.chevalier:adapt?tuneBot({},ST.lvl):DIFF[ST.diff],cd:demo?.8:3}}};
   for(const s of['p','e']){const top=s==='e';
     LANES.forEach((x,l)=>G.towers.push({side:s,lane:l,x,y:top?120:446,r:22,h:26,hp:200,max:200,king:false,alive:true,hit:0,seed:l*7+(top?3:1)}));
     G.towers.push({side:s,lane:-1,x:180,y:top?72:512,r:28,h:30,hp:300,max:300,king:true,alive:true,hit:0,seed:top?5:9})}
@@ -277,7 +326,10 @@ function step(dt){
   G.t-=dt;
   if(!G.x2&&G.t<=60){G.x2=true;if(!G.demo){banner('Élixir ×2 !');sfx('x2')}}
   for(const s of['p','e']){const A=G.ai[s],m=(G.x2?2:1)*(A?A.cfg.regen:1);G[s].el=Math.min(MAXE,G[s].el+dt/REGEN*m)}
-  if(G.wait.length&&G.p.el>=G.wait[0].cost){const w=G.wait.shift();G.p.el-=w.cost;spawn('p',w.lane,w.a,w.b)}
+  if(G.wait.length&&G.p.el>=G.wait[0].cost){const w=G.wait.shift();G.p.el-=w.cost;launch(w.lane,w.a,w.b)}
+  if(G.adapt&&(G.tuneT-=dt)<=0){G.tuneT=5; // si tu mènes, le bot accélère un peu ; s'il mène, il ralentit
+    const hp=s=>G.towers.filter(o=>o.side===s).reduce((a,o)=>a+o.hp/o.max,0)/3,sc=hp('p')-hp('e')+(G.p.crowns-G.e.crowns)*.25;
+    G.L=Math.max(0,Math.min(1,G.L+Math.max(-.06,Math.min(.06,sc*.3))+(sc>=0?.003:0)));tuneBot(G.ai.e.cfg,G.L)}
   for(const q of G.pend){q.t-=dt;if(q.t>0)continue;q.done=true;const miss=Math.random()<G.ai[q.side].cfg.err;
     if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);miss?fizzle(p.x,p.y,`${q.a} × ${q.b}`):spawn(q.side,q.lane,q.a,q.b)}
     else if(G.troops.includes(q.target)){const t=q.target;miss?fizzle(t.x,t.y):divide(t,q.d,q.n)}}
@@ -310,7 +362,7 @@ function step(dt){
     t.x=nx;t.y=ny;t.dx=dx/L;t.moving=true}
   for(const t of T)if(t.hp<=.01){t.dead=true;const f=t.foe;
     if(f&&f.hp>.01){f.hp=Math.round(f.hp);float(f.x,f.y-f.r-34,`${f.fs} − ${t.fs} = ${f.hp}`,'#fff',1.6,14)}
-    else if(f&&t.side==='p'&&f.hp<=.01&&!t.perfect)float((t.x+f.x)/2,t.y-30,'égalité !','#fff',1.3,14);
+    else if(f&&t.side==='p'&&f.hp<=.01&&!t.perfect)float((t.x+f.x)/2,t.y-30,'égalité !','#fff',1.3,14,true);
     if(t.atk&&!t.foe)float(t.atk.x,t.atk.y-t.atk.h-40,'−'+Math.round(t.dealt),'#FFD2CC',1.3,16);
     dust(t.x,t.y+t.r*.6,10);for(let i=0;i<6;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-60,60),vy:rand(-90,-20),life:.5,max:.5,col:TEAM[t.side].c,r:rand(1.5,3),g:240});sfx('pop')}
   G.troops=T.filter(t=>!t.dead);
@@ -319,16 +371,17 @@ function step(dt){
 }
 // Contre parfait : la troupe posée pile à la même valeur annule l'autre et rembourse son élixir
 function perfect(a,b,late){a.hp=b.hp=0;a.perfect=b.perfect=true;const c=late.a+late.b,S=G[late.side];S.el=Math.min(MAXE,S.el+c);
+  if(G.net==='host'&&late.side==='e')netSend('refund',{c});
   if(late.side==='p')G.perfect++;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
   for(let i=0;i<26;i++){const an=rand(0,6.28),v=rand(60,170);G.parts.push({x:mx,y:my-8,vx:Math.cos(an)*v,vy:Math.sin(an)*v*.7,life:.7,max:.7,col:i%2?'#FFE08A':'#FFFFFF',r:rand(1.5,3.2),g:120})}
   float(mx,my-40,'Contre parfait !','#FFD873',1.9,18);float(mx,my-20,`${a.fs} = ${b.fs} · +${c} élixir`,'#fff',1.9,14);sfx('perfect')}
-function destroy(tw,by){tw.alive=false;tw.hp=0;const w=G[by];w.crowns=tw.king?3:Math.min(3,w.crowns+1);
-  G.shake=reduce?0:9;sfx('boom');
+function destroy(tw,by){tw.alive=false;tw.hp=0;const w=G[by];w.crowns=tw.king?3:Math.min(3,w.crowns+1);towerFx(tw);if(tw.king)end()}
+function towerFx(tw){G.shake=reduce?0:9;sfx('boom');
   for(let i=0;i<34;i++)G.parts.push({x:tw.x+rand(-14,14),y:tw.y-rand(0,40),vx:rand(-150,150),vy:rand(-220,-40),life:rand(.6,1.1),max:1.1,col:i%3?'#EFE9DC':TEAM[tw.side].c,r:rand(2,4.5),g:420});
   for(let i=0;i<12;i++)G.parts.push({x:tw.x+rand(-16,16),y:tw.y-rand(0,30),vx:rand(-20,20),vy:rand(-50,-15),life:1.4,max:1.4,col:'#E9E4DA',r:rand(7,12),smoke:1});
-  float(tw.x,tw.y-56,tw.king?'Temple du roi !':'Temple détruit !','#FFD873',1.8,17);
-  if(tw.king)end()}
+  float(tw.x,tw.y-56,tw.king?'Temple du roi !':'Temple détruit !','#FFD873',1.8,17,true)}
 function end(){if(G.ended)return;G.ended=true;
+  if(G.net==='host'){G.outfx=[];netSend('end',{s:snap()})}
   if(G.demo)setTimeout(()=>{if(mode==='menu')newGame(true)},2600);
   else{closePad();setTimeout(showOver,1300)}}
 
@@ -355,7 +408,7 @@ function pickLane(s){const L=G.towers.filter(o=>o.side!==s&&!o.king&&o.alive);if
 
 // ---------- effets ----------
 function dust(x,y,n){for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(20,60);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v*.45,life:.6,max:.6,col:'#EADFC6',r:rand(3,6),smoke:1})}}
-function float(x,y,txt,col,life,size){G.floats.push({x,y,txt,col,life,max:life,size})}
+function float(x,y,txt,col,life,size,local){G.floats.push({x,y,txt,col,life,max:life,size});if(G.net==='host'&&!local&&G.outfx.length<24)G.outfx.push([Math.round(x),Math.round(y),txt,col,life,size])}
 function fx(dt){
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;if(p.smoke){p.r+=dt*8;p.vx*=.96;p.vy*=.96}p.life-=dt}
   G.parts=G.parts.filter(p=>p.life>0);
@@ -570,6 +623,7 @@ function render(T){
   G.towers.forEach(o=>drawPlate(c,o));
   for(const p of G.parts){c.globalAlpha=Math.max(0,p.life/p.max)*(p.smoke?.55:1);c.fillStyle=p.col;ell(c,p.x,p.y,p.r,p.r);c.fill()}c.globalAlpha=1;
   for(const b of G.bolts){c.globalAlpha=b.life/.35;c.strokeStyle='#FFF6C8';c.lineWidth=4;c.shadowColor='#F7C04A';c.shadowBlur=12;c.beginPath();let y=-10,x=b.x+rand(-20,20);c.moveTo(x,y);while(y<b.y){y+=rand(14,26);x+=rand(-12,12);c.lineTo(y>b.y?b.x:x,Math.min(y,b.y))}c.stroke();c.shadowBlur=0;c.globalAlpha=1}
+  const th=G.think.e;if(th){const p=spawnPos('e',th.lane);bubble(c,p.x,p.y+10,`${th.a} × ${th.b} = ?`)}
   for(const q of G.pend){if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);bubble(c,p.x,p.y+(q.side==='e'?10:-8),`${q.a} × ${q.b} = ?`)}else if(G.troops.includes(q.target))bubble(c,q.target.x,q.target.y-q.target.r-30,`${q.n} ÷ ${q.d} = ?`,true)}
   for(const f of G.floats){c.globalAlpha=Math.min(1,f.life/f.max*2.5);c.font=`800 ${f.size}px Rubik`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#1E2A3A';c.lineWidth=4;c.strokeText(f.txt,f.x,f.y);c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y)}c.globalAlpha=1}
 
@@ -583,10 +637,12 @@ $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</bu
 function renderDiff(){$('diff').innerHTML=Object.entries(DIFF).map(([id,d])=>`<button data-d="${id}" class="${ST.diff===id?'on':''}" aria-pressed="${ST.diff===id}"><b>${d.name}</b><span>${d.desc}</span></button>`).join('');
   $('record').textContent=ST.played?`${ST.wins} victoire${ST.wins>1?'s':''} sur ${ST.played} partie${ST.played>1?'s':''}`:'Première partie ?';
   $('snd').classList.toggle('on',!ST.muted);$('snd').setAttribute('aria-pressed',String(!ST.muted))}
-function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+sel.join()+'|'+spellMode+'|'+spellDiv+'|'+selSlot+'|'+G.bar.map(r=>r?r.P:0).join();if(key===handKey)return;handKey=key;
+const JKC='linear-gradient(140deg,#FFF3C9,#F5CB5C 48%,#E39B2D)';
+function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+S.jv+'|'+sel.join()+'|'+spellMode+'|'+spellDiv+'|'+selSlot+'|'+G.bar.map(r=>r?r.P:0).join();if(key===handKey)return;handKey=key;
   $('bar').innerHTML=G.bar.map((r,i)=>r?`<button class="slot full${selSlot===i?' sel':''}" data-s="${i}" aria-label="Troupe ${r.P} prête, coût ${r.cost}">${r.P}<small>${r.cost}</small></button>`:`<button class="slot${sel.length===2?' open':''}" data-s="${i}" aria-label="Case vide de la caserne">+</button>`).join('');
-  $('next').innerHTML=`Après<div class="card mini" style="--c:${DIG[S.next]}"><b>${S.next}</b></div>`;
-  $('cards').innerHTML=S.hand.map((d,i)=>{const o=sel.indexOf(i),dv=spellMode&&spellDiv===i;return `<button class="card${o>=0||dv?' sel':''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}">${dropSVG(d)}<b>${d}</b>${dv?'<em>÷</em>':o>=0?`<em>${o+1}</em>`:''}</button>`}).join('')+
+  $('next').innerHTML=S.next?`Après<div class="card mini" style="--c:${DIG[S.next]}"><b>${S.next}</b></div>`:`Après<div class="card mini jk"><b>J</b></div>`;
+  $('cards').innerHTML=S.hand.map((d,i)=>{const o=sel.indexOf(i),dv=spellMode&&spellDiv===i,j=d===0,v=hv(S,i);
+    return `<button class="card${j?' jk':''}${o>=0||dv?' sel':''}" data-i="${i}" ${j?'':`style="--c:${DIG[d]}"`} aria-label="${j?'Joker'+(v?' qui vaut '+v:', choisis son chiffre'):'Carte '+d}">${dropSVG(v||'?')}<b>${j?(v||'J'):d}</b>${j?'<i>JOKER</i>':''}${dv?'<em>÷</em>':o>=0?`<em>${o+1}</em>`:''}</button>`}).join('')+
     `<button class="card spell${spellMode?' on':''}" id="spellC" aria-label="Sort de division, coût ${SPELL}">${dropSVG(SPELL)}<b>÷</b></button>`}
 function ui(){if(!G||mode==='menu')return;const S=G.p,set=(id,k,v,f)=>{if(U[k]!==v){U[k]=v;f?f(v):($(id).textContent=v)}};
   set('eNum','e',Math.floor(S.el));$('efill').style.width=(S.el/MAXE*100)+'%';
@@ -595,55 +651,66 @@ function ui(){if(!G||mode==='menu')return;const S=G.p,set=(id,k,v,f)=>{if(U[k]!=
   set('crP','pc',G.p.crowns,v=>$('crP').innerHTML=[0,1,2].map(i=>crownSVG(i<v,TEAM.p.c)).join(''));
   set('crE','ec',G.e.crowns,v=>$('crE').innerHTML=[0,1,2].map(i=>crownSVG(i<v,TEAM.e.c)).join(''));
   renderHand();const sp=$('spellC');if(sp)sp.classList.toggle('off',S.el<SPELL&&!spellMode);
-  let t;const h=S.hand;
-  if(spellMode)t=spellDiv<0?'Sort ÷ : choisis la <em>carte</em> qui va diviser':`<b>÷ ${h[spellDiv]}</b> · touche une troupe <em>ennemie</em> entourée d'or`;
+  let t;const h=S.hand.map((d,i)=>hv(S,i));
+  if(jpick>=0)t='<em>Joker</em> : choisis le chiffre qu\'il va valoir';
+  else if(spellMode)t=spellDiv<0?'Sort ÷ : choisis la <em>carte</em> qui va diviser':`<b>÷ ${h[spellDiv]}</b> · touche une troupe <em>ennemie</em> entourée d'or`;
   else if(selSlot>=0){const r=G.bar[selSlot];t=`<b>Troupe ${r.P} prête</b> · coût <em>${r.cost}</em> · touche un couloir`}
   else if(sel.length===2){const a=h[sel[0]],b=h[sel[1]],c=a+b,free=G.bar.includes(null);t=`<b>${a} × ${b}</b> · coût <em>${c}</em> · ${S.el>=c?(free?'couloir ou caserne':'touche un couloir'):(free?`il manque ${Math.ceil(c-S.el)} : prépare-la`:`il manque ${Math.ceil(c-S.el)}`)}`}
   else if(sel.length===1)t=`<b>${h[sel[0]]} × …</b> choisis une 2<sup>e</sup> carte`;
-  else t='Choisis 2 cartes : leur produit = la force de ta troupe';
+  else t=S.hand.includes(0)?'Le <em>Joker</em> vaut le chiffre que tu veux : touche-le':'Choisis 2 cartes : leur produit = la force de ta troupe';
   set('pre','pre',t,v=>$('pre').innerHTML=v);
   set('stk','stk',G.streak,v=>$('stk').innerHTML=[0,1,2].map(i=>`<i class="${i<v?'on':''}"></i>`).join(''))}
 
-function tapCard(i){if(mode!=='play'||pad||G.ended)return;audioOn();if(spellMode){spellDiv=spellDiv===i?-1:i;sfx('tap');return}selSlot=-1;const o=sel.indexOf(i);
+function tapCard(i,picked){if(mode!=='play'||pad||G.ended)return;audioOn();const S=G.p;
+  // le Joker : on choisit d'abord son chiffre, puis il compte comme une carte normale
+  if(!picked&&S.hand[i]===0&&!(spellMode?spellDiv===i:sel.includes(i))){jpick=i;showJk();sfx('tap');return}
+  if(spellMode){spellDiv=spellDiv===i?-1:i;sfx('tap');return}selSlot=-1;const o=sel.indexOf(i);
   if(o>=0)sel.splice(o,1);else{if(sel.length===2)sel.shift();sel.push(i)}sfx('tap')}
+function showJk(){const b=$('jk');b.classList.toggle('on',jpick>=0);if(jpick<0)return;
+  b.innerHTML='<span>Joker</span>'+[2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" style="--c:${DIG[d]}" aria-label="Le Joker vaut ${d}">${d}</button>`).join('')}
+$('jk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||jpick<0)return;const i=jpick;jpick=-1;G.p.jv=+b.dataset.d;showJk();tapCard(i,true)});
 function tapSpell(){if(mode!=='play'||pad||G.ended)return;audioOn();if(!spellMode&&G.p.el<SPELL){banner(`Il faut ${SPELL} d'élixir`);return}spellMode=!spellMode;spellDiv=-1;sel=[];selSlot=-1;sfx('tap')}
 function tapSlot(i){if(mode!=='play'||pad||G.ended)return;audioOn();const r=G.bar[i];
-  if(!r){if(sel.length===2){const[a,b]=[G.p.hand[sel[0]],G.p.hand[sel[1]]];openPad({kind:'prep',a,b,op:'×',ans:a*b,slot:i,cards:[sel[0],sel[1]]})}else banner('Choisis 2 cartes');return}
+  if(!r){if(sel.length===2){const[a,b]=[hv(G.p,sel[0]),hv(G.p,sel[1])];openPad({kind:'prep',a,b,op:'×',ans:a*b,slot:i,cards:[sel[0],sel[1]]})}else banner('Choisis 2 cartes');return}
   spellMode=false;sel=[];selSlot=selSlot===i?-1:i;sfx('tap')}
 function sendReady(lane){const r=G.bar[selSlot],S=G.p;G.bar[selSlot]=null;selSlot=-1;
-  if(S.el>=r.cost&&!G.wait.length){S.el-=r.cost;spawn('p',lane,r.a,r.b)}else G.wait.push({a:r.a,b:r.b,lane,cost:r.cost})}
-function deploy(lane){const[i,j]=sel,a=G.p.hand[i],b=G.p.hand[j];openPad({kind:'troop',a,b,op:'×',ans:a*b,lane,cards:[i,j]})}
+  if(S.el>=r.cost&&!G.wait.length){S.el-=r.cost;launch(lane,r.a,r.b)}else G.wait.push({a:r.a,b:r.b,lane,cost:r.cost})}
+// envoie une troupe : en ligne chez l'invité, c'est l'hôte qui la fait apparaître
+function launch(lane,a,b){if(G.net==='guest'){netSend('act',{k:'troop',lane,a,b});const p=spawnPos('p',lane);dust(p.x,p.y+8,10);sfx('spawn')}else spawn('p',lane,a,b)}
+function deploy(lane){const[i,j]=sel,a=hv(G.p,i),b=hv(G.p,j);openPad({kind:'troop',a,b,op:'×',ans:a*b,lane,cards:[i,j]})}
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tapSlot(+b.dataset.s)});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='spellC'?tapSpell():tapCard(+b.dataset.i)});
-cv.addEventListener('pointerdown',e=>{if(mode!=='play'||pad||G.ended||paused)return;audioOn();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;
+cv.addEventListener('pointerdown',e=>{if(mode!=='play'||pad||G.ended||paused)return;audioOn();if(jpick>=0){jpick=-1;showJk();return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;
   if(spellMode){let best=null,bd=1e9;for(const t of G.troops)if(t.side==='e'&&canSpell(t)){const d=Math.hypot(t.x-x,t.y-8-y);if(d<t.r+26&&d<bd){bd=d;best=t}}
     if(!best)return;if(spellDiv<0){banner('Choisis une carte');return}
-    const N=Math.round(best.hp),d=G.p.hand[spellDiv];
-    if(N%d){float(best.x,best.y-best.r-30,`${N} n'est pas dans la table de ${d}`,'#FFC2BA',1.6,14);sfx('bad');return}
+    const N=Math.round(best.hp),d=hv(G.p,spellDiv);
+    if(N%d){float(best.x,best.y-best.r-30,`${N} n'est pas dans la table de ${d}`,'#FFC2BA',1.6,14,true);sfx('bad');return}
     spellMode=false;openPad({kind:'spell',a:N,op:'÷',b:d,ans:N/d,target:best,card:spellDiv});spellDiv=-1;return}
   if(selSlot>=0)return sendReady(x<W/2?0:1);
   if(sel.length===2)deploy(x<W/2?0:1)});
 
 // ---------- pavé : calcul, et choix du diviseur pour le sort ----------
-function openPad(q){pad=q;q.in='';$('pad').classList.add('on');$('qt').className='';markKeys();startTimer();showQ()}
+function openPad(q){pad=q;q.in='';if(q.kind==='troop')think(q);$('pad').classList.add('on');$('qt').className='';markKeys();startTimer();showQ()}
 function startTimer(){pad.t0=performance.now()}
 function markKeys(){}
 function showQ(extra){const q=pad;
   $('qtxt').innerHTML=`${q.a} ${q.op} ${q.b} = <i>${extra!=null?q.ans:(q.in||'?')}</i>${extra||`<small>${q.kind==='prep'?'pour la caserne · ':''}série ${G.streak}/3</small>`}`}
-function closePad(){pad=null;$('pad').classList.remove('on');markKeys()}
+function closePad(){if(pad&&pad.kind==='troop')think(null);pad=null;$('pad').classList.remove('on');markKeys()}
 function key(d){if(!pad||pad.lock)return;sfx('tap');
   if(d==='back')pad.in=pad.in.slice(0,-1);else if(pad.in.length<3)pad.in+=d;showQ();if(pad.in.length>=String(pad.ans).length)submit()}
 function submit(){const q=pad;q.lock=true;const ms=performance.now()-q.t0,ok=+q.in===q.ans,S=G.p,fk=q.op==='×'?ck(q.a,q.b):ck(q.b,q.ans);
   G.log.push({txt:`${q.a} ${q.op} ${q.b} = ${q.ans}`,ok,ms});
+  if(ok&&!G.demo)ST.rh=ST.rh*.85+Math.min(8,Math.max(.6,ms/1000))*.15; // ton rythme, retenu d'une partie à l'autre
   if(ok){if(ST.miss[fk]){ST.miss[fk]--;if(!ST.miss[fk])delete ST.miss[fk]}}else ST.miss[fk]=(ST.miss[fk]||0)+1;
   // Série : 3 bonnes réponses d'affilée = +3 d'élixir, quelle que soit la vitesse
   if(ok){G.streak++;if(G.streak>=3){G.streak=0;G.series++;S.el=Math.min(MAXE,S.el+3);banner('Série ! +3');sfx('series')}}else G.streak=0;
   if(q.kind==='prep'){useCards(S,...q.cards);sel=[];if(ok)G.bar[q.slot]={a:q.a,b:q.b,P:q.a*q.b,cost:q.a+q.b};else S.el=Math.max(0,S.el-3)}
   else if(q.kind==='troop'){useCards(S,...q.cards);sel=[];const p=spawnPos('p',q.lane);
-    if(ok){const c=q.a+q.b;if(S.el>=c&&!G.wait.length){S.el-=c;spawn('p',q.lane,q.a,q.b)}else G.wait.push({a:q.a,b:q.b,lane:q.lane,cost:c})}
-    else{S.el=Math.max(0,S.el-3);fizzle(p.x,p.y)}}
+    if(ok){const c=q.a+q.b;if(S.el>=c&&!G.wait.length){S.el-=c;launch(q.lane,q.a,q.b)}else G.wait.push({a:q.a,b:q.b,lane:q.lane,cost:c})}
+    else{S.el=Math.max(0,S.el-3);G.net==='guest'?netSend('act',{k:'fizz',lane:q.lane,a:q.a,b:q.b}):fizzle(p.x,p.y)}}
   else{S.el=Math.max(0,S.el-SPELL);useCards(S,q.card);const t=q.target;
-    if(ok){if(G.troops.includes(t))divide(t,q.b,q.a);else float(t.x,t.y,'trop tard','#fff',1.2,14)}
+    if(G.net==='guest'){if(ok&&G.troops.includes(t))netSend('act',{k:'spell',id:t.id,d:q.b,n:q.a});else if(!ok)fizzle(t.x,t.y)}
+    else if(ok){if(G.troops.includes(t))divide(t,q.b,q.a);else float(t.x,t.y,'trop tard','#fff',1.2,14,true)}
     else if(G.troops.includes(t))fizzle(t.x,t.y)}
   if(ok){$('qt').className='ok';sfx('ok');setTimeout(()=>{if(pad===q)closePad()},260)}
   else{$('qt').className='bad';showQ(`<small>tu as tapé ${q.in}</small>`);sfx('bad');setTimeout(()=>{if(pad===q)closePad()},1400)}
@@ -656,43 +723,183 @@ addEventListener('keydown',e=>{if(mode!=='play'||paused)return;
   if(/^[1-4]$/.test(e.key))tapCard(+e.key-1);else if(e.key==='5'||e.key==='/')tapSpell();
   else if(/^[6-8]$/.test(e.key))tapSlot(+e.key-6);
   else if((sel.length===2||selSlot>=0)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const l=e.key==='ArrowLeft'?0:1;selSlot>=0?sendReady(l):deploy(l)}
-  else if(e.key==='Escape'){sel=[];spellMode=false;spellDiv=-1;selSlot=-1}});
+  else if(e.key==='Escape'){sel=[];spellMode=false;spellDiv=-1;selSlot=-1;jpick=-1;showJk()}});
 
 // ---------- écrans ----------
 function show(id,on){$(id).classList.toggle('on',on)}
-function startGame(){audioOn();mode='play';paused=false;$('app').classList.remove('menu');show('menu',false);show('over',false);show('pause',false);
-  $('eName').textContent='Bot '+DIFF[ST.diff].name;newGame(false);closePad();banner('À l\'attaque !')}
-function toMenu(){mode='menu';closePad();$('app').classList.add('menu');show('over',false);show('pause',false);show('menu',true);renderDiff();newGame(true)}
-function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns;let res,why;
-  if(P!==E){res=P>E?'win':'lose';why=G.t>0?(res==='win'?'Le temple du roi est tombé.':'Ton temple du roi est tombé.'):`${P} couronne${P>1?'s':''} contre ${E}.`}
-  else{const hp=s=>G.towers.filter(o=>o.side===s&&o.alive).reduce((a,o)=>a+Math.ceil(o.hp),0),a=hp('p'),b=hp('e');res=a>b?'win':a<b?'lose':'draw';why=`Couronnes à égalité : tes temples ont ${a} points, ceux du bot ${b}.`}
-  ST.played++;if(res==='win')ST.wins++;saveST();sfx(res==='lose'?'lose':'win');
+function startGame(net){audioOn();mode='play';paused=false;$('app').classList.remove('menu');for(const o of['menu','over','pause','net'])show(o,false);
+  newGame(false,net);$('eName').textContent=net?NET.oppName:ST.diff==='adapt'?'Bot à ton rythme':'Bot '+DIFF[ST.diff].name;closePad();banner('À l\'attaque !')}
+function toMenu(){mode='menu';closePad();$('app').classList.add('menu');for(const o of['over','pause','net'])show(o,false);show('menu',true);renderDiff();newGame(true)}
+function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.oppName:'du bot';let res,why;
+  if(G.lost){res='draw';why=G.lost}
+  else if(G.forfeit){res='win';why=G.forfeit}
+  else if(P!==E){res=P>E?'win':'lose';why=G.t>.5?(res==='win'?'Le temple du roi est tombé.':'Ton temple du roi est tombé.'):`${P} couronne${P>1?'s':''} contre ${E}.`}
+  else{const hp=s=>G.towers.filter(o=>o.side===s&&o.alive).reduce((a,o)=>a+Math.ceil(o.hp),0),a=hp('p'),b=hp('e');res=a>b?'win':a<b?'lose':'draw';why=`Couronnes à égalité : tes temples ont ${a} points, ceux ${G.net?'de '+foe:'du bot'} ${b}.`}
+  if(G.net){ST.op++;if(res==='win')ST.ow++}else{ST.played++;if(res==='win')ST.wins++}
+  if(G.adapt){ST.lvl=Math.max(0,Math.min(1,G.L+(res==='win'?.06:res==='lose'?-.06:0)));why+=` Le bot a joué à ton rythme : environ ${ST.rh.toFixed(1).replace('.',',')} s par calcul.`}
+  saveST();sfx(res==='lose'?'lose':'win');
   $('resT').textContent=res==='win'?'Victoire !':res==='lose'?'Défaite':'Égalité';$('resT').className='res cz'+(res==='lose'?' lose':'');$('resW').textContent=why;
+  $('again').textContent=G.net?'Revanche':'Rejouer';
   $('resC').innerHTML=[0,1,2].map(i=>crownSVG(i<P,TEAM.p.c)).join('');
   const L=G.log,good=L.filter(x=>x.ok);
   $('resN').innerHTML=`<div><b>${good.length}/${L.length}</b>calculs justes</div><div><b>${G.series}</b>série${G.series>1?'s':''}</div><div><b>${G.perfect}</b>contre${G.perfect>1?'s':''} parfait${G.perfect>1?'s':''}</div>`;
   const bad=[...new Set(L.filter(x=>!x.ok).map(x=>x.txt))];
   $('resR').innerHTML=bad.length?bad.map(t=>`<span>${t}</span>`).join(''):'<p>Aucune erreur. Ces calculs reviendront moins souvent dans tes cartes.</p>';
   show('over',true)}
-$('playBtn').onclick=startGame;$('again').onclick=startGame;$('toMenu').onclick=toMenu;
+$('playBtn').onclick=()=>startGame();$('again').onclick=()=>{if(G&&G.net){mode='menu';$('app').classList.add('menu');show('over',false);newGame(true);openNet()}else startGame()};
+$('toMenu').onclick=()=>{if(G&&G.net)leaveRoom();toMenu()};
 $('diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.diff=b.dataset.d;saveST();renderDiff()};
 $('snd').onclick=()=>{ST.muted=!ST.muted;saveST();renderDiff();audioOn();sfx('tap')};
-$('pauseBtn').onclick=()=>{if(mode!=='play')return;paused=true;show('pause',true)};
+$('pauseBtn').onclick=()=>{if(mode!=='play')return;if(!G.net)paused=true;show('pause',true)}; // en ligne, la partie continue
 $('resume').onclick=()=>{paused=false;show('pause',false)};
-$('quit').onclick=()=>{paused=false;toMenu()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!G.ended){paused=true;show('pause',true)}});
+$('quit').onclick=()=>{paused=false;if(G.net){netSend('quit',{});leaveRoom()}toMenu()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!G.ended&&!G.net){paused=true;show('pause',true)}});
 if(window.top!==window)$('back').hidden=true;
+
+// ---------- en ligne : 1 contre 1 avec le serveur des courses (salons, messages, flux SSE) ----------
+// L'hôte fait tourner la vraie partie et envoie l'état ~7 fois par seconde ; l'invité garde sa main,
+// son élixir et son pavé chez lui, envoie ses troupes et ses sorts, et voit l'arène retournée (ses troupes en bas).
+const API=(()=>{try{return localStorage.getItem('tables-api-dev')}catch(e){}})()||'https://table.devanoux.fr';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tok=null;try{tok=localStorage.getItem('tables-token')}catch(e){}
+const NET={me:null,es:null,room:null,fr:[],inv:[],msg:'',err:'',oppId:null,oppName:'Ton ami',busy:false,goneT:null,tt:null};
+async function api(path,method='GET',body){let r;
+  try{r=await fetch(API+path,{method,headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined})}
+  catch(e){throw new Error('Serveur injoignable. Vérifie ta connexion.')}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur '+r.status);return j}
+const netSend=(event,payload)=>NET.room&&NET.room.joined?api(`/api/rooms/${NET.room.code}/send`,'POST',{event,payload}).catch(()=>{}):Promise.resolve();
+async function netInit(){if(NET.me||!tok)return;
+  try{NET.me=await api('/api/me');NET.err='';openEvents();loadFriends()}catch(e){NET.err=e.message}}
+async function loadFriends(){try{const d=await api('/api/friends');NET.fr=d.friends||[];NET.inv=(d.invites||[]).filter(i=>String(i.code)[0]==='Z');if($('net').classList.contains('on'))renderNet()}catch(e){}}
+function openEvents(){if(NET.es||!tok)return;
+  NET.es=new EventSource(API+'/api/events?token='+encodeURIComponent(tok));
+  NET.es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netEvent(m)};
+  NET.es.onopen=()=>{const R=NET.room;if(R&&R.joined)api(`/api/rooms/${R.code}/join`,'POST',{color:TEAM.p.c,host:R.host,status:'lobby'}).then(j=>{if(NET.room===R){R.players=j.players||R.players;renderNet()}}).catch(()=>{})}}
+function netEvent(m){
+  if(m.type==='invite'){const i=m.invite||{};if(String(i.code)[0]!=='Z')return;NET.inv=[i,...NET.inv.filter(x=>x.id!==i.id)];
+    if(NET.room&&NET.room.code===i.code)return;
+    if($('net').classList.contains('on'))renderNet();
+    else if(mode==='menu')toast(`${i.from_pseudo} te défie à Clash des Tables !`,()=>{api('/api/invites/'+i.id,'DELETE').catch(()=>{});openNet(i.code)});return}
+  const R=NET.room;if(!R||m.room!==R.code)return;
+  if(m.type==='presence'){R.players=m.players||[];renderNet();watchOpp();return}
+  if(m.type!=='bc'||(NET.me&&m.from===NET.me.id))return;
+  const p=m.payload||{};
+  if(m.event==='start'){if(!R.host){if(p.guest===NET.me.id){NET.oppId=m.from;NET.oppName=p.host||'Ton ami';startGame('guest')}else{NET.msg='La partie a été lancée avec un autre joueur.';renderNet()}}return}
+  if(!G||!G.net||G.ended&&m.event!=='end')return;
+  if(G.net==='host'){
+    if(m.event==='act')hostAct(p);
+    else if(m.event==='think')G.think.e=p.a?{a:p.a,b:p.b,lane:p.lane}:null;
+    else if(m.event==='quit')forfeit(`${NET.oppName} a abandonné.`)}
+  else{
+    if(m.event==='snap')applySnap(p);
+    else if(m.event==='refund'){G.p.el=Math.min(MAXE,G.p.el+(+p.c||0));G.perfect++}
+    else if(m.event==='end'&&!G.ended){applySnap(p.s);G.ended=true;closePad();setTimeout(showOver,1300)}
+    else if(m.event==='quit')forfeit(`${NET.oppName} a abandonné.`)}}
+// si l'adversaire quitte le salon pendant la partie, il a perdu au bout de 8 s
+function watchOpp(){const R=NET.room;if(!G||!G.net||G.ended||mode!=='play'||!R)return;
+  const here=R.players.some(p=>p.id===NET.oppId);clearTimeout(NET.goneT);
+  if(!here)NET.goneT=setTimeout(()=>{if(NET.room&&!NET.room.players.some(p=>p.id===NET.oppId))forfeit(`${NET.oppName} a quitté la partie.`)},8000)}
+function forfeit(why){if(!G||G.ended)return;G.ended=true;G.forfeit=why;closePad();setTimeout(showOver,700)}
+function think(q){if(!G||!G.net)return;const v=q?{a:q.a,b:q.b,lane:q.lane}:null;if(G.net==='host')G.think.p=v;else netSend('think',v||{})}
+
+// ----- côté hôte -----
+function hostAct(p){if(G.ended)return;const ok=d=>Number.isInteger(d)&&d>=1&&d<=9,lane=p.lane===1?1:0;
+  if(p.k==='troop'&&ok(p.a)&&ok(p.b)){G.think.e=null;spawn('e',lane,p.a,p.b)}
+  else if(p.k==='fizz'&&ok(p.a)&&ok(p.b)){G.think.e=null;const q=spawnPos('e',lane);fizzle(q.x,q.y,`${p.a} × ${p.b}`)}
+  else if(p.k==='spell'&&ok(p.d)){const t=G.troops.find(o=>o.id===p.id&&o.side==='p');if(t&&!t.spelled)divide(t,p.d,Math.round(t.hp))}}
+function snap(){const s={q:++G.seq,t:+G.t.toFixed(2),cr:[G.p.crowns,G.e.crowns],tw:G.towers.map(o=>Math.ceil(o.hp)),fx:G.outfx.splice(0,24),
+    tr:G.troops.map(t=>[t.id,t.side==='p'?0:1,t.lane,t.a,t.b,Math.round(t.x),Math.round(t.y),Math.round(t.hp),t.max,(t.foe?1:0)|(t.moving?2:0)|(t.spelled?4:0)])};
+  if(G.think.p)s.th=[G.think.p.a,G.think.p.b,G.think.p.lane];return s}
+function netTick(dt){if((G.snapT-=dt)>0||NET.busy)return;G.snapT=.14;NET.busy=true;netSend('snap',snap()).finally(()=>NET.busy=false)}
+
+// ----- côté invité : l'arène est retournée ; les temples ne sont pas symétriques, d'où cette correspondance -----
+const KN=[[0,560],[72,512],[120,446],[280,280],[446,120],[512,72],[560,0]];
+function my(y){for(let i=1;i<KN.length;i++){const[a,A]=KN[i-1],[b,B]=KN[i];if(y<=b||i===KN.length-1)return A+(B-A)*(y-a)/(b-a)}}
+function applySnap(s){if(!s||!(s.q>G.seq))return;G.seq=s.q;G.lastSnap=performance.now();G.t=s.t;const seen=new Set();
+  for(const[id,hs,lane,a,b,x,y,hp,max,f]of s.tr||[]){seen.add(id);let t=G.byId.get(id);const Y=my(y);
+    if(!t){t={id,side:hs?'p':'e',lane,a,b,x,y:Y,hp,max,r:rOf(hp),ph:rand(0,6),born:0,flash:0,dx:0,dealt:0};G.troops.push(t);G.byId.set(id,t);
+      dust(x,Y+t.r*.6,12);if(t.side==='e')sfx('spawn')}
+    t.tx=x;t.ty=Y;t.hp=hp;t.max=max;t.foe=f&1?1:null;t.moving=!!(f&2);
+    if(f&4&&!t.spelled){t.spelled=true;t.flash=1;G.bolts.push({x:t.x,y:t.y,life:.35});sfx('zap')}}
+  for(const t of G.troops)if(!seen.has(t.id)){t.dead=true;G.byId.delete(t.id);dust(t.x,t.y+t.r*.6,10);
+    for(let i=0;i<6;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-60,60),vy:rand(-90,-20),life:.5,max:.5,col:TEAM[t.side].c,r:rand(1.5,3),g:240});sfx('pop')}
+  G.troops=G.troops.filter(t=>!t.dead);
+  G.towers.forEach((o,i)=>{const hp=(s.tw||[])[(i+3)%6];if(hp==null)return;if(hp<o.hp-.5)o.hit=.14;o.hp=hp;if(o.alive&&hp<=0){o.alive=false;o.hp=0;towerFx(o)}});
+  if(s.cr){G.p.crowns=s.cr[1];G.e.crowns=s.cr[0]}
+  for(const f of s.fx||[])G.floats.push({x:f[0],y:my(f[1])-60,txt:f[2],col:f[3],life:f[4],max:f[4],size:f[5]});
+  G.think.e=s.th?{a:s.th[0],b:s.th[1],lane:s.th[2]}:null}
+function guestStep(dt){G.t=Math.max(0,G.t-dt);
+  if(!G.x2&&G.t<=60){G.x2=true;banner('Élixir ×2 !');sfx('x2')}
+  G.p.el=Math.min(MAXE,G.p.el+dt/REGEN*(G.x2?2:1));
+  if(G.wait.length&&G.p.el>=G.wait[0].cost){const w=G.wait.shift();G.p.el-=w.cost;launch(w.lane,w.a,w.b)}
+  const f=Math.min(1,dt*9);
+  for(const t of G.troops){if(t.tx!=null){t.x+=(t.tx-t.x)*f;t.y+=(t.ty-t.y)*f}t.ph+=dt*9;t.born+=dt;t.flash=Math.max(0,t.flash-dt*4);t.r+=(rOf(t.hp)-t.r)*Math.min(1,dt*6);
+    if(t.foe&&t.side==='p'&&Math.random()<dt*10){for(let i=0;i<3;i++)G.parts.push({x:t.x,y:t.y-14,vx:rand(-110,110),vy:rand(-130,30),life:.35,max:.35,col:Math.random()<.5?'#FFF6D0':'#F7C04A',r:rand(1.2,2.4),g:300});if(G.clashT<=0){sfx('clash');G.clashT=.16}}}
+  G.clashT-=dt;for(const o of G.towers)o.hit=Math.max(0,o.hit-dt);
+  const lag=performance.now()-G.lastSnap;
+  if(lag>3500&&!G.lagged){G.lagged=true;banner('Connexion…')}else if(lag<1000)G.lagged=false;
+  if(lag>15000){G.ended=true;G.lost=`La connexion avec ${NET.oppName} est perdue.`;closePad();setTimeout(showOver,300)}}
+
+// ----- salon -----
+const newRoomCode=()=>'Z'+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // Z… = Clash, les courses n'en créent pas
+async function openNet(code){mode='menu';show('menu',false);show('over',false);show('net',true);NET.msg='';renderNet();
+  await netInit();renderNet();if(NET.me){loadFriends();if(code&&(!NET.room||NET.room.code!==code))joinRoom(code,false)}}
+async function joinRoom(code,host){if(NET.room&&NET.room.code!==code)leaveRoom();
+  NET.room={code,host,players:[],joined:false};NET.msg='';renderNet();
+  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color:host?TEAM.p.c:TEAM.e.c,host,status:'lobby'});
+    if(!NET.room||NET.room.code!==code)return;NET.room.joined=true;NET.room.players=j.players||[];renderNet()}
+  catch(e){NET.room=null;NET.msg=e.message;renderNet()}}
+function leaveRoom(){const R=NET.room;NET.room=null;clearTimeout(NET.goneT);if(R&&R.joined)api(`/api/rooms/${R.code}/leave`,'POST',{}).catch(()=>{})}
+addEventListener('pagehide',()=>{const R=NET.room;if(R&&R.joined&&tok)try{fetch(`${API}/api/rooms/${R.code}/leave`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:'{}'})}catch(e){}});
+function renderNet(){const b=$('netBox');if(!b)return;
+  if(!tok){b.innerHTML=`<p class="nmsg">Pour jouer en ligne, choisis d'abord ton pseudo dans l'app Tables, onglet <b>Amis</b>. Tes amis y sont déjà, ils pourront te défier ici.</p><a class="play" href="./" style="display:grid;place-items:center;text-decoration:none">Aller dans l'app</a>`;return}
+  if(!NET.me){b.innerHTML=NET.err?`<p class="nmsg">${esc(NET.err)}</p><button class="play soft" id="netRetry">Réessayer</button>`:'<p class="nmsg">Connexion au serveur…</p>';return}
+  const R=NET.room;
+  if(!R){b.innerHTML=`<p class="nmsg">Une partie en direct contre un ami : chacun voit ses troupes en bas et fait ses propres calculs.</p>
+      <button class="play" id="netNew">Créer un salon</button>
+      <p class="nsub" style="margin-top:18px">Rejoindre avec un code</p>
+      <div class="nin"><input id="netCode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" aria-label="Code du salon"><button class="play" id="netJoin">Go</button></div>
+      <p class="nerr">${esc(NET.msg)}</p>
+      ${NET.inv.length?`<p class="nsub">Invitations</p><div class="nlist">${NET.inv.map(i=>`<div class="nrow"><span>${esc(i.from_pseudo)}<small>te défie · salon ${esc(i.code)}</small></span><button data-join="${esc(i.code)}" data-inv="${esc(i.id)}">Jouer</button></div>`).join('')}</div>`:''}
+      ${NET.fr.length?`<p class="nsub">Défier un ami</p><div class="nlist">${NET.fr.map(f=>`<div class="nrow"><span>${esc(f.pseudo)}</span><button data-dare="${esc(f.id)}">Défier</button></div>`).join('')}</div>`:'<p class="nmsg">Ajoute des amis dans l\'app (onglet Amis) pour les défier d\'ici.</p>'}`;return}
+  const ps=R.players.length?R.players:[{id:NET.me.id,pseudo:NET.me.pseudo,host:R.host}],two=ps.length>=2,host=ps.find(p=>p.host),fl=NET.fr.filter(f=>!ps.some(p=>p.id===f.id));
+  b.innerHTML=`<div class="netc">Code du salon<b>${esc(R.code)}</b><button class="play soft" id="netShare" style="min-height:48px;font-size:18px">Partager le code</button></div>
+    <div class="nlist">${ps.map(p=>`<div class="nrow"><span>${esc(p.pseudo)}${p.id===NET.me.id?' (toi)':''}<small>${p.host?'a créé le salon':'a rejoint'}</small></span></div>`).join('')}</div>
+    ${R.host?`<button class="play" id="netGo" ${two?'':'disabled'} style="${two?'':'opacity:.55'}">${two?'Lancer la partie':'En attente d\'un ami…'}</button>`
+      :`<p class="nmsg">${!R.joined?'Connexion…':host?`En attente que ${esc(host.pseudo)} lance la partie…`:"Personne n'a encore créé ce salon. Vérifie le code."}</p>`}
+    <p class="nerr">${esc(NET.msg)}</p>
+    ${R.host&&fl.length?`<p class="nsub">Inviter un ami</p><div class="nlist">${fl.map(f=>`<div class="nrow"><span>${esc(f.pseudo)}</span><button data-invite="${esc(f.id)}">Inviter</button></div>`).join('')}</div>`:''}`}
+async function invite(id,btn){let ok=true;try{await api('/api/invites','POST',{to:id,code:NET.room.code})}catch(e){ok=false}if(btn){btn.textContent=ok?'Invité':'Erreur';btn.disabled=true}}
+$('netBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;audioOn();sfx('tap');
+  if(t.id==='netRetry'){NET.err='';renderNet();await netInit();renderNet()}
+  else if(t.id==='netNew')joinRoom(newRoomCode(),true);
+  else if(t.id==='netJoin'){const c=$('netCode').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))joinRoom(c,false);else{NET.msg='Le code fait 4 lettres.';renderNet()}}
+  else if(t.dataset.join){api('/api/invites/'+t.dataset.inv,'DELETE').catch(()=>{});NET.inv=NET.inv.filter(i=>i.id!==t.dataset.inv);joinRoom(t.dataset.join,false)}
+  else if(t.dataset.dare){const id=t.dataset.dare;await joinRoom(newRoomCode(),true);if(NET.room&&NET.room.joined)invite(id)}
+  else if(t.dataset.invite)invite(t.dataset.invite,t);
+  else if(t.id==='netShare'){const url=location.href.split(/[?#]/)[0]+'?join='+NET.room.code,txt=`Viens m'affronter à Clash des Tables ! Code du salon : ${NET.room.code}`;
+    try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(x){return}
+    try{await navigator.clipboard.writeText(txt+' '+url);t.textContent='Copié !';setTimeout(()=>t.textContent='Partager le code',1500)}catch(x){}}
+  else if(t.id==='netGo'){const R=NET.room,o=R&&R.players.find(p=>p.id!==NET.me.id);if(!o)return;NET.oppId=o.id;NET.oppName=o.pseudo;
+    netSend('start',{guest:o.id,host:NET.me.pseudo});startGame('host')}});
+$('netBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCode')$('netJoin').click()});
+$('netBtn').onclick=()=>{audioOn();openNet()};
+$('netBack').onclick=()=>{leaveRoom();toMenu()};
+function toast(txt,go){$('toastT').textContent=txt;$('toast').classList.add('on');$('toastGo').onclick=()=>{$('toast').classList.remove('on');go()};
+  clearTimeout(NET.tt);NET.tt=setTimeout(()=>$('toast').classList.remove('on'),15000)}
+if(tok&&window.top===window)netInit(); // reçoit les défis de tes amis pendant que tu es sur le menu
 
 // ---------- taille et boucle ----------
 function resize(){const r=$('stage').getBoundingClientRect();cw=Math.max(1,r.width);ch=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);k=Math.min(cw/(W+24),ch/(H+22));ox=(cw-W*k)/2;oy=(ch-(H+8)*k)/2;buildBG()}
 const ro=new ResizeObserver(resize);
 function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
-  if(G){if(!paused&&!G.ended&&mode!=='over'){step(dt);ai('e',dt);ai('p',dt)}if(!paused)fx(dt);render(now/1000);ui()}
+  if(G){if(!paused&&!G.ended&&mode!=='over'){if(G.net==='guest')guestStep(dt);else{step(dt);ai('e',dt);ai('p',dt);if(G.net)netTick(dt)}}if(!paused)fx(dt);render(now/1000);ui()}
   requestAnimationFrame(frame)}
 function start(data){if(data&&data.diff&&DIFF[data.diff])ST.diff=data.diff;if(data&&typeof data.muted==='boolean')ST.muted=data.muted;
   renderDiff();newGame(true);ro.observe($('stage'));resize();requestAnimationFrame(frame);
-  if(document.fonts)document.fonts.ready.then(()=>{handKey=''},()=>{})}
+  if(document.fonts)document.fonts.ready.then(()=>{handKey=''},()=>{});
+  const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Z]{4}$/.test(j.toUpperCase())){history.replaceState(null,'',location.pathname);openNet(j.toUpperCase())}}
 window.claude?.hot?.snapshot?.(()=>({diff:ST.diff,muted:ST.muted}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }

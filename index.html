@@ -358,10 +358,8 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .tabs button.on{color:var(--lav2);background:var(--bg)}
 .tabs.hide{display:none}
 /* ---- Athènes : frises, médaillons et bandeaux ---- */
-.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--meander) repeat-x center/14px 8px;opacity:.5}
 .top h1,.head h1{font-size:26px}
-.tabs{border-top:0;box-shadow:0 -1px 0 var(--line),0 -8px 20px light-dark(#1E2A3A10,#0006);padding-top:16px}
-.tabs::before{content:"";position:absolute;left:0;right:0;top:3px;height:8px;background:var(--meander) repeat-x center/14px 8px;opacity:.6}
+.tabs{border-top:0;box-shadow:0 -1px 0 var(--line),0 -8px 20px light-dark(#1E2A3A10,#0006)}
 .tabs button.on{background:light-dark(#EAF1FF,#1F3550)}
 .chap{position:relative;overflow:hidden;background:linear-gradient(135deg,#3C7EE6,#1B4AA0);padding:18px 20px 30px;box-shadow:0 7px 0 light-dark(#C9D8F2,#08111C)}
 .chap::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 9h16M12 9V1H4v5h4V4' fill='none' stroke='%23F2C55C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x center/16px 10px;opacity:.9}
@@ -803,7 +801,7 @@ async function renderFriends(){
       <div class="st"><div><b>${me.wins}</b>victoires</div><div><b>${me.races}</b>courses</div><div><b>${me.best_ms?fmt(Math.round(me.best_ms/1000)):'–'}</b>record</div></div></div>
     <div class="acts"><button class="btn" id="newRace">Créer une course</button><button class="btn soft" id="joinBtn">Rejoindre</button></div>
     <div class="field" id="joinField" hidden><input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off"><button class="btn" id="joinGo">Go</button></div>
-    ${d.invites.length?`<h2 class="sec">Invitations</h2><div class="lb">${d.invites.map(i=>`<div class="lbr inv"><div class="nm"><b>${esc(i.from_pseudo)}</b><span>te défie · salon ${esc(i.code)}</span></div><button data-join="${esc(i.code)}" data-inv="${esc(i.id)}">Rejoindre</button><button class="x" data-del="${esc(i.id)}" aria-label="Refuser">×</button></div>`).join('')}</div>`:''}
+    ${d.invites.length?`<h2 class="sec">Invitations</h2><div class="lb">${d.invites.map(i=>`<div class="lbr inv"><div class="nm"><b>${esc(i.from_pseudo)}</b><span>te défie${String(i.code)[0]==='Z'?' à Clash':''} · salon ${esc(i.code)}</span></div><button data-join="${esc(i.code)}" data-inv="${esc(i.id)}">Rejoindre</button><button class="x" data-del="${esc(i.id)}" aria-label="Refuser">×</button></div>`).join('')}</div>`:''}
     <h2 class="sec">Classement entre amis</h2>
     <div class="lb">${board.map((p,i)=>`<div class="lbr ${p.id===me.id?'self':''}"><span class="rk">${i+1}</span><div class="nm"><b>${esc(p.pseudo)}</b><span>${p.wins} victoire${p.wins>1?'s':''} · record ${p.best_ms?fmt(Math.round(p.best_ms/1000)):'–'}</span></div>${p.id===me.id?'':`<button data-dare="${esc(p.id)}">Défier</button>`}</div>`).join('')}</div>
     ${friendsCache.length?'':'<p class="mute" style="margin:-10px 4px 20px">Ajoute tes copains avec leur code ami pour les voir ici.</p>'}
@@ -834,15 +832,16 @@ async function invite(friendId){
 let toastT=null;
 function showInvite(i){
   if(R&&R.code===i.code)return;
-  $('toastTxt').textContent=`${i.from_pseudo} te défie à la course !`;$('toast').hidden=false;
+  $('toastTxt').textContent=`${i.from_pseudo} te défie ${String(i.code)[0]==='Z'?'à Clash des Tables':'à la course'} !`;$('toast').hidden=false;
   $('toastGo').onclick=async()=>{$('toast').hidden=true;api('/api/invites/'+i.id,'DELETE').catch(()=>{});if(R)await leaveRace(true);joinRace(i.code,false)};
   clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,15000);
 }
 
 // ---------- Salon ----------
-const newCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join('');
+const newCode=()=>'ABCDEFGHJKLMNPQRSTUVWXY'[Math.random()*23|0]+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // les codes en Z sont ceux de Clash des Tables
 async function createRace(){const c=newCode();await joinRace(c,true);return c}
 async function joinRace(code,host){
+  if(!host&&code[0]==='Z'){location.href='clash.html?join='+code;return} // défi Clash des Tables
   if(R)await leaveRace(true);
   const color=HORSES[Math.random()*HORSES.length|0];
   R={code,host,color,joined:false,players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
