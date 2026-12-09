@@ -207,7 +207,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <header id="hud">
     <div class="side"><svg class="av" id="avE" viewBox="0 0 40 40" aria-hidden="true"></svg><div class="nm"><span id="eName">Bot Chevalier</span><div class="crw" id="crE"></div></div></div>
     <div id="clock" aria-label="Temps restant">3:00</div>
-    <div class="side me"><div class="nm" style="text-align:right"><span class="spd" id="stk" title="Vitesse de l'élixir : 3 bonnes réponses d'affilée la font monter"></span>Toi<div class="crw" id="crP" style="justify-content:flex-end"></div></div><button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/></svg></button></div>
+    <div class="side me"><div class="nm" style="text-align:right"><span class="spd" id="stk" title="3 bonnes réponses d'affilée : un javelot et l'élixir plus rapide"></span>Toi<div class="crw" id="crP" style="justify-content:flex-end"></div></div><button class="ib" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/><rect x="12" y="3" width="4" height="14" rx="1.5" fill="#1E2A3A"/></svg></button></div>
   </header>
   <div id="stage"><canvas id="cv" aria-label="Arène : touche la moitié gauche ou droite pour choisir le couloir"></canvas><div id="banner" class="cz"></div></div>
   <footer id="tray">
@@ -242,7 +242,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
         <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les temples ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les temples <b class="r">rouges</b> d'en haut. Chaque temple tombé te donne une couronne, et le grand temple du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
         <div class="tsl"><figure><img src="img/clash-2.webp" alt="Les cartes 7 et 8, le calcul, puis le soldat 56" draggable="false"></figure><h2 class="cz">Crée un soldat</h2><p><b>1.</b> Touche deux cartes.<br><b>2.</b> Touche un chemin et tape le résultat.<br><b>3.</b> Ton soldat a la force de ta réponse&nbsp;: 7&nbsp;×&nbsp;8&nbsp;=&nbsp;56.</p></div>
         <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Il continue vers le temple.</p></div>
-        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p>Chaque soldat coûte de l'élixir. <b>3 bonnes réponses d'affilée</b> : il se remplit plus vite (×1,4). Une erreur : retour à ×1. Les cartes Joker, Miroir et ÷ : touche-les, le jeu t'explique.</p></div>
+        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le temple ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker, Miroir et ÷ : touche-les, le jeu t'explique.</p></div>
       </div>
       <div class="tdots" id="tuDots"><i></i><i></i><i></i><i></i></div>
       <div class="trow"><button class="play soft" id="tuPrev">Retour</button><button class="play" id="tuNext">Suivant</button></div>
@@ -342,7 +342,7 @@ const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),br=d
 function newGame(demo,net){
   sel=[];selSlot=-1;spellMode=false;spellDiv=-1;jpick=-1;mirMode=-1;handKey='';U={};showJk();
   const adapt=!demo&&!net&&ST.diff==='adapt';
-  G={t:DUR,demo,net:net||null,adapt,L:ST.lvl,tuneT:5,seq:0,snapT:0,lastSnap:performance.now(),byId:new Map(),think:{p:null,e:null},outfx:[],ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],pend:[],wait:[],shake:0,x2:false,log:[],streak:0,boost:0,maxBoost:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
+  G={t:DUR,demo,net:net||null,adapt,L:ST.lvl,tuneT:5,seq:0,snapT:0,lastSnap:performance.now(),byId:new Map(),think:{p:null,e:null},outfx:[],ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],javs:[],run:{p:0,e:0},pend:[],wait:[],shake:0,x2:false,log:[],streak:0,boost:0,maxBoost:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
     p:mkSide(weights(demo),!demo),e:mkSide(weights(true),false),
     ai:{p:demo?{cfg:DIFF.chevalier,cd:1.5}:null,e:net?null:{cfg:demo?DIFF.chevalier:adapt?tuneBot({},ST.lvl):DIFF[ST.diff],cd:demo?.8:3}}};
   for(const s of['p','e']){const top=s==='e';
@@ -370,6 +370,16 @@ function divide(t,d,N){N=N||Math.round(t.hp);
   t.hp=Math.max(1,Math.round(t.hp/d));t.spelled=true;t.flash=1;G.bolts.push({x:t.x,y:t.y,life:.35});
   for(let i=0;i<14;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-90,90),vy:rand(-120,40),life:.5,max:.5,col:'#FFE9A0',r:rand(1.5,3),g:200});
   float(t.x,t.y-t.r-24,`${N} ÷ ${d} = ${N/d}`,'#FFD873',1.8,16);sfx('zap')}
+// ---------- javelot : 3 bonnes réponses d'affilée = un javelot sur le temple ennemi le plus abîmé ----------
+const JAV=12;
+function javTarget(s){const foe=s==='p'?'e':'p',L=G.towers.filter(o=>o.side===foe&&o.alive&&!o.king).sort((a,b)=>a.hp-b.hp);return L[0]||G.towers.find(o=>o.side===foe&&o.king&&o.alive)}
+// visual : chez l'invité en ligne, le javelot est seulement dessiné ; les dégâts viennent de l'hôte
+function javelin(s,visual){if(G.ended)return;const tw=javTarget(s),k=G.towers.find(o=>o.side===s&&o.king);if(!tw||!k)return;
+  G.javs.push({x0:k.x,y0:k.y-34,tw,t:0,dur:.75,side:s,visual});sfx('jav')}
+function javHit(j){const tw=j.tw;sfx('thud');G.shake=reduce?0:Math.max(G.shake,4);
+  for(let i=0;i<16;i++)G.parts.push({x:tw.x+rand(-8,8),y:tw.y-26,vx:rand(-110,110),vy:rand(-150,-30),life:.55,max:.55,col:i%2?'#FFE9A0':'#EFE9DC',r:rand(1.5,3.2),g:380});
+  if(j.visual||G.net==='guest'||!tw.alive||G.ended)return;
+  tw.hp=Math.max(0,tw.hp-JAV);tw.hit=.2;float(tw.x,tw.y-58,`javelot −${JAV}`,'#FFD873',1.4,15);if(tw.hp<=.01)destroy(tw,j.side)}
 function fizzle(x,y,txt){for(let i=0;i<10;i++)G.parts.push({x:x+rand(-8,8),y:y+rand(-6,6),vx:rand(-20,20),vy:rand(-40,-10),life:.9,max:.9,col:'#E8E2D6',r:rand(4,8),smoke:1});float(x,y-22,'raté !','#FFC2BA',1.3,15);if(txt)float(x,y-4,txt,'#fff',1.3,12)}
 
 // ---------- simulation ----------
@@ -382,6 +392,7 @@ function step(dt){
     const hp=s=>G.towers.filter(o=>o.side===s).reduce((a,o)=>a+o.hp/o.max,0)/3,sc=hp('p')-hp('e')+(G.p.crowns-G.e.crowns)*.25;
     G.L=Math.max(0,Math.min(1,G.L+Math.max(-.06,Math.min(.06,sc*.3))+(sc>=0?.003:0)));tuneBot(G.ai.e.cfg,G.L)}
   for(const q of G.pend){q.t-=dt;if(q.t>0)continue;q.done=true;const miss=Math.random()<G.ai[q.side].cfg.err;
+    if(miss)G.run[q.side]=0;else if(++G.run[q.side]%3===0)javelin(q.side); // le bot a aussi droit au javelot
     if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);miss?fizzle(p.x,p.y,`${q.a} × ${q.b}`):spawn(q.side,q.lane,q.a,q.b)}
     else if(G.troops.includes(q.target)){const t=q.target;miss?fizzle(t.x,t.y):divide(t,q.d,q.n)}}
   G.pend=G.pend.filter(q=>!q.done);
@@ -465,6 +476,7 @@ function fx(dt){
   G.parts=G.parts.filter(p=>p.life>0);
   for(const f of G.floats){f.y-=dt*22;f.life-=dt}G.floats=G.floats.filter(f=>f.life>0);
   for(const b of G.bolts)b.life-=dt;G.bolts=G.bolts.filter(b=>b.life>0);
+  for(const j of G.javs){j.t+=dt;if(j.t>=j.dur&&!j.hit){j.hit=true;javHit(j)}}G.javs=G.javs.filter(j=>!j.hit);
   G.shake=Math.max(0,G.shake-dt*28);
   for(const o of G.towers)if(!o.alive&&Math.random()<dt*1.2)G.parts.push({x:o.x+rand(-10,10),y:o.y-6,vx:rand(-6,6),vy:rand(-26,-12),life:1.6,max:1.6,col:'#DCD6CB',r:rand(4,7),smoke:1})}
 function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
@@ -476,6 +488,7 @@ function sfx(n){if(ST.muted||!AC||(G&&G.demo))return;const t0=AC.currentTime;
   ({tap:()=>o(700,.05,'triangle',.06),ok:()=>{o(660,.1,'triangle',.12);o(990,.16,'triangle',.12,0,.07)},bad:()=>o(180,.28,'sawtooth',.07,110),
     spawn:()=>o(300,.14,'sine',.12,620),pop:()=>o(500,.08,'square',.04,240),clash:()=>o(1400,.04,'triangle',.05,700),zap:()=>{o(1500,.18,'sawtooth',.06,200)},
     boom:()=>{o(120,.5,'sine',.25,40);o(80,.4,'square',.05,30)},perfect:()=>[784,988,1319].forEach((f,i)=>o(f,.2,'triangle',.11,0,i*.07)),series:()=>{o(880,.12,'triangle',.1);o(1175,.2,'triangle',.1,0,.09)},x2:()=>{o(520,.1,'triangle',.1);o(780,.18,'triangle',.1,0,.1)},
+    jav:()=>o(500,.32,'triangle',.05,1300),thud:()=>{o(150,.2,'square',.07,60);o(900,.06,'triangle',.05)},
     win:()=>[523,659,784,1047].forEach((f,i)=>o(f,.22,'triangle',.12,0,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>o(f,.3,'triangle',.1,0,i*.16))})[n]?.()}
 function audioOn(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
 
@@ -674,6 +687,12 @@ function render(T){
   if(spellMode)for(const t of G.troops)if(t.side==='e'&&canSpell(t)){c.strokeStyle='#F7C04A';c.lineWidth=2.5;c.setLineDash([5,4]);c.lineDashOffset=T*20;ell(c,t.x,t.y-2,t.r+9+Math.sin(T*8)*1.5,t.r+12);c.stroke();c.setLineDash([])}
   G.towers.forEach(o=>drawPlate(c,o));
   for(const p of G.parts){c.globalAlpha=Math.max(0,p.life/p.max)*(p.smoke?.55:1);c.fillStyle=p.col;ell(c,p.x,p.y,p.r,p.r);c.fill()}c.globalAlpha=1;
+  for(const j of G.javs){const u=Math.min(1,j.t/j.dur),x1=j.tw.x,y1=j.tw.y-30,x=j.x0+(x1-j.x0)*u,y=j.y0+(y1-j.y0)*u-Math.sin(u*Math.PI)*70,
+      dx=x1-j.x0,dy=y1-j.y0-Math.cos(u*Math.PI)*Math.PI*70,a=Math.atan2(dy,dx),L=40;
+    c.fillStyle='rgba(30,42,58,.18)';ell(c,j.x0+(x1-j.x0)*u,j.y0+(y1-j.y0)*u+18,7,2.5);c.fill();
+    c.save();c.translate(x,y);c.rotate(a);c.strokeStyle='#7A5A2E';c.lineWidth=3.2;c.lineCap='round';c.beginPath();c.moveTo(-L/2,0);c.lineTo(L/2-6,0);c.stroke();
+    c.fillStyle='#F2C55C';c.strokeStyle='#9A6A12';c.lineWidth=1;c.beginPath();c.moveTo(L/2+4,0);c.lineTo(L/2-7,-3.6);c.lineTo(L/2-7,3.6);c.closePath();c.fill();c.stroke();
+    c.fillStyle=j.side==='p'?TEAM.p.c:TEAM.e.c;c.beginPath();c.moveTo(-L/2,0);c.lineTo(-L/2+6,-3.4);c.lineTo(-L/2+4,0);c.lineTo(-L/2+6,3.4);c.closePath();c.fill();c.restore()}
   for(const b of G.bolts){c.globalAlpha=b.life/.35;c.strokeStyle='#FFF6C8';c.lineWidth=4;c.shadowColor='#F7C04A';c.shadowBlur=12;c.beginPath();let y=-10,x=b.x+rand(-20,20);c.moveTo(x,y);while(y<b.y){y+=rand(14,26);x+=rand(-12,12);c.lineTo(y>b.y?b.x:x,Math.min(y,b.y))}c.stroke();c.shadowBlur=0;c.globalAlpha=1}
   const th=G.think.e;if(th){const p=spawnPos('e',th.lane);bubble(c,p.x,p.y+10,`${th.a} × ${th.b} = ?`)}
   for(const q of G.pend){if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);bubble(c,p.x,p.y+(q.side==='e'?10:-8),`${q.a} × ${q.b} = ?`)}else if(G.troops.includes(q.target))bubble(c,q.target.x,q.target.y-q.target.r-30,`${q.n} ÷ ${q.d} = ?`,true)}
@@ -771,7 +790,7 @@ function submit(){const q=pad;q.lock=true;const ms=performance.now()-q.t0,S=G.p;
   if(ok&&!G.demo)ST.rh=ST.rh*.85+Math.min(8,Math.max(.6,ms/1000))*.15; // ton rythme, retenu d'une partie à l'autre
   if(ok){if(ST.miss[fk]){ST.miss[fk]--;if(!ST.miss[fk])delete ST.miss[fk]}}else ST.miss[fk]=(ST.miss[fk]||0)+1;
   // Vitesse : 3 bonnes réponses d'affilée = l'élixir monte plus vite (jusqu'à ×2,2) ; une erreur = retour à ×1
-  if(ok){G.streak++;if(G.streak%3===0){G.series++;if(G.boost<3){G.boost++;G.maxBoost=Math.max(G.maxBoost,G.boost);banner(`Vitesse ${fmtB(G.boost)} !`)}else{S.el=Math.min(MAXE,S.el+3);banner('Vitesse max ! +3')}sfx('series')}}
+  if(ok){G.streak++;if(G.streak%3===0){G.series++;G.net==='guest'?(netSend('act',{k:'jav'}),javelin('p',true)):javelin('p');if(G.boost<3){G.boost++;G.maxBoost=Math.max(G.maxBoost,G.boost);banner(`Javelot ! Vitesse ${fmtB(G.boost)}`)}else{S.el=Math.min(MAXE,S.el+3);banner('Javelot ! +3 élixir')}sfx('series')}}
   else{if(G.boost)banner('Vitesse perdue');G.streak=0;G.boost=0}
   // Une erreur ne change PAS les cartes : impossible de rater exprès pour piocher de plus gros chiffres
   if(q.kind==='prep'){sel=[];if(ok){useCards(S,...q.cards);G.bar[q.slot]={a:q.a,b:q.b,P:q.a*q.b,cost:q.a+q.b}}else S.el=Math.max(0,S.el-3)}
@@ -896,6 +915,7 @@ function think(q){if(!G||!G.net)return;const v=q?{a:q.a,b:q.b,lane:q.lane}:null;
 function hostAct(p){if(G.ended)return;const ok=d=>Number.isInteger(d)&&d>=1&&d<=9,lane=p.lane===1?1:0;
   if(p.k==='troop'&&ok(p.a)&&ok(p.b)){G.think.e=null;spawn('e',lane,p.a,p.b,false,!!p.m)}
   else if(p.k==='fizz'&&ok(p.a)&&ok(p.b)){G.think.e=null;const q=spawnPos('e',lane);fizzle(q.x,q.y,`${p.a} × ${p.b}`)}
+  else if(p.k==='jav')javelin('e');
   else if(p.k==='spell'&&ok(p.d)){const t=G.troops.find(o=>o.id===p.id&&o.side==='p');if(t&&!t.spelled)divide(t,p.d,Math.round(t.hp))}}
 function snap(){const s={q:++G.seq,t:+G.t.toFixed(2),cr:[G.p.crowns,G.e.crowns],tw:G.towers.map(o=>Math.ceil(o.hp)),fx:G.outfx.splice(0,24),
     tr:G.troops.map(t=>[t.id,t.side==='p'?0:1,t.lane,t.a,t.b,Math.round(t.x),Math.round(t.y),Math.round(t.hp),t.max,(t.foe?1:0)|(t.moving?2:0)|(t.spelled?4:0)])};
