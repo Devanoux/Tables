@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Clash des Tables</title>
-<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un canard de cette force et on l'envoie sur un des deux couloirs pour faire tomber les temples adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, qui utilise une carte de la main comme diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, trois bonnes réponses d'affilée accélèrent l'élixir (une erreur le ramène à la normale), un calcul raté ne change pas les cartes et un contre de valeur égale rembourse son coût. Arène lumineuse sur une île, avec canal, ponts, cyprès et temples ronds, et des canards en plastique pour soldats, contre un bot qui s'adapte à ton rythme ou en 1 contre 1 en ligne avec un ami ; une carte Joker devient le chiffre de ton choix, et une carte Miroir copie un soldat ennemi si tu retrouves deux cartes dont le produit fait sa valeur. Dans l'esprit des jeux de cartes et de tours.">
+<meta name="claude:search" content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un canard de cette force et on l'envoie sur un des deux couloirs pour faire tomber les châteaux de sable adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, qui utilise une carte de la main comme diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, trois bonnes réponses d'affilée accélèrent l'élixir (une erreur le ramène à la normale), un calcul raté ne change pas les cartes et un contre de valeur égale rembourse son coût. Arène de plage : sable, canal, pontons en bois, palmiers, parasols et châteaux de sable, avec des canards en plastique pour soldats, contre un bot qui s'adapte à ton rythme ou en 1 contre 1 en ligne avec un ami ; une carte Joker devient le chiffre de ton choix, et une carte Miroir copie un soldat ennemi si tu retrouves deux cartes dont le produit fait sa valeur. Dans l'esprit des jeux de cartes et de tours.">
 <meta name="theme-color" content="#F6F2EA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE   occasion : un jeu d'arène joyeux, qui récompense le calcul juste
-   IDEA    le thème canard de l'app : des canards en plastique bleus et rouges se disputent l'île aux temples
+   IDEA    le thème canard de l'app : des canards en plastique bleus et rouges se disputent une plage et ses châteaux de sable
    PICTURE l'arène vue de haut au canvas, chaque canard porte son nombre sur une bouée
-   COLOUR  blanc chaud et herbe ensoleillée, eau bleue autour ; toi en bleu, le bot en rouge, jaune canard pour l'action
+   COLOUR  sable chaud et blanc, eau bleue autour ; toi en bleu, le bot en rouge, jaune canard pour l'action
    TYPE    Nunito partout
    LAYOUT  une colonne de téléphone : bandeau du score, arène, tiroir de cartes en marbre et élixir en bas */
 :root{color-scheme:light;--ink:#1F2430;--mute:#6B6F7B;--marble:#FFFBF0;--stone:#F3ECDA;--line:#EFE3C8;--gold:#FFC933;--goldD:#E0A800;--blue:#2F6FD0;--blueD:#1F4F9E;--red:#E8504A;--redD:#A8302B;
@@ -237,7 +237,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <div class="sheet">
       <svg class="emb" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#2F6FD0"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#E8504A"/><g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g><circle cx="40" cy="41" r="8" fill="#FFC933" stroke="#fff" stroke-width="2.4"/></svg>
       <h1 class="logo cz"><svg viewBox="0 0 28 44" aria-hidden="true" id="lauL"></svg>Clash des Tables<svg viewBox="0 0 28 44" aria-hidden="true" id="lauR" style="transform:scaleX(-1)"></svg></h1>
-      <p class="tag">Multiplie deux cartes pour créer un soldat et fais tomber le temple du roi ennemi.</p>
+      <p class="tag">Multiplie deux cartes pour créer un soldat et fais tomber le château du roi ennemi.</p>
       <button class="howb" id="howBtn"><i>?</i>Comment jouer</button>
       <div class="diff" id="diff"></div>
       <button class="play" id="playBtn">Jouer</button>
@@ -251,10 +251,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <div class="tbox">
       <div class="thd"><button class="ib" id="tuBack" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" fill="none" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="tuN">1 / 4</span><button class="skip" id="tuSkip">Passer</button></div>
       <div class="tsls" id="tuTrack">
-        <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les temples ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les temples <b class="r">rouges</b> d'en haut. Chaque temple tombé te donne une couronne, et le grand temple du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
+        <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les châteaux ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les châteaux <b class="r">rouges</b> d'en haut. Chaque château tombé te donne une couronne, et le grand château du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
         <div class="tsl"><figure><img src="img/clash-2.webp" alt="Les cartes 7 et 8, le calcul, puis le soldat 56" draggable="false"></figure><h2 class="cz">Crée un soldat</h2><p><b>1.</b> Touche deux cartes.<br><b>2.</b> Touche un chemin et tape le résultat.<br><b>3.</b> Ton soldat a la force de ta réponse&nbsp;: 7&nbsp;×&nbsp;8&nbsp;=&nbsp;56.</p></div>
         <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Mais plus un nombre est grand, plus il est <b>lent</b> : un 4 file, un 81 avance comme un mur.</p></div>
-        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le temple ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker et Miroir : touche-les, le jeu t'explique.</p></div>
+        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le château ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker et Miroir : touche-les, le jeu t'explique.</p></div>
       </div>
       <div class="tdots" id="tuDots"><i></i><i></i><i></i><i></i></div>
       <div class="trow"><button class="play soft" id="tuPrev">Retour</button><button class="play" id="tuNext">Suivant</button></div>
@@ -280,9 +280,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <h3 class="bname cz" id="bName">Cyclope</h3>
       <p class="blv" id="bLv"></p>
       <ul class="brules">
-        <li><b>4 vagues</b> de soldats rouges, puis le boss sort de son temple.</li>
-        <li>Abattez-le avant qu'il ne détruise votre <b>temple du roi</b>. Vos javelots le visent.</li>
-        <li>Chaque <b>temple rouge</b> détruit l'affaiblit. Chaque victoire le rend plus fort.</li>
+        <li><b>4 vagues</b> de soldats rouges, puis le boss sort de son château.</li>
+        <li>Abattez-le avant qu'il ne détruise votre <b>château du roi</b>. Vos javelots le visent.</li>
+        <li>Chaque <b>château rouge</b> détruit l'affaiblit. Chaque victoire le rend plus fort.</li>
       </ul>
       <button class="play" id="bossSolo">Jouer seul</button>
       <button class="play soft alt" id="bossDuo">À deux en ligne<small>chacun défend un couloir avec ses cartes</small></button>
@@ -401,7 +401,7 @@ function spawn(side,lane,a,b,quiet,mirror){
   if(!quiet){dust(t.x,t.y+t.r*.6,14);float(t.x,t.y-t.r-34,`${a} × ${b} = ${P}`,'#fff',1.7,15);sfx('spawn')}
   return t}
 function targetTower(t){const foe=t.side==='p'?'e':'p',lt=G.towers.find(o=>o.side===foe&&o.lane===t.lane);return lt&&lt.alive?lt:G.towers.find(o=>o.side===foe&&o.king)}
-// ---------- javelot : 3 bonnes réponses d'affilée = un javelot sur le temple ennemi le plus abîmé ----------
+// ---------- javelot : 3 bonnes réponses d'affilée = un javelot sur le château ennemi le plus abîmé ----------
 const JAV=12;
 function javTarget(s){if(G.co&&s==='p'){const b=G.troops.find(t=>t.boss);if(b)return b}const foe=s==='p'?'e':'p',L=G.towers.filter(o=>o.side===foe&&o.alive&&!o.king).sort((a,b)=>a.hp-b.hp);return L[0]||G.towers.find(o=>o.side===foe&&o.king&&o.alive)}
 // visual : chez l'invité en ligne, le javelot est seulement dessiné ; les dégâts viennent de l'hôte
@@ -432,7 +432,7 @@ function coopStep(dt){const C=G.co,el=COT-G.t;
 function spawnBoss(){const C=G.co,hp=l=>{const o=G.towers.find(t=>t.side==='p'&&t.lane===l);return o&&o.alive?o.hp:999},lane=hp(0)<=hp(1)?0:1;
   const t=spawn('e',lane,9,9,true);t.boss=true;C.bmax=bossHP(C.lvl,C.solo);t.hp=t.max=Math.round(C.bmax*(1-Math.min(.6,C.weak)));t.r=bossR(t.hp);C.boss=t;C.minT=10;
   banner(`${bossName(C.lvl)} arrive !`);sfx('boom');G.shake=reduce?0:10;dust(t.x,t.y+t.r*.6,24)}
-// un temple rouge détruit affaiblit le boss (avant ou pendant son arrivée)
+// un château rouge détruit affaiblit le boss (avant ou pendant son arrivée)
 function weaken(tw){const C=G.co,f=tw.king?.25:.15;C.weak+=f;float(tw.x,tw.y-80,'Le boss faiblit !','#E9D2FF',1.8,16,false);
   if(C.boss&&G.troops.includes(C.boss)){const cut=Math.round(C.boss.hp*f);C.boss.hp-=cut;C.boss.flash=1;float(C.boss.x,C.boss.y-C.boss.r*2.2,'−'+cut,'#E9D2FF',1.5,17)}}
 function fizzle(x,y,txt){for(let i=0;i<10;i++)G.parts.push({x:x+rand(-8,8),y:y+rand(-6,6),vx:rand(-20,20),vy:rand(-40,-10),life:.9,max:.9,col:'#E8E2D6',r:rand(4,8),smoke:1});float(x,y-22,'raté !','#FFC2BA',1.3,15);if(txt)float(x,y-4,txt,'#fff',1.3,12)}
@@ -502,7 +502,7 @@ function destroy(tw,by){tw.alive=false;tw.hp=0;const w=G[by];w.crowns=tw.king?3:
 function towerFx(tw){G.shake=reduce?0:9;sfx('boom');
   for(let i=0;i<34;i++)G.parts.push({x:tw.x+rand(-14,14),y:tw.y-rand(0,40),vx:rand(-150,150),vy:rand(-220,-40),life:rand(.6,1.1),max:1.1,col:i%3?'#EFE9DC':TEAM[tw.side].c,r:rand(2,4.5),g:420});
   for(let i=0;i<12;i++)G.parts.push({x:tw.x+rand(-16,16),y:tw.y-rand(0,30),vx:rand(-20,20),vy:rand(-50,-15),life:1.4,max:1.4,col:'#E9E4DA',r:rand(7,12),smoke:1});
-  float(tw.x,tw.y-56,tw.king?'Temple du roi !':'Temple détruit !','#FFD873',1.8,17,true)}
+  float(tw.x,tw.y-56,tw.king?'Château du roi !':'Château détruit !','#FFD873',1.8,17,true)}
 function end(){if(G.ended)return;G.ended=true;
   if(G.net==='host'){G.outfx=[];netSend('end',{s:snap()})}
   if(G.demo)setTimeout(()=>{if(mode==='menu')newGame(true)},2600);
@@ -534,7 +534,7 @@ function laneTarget(s,l){const foe=s==='p'?'e':'p',tw=G.towers.find(o=>o.side===
 // soldats adverses qui gardent leur moitié de terrain dans ce couloir
 function guard(s,l){const foe=s==='p'?'e':'p';return G.troops.filter(t=>t.side===foe&&(t.x<W/2?0:1)===l&&(foe==='p'?t.y>RIVER-30:t.y<RIVER+30)).reduce((a,t)=>a+t.hp,0)}
 function smartMove(s,A,S,thrLane,eta){
-  // 1. achever un temple presque détruit avec un petit soldat rapide, juste assez fort
+  // 1. achever un château presque détruit avec un petit soldat rapide, juste assez fort
   for(const l of[0,1]){const tw=laneTarget(s,l);if(!tw||tw.hp>45||guard(s,l)>4)continue;
     const p=pairWhere(S,S.el,P=>P>=tw.hp+2,P=>-P);if(p){aiPlay(s,p,l);return true}}
   // 2. escorte : des soldats rapides juste derrière un gros soldat lent
@@ -575,29 +575,49 @@ let seed=1;const srnd=()=>(seed=seed*16807%2147483647)/2147483647;
 function ell(c,x,y,rx,ry){c.beginPath();c.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),0,0,Math.PI*2)}
 function rr(c,x,y,w,h,r){r=Math.min(r,w/2,h/2);c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function lin(c,x0,y0,x1,y1,stops){const g=c.createLinearGradient(x0,y0,x1,y1);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
-const STONES=['#EFE7D4','#E7DCC4','#DED1B5','#F4EEDF','#E2D7BF'];
-function pave(c,pts,half){ // dallage : rangées de pierres taillées le long d'un tracé
+const WOOD=['#D9A86A','#CF9B5C','#E2B57A','#C98F52','#DDAE70'],SAND=['#F6DFA8','#E8C688','#CDA265'];
+function pave(c,pts,half){ // ponton : des planches de bois le long d'un tracé
   c.lineCap='round';c.lineJoin='round';
   const line=(w,col)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()};
-  line(half*2+6,'rgba(60,70,30,.16)');line(half*2+2,'#BFAE8A');
+  line(half*2+6,'rgba(120,80,30,.16)');line(half*2+1,'#8E6236');
   for(let i=0;i<pts.length;i++){const[x,y]=pts[i],a=pts[Math.max(i-1,0)],b=pts[Math.min(i+1,pts.length-1)],ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+    const sp=Math.hypot(b[0]-a[0],b[1]-a[1])/(i>0&&i<pts.length-1?2:1),w=Math.max(3,Math.min(sp,9.5)-1.3);
     c.save();c.translate(x,y);c.rotate(ang);
-    const sh=i%2?4.3:0;for(let o=-half+sh-8.6;o<half;o+=8.6){const y0=Math.max(o,-half+.5),y1=Math.min(o+8.6,half-.5);if(y1-y0<2.5)continue;
-      c.fillStyle='rgba(110,92,60,.35)';rr(c,-3.9,y0+.9,7.8,y1-y0-.6,1.8);c.fill();
-      c.fillStyle=STONES[(seed=seed*16807%2147483647)%5];rr(c,-3.9,y0+.3,7.8,y1-y0-.9,1.8);c.fill();
-      c.fillStyle='rgba(255,255,255,.35)';c.fillRect(-3.2,y0+.6,6.4,.9)}
+    c.fillStyle=WOOD[(seed=seed*16807%2147483647)%5];rr(c,-w/2,-half+.6,w,half*2-1.2,1.3);c.fill();
+    c.fillStyle='rgba(255,255,255,.2)';c.fillRect(-w/2+.6,-half+1.2,w-1.2,.9);
+    c.fillStyle='rgba(90,55,20,.4)';ell(c,0,-half+3,.7,.7);c.fill();ell(c,0,half-3,.7,.7);c.fill();
     c.restore()}}
 function sample(fn,n){const r=[];for(let i=0;i<=n;i++)r.push(fn(i/n));return r}
 const qpt=(a,b,c2)=>t=>[(1-t)**2*a[0]+2*(1-t)*t*b[0]+t*t*c2[0],(1-t)**2*a[1]+2*(1-t)*t*b[1]+t*t*c2[1]];
-function cypress(c,x,y,h){c.fillStyle='rgba(20,60,30,.28)';c.beginPath();c.ellipse(x+h*.3,y+1,h*.36,h*.08,.25,0,7);c.fill();
-  c.fillStyle=lin(c,x-h*.16,0,x+h*.16,0,['#5E9A52','#2F6A38','#1D4A28']);c.beginPath();c.moveTo(x,y-h);c.quadraticCurveTo(x+h*.24,y-h*.55,x+h*.14,y-h*.06);c.quadraticCurveTo(x,y+h*.04,x-h*.14,y-h*.06);c.quadraticCurveTo(x-h*.24,y-h*.55,x,y-h);c.fill();
-  c.strokeStyle='rgba(15,45,20,.35)';c.lineWidth=.8;for(let i=1;i<5;i++){const yy=y-h*i/5.2;c.beginPath();c.moveTo(x-h*.08,yy);c.quadraticCurveTo(x,yy+2,x+h*.1,yy-1);c.stroke()}}
-function olive(c,x,y,s){c.fillStyle='rgba(20,60,30,.25)';ell(c,x+s*.35,y+s*.25,s*.95,s*.42);c.fill();c.fillStyle='#6E5638';c.fillRect(x-1.2,y-s*.2,2.4,s*.5);
-  seed=Math.round(x*13+y*7)+1;for(const col of['#7E9762','#94AC74','#A9BF8A','#C2D3A6']){for(let i=0;i<4;i++){const a=srnd()*6.28,d=srnd()*s*.45;c.fillStyle=col;ell(c,x+Math.cos(a)*d-(col==='#C2D3A6'?s*.15:0),y-s*.45+Math.sin(a)*d*.7-(col==='#C2D3A6'?s*.15:0),s*(.22+srnd()*.14),s*(.18+srnd()*.1));c.fill()}}}
-function lavender(c,x,y){c.strokeStyle='#6E9550';c.lineWidth=1;for(let i=0;i<7;i++){const dx=(i-3)*2.2;c.beginPath();c.moveTo(x+dx*.4,y);c.lineTo(x+dx,y-7-Math.abs(3-i)*-0.6);c.stroke();c.fillStyle=i%2?'#9A7CD6':'#B79BE6';ell(c,x+dx,y-8,1.3,2.6);c.fill()}}
-function ruin(c,x,y,rot){c.save();c.translate(x,y);c.rotate(rot);c.fillStyle='rgba(30,60,30,.25)';rr(c,-12,1,26,9,4);c.fill();c.fillStyle=lin(c,0,-4,0,6,['#FFFFFF','#E3DCCD','#B9AF9C']);rr(c,-13,-4,26,9,4);c.fill();
-  c.strokeStyle='rgba(120,105,80,.35)';c.lineWidth=.8;for(let i=-9;i<12;i+=4){c.beginPath();c.moveTo(i,-3);c.lineTo(i,4);c.stroke()}c.fillStyle='#D4CBB8';ell(c,13,.5,2.8,4.5);c.fill();c.restore()}
-function amphora(c,x,y){c.fillStyle='rgba(30,60,30,.25)';ell(c,x+3,y+1,6,2.2);c.fill();c.fillStyle=lin(c,x-5,0,x+5,0,['#D98B57','#B8602F','#8E4420']);c.beginPath();c.moveTo(x-2,y-13);c.quadraticCurveTo(x-6,y-9,x-4.5,y-4);c.quadraticCurveTo(x-2.5,y,x,y);c.quadraticCurveTo(x+2.5,y,x+4.5,y-4);c.quadraticCurveTo(x+6,y-9,x+2,y-13);c.closePath();c.fill();c.fillStyle='#2A1A10';c.fillRect(x-3.4,y-8,6.8,1.2)}
+function palm(c,x,y,h){ // palmier un peu penché
+  c.fillStyle='rgba(120,80,30,.22)';ell(c,x+h*.38,y+1,h*.5,h*.13);c.fill();
+  const mx=x-h*.07,my=y-h*.55,tx=x+h*.18,ty=y-h;
+  c.strokeStyle='#9B7043';c.lineWidth=3.4;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(mx,my,tx,ty);c.stroke();
+  c.strokeStyle='rgba(70,45,20,.45)';c.lineWidth=1;for(let i=1;i<7;i++){const t=i/7,px=(1-t)**2*x+2*(1-t)*t*mx+t*t*tx,py=(1-t)**2*y+2*(1-t)*t*my+t*t*ty;c.beginPath();c.moveTo(px-1.7,py);c.lineTo(px+1.7,py+.7);c.stroke()}
+  for(let i=0;i<7;i++){const a=i/7*6.28+.35,L=h*(.44+.08*(i%2)),ex=tx+Math.cos(a)*L,ey=ty+Math.sin(a)*L*.55+L*.2;
+    c.fillStyle=i%2?'#3F9A4A':'#5BB85E';c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo((tx+ex)/2-Math.sin(a)*L*.22,(ty+ey)/2-L*.22,ex,ey);c.quadraticCurveTo((tx+ex)/2+Math.sin(a)*L*.1,(ty+ey)/2+L*.04,tx,ty);c.fill()}
+  c.fillStyle='#7A5228';ell(c,tx-1.6,ty+1.6,1.9,1.9);c.fill();ell(c,tx+1.7,ty+1.1,1.9,1.9);c.fill()}
+function parasol(c,x,y,s,col){ // parasol rayé vu d'en haut
+  c.fillStyle='rgba(120,80,30,.2)';ell(c,x+s*.45,y+s*.4,s*1.05,s*.5);c.fill();
+  c.strokeStyle='#8A6A44';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y+s*.3);c.lineTo(x,y-s*.5);c.stroke();
+  for(let i=0;i<8;i++){const a0=i/8*6.283,a1=(i+1)/8*6.283;c.fillStyle=i%2?'#FFFFFF':col;c.beginPath();c.moveTo(x,y-s*.5);c.ellipse(x,y-s*.5,s,s*.62,0,a0,a1);c.closePath();c.fill()}
+  c.strokeStyle='rgba(0,0,0,.12)';c.lineWidth=.8;ell(c,x,y-s*.5,s,s*.62);c.stroke();c.fillStyle='#FFFFFF';ell(c,x,y-s*.5,1.6,1.2);c.fill()}
+function towel(c,x,y,rot,col){c.save();c.translate(x,y);c.rotate(rot);
+  c.fillStyle='rgba(120,80,30,.2)';rr(c,-13,-6,28,15,2);c.fill();c.fillStyle='#FFFFFF';rr(c,-14,-8,28,15,2);c.fill();
+  c.fillStyle=col;for(let i=0;i<4;i++)c.fillRect(-14+i*7,-8,3.5,15);c.restore()}
+function bucket(c,x,y,col){ // seau et pelle
+  c.fillStyle='rgba(120,80,30,.22)';ell(c,x+3,y+1,7,2.4);c.fill();
+  c.strokeStyle='#E8504A';c.lineWidth=1.4;c.beginPath();c.moveTo(x+5,y-1);c.lineTo(x+11,y-11);c.stroke();c.fillStyle='#E8504A';ell(c,x+11.5,y-12.5,2.2,3);c.fill();
+  c.fillStyle=col;c.beginPath();c.moveTo(x-5,y-9);c.lineTo(x+5,y-9);c.lineTo(x+3.8,y);c.lineTo(x-3.8,y);c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x-4.2,y-8.4,1.8,7.6);c.fillStyle='rgba(0,0,0,.22)';ell(c,x,y-9,5,1.5);c.fill();
+  c.strokeStyle='rgba(40,40,40,.55)';c.lineWidth=.8;c.beginPath();c.arc(x,y-9,5,Math.PI,0);c.stroke()}
+function ball(c,x,y,r){c.fillStyle='rgba(120,80,30,.22)';ell(c,x+2,y+r*.8,r,r*.35);c.fill();
+  const col=['#E8504A','#FFFFFF','#2F6FD0','#FFFFFF','#FFC933','#FFFFFF'];for(let i=0;i<6;i++){c.fillStyle=col[i];c.beginPath();c.moveTo(x,y);c.arc(x,y,r,i/6*6.283,(i+1)/6*6.283);c.closePath();c.fill()}
+  c.fillStyle='rgba(255,255,255,.6)';ell(c,x-r*.35,y-r*.4,r*.28,r*.18);c.fill()}
+function star(c,x,y,s,col){c.fillStyle=col;c.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283-1.57,r=i%2?s*.42:s;c.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill();
+  c.fillStyle='rgba(255,255,255,.35)';ell(c,x,y,s*.22,s*.22);c.fill()}
+function shell(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y+s*.45);c.arc(x,y,s,Math.PI*1.05,Math.PI*1.95);c.closePath();c.fill();
+  c.strokeStyle='rgba(120,70,60,.35)';c.lineWidth=.6;for(let i=1;i<5;i++){const a=Math.PI*(1.05+.9*i/5);c.beginPath();c.moveTo(x,y+s*.45);c.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);c.stroke()}}
 
 // ---------- décor (calculé une fois par taille d'écran) ----------
 function buildBG(){
@@ -610,42 +630,41 @@ function buildBG(){
   c.fillStyle='rgba(170,240,232,.5)';rr(c,-18,-14,W+36,H+34,42);c.fill();
   c.fillStyle='rgba(205,248,236,.55)';rr(c,-10,-7,W+20,H+22,34);c.fill();
   c.fillStyle='#EED9A6';rr(c,-5,-3,W+10,H+16,28);c.fill();
-  c.fillStyle=lin(c,0,H-6,0,H+10,['#B9A27A','#8E7655']);rr(c,0,8,W,H+3,24);c.fill();
+  c.fillStyle=lin(c,0,H-6,0,H+10,['#D9B97E','#B8955C']);rr(c,0,8,W,H+3,24);c.fill();
   rr(c,0,0,W,H,24);c.save();c.clip();
-  // herbe ensoleillée
-  c.fillStyle=lin(c,0,0,W,H,['#A6D272','#8FC260','#7DB455']);c.fillRect(0,0,W,H);
-  for(let y=0;y<H;y+=20)for(let x=0;x<W;x+=20)if(((x+y)/20)%2){c.fillStyle='rgba(255,255,230,.045)';c.fillRect(x,y,20,20)}
-  seed=9;for(let i=0;i<28;i++){const x=srnd()*W,y=srnd()*H,r=30+srnd()*60,lt=srnd()<.55,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,lt?'rgba(255,250,205,.2)':'rgba(30,80,30,.11)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
-  const gc=['#B7DE8A','#97C86A','#7AAE52','#C4E59C','#6C9F47'];c.lineWidth=.8;c.globalAlpha=.6;
-  for(const col of gc){c.strokeStyle=col;c.beginPath();for(let i=0;i<1100;i++){const x=srnd()*W,y=srnd()*H;c.moveTo(x,y);c.lineTo(x+(srnd()-.5)*1.8,y-1.6-srnd()*2.6)}c.stroke()}
-  c.globalAlpha=1;
+  // sable chaud, rides du vent et grains
+  c.fillStyle=lin(c,0,0,W,H,['#F8E6B9','#F1D79F','#E9CA8C']);c.fillRect(0,0,W,H);
+  seed=9;for(let i=0;i<28;i++){const x=srnd()*W,y=srnd()*H,r=30+srnd()*60,lt=srnd()<.55,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,lt?'rgba(255,252,232,.3)':'rgba(190,140,70,.12)');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+  c.strokeStyle='rgba(190,145,80,.22)';c.lineWidth=1.2;c.lineCap='round';for(let i=0;i<70;i++){const x=srnd()*W,y=srnd()*H,l=14+srnd()*26;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+l/2,y-3,x+l,y);c.stroke()}
+  for(const col of['rgba(255,255,255,.55)','rgba(170,120,60,.35)','rgba(215,165,95,.5)']){c.fillStyle=col;for(let i=0;i<1100;i++)c.fillRect(srnd()*W,srnd()*H,1,1)}
   // dallages
   seed=3;
   for(const x of LANES)pave(c,sample(t=>[x,100+t*364],43),15);
   for(const[y0,yc,yk]of[[120,86,72],[446,482,512]]){pave(c,sample(qpt([90,y0],[112,yc],[180,yk]),12),12);pave(c,sample(qpt([270,y0],[248,yc],[180,yk]),12),12)}
-  // parvis des temples
-  for(const o of G.towers){const R=o.r+15;c.fillStyle='rgba(60,70,30,.18)';ell(c,o.x,o.y+3,R+3,R*.55+3);c.fill();c.fillStyle='#C9B995';ell(c,o.x,o.y+1,R,R*.55);c.fill();
-    c.fillStyle='#E6DCC6';ell(c,o.x,o.y,R-2,R*.55-1.5);c.fill();c.strokeStyle='rgba(140,120,85,.4)';c.lineWidth=.8;
+  // parvis des châteaux
+  for(const o of G.towers){const R=o.r+15;c.fillStyle='rgba(150,100,40,.16)';ell(c,o.x,o.y+3,R+3,R*.55+3);c.fill();c.fillStyle='#DDBB7C';ell(c,o.x,o.y+1,R,R*.55);c.fill();
+    c.fillStyle='#E9CC92';ell(c,o.x,o.y,R-2,R*.55-1.5);c.fill();c.strokeStyle='rgba(170,125,60,.35)';c.lineWidth=.8;
     for(const f of[.45,.72]){ell(c,o.x,o.y,(R-2)*f,(R*.55-1.5)*f);c.stroke()}
-    for(let a=0;a<12;a++){const ca=Math.cos(a/12*6.28),sa=Math.sin(a/12*6.28);c.beginPath();c.moveTo(o.x+ca*(R-2)*.45,o.y+sa*(R*.55-1.5)*.45);c.lineTo(o.x+ca*(R-2),o.y+sa*(R*.55-1.5));c.stroke()}}
-  // fleurs et lavande dans les zones libres
+  }
+  // coquillages, galets et étoiles de mer dans les zones libres
   seed=17;const free=(x,y)=>LANES.every(l=>Math.abs(x-l)>22)&&Math.abs(y-RIVER)>30&&G.towers.every(o=>Math.hypot(x-o.x,(y-o.y)*1.8)>o.r+22)&&!(y<104&&x>100&&x<260)&&!(y>456&&x>100&&x<260);
-  for(let i=0;i<300;i++){const x=srnd()*W,y=srnd()*H;if(!free(x,y))continue;const r=srnd();
-    if(r<.55){const col=['#FFFFFF','#FFE36E','#FFB3C8','#FFFFFF'][i%4];for(let p=0;p<5;p++){c.fillStyle=col;ell(c,x+Math.cos(p*1.26)*1.8,y+Math.sin(p*1.26)*1.8,1.3,1.3);c.fill()}c.fillStyle='#F0A030';ell(c,x,y,.9,.9);c.fill()}
-    else if(r<.62)lavender(c,x,y)}
-  for(const[x,y]of[[136,160],[226,182],[140,404],[224,418],[56,330],[304,226],[150,232],[212,334]])if(free(x,y))for(let j=0;j<3;j++)lavender(c,x+j*7-7,y+(j%2)*3);
-  ruin(c,320,232,-.25);ruin(c,46,336,.4);amphora(c,310,338);amphora(c,50,224);amphora(c,140,470);
-  for(const[x,y,s]of[[44,246,13],[318,322,14],[160,190,11],[204,376,11],[30,500,12],[332,60,12]])olive(c,x,y,s);
-  for(const[x,y,h]of[[22,148,36],[38,182,30],[338,138,36],[322,176,30],[24,386,34],[336,408,36],[20,450,30],[342,470,32],[28,64,32],[334,90,34],[44,108,26],[318,520,28]])cypress(c,x,y,h);
+  for(let i=0;i<170;i++){const x=srnd()*W,y=srnd()*H;if(!free(x,y))continue;const r=srnd();
+    if(r<.45){c.fillStyle=['#D9C9A8','#C8B48E','#EFE3CC'][i%3];ell(c,x,y,1.6+srnd()*1.6,1.1+srnd());c.fill()}
+    else if(r<.75)shell(c,x,y,2.6+srnd()*1.6,['#FBD3C9','#FFFFFF','#F6E0B5'][i%3]);
+    else if(r<.82)star(c,x,y,3.4+srnd()*1.4,['#FF8A3D','#F2A13A','#E8504A'][i%3])}
+  towel(c,320,232,-.25,'#2F6FD0');towel(c,46,336,.4,'#E8504A');bucket(c,310,338,'#FFC933');bucket(c,50,224,'#2F6FD0');bucket(c,140,470,'#4FB06A');
+  ball(c,150,232,6);ball(c,212,334,6);
+  for(const[x,y,s,col]of[[44,246,13,'#E8504A'],[318,322,14,'#2F6FD0'],[160,190,11,'#FFC933'],[204,376,11,'#4FB06A'],[30,500,12,'#2F6FD0'],[332,60,12,'#E8504A']])parasol(c,x,y,s,col);
+  for(const[x,y,h]of[[22,148,36],[338,138,36],[24,386,34],[336,408,36],[20,450,30],[342,470,32],[28,64,32],[334,90,34],[318,520,28]])palm(c,x,y,h);
   // lumière du soleil (haut gauche) et vignette
   c.fillStyle=lin(c,0,0,W,H,['rgba(255,245,210,.16)','rgba(255,255,255,0)','rgba(10,40,60,.12)']);c.fillRect(0,0,W,H);
   // canal
   const y0=RIVER-16,y1=RIVER+16;
-  c.fillStyle='rgba(40,50,20,.25)';c.fillRect(0,y0-9,W,y1-y0+19);
-  c.fillStyle='#D6C8A8';c.fillRect(0,y0-8,W,y1-y0+16);c.fillStyle='#EFE6D0';c.fillRect(0,y0-8,W,2.2);c.fillRect(0,y1+1,W,1.6);
-  c.strokeStyle='rgba(120,100,65,.45)';c.lineWidth=.9;for(let x=0;x<W;x+=15){c.beginPath();c.moveTo(x,y0-6);c.lineTo(x,y0);c.moveTo(x+7.5,y1);c.lineTo(x+7.5,y1+8);c.stroke()}
+  c.fillStyle='rgba(150,100,40,.18)';c.fillRect(0,y0-9,W,y1-y0+19);
+  c.fillStyle='#D8B57A';c.fillRect(0,y0-8,W,y1-y0+16);c.fillStyle='#C9A266';c.fillRect(0,y0-2,W,2);c.fillRect(0,y1,W,2);
   c.fillStyle=lin(c,0,y0,0,y1,['#2A8BB3','#3DB7CB','#2FA3C2','#1E7FA8']);c.fillRect(0,y0,W,y1-y0);
   c.fillStyle='rgba(8,50,70,.3)';c.fillRect(0,y0,W,3.5);
+  c.fillStyle='rgba(255,255,255,.75)';for(let x=0;x<W;x+=7){ell(c,x,y0+1.2,3.4,1.3);c.fill();ell(c,x+3.5,y1-1.2,3.4,1.3);c.fill()}
   seed=21;c.strokeStyle='rgba(255,255,255,.16)';c.lineWidth=.9;for(let i=0;i<70;i++){const x=srnd()*W,y=y0+4+srnd()*(y1-y0-7);c.beginPath();c.moveTo(x,y);c.bezierCurveTo(x+4,y-2.5,x+8,y+2.5,x+13,y);c.stroke()}
   c.restore();
   c.strokeStyle='rgba(255,255,235,.55)';c.lineWidth=2;rr(c,1,1,W-2,H-2,23);c.stroke();
@@ -656,45 +675,43 @@ function buildBG(){
     b.fillStyle='rgba(6,40,60,.35)';rr(b,x-20,yt+7,48,h,6);b.fill();
     seed=40+x;pave(b,sample(t=>[x,yt+3+t*(h-6)],6),16);
     for(const sx of[-1,1]){const px=x+sx*21;
-      b.fillStyle=lin(b,px-4,0,px+4,0,['#FFFFFF','#EEE8DC','#C9C0AE']);rr(b,px-3.6,yt-2,7.2,h+4,3);b.fill();b.strokeStyle='rgba(120,105,80,.45)';b.lineWidth=.8;b.stroke();
-      b.fillStyle='rgba(150,135,105,.4)';for(let yy=yt+5;yy<yt+h-2;yy+=5.5)b.fillRect(px-1.8,yy,3.6,1.1);
-      for(const py of[yt-7,yt+h-2]){b.fillStyle='rgba(30,40,30,.25)';rr(b,px-5,py+2,11,10,2.5);b.fill();b.fillStyle=lin(b,0,py,0,py+9,['#FFFFFF','#DDD5C4']);rr(b,px-5.5,py,11,9,2.5);b.fill();b.strokeStyle='rgba(120,105,80,.5)';b.stroke()}}}
+      b.fillStyle=lin(b,px-4,0,px+4,0,['#E2B57A','#C98F52','#9B6A38']);rr(b,px-3,yt-2,6,h+4,2.5);b.fill();b.strokeStyle='rgba(90,55,20,.45)';b.lineWidth=.8;b.stroke();
+      for(const py of[yt-7,yt+h-2]){b.fillStyle='rgba(30,40,30,.25)';ell(b,px+1,py+6,5.5,3);b.fill();b.fillStyle=lin(b,px-5,0,px+5,0,['#C98F52','#8E6236']);ell(b,px,py+4.5,5,5);b.fill();b.fillStyle='#E2B57A';ell(b,px,py+3.5,4,2.4);b.fill()}}}
 }
 
-// ---------- temples, canards, étiquettes ----------
+// ---------- châteaux, canards, étiquettes ----------
+function turret(c,x,b0,R,h){const ry=R*.42,et=b0-h;
+  c.fillStyle=lin(c,x-R,0,x+R,0,SAND);c.beginPath();c.moveTo(x-R,et);c.lineTo(x-R,b0);c.ellipse(x,b0,R,ry,0,Math.PI,0,true);c.lineTo(x+R,et);c.closePath();c.fill();
+  c.fillStyle='#F8E6B8';ell(c,x,et,R,ry);c.fill();
+  for(let i=0;i<4;i++){const a=Math.PI*(i+.5)/4,px=x+Math.cos(a)*R*.82,py=et+Math.sin(a)*ry*.82,w=R*.42;c.fillStyle=lin(c,px-w/2,0,px+w/2,0,SAND);c.fillRect(px-w/2,py-4,w,4.6);c.fillStyle='#F8E6B8';c.fillRect(px-w/2,py-5,w,1.4)}}
 function drawTower(c,o,T){
   const C=TEAM[o.side],{x,y,r,h}=o,R=r*.9,ry=R*.42;
-  if(!o.alive){seed=o.seed*97+3;
-    c.fillStyle='rgba(40,40,30,.25)';ell(c,x+3,y+3,r*1.25,r*.5);c.fill();c.fillStyle='#CFC5B0';ell(c,x,y+2,r*1.2,r*.5);c.fill();c.fillStyle='#E9E2D3';ell(c,x,y,r*1.08,r*.44);c.fill();
-    for(let i=0;i<5;i++){const a=Math.PI*(i+.5)/5+Math.PI,px=x+Math.cos(a)*R,py=y+Math.sin(a)*ry,hh=4+srnd()*12;c.fillStyle=lin(c,px-3,0,px+3,0,['#FFFFFF','#CFC6B4']);c.fillRect(px-2.6,py-hh,5.2,hh);c.fillStyle='#F4F0E6';ell(c,px,py-hh,2.6,1.1);c.fill()}
-    for(let i=0;i<9;i++){const a=srnd()*6.28,d=srnd()*r,sx=x+Math.cos(a)*d,sy=y+Math.sin(a)*d*.45-srnd()*4,s=2.5+srnd()*4;c.fillStyle=i%3?'#EAE3D4':C.c;rr(c,sx-s,sy-s*.6,s*2,s*1.2,1.2);c.fill()}
+  if(!o.alive){seed=o.seed*97+3; // tas de sable et drapeau tombé
+    c.fillStyle='rgba(120,80,30,.22)';ell(c,x+3,y+3,r*1.25,r*.5);c.fill();
+    for(let i=0;i<6;i++){const a=srnd()*6.28,d=srnd()*r*.6,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*.45,sz=r*(.32+srnd()*.28);c.fillStyle=lin(c,px-sz,0,px+sz,0,SAND);ell(c,px,py-sz*.3,sz,sz*.55);c.fill()}
+    c.strokeStyle='#8C6A2E';c.lineWidth=1.3;c.beginPath();c.moveTo(x-r*.3,y+3);c.lineTo(x+r*.55,y-4);c.stroke();
+    c.fillStyle=C.c;c.beginPath();c.moveTo(x+r*.55,y-4);c.lineTo(x+r*.55+9,y-1);c.lineTo(x+r*.5,y+2);c.closePath();c.fill();
     return}
   const sh=o.hit>0&&!reduce?Math.sin(T*90)*1:0;
   c.save();c.translate(x+sh,y);
-  // ombre portée et socle à degrés
-  c.fillStyle='rgba(20,50,30,.28)';c.beginPath();c.ellipse(r*.45,r*.1,r*1.5,r*.55,.18,0,7);c.fill();
-  c.fillStyle='#B3A68C';ell(c,0,5,r*1.24,r*.52);c.fill();c.fillStyle='#E9E1CF';ell(c,0,2,r*1.24,r*.52);c.fill();
-  c.fillStyle='#C2B597';ell(c,0,0,r*1.08,r*.46);c.fill();c.fillStyle='#F3EEE3';ell(c,0,-3,r*1.08,r*.46);c.fill();
-  const b0=-3;
-  // cella sombre et colonnes
-  c.fillStyle=lin(c,-R,0,R,0,['#5B5246','#7D7263','#4A4238']);c.beginPath();c.moveTo(-R*.85,b0-h);c.lineTo(-R*.85,b0);c.ellipse(0,b0,R*.85,ry*.85,0,Math.PI,0,true);c.lineTo(R*.85,b0-h);c.closePath();c.fill();
-  c.fillStyle=C.d;rr(c,-R*.32,b0-h*.82,R*.64,h*.6,2);c.fill();c.fillStyle='#F2C55C';ell(c,0,b0-h*.52,R*.12,R*.12);c.fill();
-  const n=o.king?9:7;
-  for(let i=0;i<n;i++){const a=Math.PI*(i+.5)/n,cs=Math.cos(a),sn=Math.sin(a),px=cs*R,py=b0+sn*ry,w=2.6+sn*2.2;
-    c.fillStyle=lin(c,px-w/2,0,px+w/2,0,['#FFFFFF','#EEE9DE','#B9B09F']);c.fillRect(px-w/2,py-h,w,h);
-    c.fillStyle='#F7F3EA';c.fillRect(px-w/2-.8,py-h,w+1.6,2);c.fillRect(px-w/2-.6,py-2,w+1.2,2)}
-  // entablement
-  const et=b0-h;c.fillStyle='#CFC4AF';ell(c,0,et+1,R+2.4,ry+1.4);c.fill();c.fillStyle='#F6F2E9';ell(c,0,et-3,R+2.4,ry+1.4);c.fill();
-  c.strokeStyle=C.c;c.lineWidth=1.6;c.beginPath();c.ellipse(0,et-.6,R+2.2,ry+1.3,0,.15,Math.PI-.15);c.stroke();
-  c.fillStyle='#E7DFCF';c.fillRect(-R-2.4,et-3,R*2+4.8,4);c.fillStyle='#F6F2E9';ell(c,0,et-3,R+2.4,ry+1.4);c.fill();
-  // coupole de tuiles
-  const dh=R*.82,dt=et-3;const g=c.createRadialGradient(-R*.35,dt-dh*.7,1,0,dt-dh*.3,R*1.15);g.addColorStop(0,C.l);g.addColorStop(.5,C.c);g.addColorStop(1,C.d);
-  c.fillStyle=g;c.beginPath();c.ellipse(0,dt,R*.98,dh,0,Math.PI,0);c.ellipse(0,dt,R*.98,ry*.98,0,0,Math.PI);c.closePath();c.fill();
-  c.save();c.clip();c.strokeStyle='rgba(0,0,0,.16)';c.lineWidth=.9;for(const f of[.35,.68]){c.beginPath();c.ellipse(0,dt,R*.98*f,dh,0,Math.PI,0);c.stroke()}
-  for(const f of[.35,.68]){c.beginPath();c.ellipse(0,dt-dh*f,R*.98*Math.sqrt(1-f*f),ry*.6,0,0,Math.PI);c.stroke()}
-  c.fillStyle='rgba(255,255,255,.28)';c.beginPath();c.ellipse(-R*.38,dt-dh*.55,R*.16,dh*.3,-.4,0,7);c.fill();c.restore();
-  // faîte
-  const top=dt-dh;
+  c.fillStyle='rgba(120,80,30,.25)';c.beginPath();c.ellipse(r*.45,r*.1,r*1.5,r*.55,.18,0,7);c.fill();
+  c.fillStyle='#D6B072';ell(c,0,4,r*1.22,r*.5);c.fill();c.fillStyle='#ECCF95';ell(c,0,1,r*1.2,r*.48);c.fill();
+  const b0=-3,et=b0-h;
+  if(o.king)for(const sx of[-1,1])turret(c,sx*R*.92,b0-3,R*.42,h*.78);
+  // la tour : un pâté de sable
+  c.fillStyle=lin(c,-R,0,R,0,SAND);c.beginPath();c.moveTo(-R,et);c.lineTo(-R,b0);c.ellipse(0,b0,R,ry,0,Math.PI,0,true);c.lineTo(R,et);c.closePath();c.fill();
+  c.strokeStyle='rgba(150,105,50,.3)';c.lineWidth=1;for(const f of[.34,.67]){c.beginPath();c.ellipse(0,b0-h*f,R,ry,0,.1,Math.PI-.1);c.stroke()}
+  seed=o.seed*31+7;c.fillStyle='rgba(150,105,50,.35)';for(let i=0;i<30;i++){const a=srnd()*Math.PI,px=Math.cos(a)*R*.95,py=b0-srnd()*h+Math.sin(a)*ry*.8;c.fillRect(px,py,1,1)}
+  // coquillages aux couleurs de l'équipe
+  for(let i=0;i<5;i++){const a=Math.PI*(i+.5)/5,px=Math.cos(a)*R*.86,py=b0-h*.5+Math.sin(a)*ry*.86;c.fillStyle=i%2?C.l:C.c;ell(c,px,py,2,1.7);c.fill()}
+  // porte
+  const dw=R*.24,dy=b0+ry*.92;c.fillStyle='#8A6236';c.beginPath();c.moveTo(-dw,dy);c.lineTo(-dw,dy-h*.3);c.arc(0,dy-h*.3,dw,Math.PI,0);c.lineTo(dw,dy);c.closePath();c.fill();
+  // sommet et créneaux
+  c.fillStyle='#F8E6B8';ell(c,0,et,R,ry);c.fill();c.fillStyle='rgba(170,125,60,.25)';ell(c,0,et,R*.68,ry*.68);c.fill();
+  const n=o.king?8:6,mer=(a)=>{const px=Math.cos(a)*R*.86,py=et+Math.sin(a)*ry*.86,w=R*.32;c.fillStyle=lin(c,px-w/2,0,px+w/2,0,SAND);c.fillRect(px-w/2,py-5.5,w,6);c.fillStyle='#F8E6B8';c.fillRect(px-w/2,py-6.6,w,1.6)};
+  for(let i=0;i<n;i++)mer(Math.PI+Math.PI*(i+.5)/n);
+  for(let i=0;i<n;i++)mer(Math.PI*(i+.5)/n);
+  const top=et-6;
   if(o.king){c.fillStyle='#F4C24D';c.strokeStyle='#9A6A12';c.lineWidth=1.1;c.beginPath();c.moveTo(-8,top+2);c.lineTo(-9,top-8);c.lineTo(-4.5,top-3.5);c.lineTo(0,top-11);c.lineTo(4.5,top-3.5);c.lineTo(9,top-8);c.lineTo(8,top+2);c.closePath();c.fill();c.stroke();c.fillStyle=C.c;ell(c,0,top-2,1.8,1.8);c.fill()}
   else{c.strokeStyle='#8C6A2E';c.lineWidth=1.4;c.beginPath();c.moveTo(0,top+1);c.lineTo(0,top-14);c.stroke();c.fillStyle='#F4C24D';ell(c,0,top-14.5,1.8,1.8);c.fill();
     const w=Math.sin(T*4+o.seed)*1.8;c.fillStyle=C.c;c.beginPath();c.moveTo(0,top-13);c.quadraticCurveTo(7,top-12+w,13,top-10+w);c.quadraticCurveTo(7,top-6.5+w,0,top-6);c.closePath();c.fill()}
@@ -885,17 +902,17 @@ addEventListener('keydown',e=>{if(mode!=='play'||paused)return;
 function show(id,on){$(id).classList.toggle('on',on)}
 function startGame(net){audioOn();mode='play';paused=false;$('app').classList.remove('menu');for(const o of['menu','over','pause','net','boss'])show(o,false);
   newGame(false,net);$('app').classList.toggle('coop',!!G.co);U={};
-  $('eName').textContent=G.co?`${bossName(G.co.lvl)}\nniveau ${G.co.lvl}`:net?NET.oppName:ST.diff==='adapt'?'Bot à ton rythme':'Bot '+DIFF[ST.diff].name;closePad();banner(G.co?(G.myLane>=0?`Tu défends à ${G.myLane?'droite':'gauche'} !`:'Défends tes temples !'):'À l\'attaque !')}
+  $('eName').textContent=G.co?`${bossName(G.co.lvl)}\nniveau ${G.co.lvl}`:net?NET.oppName:ST.diff==='adapt'?'Bot à ton rythme':'Bot '+DIFF[ST.diff].name;closePad();banner(G.co?(G.myLane>=0?`Tu défends à ${G.myLane?'droite':'gauche'} !`:'Défends tes châteaux !'):'À l\'attaque !')}
 function toMenu(){mode='menu';closePad();CO=null;NET.coop=false;$('app').classList.add('menu');$('app').classList.remove('coop');for(const o of['over','pause','net','boss'])show(o,false);show('menu',true);renderDiff();newGame(true)}
 function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.oppName:'du bot';let res,why;
   if(G.co){const C=G.co,nm=bossName(C.lvl);
     if(G.lost||G.forfeit){res='draw';why=G.lost||G.forfeit.replace('a abandonné','a quitté la partie')}
     else if(C.res==='win'){res='win';why=`${nm} est vaincu ! ${bossName(C.lvl+1)}, niveau ${C.lvl+1}, vous attend.`;ST.boss=Math.max(ST.boss||1,C.lvl+1)}
-    else{res='lose';why=G.t<=.5?`Le temps est écoulé : ${nm} a tenu bon.`:`Votre temple du roi est tombé. Détruisez les temples rouges pour affaiblir ${nm}.`}}
+    else{res='lose';why=G.t<=.5?`Le temps est écoulé : ${nm} a tenu bon.`:`Votre château du roi est tombé. Détruisez les châteaux rouges pour affaiblir ${nm}.`}}
   else if(G.lost){res='draw';why=G.lost}
   else if(G.forfeit){res='win';why=G.forfeit}
-  else if(P!==E){res=P>E?'win':'lose';why=G.t>.5?(res==='win'?'Le temple du roi est tombé.':'Ton temple du roi est tombé.'):`${P} couronne${P>1?'s':''} contre ${E}.`}
-  else{const hp=s=>G.towers.filter(o=>o.side===s&&o.alive).reduce((a,o)=>a+Math.ceil(o.hp),0),a=hp('p'),b=hp('e');res=a>b?'win':a<b?'lose':'draw';why=`Couronnes à égalité : tes temples ont ${a} points, ceux ${G.net?'de '+foe:'du bot'} ${b}.`}
+  else if(P!==E){res=P>E?'win':'lose';why=G.t>.5?(res==='win'?'Le château du roi est tombé.':'Ton château du roi est tombé.'):`${P} couronne${P>1?'s':''} contre ${E}.`}
+  else{const hp=s=>G.towers.filter(o=>o.side===s&&o.alive).reduce((a,o)=>a+Math.ceil(o.hp),0),a=hp('p'),b=hp('e');res=a>b?'win':a<b?'lose':'draw';why=`Couronnes à égalité : tes châteaux ont ${a} points, ceux ${G.net?'de '+foe:'du bot'} ${b}.`}
   if(G.co){}else if(G.net){ST.op++;if(res==='win')ST.ow++}else{ST.played++;if(res==='win')ST.wins++}
   if(G.adapt){ST.lvl=Math.max(0,Math.min(1,G.L+(res==='win'?.06:res==='lose'?-.06:0)));why+=` Le bot a joué à ton rythme : environ ${ST.rh.toFixed(1).replace('.',',')} s par calcul.`}
   saveST();sfx(res==='lose'?'lose':'win');
@@ -998,7 +1015,7 @@ function snap(){const s={q:++G.seq,t:+G.t.toFixed(2),cr:[G.p.crowns,G.e.crowns],
   if(G.think.p&&!G.co)s.th=[G.think.p.a,G.think.p.b,G.think.p.lane];return s}
 function netTick(dt){if((G.snapT-=dt)>0||NET.busy)return;G.snapT=.14;NET.busy=true;netSend('snap',snap()).finally(()=>NET.busy=false)}
 
-// ----- côté invité : l'arène est retournée ; les temples ne sont pas symétriques, d'où cette correspondance -----
+// ----- côté invité : l'arène est retournée ; les châteaux ne sont pas symétriques, d'où cette correspondance -----
 const KN=[[0,560],[72,512],[120,446],[280,280],[446,120],[512,72],[560,0]];
 function my(y){for(let i=1;i<KN.length;i++){const[a,A]=KN[i-1],[b,B]=KN[i];if(y<=b||i===KN.length-1)return A+(B-A)*(y-a)/(b-a)}}
 function applySnap(s){if(!s||!(s.q>G.seq))return;G.seq=s.q;G.lastSnap=performance.now();G.t=s.t;const seen=new Set();
