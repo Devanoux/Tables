@@ -645,7 +645,7 @@ function onState(){if(!S)return;const pv=PREV;PREV=JSON.parse(JSON.stringify(S))
   else if(S.ph==='play'&&S.kind==='chest'&&L&&S.ch.res&&S.ch.res.n!==L.resN){chestResult()}
   else if(pv&&(pv.ph!==S.ph||!L))renderPanel();
   else if(S.ph!=='play'&&S.ph!=='final')renderPanel();
-  else if(S.ph==='play'&&L&&!L.q&&!L.thr){if(S.kind!=='chest'&&L.d>=S.ln[ME].need)goHelp()}
+  else if(S.ph==='play'&&S.kind!=='chest'&&L&&!L.q&&!L.thr){if(L.d>=S.ln[ME].need)goHelp();else refreshDuo()}
   else if(S.ph==='play'&&S.kind==='chest')renderPanel();
   else refreshDuo();
   if(L)L.ph=S.ph;
