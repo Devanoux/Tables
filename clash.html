@@ -283,7 +283,7 @@ const appSave=S=>{try{localStorage.setItem(AK,JSON.stringify(S))}catch(e){}};
 function appRecord(a,b,ok,ms){if(!(a>=1&&b>=1&&a<=12&&b<=12))return;const S=appLoad(),T=dkey();S.facts=S.facts||{};
   const f=S.facts[ck(a,b)]||(S.facts[ck(a,b)]={ok:0,err:0,w:0,box:null,next:null});
   if(ok){f.ok++;f.w=Math.max(0,f.w-1);if(f.up!==T){const lv=ms>6000?Math.max(f.box??0,1):Math.min(5,(f.box??0)+1);f.box=lv;f.up=T;f.next=dkey(IV[lv])}}
-  else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=T}
+  else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=T;f.src='Clash des Tables';f.eday=T}
   appSave(S)}
 function appDay(){const S=appLoad(),T=dkey();if(S.lastDay===T)return;S.streak=S.lastDay===dkey(-1)?(S.streak||0)+1:1;S.lastDay=T;S.best=Math.max(S.best||0,S.streak);
   S.days=(S.days||[]).filter(d=>d!==T).concat(T).slice(-120);appSave(S)}

@@ -71,7 +71,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-family:Cinzel,Georgia,serif;font-weight:9
 .cplabel{font-size:14px;font-weight:900;color:var(--mute);margin-top:-8px;text-align:center}
 </style>
 <section class="screen on" id="home">
-  <div class="top"><h1 id="hello">Salut&nbsp;!</h1><div class="streak" id="streakPill"></div></div>
+  <div class="top"><h1 id="hello">Salut&nbsp;!</h1><div class="topr"><div class="streak" id="streakPill"></div><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div></div>
   <div id="pathBox"></div>
 </section>
 
@@ -87,19 +87,43 @@ h1,h2,h3{margin:0;line-height:1.1;font-family:Cinzel,Georgia,serif;font-weight:9
 .sec{font-size:20px;margin:6px 4px 12px}
 details.card{padding:16px 18px;font-size:15px}details summary{font-weight:900;cursor:pointer;min-height:28px}
 details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
+.lead{margin:-4px 4px 16px;font-size:16px}.small{font-size:14px;margin:-6px 4px 10px}
+.hard{display:grid;gap:8px;margin-bottom:22px}
+.hrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;width:100%;text-align:start;background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:0 0 0 1px var(--line),var(--sh)}
+.hrow>b{font-size:22px;font-weight:900;min-width:76px}
+.hrow small{font-size:13px;color:var(--mute);line-height:1.3}
+.hrow .st{display:flex;gap:1px}.hrow .st path[fill="#E6DCC8"]{fill:var(--line);stroke:var(--line)}.hrow .st svg{width:15px;height:15px}
+.hrow .tip2{grid-column:1/-1;display:none;font-size:15px;color:var(--ink);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.hrow.open .tip2{display:block}.hrow .tip2 b{color:var(--lav2)}
+.hempty{background:var(--card);border-radius:18px;padding:16px;font-size:15px;color:var(--mute);box-shadow:0 0 0 1px var(--line)}
+.tpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:24px}
+.tpick button{aspect-ratio:1;border-radius:16px;font-size:20px;font-weight:900;color:#1E2A3A;box-shadow:0 4px 0 rgba(30,42,58,.18)}
+.tpick button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,42,58,.18)}
+.steps{display:grid;gap:8px;margin-bottom:14px}
+.steps div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
+.steps i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lav);color:#1E2A3A;font:900 16px Cinzel,Georgia,serif;font-style:normal}
+.steps p{margin:0;font-size:15px}
 </style>
 <section class="screen" id="train">
   <div class="top"><h1>Entraînement</h1></div>
-  <div class="trainHero"><div class="n" id="trainN">0</div><p id="trainTxt"></p><button class="btn" id="trainGo">Lancer l'entraînement</button></div>
-  <h2 class="sec">Ce que tu vas travailler en priorité</h2>
-  <div class="chips" id="weakChips"></div>
-  <details class="card"><summary>Comment l'app choisit tes calculs</summary><ul>
-    <li>Chaque calcul a un niveau de 0 à 5. Bonne réponse du premier coup et rapide (moins de 6 s) : il monte d'un niveau. Erreur : il retombe à 0.</li>
-    <li>Juste mais lent, ou juste avec un indice : il ne monte pas. Tu le sais, mais pas encore par cœur.</li>
-    <li>Le niveau monte au maximum une fois par jour : pour qu'un calcul soit « maîtrisé », il faut le réussir sur plusieurs jours, pas 5 fois de suite le même soir.</li>
-    <li>Plus un calcul est haut, plus il revient tard : le lendemain au niveau 1, puis 2, 4, 7 et 14 jours.</li>
-    <li>L'entraînement prend en priorité les niveaux bas et les calculs « à revoir aujourd'hui », et laisse de côté ceux que tu maîtrises.</li>
-    <li>Les jeux comptent aussi : chaque calcul fait dans Clash des Tables ou à l'Hippodrome met à jour son niveau, et une erreur en jeu le fait revenir ici.</li>
+  <p class="lead">Chaque calcul que tu rates (dans le parcours, à <b>Clash des Tables</b> ou à l'<b>Hippodrome</b>) arrive ici. Révise-les jusqu'à les savoir par cœur.</p>
+  <div class="trainHero"><div class="n" id="trainN">0</div><p id="trainTxt"></p><button class="btn" id="trainGo">Réviser mes erreurs</button></div>
+  <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
+  <div class="hard" id="hardList"></div>
+  <h2 class="sec">Réviser une table</h2>
+  <p class="mute small">12 calculs mélangés de la table choisie, avec les astuces.</p>
+  <div class="tpick" id="trainTables"></div>
+  <h2 class="sec">Comment ça marche</h2>
+  <div class="steps">
+    <div><i>1</i><p><b>Tu te trompes</b> dans le parcours ou dans un jeu : le calcul arrive dans ta liste.</p></div>
+    <div><i>2</i><p><b>Tu le réussis vite</b>, un jour après l'autre : il gagne une étoile (5 au total).</p></div>
+    <div><i>3</i><p><b>Maîtrisé</b> : il quitte la liste et revient seulement de temps en temps, pour ne pas l'oublier.</p></div>
+  </div>
+  <details class="card"><summary>Les détails pour les curieux</summary><ul>
+    <li>Juste mais lent (plus de 6 s), ou juste avec un indice : le calcul ne gagne pas d'étoile. Tu le sais, mais pas encore par cœur.</li>
+    <li>Une étoile au maximum par jour : il faut réussir un calcul sur plusieurs jours, pas 5 fois de suite le même soir.</li>
+    <li>Un calcul revient après 1 jour, puis 2, 4, 7 et 14 jours.</li>
+    <li>Une erreur remet le calcul à 0 étoile, où que tu l'aies faite.</li>
   </ul></details>
 </section>
 
@@ -120,7 +144,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .rec .card{padding:16px}.rec b{display:block;font-size:30px;font-weight:900;line-height:1.1}.rec span{font-size:14px}
 </style>
 <section class="screen" id="stats">
-  <div class="top"><h1>Progrès</h1></div>
+  <div class="top"><h1>Progrès</h1><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
   <h2 class="sec">Ta carte des calculs</h2>
   <div class="heat" id="heat"></div>
   <div class="legend" id="legend"></div>
@@ -131,9 +155,34 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
     <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
     <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
   </div>
-  <button class="toggle sndrow" data-snd>Sons et bruitages <span class="sw"></span></button>
-  <button class="btn soft" id="nameBtn" style="margin-bottom:14px">Changer de pseudo</button>
-  <button class="btn soft" id="resetBtn">Réinitialiser mes données</button>
+  <button class="btn soft" data-set>Réglages</button>
+</section>
+
+<!-- ================= RÉGLAGES ================= -->
+<style>
+.topr{display:flex;align-items:center;gap:8px}
+.gear{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none;color:var(--ink)}
+.gear svg{width:24px;height:24px}
+.slist{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line),var(--sh);margin-bottom:22px;overflow:hidden}
+.slist>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;font-size:17px;font-weight:800;color:var(--ink);text-align:start}
+.slist>*+*{border-top:1px solid var(--line)}
+.slist .v{color:var(--mute);font-weight:700;display:flex;align-items:center;gap:6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slist .v::after{content:"›";font-size:24px;line-height:1;color:var(--mute)}
+.slist .danger{color:#C2412F}
+.slist small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+</style>
+<section class="screen" id="settings">
+  <div class="head"><button class="back" id="setBack" aria-label="Retour">‹</button><h1>Réglages</h1></div>
+  <h2 class="sec">Profil</h2>
+  <div class="slist"><button id="nameBtn"><span>Pseudo<small>Le nom que tes amis voient en ligne</small></span><span class="v" id="setName"></span></button></div>
+  <h2 class="sec">Sons</h2>
+  <div class="slist">
+    <button data-snd><span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span><span class="sw"></span></button>
+    <button data-vib><span>Vibrations<small>Quand tu te trompes</small></span><span class="sw"></span></button>
+  </div>
+  <h2 class="sec">Données</h2>
+  <div class="slist"><button id="resetBtn" class="danger"><span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span></button></div>
+  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 12</p>
 </section>
 
 <!-- ================= APPRENDRE ================= -->
@@ -271,10 +320,12 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 
 <section class="screen" id="raceHome">
   <div class="head"><button class="back" data-go="games" aria-label="Retour">‹</button><h1>Hippodrome</h1></div>
-  <div class="rhero"><svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><p>Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p><b id="raceRec"></b></div>
-  <h2 class="sec">Contre les bots</h2>
+  <div class="rhero"><svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p><b id="raceRec"></b></div>
+  <h2 class="sec">Quelles tables ?</h2>
+  <div class="tsel" id="raceTables"></div>
+  <h2 class="sec">Seul</h2>
   <div class="lvls" id="lvls"></div>
-  <button class="btn" id="soloRace" style="margin-bottom:14px">Course contre les bots</button>
+  <button class="btn" id="soloRace" style="margin-bottom:14px">Partir</button>
   <button class="toggle sndrow" data-snd style="margin-bottom:22px">Sons de la course <span class="sw"></span></button>
   <h2 class="sec">En ligne</h2>
   <div class="acts"><button class="btn soft" id="newRace">Créer un salon</button><button class="btn soft" id="joinBtn">Rejoindre</button></div>
@@ -297,6 +348,8 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <section class="screen" id="lobby">
   <div class="head"><button class="back" id="lobbyQuit" aria-label="Quitter">‹</button><h1>Salon de course</h1></div>
   <div class="room"><div class="c" id="roomCode">----</div><p>Tes amis tapent ce code dans Jeux → Hippodrome → Rejoindre</p><button class="btn" id="shareCode">Partager le code</button></div>
+  <h2 class="sec" id="lobbyTabT">Tables de la course</h2>
+  <div class="tsel" id="lobbyTables"></div>
   <h2 class="sec">Sur la ligne de départ</h2>
   <div class="who" id="who"></div>
   <p class="note mute" id="lobbyNote"></p>
@@ -332,6 +385,8 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .rstat{display:flex;justify-content:space-between;font-weight:900;margin:0 4px 8px;color:var(--mute);font-size:15px}
 .count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 92%,transparent);font:900 110px/1 Cinzel,Georgia,serif;color:var(--lav2)}
 .count[hidden]{display:none}
+.count{white-space:nowrap;font-size:min(110px,25vw)}
+.lane.ghost .h{opacity:.5}.lane.ghost .nm{font-style:italic;opacity:.75}
 </style>
 <section class="screen fit" id="race">
   <div class="qtop"><button class="back" id="raceQuit" aria-label="Quitter">×</button><h1 style="font-size:22px;flex:1">Hippodrome</h1><span class="clock" id="rclock">0s</span></div>
@@ -437,6 +492,13 @@ body.fit{overflow:hidden}
 .fit #nextBtn{margin-top:auto}
 .fit .track{padding:min(16px,1.8vh) 10px min(18px,2vh);margin-bottom:min(12px,1.4vh)}
 .fit .lane{height:min(44px,calc(28vh / var(--n,4)))}
+/* course : chiffres plus discrets, pavé plus grand */
+#race .rcard{padding:min(10px,1.2vh) 14px min(22px,2.6vh)}
+#race .rcard .q{font-size:min(clamp(34px,10vw,44px),5.4vh)}
+#race .rcard .a{height:min(50px,6vh);font-size:min(30px,4.2vh);width:min(170px,60%)}
+#race .rcard .fixr{font-size:min(16px,2.2vh)}
+#race .pad{min-height:min(200px,30vh);max-height:460px}
+#race .pad button{font-size:min(34px,4.8vh);border-radius:22px}
 @media (max-height:620px){.fit .lane{height:calc(24vh / var(--n,4))}.fit .qtop{padding-top:calc(var(--safe) + 6px)}}
 .fit .lane .h{top:1px;height:calc(100% - 2px);width:auto;aspect-ratio:64/44}
 .fit .rstat{margin-bottom:min(8px,1vh)}
@@ -451,6 +513,11 @@ body.fit{overflow:hidden}
 .lvls button{background:var(--card);border-radius:16px;padding:9px 8px;text-align:center;box-shadow:0 0 0 1.5px var(--line),0 4px 0 light-dark(#E3D8C2,#08111C);min-height:56px}
 .lvls button:first-child{grid-column:span 2}
 .lvls b{display:block;font-size:16px}.lvls span{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.tsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:18px}
+.tsel button{min-height:44px;border-radius:14px;font-size:17px;font-weight:900;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),0 3px 0 var(--line)}
+.tsel button.on{background:var(--lav2);color:#fff;box-shadow:0 3px 0 light-dark(#1B4AA0,#5B8FE0)}
+.tsel button[disabled]{opacity:1}
+.tsel .all{font-size:13px}
 .lvls button.on{background:var(--lav2);color:#fff;box-shadow:0 4px 0 #1B4AA0}.lvls button.on span{color:#DCE8FF}
 </style>
 </div>
@@ -547,11 +614,13 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 // Sur iPhone, le son ne peut démarrer qu'après un premier toucher : on l'allume au premier doigt posé.
 let AC=null;
 function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
-addEventListener('pointerdown',audioOn,{passive:true});addEventListener('keydown',audioOn);
+// iPhone : seul un vrai toucher (fin du toucher, clic) a le droit d'allumer le son
+for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,audioOn,{passive:true,capture:true});
+// mêmes sons que Clash des Tables
 function tone(f,d,type='triangle',v=.1,f2=0,at=0){
   const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);return o}
 function noise(d,v=.1,fq=1200,at=0){ // petit bruit filtré : sabots
   const t=AC.currentTime+at,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);
@@ -559,26 +628,29 @@ function noise(d,v=.1,fq=1200,at=0){ // petit bruit filtré : sabots
   const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=1.4;g.gain.value=v;
   s.connect(f).connect(g).connect(AC.destination);s.start(t)}
 const SFX={
-  tap:()=>tone(720,.05,'triangle',.05),
-  del:()=>tone(420,.06,'triangle',.05),
-  ok:()=>{tone(660,.1,'triangle',.12);tone(990,.18,'triangle',.12,0,.07)},
-  bad:()=>{tone(220,.26,'sawtooth',.06,140);tone(165,.3,'square',.025,110,.02)},
+  tap:()=>tone(700,.05,'triangle',.06),
+  del:()=>tone(500,.06,'triangle',.05),
+  ok:()=>{tone(660,.1,'triangle',.12);tone(990,.16,'triangle',.12,0,.07)},
+  bad:()=>tone(180,.28,'sawtooth',.07,110),
+  series:()=>{tone(880,.12,'triangle',.1);tone(1175,.2,'triangle',.1,0,.09)},
+  open:()=>tone(300,.14,'sine',.12,620),
   hint:()=>tone(1320,.12,'sine',.06,1760),
-  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.24,'triangle',.12,0,i*.11)),
-  perfect:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.11,0,i*.09));tone(2093,.5,'sine',.05,0,.48)},
-  fail:()=>[392,349,294].forEach((f,i)=>tone(f,.28,'triangle',.09,0,i*.15)),
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12)),
+  perfect:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12));[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.11,0,.5+i*.07))},
+  fail:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.1,0,i*.16)),
   flame:()=>{tone(300,.5,'sine',.08,900);noise(.4,.05,2400,.05)},
   beep:()=>tone(660,.14,'square',.05),
   go:()=>{tone(990,.35,'square',.06);tone(1320,.35,'triangle',.06,0,.02)},
   hoof:()=>[0,.07,.2,.27].forEach((a,i)=>noise(.05,i%2?.16:.22,i%2?900:650,a)),
   neigh:()=>{const o=tone(700,.7,'sawtooth',.045,420),l=AC.createOscillator(),g=AC.createGain();l.frequency.value=18;g.gain.value=60;l.connect(g).connect(o.frequency);l.start();l.stop(AC.currentTime+.72)},
   line:()=>tone(1568,.3,'sine',.05,0),
-  lose:()=>[440,392,330].forEach((f,i)=>tone(f,.3,'triangle',.09,0,i*.17)),
+  lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.1,0,i*.16)),
 };
-function sfx(n){if(S.muted||!AC||AC.state!=='running')return;try{SFX[n]?.()}catch(e){}}
-function buzz(ms){if(!S.muted&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted))}
-document.addEventListener('click',e=>{if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}});
+function sfx(n){if(S.muted||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});try{SFX[n]?.()}catch(e){}}
+function buzz(ms){if(!S.noVibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted));document.querySelectorAll('[data-vib] .sw').forEach(w=>w.classList.toggle('on',!S.noVibe))}
+document.addEventListener('click',e=>{if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}
+  if(e.target.closest('[data-vib]')){S.noVibe=!S.noVibe;save();renderSnd();buzz(60)}});
 load();
 
 const liveStreak=()=>(S.lastDay===TODAY()||S.lastDay===YEST())?S.streak:0;
@@ -607,12 +679,15 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
   $('tabs').classList.toggle('hide',!['home','train','games','stats'].includes(id));
+  if(id==='settings')$('setName').textContent=S.name||'?';
   document.body.classList.toggle('fit',['quiz','race'].includes(id));renderSnd();
   if(id==='home')renderHome();if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='raceHome')renderRaceHome();
   if(id!=='home')window.scrollTo(0,0);
 }
+let setFrom='home';
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  if(e.target.closest('[data-set]')){setFrom=document.querySelector('.screen.on')?.id||'home';sfx('tap');go('settings');return}
   if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))document.querySelectorAll('.sheet').forEach(s=>{if(!(s.id==='nameSheet'&&!S.name))s.classList.remove('on')});
 });
 function confirmBox(t,x,ok){$('cfTitle').textContent=t;$('cfText').textContent=x;$('cfOk').onclick=()=>{$('confirmSheet').classList.remove('on');ok()};$('confirmSheet').classList.add('on')}
@@ -662,7 +737,7 @@ function openLesson(i){
   const go_=$('lsGo');
   if(!unlocked(i)){go_.textContent='Termine la leçon précédente';go_.disabled=true}
   else{go_.disabled=false;go_.textContent=isDone(l.id)?'Refaire la leçon':'Commencer';go_.onclick=()=>{$('lessonSheet').classList.remove('on');startLesson(i)}}
-  $('lessonSheet').classList.add('on');
+  $('lessonSheet').classList.add('on');sfx('open');
 }
 function startLesson(i){
   const l=L[i];
@@ -700,17 +775,32 @@ function startJump(t0,t1){
 }
 
 // ================= Entraînement personnalisé =================
+// Calculs difficiles : ratés au moins une fois et pas encore remontés à 3 étoiles
+const DAYTXT=d=>d===TODAY()?"aujourd'hui":d===YEST()?'hier':d?'le '+d.slice(8,10)+'/'+d.slice(5,7):'';
+function hardFacts(){return Object.entries(S.facts).filter(([k,f])=>f.err>0&&(f.box??0)<3&&!/^(1x|10x)|x(1|10)$/.test(k)||f.err>0&&(f.box??0)===0)
+  .sort((a,b)=>(a[1].box??0)-(b[1].box??0)||(b[1].eday||'').localeCompare(a[1].eday||'')||b[1].err-a[1].err).map(x=>x[0])}
+let hardAll=false;
 function renderTrain(){
-  const pool=trainPool(),due=toTrain();
-  $('trainN').textContent=pool.length?due.length:0;
-  const go_=$('trainGo');
-  if(!pool.length){$('trainTxt').textContent="Termine ta première leçon Découverte dans le parcours, ou joue à un jeu, pour débloquer l'entraînement.";go_.disabled=true;$('weakChips').innerHTML='';return}
-  go_.disabled=false;
-  $('trainTxt').textContent=due.length?`calcul${due.length>1?'s':''} à travailler aujourd'hui. Une séance = 15 calculs, en commençant par les plus fragiles.`:"Rien d'urgent : tout est à jour. Tu peux quand même t'entraîner pour consolider.";
-  $('weakChips').innerHTML=pickWeak(pool,10).map(k=>{const f=S.facts[k],[a,b]=k.split('x'),lv=f&&f.box!=null?f.box:null;
-    return `<span><i style="background:${lv==null?'var(--line)':LEVEL[lv]}"></i>${a} × ${b}</span>`}).join('');
+  const pool=trainPool(),due=toTrain(),hard=hardFacts(),go_=$('trainGo');
+  $('trainTables').innerHTML=Array.from({length:12},(_,i)=>`<button data-t="${i+1}" style="background:${COLORS[i+1]}">${i+1}</button>`).join('');
+  if(!pool.length){$('trainN').textContent='0';$('trainTxt').textContent="Rien à réviser pour l'instant. Fais ta première leçon du parcours ou joue à un jeu : tes erreurs arriveront ici.";go_.disabled=true}
+  else{go_.disabled=false;const n=hard.length;
+    $('trainN').textContent=n;
+    $('trainTxt').textContent=n?`calcul${n>1?'s':''} difficile${n>1?'s':''} à retravailler. Une séance : 15 calculs, les plus fragiles d'abord (environ 3 minutes).`
+      :due.length?"Aucune erreur à corriger ! Une séance garde en tête les calculs que tu as appris.":"Tout est à jour. Tu peux quand même t'entraîner pour consolider.";
+    go_.textContent=n?'Réviser mes erreurs':'Entraînement mélangé'}
+  $('hardTitle').textContent=hard.length?`Tes calculs difficiles (${hard.length})`:'Tes calculs difficiles';
+  if(!hard.length){$('hardList').innerHTML='<div class="hempty">Aucun pour le moment. Bravo ! Dès que tu rates un calcul, il apparaît ici avec l\'endroit où tu l\'as raté.</div>';return}
+  const show=hardAll?hard:hard.slice(0,6);
+  $('hardList').innerHTML=show.map(k=>{const f=S.facts[k],[a,b]=k.split('x').map(Number),lv=f.box??0;
+    return `<button class="hrow" data-k="${k}"><b>${a} × ${b}</b><small>raté ${f.err} fois${f.src?'<br>dernière fois : '+f.src+(f.eday?', '+DAYTXT(f.eday):''):''}</small><span class="st" aria-label="${lv} étoile${lv>1?'s':''} sur 5">${[1,2,3,4,5].map(n=>star(n<=lv)).join('')}</span><span class="tip2"><b>${a} × ${b} = ${a*b}</b> · ${esc(tipFor(a,b).full)}</span></button>`}).join('')
+    +(hard.length>6?`<button class="btn soft" id="hardMore">${hardAll?'Voir moins':'Voir les '+hard.length}</button>`:'');
 }
-$('trainGo').onclick=()=>{const keys=pickWeak(trainPool(),15);if(keys.length)startQuiz({title:'Entraînement',items:shuffle(keys.map(k=>item(k,'Entraînement personnalisé'))),hints:true,retry:true})};
+$('hardList').onclick=e=>{if(e.target.closest('#hardMore')){hardAll=!hardAll;renderTrain();return}const r=e.target.closest('.hrow');if(r){r.classList.toggle('open');sfx('tap')}};
+$('trainTables').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;
+  startQuiz({title:'Entraînement',src:'Entraînement',items:shuffle(Array.from({length:12},(_,n)=>({a:t,b:n+1,label:'Révision · table de '+t}))),hints:true,retry:true})};
+$('trainGo').onclick=()=>{const hard=hardFacts(),rest=pickWeak(trainPool().filter(k=>!hard.includes(k)),15);const keys=[...hard.slice(0,15),...rest].slice(0,15);
+  if(keys.length)startQuiz({title:'Entraînement',src:'Entraînement',items:shuffle(keys.map(k=>item(k,hard.includes(k)?'Calcul difficile':'Entraînement'))),hints:true,retry:true})};
 
 // ================= Progrès =================
 function renderStats(){
@@ -734,8 +824,9 @@ $('heat').onclick=e=>{
   $('cellInfo').innerHTML=`<b>${a} × ${c} = ${a*c}</b><br><span class="mute">${lv}${f?` · ${f.ok} juste${f.ok>1?'s':''}, ${f.err} erreur${f.err>1?'s':''}`:''}</span><br>`;
   $('cellInfo').append(tipFor(a,c).full);
 };
-$('resetBtn').onclick=()=>confirmBox('Tout effacer ?','Ton parcours, ton streak et tes stats seront supprimés (ton pseudo est gardé). Impossible d\'annuler.',()=>{S=Object.assign(blank(),{name:S.name});save();go('home')});
+$('resetBtn').onclick=()=>confirmBox('Tout effacer ?','Ton parcours, ton streak et tes stats seront supprimés (ton pseudo est gardé). Impossible d\'annuler.',()=>{S=Object.assign(blank(),{name:S.name,muted:S.muted,noVibe:S.noVibe});save();go('home')});
 $('nameBtn').onclick=()=>askName(true);
+$('setBack').onclick=()=>go(setFrom==='settings'?'home':setFrom);
 
 // ================= Apprendre =================
 let curTable=7,hide=false,learnLesson=null;
@@ -792,7 +883,7 @@ function key(k){
   $('aText').textContent=Q.input;
 }
 // Met à jour le niveau (0 à 5) d'un calcul : c'est ce qui pilote l'entraînement personnalisé
-function record(it,good,discover=false){
+function record(it,good,discover=false,src='Parcours'){
   const k=ck(it.a,it.b),f=S.facts[k]||(S.facts[k]={ok:0,err:0,w:0,box:null,next:null});
   if(good){
     if(it.hinted)return;                        // juste avec indice : ni réussite, ni erreur
@@ -802,13 +893,14 @@ function record(it,good,discover=false){
     if(discover||slow)lv=Math.max(lv,1);     // découverte guidée, ou juste mais lent : pas encore par cœur
     else lv=Math.min(5,lv+1);                   // juste et rapide : +1 niveau
     f.box=lv;f.up=TODAY();f.next=dkey(addDays(new Date(),IV[lv]));
-  }else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=TODAY()} // erreur : retour à 0, et une réussite plus tard dans la journée le remonte à 1
+  }else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=TODAY();f.src=src;f.eday=TODAY()} // erreur : retour à 0, et une réussite plus tard dans la journée le remonte à 1
 }
 function check(){
   Q.lock=true;const it=Q.items[Q.i],good=+Q.input===it.a*it.b,c=$('qcard');
-  if(!it.retry){record(it,good,Q.discover);if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
+  if(!it.retry){record(it,good,Q.discover,Q.src||'Parcours');if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
   save();$('hintBtn').style.visibility='hidden';
-  if(good){c.classList.add('good');sfx('ok');setTimeout(next,it.hinted?1100:450)}
+  Q.run=good?(Q.run||0)+1:0;
+  if(good){c.classList.add('good');sfx(Q.run%5===0?'series':'ok');setTimeout(next,it.hinted?1100:450)}
   else{
     c.classList.add('bad');sfx('bad');buzz(120);$('fix').textContent=`${it.a} × ${it.b} = ${it.a*it.b}`;$('how').textContent=tipFor(it.a,it.b).full;
     if(Q.retry)Q.items.push({a:it.a,b:it.b,label:it.label,retry:true,flip:it.flip}); // revient à la fin jusqu'à être juste
@@ -865,15 +957,24 @@ const GOAL=20,PENALTY=2000,HORSES=['#2E6FD8','#D2463A','#4F8A3A','#C48619','#8A5
 const BOTS=[{name:'Pégase',f:.85,err:.08},{name:'Bucéphale',f:1.05,err:.12},{name:'Arion',f:1.3,err:.16}]; // f : multiple de ton temps de réponse
 // Niveaux des bots : « à ton rythme » s'adapte à ta vitesse ; les autres ont une vitesse fixe (secondes par calcul)
 const RLVL=[
-  {id:'adapt',name:'À ton rythme',desc:'les bots suivent ta vitesse'},
+  {id:'chrono',name:'Contre la montre',desc:'seul contre ton record'},
   {id:'poney',name:'Poneys',desc:'≈ 4,5 s par calcul',s:4.5,err:.18,bots:['Caramel','Noisette','Pompon']},
   {id:'trot',name:'Trotteurs',desc:'≈ 3 s par calcul',s:3,err:.11,bots:['Éclair','Tornade','Galop']},
   {id:'pursang',name:'Pur-sang',desc:'≈ 2 s par calcul',s:2,err:.06,bots:['Bucéphale','Arion','Xanthos']},
   {id:'pegase',name:'Pégase ailé',desc:'≈ 1,4 s : bonne chance',s:1.4,err:.03,bots:['Pégase','Zéphyr','Borée']}];
 const rlvl=()=>RLVL.find(l=>l.id===S.raceLvl)||RLVL[0];
-function soloBots(){const l=rlvl();return l.s?l.bots.map((name,i)=>({name,s:l.s,f:[.9,1,1.14][i],err:l.err})):BOTS}
+// Tables choisies : [] = toutes
+const TSEL=[2,3,4,5,6,7,8,9,10,11,12];
+const tabKey=t=>t&&t.length?[...t].sort((a,b)=>a-b).join('-'):'all';
+const tabTxt=t=>!t||!t.length?'toutes les tables':t.length===1?'table de '+t[0]:'tables '+[...t].sort((a,b)=>a-b).join(', ');
+const recKey=(lvl,t)=>lvl+':'+tabKey(t);
+const getRec=(lvl,t)=>(S.raceBests||{})[recKey(lvl,t)];
+function tselHTML(t,ro){const on=new Set(t||[]);return TSEL.map(n=>`<button data-tb="${n}" class="${on.has(n)?'on':''}" ${ro?'disabled':''}>${n}</button>`).join('')+`<button class="all ${on.size?'':'on'}" data-tb="all" ${ro?'disabled':''}>Toutes</button>`}
+function toggleTab(t,v){if(v==='all')return[];const n=+v,s=new Set(t||[]);s.has(n)?s.delete(n):s.add(n);return[...s].sort((a,b)=>a-b)}
+function soloBots(){const l=rlvl();if(l.s)return l.bots.map((name,i)=>({name,s:l.s,f:[.9,1,1.14][i],err:l.err}));
+  const rec=getRec('chrono',S.raceTables);return rec?[{name:'Ton record',ghost:true,s:rec/GOAL/1000,f:1,err:0}]:[]}
 function renderLvls(){
-  $('lvls').innerHTML=RLVL.map(l=>{const b=(S.raceBests||{})[l.id];return `<button data-l="${l.id}" class="${l.id===rlvl().id?'on':''}"><b>${l.name}</b><span>${b?'Record '+(b/1000).toFixed(1).replace('.',',')+' s':l.desc}</span></button>`}).join('')}
+  $('lvls').innerHTML=RLVL.map(l=>{const b=getRec(l.id,S.raceTables);return `<button data-l="${l.id}" class="${l.id===rlvl().id?'on':''}"><b>${l.name}</b><span>${b?'Record '+(b/1000).toFixed(1).replace('.',',')+' s':l.desc}</span></button>`}).join('')}
 $('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.raceLvl=b.dataset.l;save();sfx('tap');renderLvls();renderRaceHome()};
 const TOKEN_KEY='tables-token';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -916,7 +1017,7 @@ $('nameGo').onclick=()=>{
   if(n.length<2){$('nameErr').textContent='2 caractères minimum.';return}
   const changed=n!==S.name;S.name=n;save();$('nameSheet').classList.remove('on');
   if(changed&&me&&me.pseudo!==n){me=null;token=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}if(es){es.close();es=null}}
-  renderHome();if(navigator.onLine)ensureAccount(false).catch(()=>{}); // le compte en ligne est prêt pour plus tard
+  renderHome();$('setName').textContent=S.name;if(navigator.onLine)ensureAccount(false).catch(()=>{}); // le compte en ligne est prêt pour plus tard
 };
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameGo').click()});
 
@@ -947,10 +1048,11 @@ function openEvents(){
 }
 function onEvent(m){
   if(!R||R.solo||m.room!==R.code)return;
-  if(m.type==='presence'){R.players=m.players;renderLobby();renderTrack();checkDone();return}
+  if(m.type==='presence'){R.players=m.players;if(R.host&&R.status==='lobby')sendRoom('tables',{tables:R.tables});renderLobby();renderTrack();checkDone();return}
   if(m.type!=='bc')return;
   const p=m.payload||{};
-  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids);
+  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids,p.tables);
+  if(m.event==='tables'&&!R.host){R.tables=p.tables||[];renderLobby()}
   if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
   if(m.event==='fin'){if(R.status==='run')sfx('line');R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
   if(m.event==='lobby'&&R.status!=='lobby')backToLobby();
@@ -964,12 +1066,16 @@ async function shareText(text,btn){
 
 // ---------- Menu de l'hippodrome ----------
 function renderRaceHome(){
-  if(S.raceBest&&!S.raceBests)S.raceBests={adapt:S.raceBest};
-  const l=rlvl(),b=(S.raceBests||{})[l.id];
-  $('raceRec').textContent=b?`Record (${l.name}) : ${(b/1000).toFixed(1).replace('.',',')} s`:'Première course ?';renderLvls();
+  const l=rlvl(),b=getRec(l.id,S.raceTables);
+  $('raceTables').innerHTML=tselHTML(S.raceTables);
+  $('raceRule').textContent=l.s?"Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.":"Fais 20 bonnes réponses le plus vite possible. Ton record court à côté de toi !";
+  $('soloRace').textContent=l.s?'Course contre les '+l.name.toLowerCase():'Lancer le chrono';
+  $('raceRec').textContent=(b?`Record ${l.name.toLowerCase()} : ${(b/1000).toFixed(1).replace('.',',')} s`:'Pas encore de record')+' · '+tabTxt(S.raceTables);renderLvls();
   $('raceMe').textContent=S.name||'?';$('netErr').textContent='';
 }
 $('soloRace').onclick=()=>startSolo();
+$('raceTables').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;S.raceTables=toggleTab(S.raceTables,b.dataset.tb);save();sfx('tap');renderRaceHome()};
+$('lobbyTables').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b||!R||!R.host)return;R.tables=S.raceTables=toggleTab(R.tables,b.dataset.tb);save();sfx('tap');sendRoom('tables',{tables:R.tables});renderLobby()};
 $('newRace').onclick=async()=>{const b=$('newRace');b.disabled=true;$('netErr').textContent='';
   try{await ensureAccount();await createRace()}catch(e){$('netErr').textContent=e.message}b.disabled=false};
 $('joinBtn').onclick=()=>{$('joinField').hidden=false;$('joinIn').focus()};
@@ -985,7 +1091,7 @@ async function createRace(){const c=newCode();await joinRace(c,true);return c}
 async function joinRace(code,host){
   if(R)await leaveRace(true);
   const color=HORSES[Math.random()*HORSES.length|0];
-  R={code,host,color,me:me.id,joined:false,players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
+  R={code,host,color,me:me.id,joined:false,tables:host?(S.raceTables||[]):[],players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
   $('roomCode').textContent=code;$('lobbyNote').textContent='Connexion…';
   go('lobby');renderLobby();
   try{const j=await api(`/api/rooms/${code}/join`,'POST',{color,host,status:'lobby'});if(!R||R.code!==code)return;R.joined=true;R.players=j.players;renderLobby()}
@@ -994,6 +1100,8 @@ async function joinRace(code,host){
 function renderLobby(){
   if(!R||R.solo)return;
   const ps=R.players.length?R.players:[{id:R.me,pseudo:S.name,color:R.color,host:R.host}];
+  $('lobbyTables').innerHTML=tselHTML(R.tables,!R.host);
+  $('lobbyTabT').textContent=R.host?'Tables de la course':'Tables choisies par l\'hôte';
   $('who').innerHTML=ps.map(p=>`<div>${horseSVG(p.color)}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
   const running=R.players.some(p=>p.status==='run'),hostHere=R.players.some(p=>p.host);
   $('startRace').style.display=R.host?'block':'none';
@@ -1006,8 +1114,8 @@ $('shareCode').onclick=()=>shareText(`Course de multiplications ! Ouvre l'app Ta
 $('startRace').onclick=async()=>{
   if(!R||R.players.length<2)return;
   const seed=Math.random()*2**31|0,ids=R.players.map(p=>p.id);
-  sendRoom('start',{seed,ids});
-  countdown(seed,ids);
+  sendRoom('start',{seed,ids,tables:R.tables});
+  countdown(seed,ids,R.tables);
 };
 async function leaveRace(silent){
   clearInterval(rclockT);clearInterval(rbotT);
@@ -1026,11 +1134,11 @@ function startSolo(){
   if(R)leaveRace(true);
   const color=HORSES[0];
   R={solo:true,code:'',host:true,color,me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
-    lvl:rlvl().id,players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:HORSES[i+1],bot:b}))]};
-  countdown(Math.random()*2**31|0,R.players.map(p=>p.id));
+    lvl:rlvl().id,tables:S.raceTables||[],players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b}))]};
+  countdown(Math.random()*2**31|0,R.players.map(p=>p.id),R.tables);
 }
 // un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
-const botDelay=b=>(b.s||Math.min(6,Math.max(1.2,S.rh||3)))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
+const botDelay=b=>b.ghost?b.s*1000:(b.s||Math.min(6,Math.max(1.2,S.rh||3)))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
 function botTick(){
   if(!R||!R.solo||!R.start)return;const now=Date.now();let ch=false;
   for(const p of R.racers)if(p.bot&&R.fins[p.id]==null&&now>=R.bt[p.id]){
@@ -1045,15 +1153,25 @@ function botTick(){
 // Générateur pseudo-aléatoire « à graine » : même graine = mêmes calculs sur tous les téléphones
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 // En solo, un calcul sur deux vient de tes points faibles
-function makeQs(seed,weak){const r=rng(seed),q=[];let last='';
-  while(q.length<80){
-    if(weak&&weak.length&&q.length%2){let[a,b]=weak[(q.length>>1)%weak.length].split('x').map(Number);if(r()<.5)[a,b]=[b,a];q.push({a,b});last=a+'x'+b;continue}
-    const a=2+(r()*9|0),b=2+(r()*9|0),k=a+'x'+b;if(k!==last){q.push({a,b});last=k}}
+// Calculs variés : peu de ×2 et de ×11, pas de ×1 ni de ×10 (sauf si tu choisis ces tables),
+// et jamais le même calcul deux fois de suite à moins de 8 questions d'écart
+function makeQs(seed,weak,tables){const r=rng(seed),q=[],recent=[],T=tables&&tables.length?tables:null;
+  const B=[2,3,4,5,6,7,8,9,11,12],W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9},SW=B.reduce((s,v)=>s+W[v],0);
+  const pick=()=>{let x=r()*SW;for(const v of B){x-=W[v];if(x<0)return v}return 9};
+  let bag=[],tries=0;
+  while(q.length<80){let a,b;
+    if(weak&&weak.length>=4&&q.length%3===2)[a,b]=weak[(q.length/3|0)%weak.length].split('x').map(Number);
+    else if(T){if(!bag.length){for(const t of T)for(const n of B)bag.push([t,n]);for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}[a,b]=bag.pop()}
+    else{a=pick();b=pick()}
+    const k=ck(a,b);if(recent.includes(k)&&tries++<30)continue;tries=0;
+    if(r()<.5)[a,b]=[b,a];q.push({a,b});recent.push(k);if(recent.length>8)recent.shift()}
   return q}
 let rclockT=null;
-function countdown(seed,ids){
-  const weak=R.solo?pickWeak(trainPool().filter(k=>!/^(1|10)x|x(1|10)$/.test(k)),12):null;
-  R.status='count';R.qs=makeQs(seed,weak);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
+function countdown(seed,ids,tables){
+  R.tables=tables||[];
+  // en solo, un calcul sur trois vient de tes erreurs (dans les tables choisies)
+  const weak=R.solo?hardFacts().filter(k=>!R.tables.length||k.split('x').some(x=>R.tables.includes(+x))).slice(0,12):null;
+  R.status='count';R.qs=makeQs(seed,weak,R.tables);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
   R.racers=R.players.filter(p=>ids.includes(p.id));
   track('run');go('race');$('track').style.setProperty('--n',R.racers.length);renderTrack();
   $('rq').textContent='';$('ra').textContent='';$('rfix').textContent='';$('rprog').textContent=`0 / ${GOAL}`;$('rinfo').textContent='';$('rclock').textContent='0s';$('rcard').className='rcard';
@@ -1079,7 +1197,7 @@ function rkey(k){
 }
 function rcheck(){
   R.lock=true;const q=R.qs[R.i%R.qs.length],good=+R.input===q.a*q.b;
-  record(q,good); // la course compte aussi pour ton entraînement
+  record(q,good,false,'Hippodrome'); // la course compte aussi pour ton entraînement
   if(good)S.rh=(S.rh||3)*.9+Math.min(8,Math.max(.6,(Date.now()-q.t0)/1000))*.1; // ton rythme, pour régler les bots
   save();
   if(good){
@@ -1100,16 +1218,16 @@ function finishRace(){
   track('done');dayDone();
   $('rfix').textContent='';$('rq').textContent='Arrivé !';$('ra').textContent='';
   const won=Object.keys(R.fins).length===1; // premier arrivé = aucun autre temps reçu avant le mien
-  if(R.solo){const B=S.raceBests||(S.raceBests=S.raceBest?{adapt:S.raceBest}:{});if(!B[R.lvl]||ms<B[R.lvl])B[R.lvl]=ms;if(R.lvl==='adapt')S.raceBest=B.adapt;save()}
+  if(R.solo){const B=S.raceBests||(S.raceBests={}),k=recKey(R.lvl,R.tables);R.prev=B[k];R.newRec=!B[k]||ms<B[k];if(R.newRec)B[k]=ms;save()}
   else if(!R.recorded){R.recorded=true;api('/api/race-result','POST',{won,ms}).catch(()=>{})}
-  $('rinfo').textContent=won?'1er !':'Arrivé !';sfx(won?'win':'line');
+  $('rinfo').textContent=won?'1er !':'Arrivé !';sfx(won||R.newRec?'win':'line');
   renderTrack();setTimeout(showPodium,900); // petit temps pour voir son cheval franchir la ligne
 }
 function renderTrack(){
   if(!R||!R.racers.length)return;
   const order=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   $('track').innerHTML='<i class="gate"></i><i class="finish"></i>'+R.racers.map(p=>{const n=R.prog[p.id]||0,rk=order.indexOf(p.id),run=R.status==='run'&&rk<0;
-    return `<div class="lane${p.id===R.me?' me':''}${run?' run':''}"><span class="nm">${rk>=0?`<b>${rk+1}${rk?'e':'er'}</b>`:''}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n/GOAL})">${horseSVG(p.color)}</span></div>`}).join('');
+    return `<div class="lane${p.id===R.me?' me':''}${run?' run':''}${p.bot&&p.bot.ghost?' ghost':''}"><span class="nm">${rk>=0?`<b>${rk+1}${rk?'e':'er'}</b>`:''}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n/GOAL})">${horseSVG(p.color)}</span></div>`}).join('');
 }
 function checkDone(){if(R&&R.status==='podium')renderPodium()}
 function showPodium(){if(!R||R.status!=='done')return;R.status='podium';renderPodium();go('podium')}
@@ -1121,7 +1239,11 @@ function renderPodium(){
   const left=rows.filter(r=>r.ms==null&&!r.gone).length;
   $('podLaurel').style.visibility=myRank===1?'visible':'hidden';
   $('podTitle').textContent=myRank===1?'Victoire !':`${myRank}e place`;
-  $('podSub').textContent=left?`Encore ${left} cheva${left>1?'ux':'l'} en course…`:myRank===1?'Ton cheval a été le plus rapide.':"Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
+  if(R.solo&&R.lvl==='chrono'){const t=x=>(x/1000).toFixed(1).replace('.',',')+' s',ms=R.fins[R.me];
+    $('podLaurel').style.visibility=R.newRec?'visible':'hidden';
+    $('podTitle').textContent=R.newRec?(R.prev?'Nouveau record !':'Premier record !'):t(ms);
+    $('podSub').textContent=R.newRec?(R.prev?`${t(ms)}, soit ${t(R.prev-ms)} de mieux qu'avant.`:`${t(ms)} pour 20 calculs. Ton record courra contre toi la prochaine fois.`):`Ton record : ${t(R.prev)}. Encore ${t(ms-R.prev)} à gagner !`}
+  else $('podSub').textContent=left?`Encore ${left} cheva${left>1?'ux':'l'} en course…`:myRank===1?'Ton cheval a été le plus rapide.':"Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
   $('podList').innerHTML=rows.map((r,i)=>`<div class="${r.p.id===R.me?'me':''}"><span class="p ${r.ms!=null&&i<3?'m'+(i+1):''}">${r.ms!=null?i+1:'…'}</span>${horseSVG(r.p.color)}${esc(r.p.pseudo)}${r.p.id===R.me?' (toi)':''}<span class="t">${r.ms!=null?(r.ms/1000).toFixed(1).replace('.',',')+' s':r.gone?'abandon':r.n+' / '+GOAL}</span></div>`).join('');
   $('podMain').textContent=R.solo?'Rejouer':!R.host?"L'hôte peut lancer une revanche":left?'Revanche (attends les autres)':'Revanche';
   $('podMain').disabled=!R.solo&&(!R.host||left>0);
