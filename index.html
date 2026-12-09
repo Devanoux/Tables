@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tables du jour</title>
-<meta name="claude:search" content="Application pour apprendre les tables de multiplication de 1 à 12 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, l'Hippodrome (course de chevaux contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies.">
+<meta name="claude:search" content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, l'Hippodrome (course de chevaux contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies.">
 <meta name="theme-color" content="#F6F2EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -180,9 +180,11 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
     <button data-snd><span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span><span class="sw"></span></button>
     <button data-vib><span>Vibrations<small>Quand tu te trompes</small></span><span class="sw"></span></button>
   </div>
+  <h2 class="sec">Jeux</h2>
+  <div class="slist"><button data-beyond><span>Tables pas encore vues<small>Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le parcours</small></span><span class="sw"></span></button></div>
   <h2 class="sec">Données</h2>
   <div class="slist"><button id="resetBtn" class="danger"><span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span></button></div>
-  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 12</p>
+  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 13</p>
 </section>
 
 <!-- ================= APPRENDRE ================= -->
@@ -283,6 +285,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <!-- ================= JEUX ================= -->
 <style>
 .field{display:flex;gap:10px;margin-bottom:14px}.field[hidden]{display:none}
+.sndrow[hidden]{display:none}
 .field input{flex:1;min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:800;padding:0 16px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
 .field input.nocase{text-transform:none}
 .field input:focus{outline:none;border-color:var(--lav2)}
@@ -325,6 +328,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <div class="rhero"><svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p><b id="raceRec"></b></div>
   <h2 class="sec">Quelles tables ?</h2>
   <div class="tsel" id="raceTables"></div>
+  <button class="toggle sndrow" data-beyond id="beyondRow" style="text-align:left;gap:12px;padding:6px 16px;line-height:1.3"><span id="beyondTxt">Ajouter les tables pas encore vues</span> <span class="sw"></span></button>
   <h2 class="sec">Seul</h2>
   <div class="lvls" id="lvls"></div>
   <button class="btn" id="soloRace" style="margin-bottom:14px">Partir</button>
@@ -519,6 +523,7 @@ body.fit{overflow:hidden}
 .tsel button{min-height:44px;border-radius:14px;font-size:17px;font-weight:900;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),0 3px 0 var(--line)}
 .tsel button.on{background:var(--lav2);color:#fff;box-shadow:0 3px 0 light-dark(#1B4AA0,#5B8FE0)}
 .tsel button[disabled]{opacity:1}
+.tsel button.new{background:none;color:var(--mute);box-shadow:none;border:1.5px dashed var(--line)}
 .tsel .all{font-size:13px}
 .lvls button.on{background:var(--lav2);color:#fff;box-shadow:0 4px 0 #1B4AA0}.lvls button.on span{color:#DCE8FF}
 </style>
@@ -534,7 +539,7 @@ body.fit{overflow:hidden}
 {
 // ================= Données de base =================
 const KEY='tables-du-jour-v1';
-const COLORS=['','#EDE5D3','#F6C9D2','#F8D2B4','#F5E1A4','#D5E5B4','#BFE6D9','#C3E1F4','#CCD3F5','#DCCBF0','#F3D2BE','#D2E6EE','#E6E0C4']; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
+const COLORS=['','#EDE5D3','#F6C9D2','#F8D2B4','#F5E1A4','#D5E5B4','#BFE6D9','#C3E1F4','#CCD3F5','#DCCBF0','#F3D2BE','#D2E6EE','#E6E0C4','#F4D3C4','#D3E8CC','#DAD6F2']; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
 const LEVEL=['#F2B8AA','#F6D2A8','#F3E19C','#D6E6AE','#B5D58C','#86BE6A']; // couleur par niveau 0..5 : de la terre cuite à la couronne de laurier
 const IV=[0,1,2,4,7,14]; // jours avant de revoir un calcul selon son niveau
 const TIPS={
@@ -549,10 +554,13 @@ const TIPS={
  9:["×10 moins une fois : 9 × 7 = 70 − 7 = 63.","Jusqu'à 9 × 10, les chiffres du résultat font toujours 9 : 63 → 6 + 3 = 9.","Le chiffre des dizaines = le nombre moins 1 (9 × 7 → 6), puis complète jusqu'à 9 (6 + 3) : 63.","Avec les doigts : baisse le 7e doigt, il en reste 6 à gauche et 3 à droite = 63."],
  10:["On ajoute un 0 : 10 × 7 = 70.","Elle sert de base pour 9, 11 et 12 : on part de ×10 et on ajuste."],
  11:["Jusqu'à 9, on répète le chiffre : 11 × 7 = 77.","Après : ×10 + une fois, 11 × 12 = 120 + 12 = 132.","Les trois à retenir : 11 × 10 = 110, 11 × 11 = 121, 11 × 12 = 132."],
- 12:["×10 + ×2 : 12 × 7 = 70 + 14 = 84.","C'est le double de la table de 6 : 12 × 7 = 2 × 42 = 84.","Repère célèbre : 12 × 12 = 144 (une « grosse »)."]
+ 12:["×10 + ×2 : 12 × 7 = 70 + 14 = 84.","C'est le double de la table de 6 : 12 × 7 = 2 × 42 = 84.","Repère célèbre : 12 × 12 = 144 (une « grosse »)."],
+ 13:["×10 + ×3 : 13 × 7 = 70 + 21 = 91.","Repères : 13 × 2 = 26, 13 × 5 = 65, 13 × 10 = 130.","Pour finir : 13 × 12 = 120 + 36 = 156."],
+ 14:["C'est le double de la table de 7 : 14 × 6 = 2 × 42 = 84.","Ou ×10 + ×4 : 14 × 7 = 70 + 28 = 98.","Repères : 14 × 5 = 70, 14 × 10 = 140."],
+ 15:["×10 + la moitié : 15 × 6 = 60 + 30 = 90.","Avec un nombre pair, le résultat finit par 0 ; avec un impair, par 5.","Pense aux quarts d'heure : 15 × 4 = 60 minutes."]
 };
 // Astuce pour UN calcul : on passe par la table la plus facile des deux nombres
-const EASY=[1,10,2,5,11,3,4,9,6,12,8,7];
+const EASY=[1,10,2,5,11,15,13,14,3,4,9,6,12,8,7];
 function tipFor(a,b){
   let t=a,n=b;if(EASY.indexOf(b)<EASY.indexOf(a)){t=b;n=a}
   const r=t*n,H={
@@ -560,16 +568,17 @@ function tipFor(a,b){
    5:`${n} × 10 = ${10*n}, puis la moitié`,11:n<=9?`11 × ${n} : on répète le chiffre ${n}`:`10 × ${n} + ${n} = ${10*n} + ${n}`,
    3:`double + une fois : ${2*n} + ${n}`,4:`double ${n} → ${2*n}, puis encore le double`,9:`10 × ${n} − ${n} = ${10*n} − ${n}`,
    6:`5 × ${n} + ${n} = ${5*n} + ${n}`,12:`10 × ${n} + 2 × ${n} = ${10*n} + ${2*n}`,8:`double 3 fois : ${n} → ${2*n} → ${4*n} → ?`,
-   7:`5 × ${n} + 2 × ${n} = ${5*n} + ${2*n}`};
+   7:`5 × ${n} + 2 × ${n} = ${5*n} + ${2*n}`,13:`10 × ${n} + 3 × ${n} = ${10*n} + ${3*n}`,
+   14:`10 × ${n} + 4 × ${n} = ${10*n} + ${4*n}`,15:`10 × ${n} + 5 × ${n} = ${10*n} + ${5*n}`};
   const hint=H[t],full=hint.endsWith('?')?hint.replace('?',r):hint+(/[0-9]$/.test(hint)?' = ':' → ')+r;
   return{hint,full};
 }
 
 // ================= Le parcours =================
-// 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10 et 12
-const CP={3:[1,3],6:[1,6],10:[1,10],12:[1,12]};
+// 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15
+const CP={3:[1,3],6:[1,6],10:[1,10],12:[1,12],15:[1,15]},TMAX=15;
 const L=[];
-for(let t=1;t<=12;t++){
+for(let t=1;t<=TMAX;t++){
   L.push({id:`t${t}-d`,type:'d',t},{id:`t${t}-p`,type:'p',t},{id:`t${t}-c`,type:'c',t});
   if(CP[t])L.push({id:`cp${t}`,type:'cp',from:CP[t][0],to:CP[t][1]});
 }
@@ -650,8 +659,9 @@ const SFX={
 };
 function sfx(n){if(S.muted||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});try{SFX[n]?.()}catch(e){}}
 function buzz(ms){if(!S.noVibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted));document.querySelectorAll('[data-vib] .sw').forEach(w=>w.classList.toggle('on',!S.noVibe))}
-document.addEventListener('click',e=>{if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}
+function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted));document.querySelectorAll('[data-vib] .sw').forEach(w=>w.classList.toggle('on',!S.noVibe));document.querySelectorAll('[data-beyond] .sw').forEach(w=>w.classList.toggle('on',!!S.beyond))}
+document.addEventListener('click',e=>{if(e.target.closest('[data-beyond]')){S.beyond=!S.beyond;save();renderSnd();sfx('tap');if($('raceHome').classList.contains('on'))renderRaceHome()}
+  if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}
   if(e.target.closest('[data-vib]')){S.noVibe=!S.noVibe;save();renderSnd();buzz(60)}});
 load();
 
@@ -660,7 +670,11 @@ const doneToday=()=>S.lastDay===TODAY();
 const isDone=id=>!!(S.path[id]&&S.path[id].done);
 const unlocked=i=>i===0||isDone(L[i-1].id);
 const curIdx=()=>{const i=L.findIndex(l=>!isDone(l.id));return i<0?L.length:i};
-const known=()=>{const s=new Set();for(let t=1;t<=12;t++)if(isDone(`t${t}-d`))for(let n=1;n<=12;n++)s.add(ck(t,n));return[...s]};
+// Jeux : les tables de base (1 à 10) toujours, celles d'après seulement une fois vues dans le parcours,
+// sauf si on choisit d'aller plus loin (réglage « Tables pas encore vues »)
+const seenMax=()=>{let m=10;for(let t=11;t<=TMAX;t++)if(isDone(`t${t}-d`))m=t;return m};
+const gameMax=()=>S.beyond?TMAX:seenMax();
+const known=()=>{const s=new Set();for(let t=1;t<=TMAX;t++)if(isDone(`t${t}-d`))for(let n=1;n<=12;n++)s.add(ck(t,n));return[...s]};
 
 // Priorité d'un calcul : niveau bas, « à revoir aujourd'hui », erreurs passées → passe devant
 function prio(k){
@@ -672,7 +686,7 @@ function prio(k){
 const pickWeak=(keys,n)=>keys.map(k=>[k,prio(k)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
 const item=(k,label)=>{const[a,b]=k.split('x').map(Number);return Math.random()<.5?{a,b,label}:{a:b,b:a,label}};
 // Pool de l'entraînement : les tables vues dans le parcours + tous les calculs déjà joués (jeux compris)
-function trainPool(){const s=new Set(known());for(const[k,f]of Object.entries(S.facts))if(f.box!=null){const[a,b]=k.split('x').map(Number);if(a>=1&&b>=1&&a<=12&&b<=12)s.add(k)}return[...s]}
+function trainPool(){const s=new Set(known());for(const[k,f]of Object.entries(S.facts))if(f.box!=null){const[a,b]=k.split('x').map(Number);if(a>=1&&b>=1&&a<=TMAX&&b<=TMAX)s.add(k)}return[...s]}
 const toTrain=()=>trainPool().filter(k=>{const f=S.facts[k];return !f||f.box==null||!f.next||f.next<=TODAY()});
 
 // ================= Navigation =================
@@ -705,7 +719,7 @@ function renderHome(){
     if(l.type!=='cp'&&l.t!==lastT){
       flush();
       if(l.t===1)html+=`<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p></div>`;
-      if(l.t===11)html+=`<div class="chap ${unlocked(i)?'':'lock'}"><h2>Chapitre 2</h2><p>${unlocked(i)?'Les tables de 11 et 12':'Termine la révision des tables 1 à 10 pour débloquer les tables de 11 et 12'}</p></div>`;
+      if(l.t===11)html+=`<div class="chap ${unlocked(i)?'':'lock'}"><h2>Chapitre 2</h2><p>${unlocked(i)?'Les tables de 11 à 15':'Termine la révision des tables 1 à 10 pour débloquer les tables de 11 à 15'}</p></div>`;
       const open=unlocked(i);
       html+=`<div class="unit ${open?'':'lock'}" style="background:${COLORS[l.t]}"><div><h3>Table de ${l.t}</h3><p>${open?TIPS[l.t][0]:'Trop facile ? Passe un test pour sauter jusqu\'ici.'}</p></div>${open?`<button data-tips="${l.t}">Astuces</button>`:`<button data-jump="${l.t}">Sauter ici</button>`}</div>`;
       lastT=l.t;
@@ -758,7 +772,7 @@ function startLesson(i){
 
 // ================= Sauter des tables (test de passage, comme Duolingo) =================
 // Sauter jusqu'à la table T = réussir un test sur les tables pas encore faites avant T
-function jumpFrom(){const i=curIdx();if(i>=L.length)return 13;const l=L[i];return l.type==='cp'?Math.max(l.from,l.to-2):l.t}
+function jumpFrom(){const i=curIdx();if(i>=L.length)return TMAX+1;const l=L[i];return l.type==='cp'?Math.max(l.from,l.to-2):l.t}
 function jumpPlan(t0,t1){const n=t1-t0+1,total=n===1?10:Math.min(24,8+4*n);return{total,need:total-Math.max(1,Math.round(total/10))}}
 function openJump(T){
   const t0=Math.min(jumpFrom(),T-1),t1=T-1,{total,need}=jumpPlan(t0,t1);
@@ -784,7 +798,7 @@ function hardFacts(){return Object.entries(S.facts).filter(([k,f])=>f.err>0&&(f.
 let hardAll=false;
 function renderTrain(){
   const pool=trainPool(),due=toTrain(),hard=hardFacts(),go_=$('trainGo');
-  $('trainTables').innerHTML=Array.from({length:12},(_,i)=>`<button data-t="${i+1}" style="background:${COLORS[i+1]}">${i+1}</button>`).join('');
+  $('trainTables').innerHTML=Array.from({length:TMAX},(_,i)=>`<button data-t="${i+1}" style="background:${COLORS[i+1]}">${i+1}</button>`).join('');
   if(!pool.length){$('trainN').textContent='0';$('trainTxt').textContent="Rien à réviser pour l'instant. Fais ta première leçon du parcours ou joue à un jeu : tes erreurs arriveront ici.";go_.disabled=true}
   else{go_.disabled=false;const n=hard.length;
     $('trainN').textContent=n;
@@ -806,10 +820,10 @@ $('trainGo').onclick=()=>{const hard=hardFacts(),rest=pickWeak(trainPool().filte
 
 // ================= Progrès =================
 function renderStats(){
-  const N=isDone('cp10')||isDone('t11-d')?12:10;
-  const h=$('heat');h.style.gridTemplateColumns=`repeat(${N+1},minmax(0,1fr))`;
-  let html='<b>×</b>';for(let c=1;c<=N;c++)html+=`<b>${c}</b>`;
-  for(let r=1;r<=N;r++){html+=`<b>${r}</b>`;for(let c=1;c<=N;c++){const f=S.facts[ck(r,c)],lv=f&&f.box!=null?f.box:null;
+  const N=isDone('cp10')||isDone('t11-d')?Math.max(12,seenMax()):10,C=Math.min(N,12);
+  const h=$('heat');h.style.gridTemplateColumns=`repeat(${C+1},minmax(0,1fr))`;
+  let html='<b>×</b>';for(let c=1;c<=C;c++)html+=`<b>${c}</b>`;
+  for(let r=1;r<=N;r++){html+=`<b>${r}</b>`;for(let c=1;c<=C;c++){const f=S.facts[ck(r,c)],lv=f&&f.box!=null?f.box:null;
     html+=`<button data-k="${r}x${c}" style="${lv==null?'':'background:'+LEVEL[lv]}" aria-label="${r} × ${c}">${r*c}</button>`}}
   h.innerHTML=html;
   $('legend').innerHTML=`<span><i style="background:var(--line)"></i>pas encore vu</span><span><i style="background:${LEVEL[0]}"></i>à revoir</span><span><i style="background:${LEVEL[1]}"></i>en cours</span><span><i style="background:${LEVEL[4]}"></i>bien</span><span><i style="background:${LEVEL[5]}"></i>maîtrisé</span>`;
@@ -935,7 +949,7 @@ function finish(){
   $('resTitle').textContent=!pass?'Presque !':score===1?'Parfait !':score>=.8?'Bien joué !':'Bel effort !';
   const streakTxt=wasDone?'':S.streak===1?' Premier jour de ton streak.':` ${S.streak} jours d'affilée.`;
   $('resSub').textContent=!pass?`Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump?'Continue le parcours normalement, ou retente plus tard.':'Relis les astuces et retente.'}`
-    :Q.jump?(Q.jump[1]>=12?'Test réussi : tout le parcours est validé !':`Test réussi : tu passes directement à la table de ${Q.jump[1]+1} !`)+streakTxt
+    :Q.jump?(Q.jump[1]>=TMAX?'Test réussi : tout le parcours est validé !':`Test réussi : tu passes directement à la table de ${Q.jump[1]+1} !`)+streakTxt
     :(newly&&Q.lesson+1<L.length?'Leçon terminée, la suivante est débloquée.':newly?'Tu as terminé tout le parcours !':'Séance terminée.')+streakTxt;
   $('kScore').textContent=Q.first+'/'+Q.total;$('kTime').textContent=fmt(secs);$('kStreak').textContent=S.streak;
   $('resMiss').textContent=Q.missed.size?'À retravailler : '+[...Q.missed].join(', ')+'. Ils reviendront dans ton entraînement.':'Aucune erreur. Chapeau.';
@@ -966,12 +980,13 @@ const RLVL=[
   {id:'pegase',name:'Pégase ailé',desc:'≈ 1,4 s : bonne chance',s:1.4,err:.03,bots:['Pégase','Zéphyr','Borée']}];
 const rlvl=()=>RLVL.find(l=>l.id===S.raceLvl)||RLVL[0];
 // Tables choisies : [] = toutes
-const TSEL=[2,3,4,5,6,7,8,9,10,11,12];
+const TSEL=[2,3,4,5,6,7,8,9,10,11,12,13,14,15];
+const okTabs=t=>(t||[]).filter(n=>n<=gameMax()); // tables choisies encore permises
 const tabKey=t=>t&&t.length?[...t].sort((a,b)=>a-b).join('-'):'all';
 const tabTxt=t=>!t||!t.length?'toutes les tables':t.length===1?'table de '+t[0]:'tables '+[...t].sort((a,b)=>a-b).join(', ');
 const recKey=(lvl,t)=>lvl+':'+tabKey(t);
 const getRec=(lvl,t)=>(S.raceBests||{})[recKey(lvl,t)];
-function tselHTML(t,ro){const on=new Set(t||[]);return TSEL.map(n=>`<button data-tb="${n}" class="${on.has(n)?'on':''}" ${ro?'disabled':''}>${n}</button>`).join('')+`<button class="all ${on.size?'':'on'}" data-tb="all" ${ro?'disabled':''}>Toutes</button>`}
+function tselHTML(t,ro,max=TMAX){const on=new Set(t||[]);return TSEL.map(n=>n>max?`<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`:`<button data-tb="${n}" class="${on.has(n)?'on':''}" ${ro?'disabled':''}>${n}</button>`).join('')+`<button class="all ${on.size?'':'on'}" data-tb="all" ${ro?'disabled':''}>Toutes</button>`}
 function toggleTab(t,v){if(v==='all')return[];const n=+v,s=new Set(t||[]);s.has(n)?s.delete(n):s.add(n);return[...s].sort((a,b)=>a-b)}
 function soloBots(){const l=rlvl();if(l.s)return l.bots.map((name,i)=>({name,s:l.s,f:[.9,1,1.14][i],err:l.err}));
   const rec=getRec('chrono',S.raceTables);return rec?[{name:'Ton record',ghost:true,s:rec/GOAL/1000,f:1,err:0}]:[]}
@@ -1059,7 +1074,7 @@ function onEvent(m){
   if(m.type==='presence'){R.players=m.players;if(R.host&&R.status==='lobby')sendRoom('tables',{tables:R.tables});renderLobby();renderTrack();checkDone();return}
   if(m.type!=='bc')return;
   const p=m.payload||{};
-  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids,p.tables);
+  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids,p.tables,p.max);
   if(m.event==='tables'&&!R.host){R.tables=p.tables||[];renderLobby()}
   if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
   if(m.event==='fin'){if(R.status==='run')sfx('line');R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
@@ -1075,7 +1090,8 @@ async function shareText(text,btn){
 // ---------- Menu de l'hippodrome ----------
 function renderRaceHome(){
   const l=rlvl(),b=getRec(l.id,S.raceTables);
-  $('raceTables').innerHTML=tselHTML(S.raceTables);
+  S.raceTables=okTabs(S.raceTables);$('raceTables').innerHTML=tselHTML(S.raceTables,false,gameMax());
+  const sm=seenMax();$('beyondRow').hidden=sm>=TMAX;$('beyondTxt').textContent=sm+1===TMAX?`Ajouter la table de ${TMAX} (pas encore vue)`:`Ajouter les tables ${sm+1} à ${TMAX} (pas encore vues)`;
   $('raceRule').textContent=l.s?"Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.":"Fais 20 bonnes réponses le plus vite possible. Ton record court à côté de toi !";
   $('soloRace').textContent=l.s?'Course contre les '+l.name.toLowerCase():'Lancer le chrono';
   $('raceRec').textContent=(b?`Record ${l.name.toLowerCase()} : ${(b/1000).toFixed(1).replace('.',',')} s`:'Pas encore de record')+' · '+tabTxt(S.raceTables);renderLvls();
@@ -1108,7 +1124,7 @@ async function joinRace(code,host){
 function renderLobby(){
   if(!R||R.solo)return;
   const ps=R.players.length?R.players:[{id:R.me,pseudo:S.name,color:R.color,host:R.host}];
-  $('lobbyTables').innerHTML=tselHTML(R.tables,!R.host);
+  $('lobbyTables').innerHTML=tselHTML(R.tables,!R.host,R.host?gameMax():TMAX);
   $('lobbyTabT').textContent=R.host?'Tables de la course':'Tables choisies par l\'hôte';
   $('who').innerHTML=ps.map(p=>`<div>${horseSVG(p.color)}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
   const running=R.players.some(p=>p.status==='run'),hostHere=R.players.some(p=>p.host);
@@ -1122,8 +1138,8 @@ $('shareCode').onclick=()=>shareText(`Course de multiplications ! Ouvre l'app Ta
 $('startRace').onclick=async()=>{
   if(!R||R.players.length<2)return;
   const seed=Math.random()*2**31|0,ids=R.players.map(p=>p.id);
-  sendRoom('start',{seed,ids,tables:R.tables});
-  countdown(seed,ids,R.tables);
+  const max=gameMax();R.tables=okTabs(R.tables);sendRoom('start',{seed,ids,tables:R.tables,max});
+  countdown(seed,ids,R.tables,max);
 };
 async function leaveRace(silent){
   clearInterval(rclockT);clearInterval(rbotT);
@@ -1142,8 +1158,8 @@ function startSolo(){
   if(R)leaveRace(true);
   const color=HORSES[0];
   R={solo:true,code:'',host:true,color,me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
-    lvl:rlvl().id,tables:S.raceTables||[],players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b}))]};
-  countdown(Math.random()*2**31|0,R.players.map(p=>p.id),R.tables);
+    lvl:rlvl().id,tables:okTabs(S.raceTables),players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b}))]};
+  countdown(Math.random()*2**31|0,R.players.map(p=>p.id),R.tables,gameMax());
 }
 // un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
 const botDelay=b=>b.ghost?b.s*1000:(b.s||Math.min(6,Math.max(1.2,S.rh||3)))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
@@ -1163,23 +1179,24 @@ function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(see
 // En solo, un calcul sur deux vient de tes points faibles
 // Calculs variés : peu de ×2 et de ×11, pas de ×1 ni de ×10 (sauf si tu choisis ces tables),
 // et jamais le même calcul deux fois de suite à moins de 8 questions d'écart
-function makeQs(seed,weak,tables){const r=rng(seed),q=[],recent=[],T=tables&&tables.length?tables:null;
-  const B=[2,3,4,5,6,7,8,9,11,12],W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9},SW=B.reduce((s,v)=>s+W[v],0);
+// max : la plus grande table permise (10 tant que les tables d'après ne sont pas vues)
+function makeQs(seed,weak,tables,max=12){const r=rng(seed),q=[],recent=[],T=tables&&tables.length?tables:null;
+  const B=[2,3,4,5,6,7,8,9,11,12,13,14,15].filter(v=>v<=max),BT=B.filter(v=>v<=12),W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9,13:.7,14:.7,15:.6},SW=B.reduce((s,v)=>s+W[v],0);
   const pick=()=>{let x=r()*SW;for(const v of B){x-=W[v];if(x<0)return v}return 9};
   let bag=[],tries=0;
   while(q.length<80){let a,b;
     if(weak&&weak.length>=4&&q.length%3===2)[a,b]=weak[(q.length/3|0)%weak.length].split('x').map(Number);
-    else if(T){if(!bag.length){for(const t of T)for(const n of B)bag.push([t,n]);for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}[a,b]=bag.pop()}
-    else{a=pick();b=pick()}
+    else if(T){if(!bag.length){for(const t of T)for(const n of BT)bag.push([t,n]);for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}[a,b]=bag.pop()}
+    else{a=pick();b=pick();if(a>12&&b>12)continue} // 13 × 14 n'est dans aucune table (elles vont jusqu'à ×12)
     const k=ck(a,b);if(recent.includes(k)&&tries++<30)continue;tries=0;
     if(r()<.5)[a,b]=[b,a];q.push({a,b});recent.push(k);if(recent.length>8)recent.shift()}
   return q}
 let rclockT=null;
-function countdown(seed,ids,tables){
-  R.tables=tables||[];
+function countdown(seed,ids,tables,max){
+  R.tables=tables||[];R.max=max||12;
   // en solo, un calcul sur trois vient de tes erreurs (dans les tables choisies)
-  const weak=R.solo?hardFacts().filter(k=>!R.tables.length||k.split('x').some(x=>R.tables.includes(+x))).slice(0,12):null;
-  R.status='count';R.qs=makeQs(seed,weak,R.tables);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
+  const weak=R.solo?hardFacts().filter(k=>{const[a,b]=k.split('x').map(Number);return b<=R.max&&(a<=12||b<=12)&&(!R.tables.length||R.tables.includes(a)||R.tables.includes(b))}).slice(0,12):null;
+  R.status='count';R.qs=makeQs(seed,weak,R.tables,R.max);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
   R.racers=R.players.filter(p=>ids.includes(p.id));
   track('run');go('race');$('track').style.setProperty('--n',R.racers.length);renderTrack();
   $('rq').textContent='';$('ra').textContent='';$('rfix').textContent='';$('rprog').textContent=`0 / ${GOAL}`;$('rinfo').textContent='';$('rclock').textContent='0s';$('rcard').className='rcard';

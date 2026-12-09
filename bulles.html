@@ -51,6 +51,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tsel button{min-height:44px;border-radius:14px;font-size:17px;font-weight:900;background:#fff;box-shadow:0 0 0 1.5px var(--line),0 3px 0 var(--line)}
 .tsel [data-tb=all]{font-size:13px;padding:0}
 .tsel button.on{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1B4AA0}
+.tsel button.new{background:none;color:#8A8474;box-shadow:none;border:1.5px dashed #D9CFB8}
+.tog{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin:-4px 0 12px;padding:6px 12px;border-radius:14px;background:#F6F2EA;font-weight:800;font-size:15px;text-align:left}
+.tog[hidden]{display:none}
+.tog span{flex:1}
+.tog i{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:#D3CBB8;transition:background .2s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on i{background:var(--blue)}.tog.on i::after{transform:translateX(18px)}
 .rec{text-align:center;font-weight:800;color:var(--mute);margin:0 0 12px;min-height:1.45em}
 .rec b{color:var(--ink)}
 .btn{display:block;width:100%;min-height:58px;border-radius:20px;background:linear-gradient(#F6CF62,#E9B949);color:#3A2A08;font:900 22px Cinzel,Georgia,serif;box-shadow:0 5px 0 var(--gold2)}
@@ -132,6 +139,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       </ul>
       <h2 class="sec">Quelles tables ?</h2>
       <div class="tsel" id="tsel"></div>
+      <button class="tog" id="beyond" aria-pressed="false"><span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i></button>
       <p class="rec" id="rec"></p>
       <button class="btn" id="play">Plonger</button>
     </div>
@@ -165,7 +173,7 @@ const $=id=>document.getElementById(id);
 const rand=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rand(a,b+1)),pickOne=a=>a[Math.random()*a.length|0];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DUR=60,BONUS=2,FREEZE=1.1,START_N=9,MAX_N=12;
-const B=[2,3,4,5,6,7,8,9,11,12],W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9},TSEL=[2,3,4,5,6,7,8,9,10,11,12];
+const B=[2,3,4,5,6,7,8,9,11,12,13,14,15],W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9,13:.7,14:.7,15:.6},TSEL=[2,3,4,5,6,7,8,9,10,11,12,13,14,15],TMAX=15;
 const ck=(a,b)=>a<=b?a+'x'+b:b+'x'+a;
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même streak, erreurs dans l'entraînement ----------
@@ -173,7 +181,7 @@ const AK='tables-du-jour-v1',IV=[0,1,2,4,7,14],p2=n=>String(n).padStart(2,'0');
 const dkey=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 function appLoad(){let S=null;try{S=JSON.parse(localStorage.getItem(AK))}catch(e){}return S&&typeof S==='object'?S:{v:2,streak:0,best:0,lastDay:null,days:[],facts:{},path:{}}}
 const appSave=S=>{try{localStorage.setItem(AK,JSON.stringify(S))}catch(e){}};
-function appRecord(a,b,ok,ms){if(!(a>=1&&b>=1&&a<=12&&b<=12))return;const S=appLoad(),T=dkey();S.facts=S.facts||{};
+function appRecord(a,b,ok,ms){if(!(a>=1&&b>=1&&a<=TMAX&&b<=TMAX))return;const S=appLoad(),T=dkey();S.facts=S.facts||{};
   const f=S.facts[ck(a,b)]||(S.facts[ck(a,b)]={ok:0,err:0,w:0,box:null,next:null});
   if(ok){f.ok++;f.w=Math.max(0,f.w-1);if(f.up!==T){const lv=ms>6000?Math.max(f.box??0,1):Math.min(5,(f.box??0)+1);f.box=lv;f.up=T;f.next=dkey(IV[lv])}}
   else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=T;f.src='Bulles';f.eday=T}
@@ -185,6 +193,10 @@ function appDay(){const S=appLoad(),T=dkey();if(S.lastDay===T)return;S.streak=S.
 const SK='bulles-v1';
 let ST={tables:[],best:{}};try{Object.assign(ST,JSON.parse(localStorage.getItem(SK))||{})}catch(e){}
 const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+// tables 1 à 10 toujours ; après 10, seulement celles vues dans le parcours, sauf si « Tables pas encore vues » est activé
+function seenMax(){const S=appLoad();let m=10;for(let t=11;t<=TMAX;t++)if(S.path&&S.path[`t${t}-d`]&&S.path[`t${t}-d`].done)m=t;return m}
+const gameMax=()=>appLoad().beyond?TMAX:seenMax();
+const okTabs=()=>{const mx=gameMax();return ST.tables.filter(n=>n<=mx)};
 const recKey=()=>ST.tables.length?[...ST.tables].sort((a,b)=>a-b).join('-'):'all';
 
 // ---------- sons (les mêmes que dans l'app) ----------
@@ -221,27 +233,31 @@ if(!reduce)for(let i=0;i<12;i++){const s=document.createElement('i'),d=rand(6,18
   s.style.cssText=`left:${rand(2,96)}%;width:${d}px;height:${d}px;--dx:${rand(-30,30)}px;animation-duration:${rand(9,18)}s;animation-delay:${-rand(0,18)}s`;$('sea').append(s)}
 
 // ---------- menu ----------
-function renderMenu(){const on=new Set(ST.tables);
-  $('tsel').innerHTML=TSEL.map(n=>`<button data-tb="${n}" class="${on.has(n)?'on':''}" aria-pressed="${on.has(n)}">${n}</button>`).join('')+`<button data-tb="all" class="${on.size?'':'on'}" aria-pressed="${!on.size}">Toutes</button>`;
+function renderMenu(){ST.tables=okTabs();const on=new Set(ST.tables),mx=gameMax(),sm=seenMax(),S=appLoad();
+  $('tsel').innerHTML=TSEL.map(n=>n>mx?`<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`:`<button data-tb="${n}" class="${on.has(n)?'on':''}" aria-pressed="${on.has(n)}">${n}</button>`).join('')+`<button data-tb="all" class="${on.size?'':'on'}" aria-pressed="${!on.size}">Toutes</button>`;
+  const bt=$('beyond');bt.hidden=sm>=TMAX;bt.setAttribute('aria-pressed',!!S.beyond);bt.classList.toggle('on',!!S.beyond);$('beyondTxt').textContent=sm+1===TMAX?`Ajouter la table de ${TMAX} (pas encore vue)`:`Ajouter les tables ${sm+1} à ${TMAX} (pas encore vues)`;
   const r=ST.best[recKey()];$('rec').innerHTML=r?`Ton record ici : <b>${r} bulle${r>1?'s':''}</b>`:'Pas encore de record avec ces tables.'}
 $('tsel').addEventListener('click',e=>{const b=e.target.closest('[data-tb]');if(!b)return;const v=b.dataset.tb;
   if(v==='all')ST.tables=[];else{const n=+v;ST.tables=ST.tables.includes(n)?ST.tables.filter(x=>x!==n):[...ST.tables,n]}
   saveST();renderMenu()});
+$('beyond').addEventListener('click',()=>{const S=appLoad();S.beyond=!S.beyond;appSave(S);renderMenu()});
 const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
 
 // ---------- calculs ----------
-// tables choisies : t × (2 à 9, 11, 12) ; « Toutes » : chiffres pondérés comme à l'Hippodrome
+// tables choisies : t × (2 à 9, 11, 12) ; « Toutes » : chiffres pondérés comme à l'Hippodrome.
+// Rien au-delà de la plus grande table permise, et jamais 13 × 14 (les tables vont jusqu'à ×12).
 let FACTS=[],ASK=new Map(); // ASK : produit → calculs qui y mènent
-function buildFacts(){const T=ST.tables,app=appLoad().facts||{},m=new Map();
+let VMAX=144;
+function buildFacts(){const mx=gameMax(),T=okTabs(),BB=B.filter(v=>v<=mx),BT=BB.filter(v=>v<=12),app=appLoad().facts||{},m=new Map();
   const add=(a,b,base)=>{const k=ck(a,b);if(m.has(k))return;const f=app[k];
     const weak=f?(f.box==null?.3:Math.max(0,3-f.box)*.25)+Math.min(f.w||0,6)*.15:.3;m.set(k,{a,b,v:a*b,k,w:base*(1+weak)})};
-  if(T.length){for(const t of T)for(const b of B)add(t,b,1)}
-  else for(const a of B)for(const b of B)if(a<=b)add(a,b,W[a]*W[b]);
-  FACTS=[...m.values()];ASK=new Map();for(const f of FACTS){if(!ASK.has(f.v))ASK.set(f.v,[]);ASK.get(f.v).push(f)}}
+  if(T.length){for(const t of T)for(const b of BT)add(t,b,1)}
+  else for(const a of BB)for(const b of BB)if(a<=b&&a<=12)add(a,b,W[a]*W[b]);
+  FACTS=[...m.values()];VMAX=Math.max(...FACTS.map(f=>f.v))+12;ASK=new Map();for(const f of FACTS){if(!ASK.has(f.v))ASK.set(f.v,[]);ASK.get(f.v).push(f)}}
 function wpick(list,wf){let tot=0;const ws=list.map(x=>{const w=Math.max(0,wf(x));tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1]}
 // les pièges : les réponses qu'on confond vraiment (table voisine, chiffres inversés, à 10 près)
 const rev=v=>v>=10&&v<100&&v%10&&Math.floor(v/10)!==v%10?(v%10)*10+Math.floor(v/10):0;
-const near=f=>[(f.a+1)*f.b,(f.a-1)*f.b,f.a*(f.b+1),f.a*(f.b-1),rev(f.v),f.v+10,f.v-10].filter(x=>x>=4&&x<=144&&x!==f.v);
+const near=f=>[(f.a+1)*f.b,(f.a-1)*f.b,f.a*(f.b+1),f.a*(f.b-1),rev(f.v),f.v+10,f.v-10].filter(x=>x>=4&&x<=VMAX&&x!==f.v);
 
 // ---------- partie ----------
 let G=null,raf=0,last=0;
@@ -261,10 +277,10 @@ function newValue(){
   const pTrap=.2+.45*G.L;
   if(askOnField()>=4&&Math.random()<pTrap){const base=G.bubs.filter(b=>ASK.has(b.v));
     for(let i=0;i<6&&base.length;i++){const f=pickOne(ASK.get(pickOne(base).v));
-      const c=(G.L<.3?[f.v+ri(-18,18)]:near(f)).filter(x=>x>=4&&x<=144&&!has(x)&&x!==f.v);if(c.length)return pickOne(c)}}
+      const c=(G.L<.3?[f.v+ri(-18,18)]:near(f)).filter(x=>x>=4&&x<=VMAX&&!has(x)&&x!==f.v);if(c.length)return pickOne(c)}}
   for(let i=0;i<25;i++){const f=wpick(FACTS,x=>x.w);if(!has(f.v))return f.v}
   const free=[...ASK.keys()].filter(v=>!has(v));if(free.length)return pickOne(free);
-  let v;do v=ri(4,144);while(has(v));return v}
+  let v;do v=ri(4,VMAX);while(has(v));return v}
 let uid=0;
 function spawn(slot,v,fresh,delay=0){
   const el=document.createElement('button');el.className='bub'+(v>99?' big':'');el.setAttribute('aria-label',String(v));
