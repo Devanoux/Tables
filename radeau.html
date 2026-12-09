@@ -536,7 +536,8 @@ function initLocal(){L={eid:S.eid,kind:S.kind,ph:S.ph,q:null,t:0,T:10,thr:false,
 const typable=()=>MODE==='solo'?[0,1,2,3]:SLOTS[other(ME)];
 const mySlots=()=>MODE==='solo'?[0,2]:SLOTS[ME];
 function newQ(){L.q=genQ(S.lv[ME]);L.inp='';L.t0=performance.now()}
-function newThreat(){if(S.ln[ME].f||L.d>=S.ln[ME].need){L.thr=false;goHelp();return}
+function newThreat(){if(S.ph!=='play')return; // le coup final a pu commencer entre-temps
+  if(S.ln[ME].f||L.d>=S.ln[ME].need){L.thr=false;goHelp();return}
   L.T=LV[S.lv[ME]].T+(S.kind==='boss'?2:0);L.t=L.T;L.thr=true;RK[ME].on=true;newQ();me({t:'thr',T:L.T});renderPanel()}
 function goHelp(){const o=other(ME);if(S.ph!=='play'||S.ln[o].f){L.help=false;L.q=null;renderPanel();return}
   L.help=true;newQ();renderPanel()}
