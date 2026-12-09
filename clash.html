@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 #pre{height:22px;margin-bottom:8px;text-align:center;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pre b{color:var(--ink);font-weight:800}
 #pre em{font-style:normal;color:var(--goldD);font-weight:800}
-#hand{display:grid;grid-template-columns:42px repeat(5,minmax(0,1fr));gap:8px;align-items:end}
+#hand{display:grid;grid-template-columns:42px repeat(4,minmax(0,1fr));gap:8px;align-items:end}
 #next{display:grid;gap:3px;justify-items:center;font-size:13px;color:var(--mute);font-weight:700}
 #cards{display:contents}
 .card{position:relative;width:100%;aspect-ratio:3/4;border-radius:13px;border:3px solid #fff;background:linear-gradient(155deg,#ffffff55 0,#ffffff00 42%),var(--meander) repeat-x center bottom 6px / 12px 8px,var(--c);box-shadow:0 0 0 1px #CDBF9F,0 4px 0 #CDBF9F,0 6px 10px #1E2A3A22;display:grid;place-items:center;transition:transform .12s,box-shadow .12s}
@@ -59,9 +59,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .card.sel{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 10px 0 #CDBF9F,0 14px 16px #1E2A3A30}
 .card.mini{border-width:2px;border-radius:9px;box-shadow:0 0 0 1px #CDBF9F,0 3px 0 #CDBF9F;cursor:default;background:linear-gradient(155deg,#ffffff55 0,#ffffff00 42%),var(--c)}
 .card.mini b{font-size:22px}
-.card.spell{background:radial-gradient(80% 60% at 50% 40%,#3D74D6 0,#1C3F86 70%,#142E66 100%);box-shadow:0 0 0 1px #C9A24A,0 4px 0 #A9842F,0 6px 10px #1E2A3A22}
-.card.spell b{color:#FFD873;font-size:clamp(30px,9vw,42px);text-shadow:0 0 12px #FFC94D99,0 2px 0 #0004}
-.card.spell.on{transform:translateY(-10px);box-shadow:0 0 0 3px var(--gold),0 0 22px #F2B53A99,0 10px 0 #A9842F}
 .card.off{filter:grayscale(.75) brightness(1.05);opacity:.6}
 #elix{display:flex;align-items:center;gap:8px;margin-top:10px}
 #elix .dp{position:relative;width:30px;height:34px;flex:none}
@@ -241,8 +238,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <div class="tsls" id="tuTrack">
         <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les temples ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les temples <b class="r">rouges</b> d'en haut. Chaque temple tombé te donne une couronne, et le grand temple du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
         <div class="tsl"><figure><img src="img/clash-2.webp" alt="Les cartes 7 et 8, le calcul, puis le soldat 56" draggable="false"></figure><h2 class="cz">Crée un soldat</h2><p><b>1.</b> Touche deux cartes.<br><b>2.</b> Touche un chemin et tape le résultat.<br><b>3.</b> Ton soldat a la force de ta réponse&nbsp;: 7&nbsp;×&nbsp;8&nbsp;=&nbsp;56.</p></div>
-        <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Il continue vers le temple.</p></div>
-        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le temple ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker, Miroir et ÷ : touche-les, le jeu t'explique.</p></div>
+        <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Mais plus un nombre est grand, plus il est <b>lent</b> : un 4 file, un 81 avance comme un mur.</p></div>
+        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le temple ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker et Miroir : touche-les, le jeu t'explique.</p></div>
       </div>
       <div class="tdots" id="tuDots"><i></i><i></i><i></i><i></i></div>
       <div class="trow"><button class="play soft" id="tuPrev">Retour</button><button class="play" id="tuNext">Suivant</button></div>
@@ -276,16 +273,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.65,RATE=42,DUR=180,SPELL=6,MIR=-1;
+const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.65,RATE=42,DUR=180,MIR=-1;
 // Vitesse d'élixir : chaque série de 3 bonnes réponses monte d'un cran, une erreur ramène à ×1
 const BOOST=[1,1.4,1.8,2.2],fmtB=b=>'×'+String(BOOST[b]).replace('.',',');
 const TEAM={p:{c:'#2E6FD8',l:'#8DB8FF',d:'#1B4AA0',ink:'#0F2A5C'},e:{c:'#D2463A',l:'#FF9C8A',d:'#96261E',ink:'#4E120D'}};
 const DIG={2:'#E0607E',3:'#E8823F',4:'#D9A21B',5:'#7FA83A',6:'#2E9E83',7:'#2F8FC9',8:'#4D5FC4',9:'#8A57C8'};
 const DIFF={
   adapt:{name:'À ton rythme',desc:"s'adapte à toi"},
-  apprenti:{name:'Apprenti',desc:'lent, se trompe',perfect:.15,think:1.9,regen:.85,err:.25,spell:.08,react:.55,delay:[1.3,2.3]},
-  chevalier:{name:'Chevalier',desc:'équilibré',perfect:.45,think:1.25,regen:1.2,err:.12,spell:.25,react:.8,delay:[.8,1.5]},
-  champion:{name:'Champion',desc:'rapide, précis',perfect:.8,think:.8,regen:1.45,err:.05,spell:.45,react:1,delay:[.5,1]}};
+  apprenti:{name:'Apprenti',desc:'lent, se trompe',perfect:.15,think:1.9,regen:.85,err:.25,react:.55,delay:[1.3,2.3]},
+  chevalier:{name:'Chevalier',desc:'équilibré',perfect:.45,think:1.25,regen:1.2,err:.12,react:.8,delay:[.8,1.5]},
+  champion:{name:'Champion',desc:'rapide, précis',perfect:.8,think:.8,regen:1.45,err:.05,react:1,delay:[.5,1]}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ck=(a,b)=>a<=b?a+'x'+b:b+'x'+a;
 const rand=(a,b)=>a+Math.random()*(b-a);
@@ -299,7 +296,7 @@ if(!DIFF[ST.diff])ST.diff='adapt';
 const lerp=(a,b,t)=>a+(b-a)*t;
 // Bot « à ton rythme » : L va de 0 (apprenti) à 1 (champion) ; il met à peu près ton temps de réponse pour calculer
 function tuneBot(cfg,L){const A=DIFF.apprenti,C=DIFF.champion;
-  for(const k of['perfect','think','regen','err','spell','react'])cfg[k]=lerp(A[k],C[k],L);
+  for(const k of['perfect','think','regen','err','react'])cfg[k]=lerp(A[k],C[k],L);
   const d=Math.max(.5,Math.min(3.2,ST.rh*lerp(1.3,.8,L)));cfg.delay=[d*.75,d*1.25];return cfg}
 const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs et même streak ----------
@@ -336,11 +333,11 @@ const hv=(s,i)=>s.hand[i]; // le Joker, une fois choisi, devient pour de bon une
 const facs=N=>{const r=[];for(let a=2;a<=9;a++)if(N%a===0&&N/a>=a&&N/a<=9)r.push([a,N/a]);return r.sort((x,y)=>x[0]+x[1]-y[0]-y[1])};
 
 // ---------- état ----------
-let G=null,mode='menu',sel=[],selSlot=-1,spellMode=false,spellDiv=-1,jpick=-1,mirMode=-1,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
+let G=null,mode='menu',sel=[],selSlot=-1,jpick=-1,mirMode=-1,pad=null,paused=false,last=0,k=1,ox=0,oy=0,cw=1,ch=1,dpr=1,handKey='',U={};
 const cv=$('cv'),cx=cv.getContext('2d'),bg=document.createElement('canvas'),br=document.createElement('canvas');
 
 function newGame(demo,net){
-  sel=[];selSlot=-1;spellMode=false;spellDiv=-1;jpick=-1;mirMode=-1;handKey='';U={};showJk();
+  sel=[];selSlot=-1;jpick=-1;mirMode=-1;handKey='';U={};showJk();
   const adapt=!demo&&!net&&ST.diff==='adapt';
   G={t:DUR,demo,net:net||null,adapt,L:ST.lvl,tuneT:5,seq:0,snapT:0,lastSnap:performance.now(),byId:new Map(),think:{p:null,e:null},outfx:[],ended:false,troops:[],towers:[],parts:[],floats:[],bolts:[],javs:[],run:{p:0,e:0},pend:[],wait:[],shake:0,x2:false,log:[],streak:0,boost:0,maxBoost:0,series:0,perfect:0,bar:[null,null,null],id:0,clashT:0,
     p:mkSide(weights(demo),!demo),e:mkSide(weights(true),false),
@@ -355,6 +352,9 @@ function put(side,lane,a,b,y){const t=spawn(side,lane,a,b,true);t.y=y;t.born=1}
 
 // ---------- troupes ----------
 const rOf=P=>10+Math.sqrt(Math.max(P,1))*.72;
+// Vitesse : chaque nombre a la sienne, plus il est grand plus il est lent (4 file, 81 avance comme un mur).
+// Elle suit le nombre actuel : un 56 qui sort d'un combat avec 14 repart bien plus vite.
+const spdOf=P=>Math.max(12,Math.min(72,90-17.5*Math.log(Math.max(1,P))));
 const spawnPos=(side,lane)=>({x:LANES[lane],y:side==='p'?392:172});
 function spawn(side,lane,a,b,quiet,mirror){
   const P=a*b,pos=spawnPos(side,lane);let y=pos.y;
@@ -364,12 +364,6 @@ function spawn(side,lane,a,b,quiet,mirror){
   if(!quiet){dust(t.x,t.y+t.r*.6,14);float(t.x,t.y-t.r-34,`${a} × ${b} = ${P}`,'#fff',1.7,15);sfx('spawn')}
   return t}
 function targetTower(t){const foe=t.side==='p'?'e':'p',lt=G.towers.find(o=>o.side===foe&&o.lane===t.lane);return lt&&lt.alive?lt:G.towers.find(o=>o.side===foe&&o.king)}
-const canSpell=t=>!t.spelled&&Math.round(t.hp)>=4;
-// N = la valeur au moment où le sort a été lancé ; si la troupe a perdu des points depuis, on divise ce qui reste
-function divide(t,d,N){N=N||Math.round(t.hp);
-  t.hp=Math.max(1,Math.round(t.hp/d));t.spelled=true;t.flash=1;G.bolts.push({x:t.x,y:t.y,life:.35});
-  for(let i=0;i<14;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-90,90),vy:rand(-120,40),life:.5,max:.5,col:'#FFE9A0',r:rand(1.5,3),g:200});
-  float(t.x,t.y-t.r-24,`${N} ÷ ${d} = ${N/d}`,'#FFD873',1.8,16);sfx('zap')}
 // ---------- javelot : 3 bonnes réponses d'affilée = un javelot sur le temple ennemi le plus abîmé ----------
 const JAV=12;
 function javTarget(s){const foe=s==='p'?'e':'p',L=G.towers.filter(o=>o.side===foe&&o.alive&&!o.king).sort((a,b)=>a.hp-b.hp);return L[0]||G.towers.find(o=>o.side===foe&&o.king&&o.alive)}
@@ -394,7 +388,7 @@ function step(dt){
   for(const q of G.pend){q.t-=dt;if(q.t>0)continue;q.done=true;const miss=Math.random()<G.ai[q.side].cfg.err;
     if(miss)G.run[q.side]=0;else if(++G.run[q.side]%3===0)javelin(q.side); // le bot a aussi droit au javelot
     if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);miss?fizzle(p.x,p.y,`${q.a} × ${q.b}`):spawn(q.side,q.lane,q.a,q.b)}
-    else if(G.troops.includes(q.target)){const t=q.target;miss?fizzle(t.x,t.y):divide(t,q.d,q.n)}}
+}
   G.pend=G.pend.filter(q=>!q.done);
   const T=G.troops;
   for(const t of T){t.foe=null;t.flash=Math.max(0,t.flash-dt*4);t.r+=(rOf(t.hp)-t.r)*Math.min(1,dt*6)}
@@ -408,7 +402,7 @@ function step(dt){
     if(Math.random()<dt*14){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2-6;for(let i=0;i<3;i++)G.parts.push({x:mx,y:my,vx:rand(-110,110),vy:rand(-130,30),life:.35,max:.35,col:Math.random()<.5?'#FFF6D0':'#F7C04A',r:rand(1.2,2.4),g:300})}
     if(G.clashT<=0){sfx('clash');G.clashT=.16}}
   G.clashT-=dt;
-  for(const t of T){t.ph+=dt*9;t.born+=dt;t.moving=false;
+  for(const t of T){t.ph+=dt*9*spdOf(t.hp)/26;t.born+=dt;t.moving=false;
     if(t.foe||t.hp<=.01)continue;
     if(T.some(o=>o.side!==t.side&&dist(o,t)<o.r+t.r+3))continue;
     const tw=targetTower(t),crossed=t.side==='p'?t.y<RIVER-24:t.y>RIVER+24;
@@ -419,7 +413,7 @@ function step(dt){
         if(tw.hp<=.01)destroy(tw,t.side);continue}}
     let near=null,nd=72;for(const o of T)if(o.side!==t.side){const d=dist(o,t);if(d<nd){nd=d;near=o}}
     if(near&&(Math.abs(near.y-RIVER)>20||Math.abs(near.x-t.x)<24)){gx=near.x;gy=near.y}
-    const dx=gx-t.x,dy=gy-t.y,L=Math.hypot(dx,dy)||1,sp=(30-t.r*.5)*dt,nx=t.x+dx/L*sp,ny=t.y+dy/L*sp;
+    const dx=gx-t.x,dy=gy-t.y,L=Math.hypot(dx,dy)||1,sp=spdOf(t.hp)*dt,nx=t.x+dx/L*sp,ny=t.y+dy/L*sp;
     if(T.some(o=>o!==t&&o.side===t.side&&Math.hypot(o.x-nx,o.y-ny)<o.r+t.r-3&&(o.x-t.x)*dx+(o.y-t.y)*dy>0))continue;
     t.x=nx;t.y=ny;t.dx=dx/L;t.moving=true}
   for(const t of T)if(t.hp<=.01){t.dead=true;const f=t.foe;
@@ -455,13 +449,10 @@ function bestPair(S,need,limit,exact){let best=null;const h=S.hand;
   return best}
 function ai(s,dt){const A=G.ai[s];if(!A||G.ended)return;A.cd-=dt;if(A.cd>0)return;const cfg=A.cfg;A.cd=cfg.think*rand(.7,1.3);
   if(G.pend.some(q=>q.side===s))return;
-  const S=G[s],foe=s==='p'?'e':'p',home=y=>s==='e'?y<RIVER+50:y>RIVER-50,thr=[0,0],def=[0,0],big=[],cnt=[0,0],one=[0,0];
-  for(const t of G.troops){const l=t.x<W/2?0:1;if(t.side===foe&&home(t.y)){thr[l]+=t.hp;cnt[l]++;one[l]=Math.round(t.hp)===t.max?t.max:0;if(t.hp>=30&&canSpell(t))big.push(t)}else if(t.side===s&&home(t.y))def[l]+=t.hp}
+  const S=G[s],foe=s==='p'?'e':'p',home=y=>s==='e'?y<RIVER+50:y>RIVER-50,thr=[0,0],def=[0,0],cnt=[0,0],one=[0,0];
+  for(const t of G.troops){const l=t.x<W/2?0:1;if(t.side===foe&&home(t.y)){thr[l]+=t.hp;cnt[l]++;one[l]=Math.round(t.hp)===t.max?t.max:0}else if(t.side===s&&home(t.y))def[l]+=t.hp}
   let lane=-1,need=0;for(const l of[0,1]){const n=thr[l]-def[l];if(n>need){need=n;lane=l}}
   if(lane>=0&&Math.random()<cfg.react){
-    if(big.length&&S.el>=SPELL&&Math.random()<cfg.spell){big.sort((a,b)=>b.hp-a.hp);
-      for(const t of big){const N=Math.round(t.hp);let bi=-1;S.hand.forEach((d,i)=>{if(N%d===0&&(bi<0||d>S.hand[bi]))bi=i});
-        if(bi>=0){const d=S.hand[bi];S.el-=SPELL;useCards(S,bi);G.pend.push({side:s,kind:'spell',target:t,d,n:N,t:rand(...cfg.delay)});return}}}
     const ex=cnt[lane]===1&&!def[lane]&&Math.random()<(cfg.perfect||0)?one[lane]:0;
     const p=bestPair(S,need+1,S.el,ex);if(p&&(p.P>=need||S.el>=MAXE-3))aiPlay(s,p,lane);return}
   if(S.el>=Math.min(MAXE-1,rand(11,19))){const p=bestPair(S,0,S.el);if(p)aiPlay(s,p,pickLane(s))}}
@@ -684,7 +675,6 @@ function render(T){
   for(const w of G.wait){const p=spawnPos('p',w.lane),r=rOf(w.a*w.b);c.setLineDash([4,4]);c.strokeStyle='#fff';c.lineWidth=2;ell(c,p.x,p.y+6,r,r*.5);c.stroke();c.setLineDash([]);bubble(c,p.x,p.y-12,`${w.a*w.b} · attend ${w.cost}`)}
   [...G.troops].sort((a,b)=>a.y-b.y).forEach(t=>drawTroop(c,t,T));
   if(mirMode>=0)for(const t of G.troops)if(t.side==='e'&&facs(Math.round(t.hp)).length){const rx=t.r+9+Math.sin(T*8)*1.5;c.strokeStyle='rgba(40,70,95,.45)';c.lineWidth=5;ell(c,t.x,t.y-2,rx,t.r+12);c.stroke();c.strokeStyle='#F4FAFF';c.lineWidth=2.5;c.setLineDash([5,4]);c.lineDashOffset=-T*20;ell(c,t.x,t.y-2,rx,t.r+12);c.stroke();c.setLineDash([])}
-  if(spellMode)for(const t of G.troops)if(t.side==='e'&&canSpell(t)){c.strokeStyle='#F7C04A';c.lineWidth=2.5;c.setLineDash([5,4]);c.lineDashOffset=T*20;ell(c,t.x,t.y-2,t.r+9+Math.sin(T*8)*1.5,t.r+12);c.stroke();c.setLineDash([])}
   G.towers.forEach(o=>drawPlate(c,o));
   for(const p of G.parts){c.globalAlpha=Math.max(0,p.life/p.max)*(p.smoke?.55:1);c.fillStyle=p.col;ell(c,p.x,p.y,p.r,p.r);c.fill()}c.globalAlpha=1;
   for(const j of G.javs){const u=Math.min(1,j.t/j.dur),x1=j.tw.x,y1=j.tw.y-30,x=j.x0+(x1-j.x0)*u,y=j.y0+(y1-j.y0)*u-Math.sin(u*Math.PI)*70,
@@ -695,7 +685,7 @@ function render(T){
     c.fillStyle=j.side==='p'?TEAM.p.c:TEAM.e.c;c.beginPath();c.moveTo(-L/2,0);c.lineTo(-L/2+6,-3.4);c.lineTo(-L/2+4,0);c.lineTo(-L/2+6,3.4);c.closePath();c.fill();c.restore()}
   for(const b of G.bolts){c.globalAlpha=b.life/.35;c.strokeStyle='#FFF6C8';c.lineWidth=4;c.shadowColor='#F7C04A';c.shadowBlur=12;c.beginPath();let y=-10,x=b.x+rand(-20,20);c.moveTo(x,y);while(y<b.y){y+=rand(14,26);x+=rand(-12,12);c.lineTo(y>b.y?b.x:x,Math.min(y,b.y))}c.stroke();c.shadowBlur=0;c.globalAlpha=1}
   const th=G.think.e;if(th){const p=spawnPos('e',th.lane);bubble(c,p.x,p.y+10,`${th.a} × ${th.b} = ?`)}
-  for(const q of G.pend){if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);bubble(c,p.x,p.y+(q.side==='e'?10:-8),`${q.a} × ${q.b} = ?`)}else if(G.troops.includes(q.target))bubble(c,q.target.x,q.target.y-q.target.r-30,`${q.n} ÷ ${q.d} = ?`,true)}
+  for(const q of G.pend){if(q.kind==='troop'){const p=spawnPos(q.side,q.lane);bubble(c,p.x,p.y+(q.side==='e'?10:-8),`${q.a} × ${q.b} = ?`)}}
   for(const f of G.floats){c.globalAlpha=Math.min(1,f.life/f.max*2.5);c.font=`800 ${f.size}px Rubik`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.strokeStyle='#1E2A3A';c.lineWidth=4;c.strokeText(f.txt,f.x,f.y);c.fillStyle=f.col;c.fillText(f.txt,f.x,f.y)}c.globalAlpha=1}
 
 // ---------- interface ----------
@@ -710,25 +700,23 @@ function renderDiff(){$('diff').innerHTML=Object.entries(DIFF).map(([id,d])=>`<b
   $('snd').classList.toggle('on',!ST.muted);$('snd').setAttribute('aria-pressed',String(!ST.muted))}
 const JKC='linear-gradient(140deg,#FFF3C9,#F5CB5C 48%,#E39B2D)';
 const MIRSVG='<svg class="mi" viewBox="0 0 24 34" aria-hidden="true"><path d="M12 22v9" stroke="#8C6A2E" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="12" cy="12" rx="9.5" ry="11" fill="#F2C55C" stroke="#8C6A2E" stroke-width="1.2"/><ellipse cx="12" cy="12" rx="7" ry="8.4" fill="#DDEEF8"/><path d="M8 9l5-4M8 14l8-7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>';
-function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+sel.join()+'|'+spellMode+'|'+spellDiv+'|'+mirMode+'|'+selSlot+'|'+G.bar.map(r=>r?r.P:0).join();if(key===handKey)return;handKey=key;
+function renderHand(){const S=G.p,key=S.hand.join()+'|'+S.next+'|'+sel.join()+'|'+mirMode+'|'+selSlot+'|'+G.bar.map(r=>r?r.P:0).join();if(key===handKey)return;handKey=key;
   $('bar').innerHTML=G.bar.map((r,i)=>r?`<button class="slot full${selSlot===i?' sel':''}" data-s="${i}" aria-label="Troupe ${r.P} prête, coût ${r.cost}">${r.P}<small>${r.cost}</small></button>`:`<button class="slot${sel.length===2?' open':''}" data-s="${i}" aria-label="Case vide de la caserne">+</button>`).join('');
   $('next').innerHTML='Après'+(S.next>0?`<div class="card mini" style="--c:${DIG[S.next]}"><b>${S.next}</b></div>`:S.next===MIR?`<div class="card mini mr">${MIRSVG}</div>`:`<div class="card mini jk"><b>J</b></div>`);
-  $('cards').innerHTML=S.hand.map((d,i)=>{const o=sel.indexOf(i),dv=spellMode&&spellDiv===i;
+  $('cards').innerHTML=S.hand.map((d,i)=>{const o=sel.indexOf(i);
     if(d===MIR)return `<button class="card mr${mirMode===i?' sel':''}" data-i="${i}" aria-label="Carte miroir : copie un soldat ennemi">${MIRSVG}<i>MIROIR</i></button>`;
     if(d===0)return `<button class="card jk" data-i="${i}" aria-label="Joker : choisis son chiffre">${dropSVG('?')}<b>J</b><i>JOKER</i></button>`;
-    return `<button class="card${o>=0||dv?' sel':''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}">${dropSVG(d)}<b>${d}</b>${dv?'<em>÷</em>':o>=0?`<em>${o+1}</em>`:''}</button>`}).join('')+
-    `<button class="card spell${spellMode?' on':''}" id="spellC" aria-label="Sort de division, coût ${SPELL}">${dropSVG(SPELL)}<b>÷</b></button>`}
+    return `<button class="card${o>=0?' sel':''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}">${dropSVG(d)}<b>${d}</b>${o>=0?`<em>${o+1}</em>`:''}</button>`}).join('')}
 function ui(){if(!G||mode==='menu')return;const S=G.p,set=(id,k,v,f)=>{if(U[k]!==v){U[k]=v;f?f(v):($(id).textContent=v)}};
   set('eNum','e',Math.floor(S.el));$('efill').style.width=(S.el/MAXE*100)+'%';
   set('efill','x2',G.x2,v=>{$('efill').classList.toggle('x2',v);$('clock').classList.toggle('x2',v)});
   const s=Math.max(0,Math.ceil(G.t));set('clock','s',Math.floor(s/60)+':'+String(s%60).padStart(2,'0'));
   set('crP','pc',G.p.crowns,v=>$('crP').innerHTML=[0,1,2].map(i=>crownSVG(i<v,TEAM.p.c)).join(''));
   set('crE','ec',G.e.crowns,v=>$('crE').innerHTML=[0,1,2].map(i=>crownSVG(i<v,TEAM.e.c)).join(''));
-  renderHand();const sp=$('spellC');if(sp)sp.classList.toggle('off',S.el<SPELL&&!spellMode);
+  renderHand();
   let t;const h=S.hand.map((d,i)=>hv(S,i));
   if(jpick>=0)t='<em>Joker</em> : choisis son chiffre, il le gardera';
   else if(mirMode>=0)t='<em>Miroir</em> : touche un soldat ennemi entouré d\'argent';
-  else if(spellMode)t=spellDiv<0?'Sort ÷ : choisis la <em>carte</em> qui va diviser':`<b>÷ ${h[spellDiv]}</b> · touche une troupe <em>ennemie</em> entourée d'or`;
   else if(selSlot>=0){const r=G.bar[selSlot];t=`<b>Troupe ${r.P} prête</b> · coût <em>${r.cost}</em> · touche un couloir`}
   else if(sel.length===2){const a=h[sel[0]],b=h[sel[1]],c=a+b,free=G.bar.includes(null);t=`<b>${a} × ${b}</b> · coût <em>${c}</em> · ${S.el>=c?(free?'couloir ou caserne':'touche un couloir'):(free?`il manque ${Math.ceil(c-S.el)} : prépare-la`:`il manque ${Math.ceil(c-S.el)}`)}`}
   else if(sel.length===1)t=`<b>${h[sel[0]]} × …</b> choisis une 2<sup>e</sup> carte`;
@@ -739,35 +727,29 @@ function ui(){if(!G||mode==='menu')return;const S=G.p,set=(id,k,v,f)=>{if(U[k]!=
 function tapCard(i){if(mode!=='play'||pad||G.ended)return;audioOn();const S=G.p;
   // le Joker : on choisit son chiffre, et il devient pour de bon une carte de ce chiffre
   if(S.hand[i]===0){jpick=i;showJk();sfx('tap');return}
-  if(S.hand[i]===MIR){if(spellMode){banner('Le miroir ne divise pas');return}sel=[];selSlot=-1;mirMode=mirMode===i?-1:i;sfx('tap');return}
+  if(S.hand[i]===MIR){sel=[];selSlot=-1;mirMode=mirMode===i?-1:i;sfx('tap');return}
   mirMode=-1;
-  if(spellMode){spellDiv=spellDiv===i?-1:i;sfx('tap');return}selSlot=-1;const o=sel.indexOf(i);
+  selSlot=-1;const o=sel.indexOf(i);
   if(o>=0)sel.splice(o,1);else{if(sel.length===2)sel.shift();sel.push(i)}sfx('tap')}
 function showJk(){const b=$('jk');b.classList.toggle('on',jpick>=0);if(jpick<0)return;
   b.innerHTML='<span>Joker</span>'+[2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" style="--c:${DIG[d]}" aria-label="Le Joker vaut ${d}">${d}</button>`).join('')}
 $('jk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||jpick<0)return;const i=jpick;jpick=-1;G.p.hand[i]=+b.dataset.d;showJk();handKey='';
   const c=$('cards').children[i];if(c&&!reduce)c.animate([{transform:'scale(1.25) rotate(-6deg)'},{transform:'none'}],{duration:280,easing:'ease-out'});tapCard(i)});
-function tapSpell(){if(mode!=='play'||pad||G.ended)return;audioOn();if(!spellMode&&G.p.el<SPELL){banner(`Il faut ${SPELL} d'élixir`);return}spellMode=!spellMode;spellDiv=-1;sel=[];selSlot=-1;mirMode=-1;sfx('tap')}
 function tapSlot(i){if(mode!=='play'||pad||G.ended)return;audioOn();const r=G.bar[i];
   if(!r){if(sel.length===2){const[a,b]=[hv(G.p,sel[0]),hv(G.p,sel[1])];openPad({kind:'prep',a,b,op:'×',ans:a*b,slot:i,cards:[sel[0],sel[1]]})}else banner('Choisis 2 cartes');return}
-  spellMode=false;mirMode=-1;sel=[];selSlot=selSlot===i?-1:i;sfx('tap')}
+  mirMode=-1;sel=[];selSlot=selSlot===i?-1:i;sfx('tap')}
 function sendReady(lane){const r=G.bar[selSlot],S=G.p;G.bar[selSlot]=null;selSlot=-1;
   if(S.el>=r.cost&&!G.wait.length){S.el-=r.cost;launch(lane,r.a,r.b)}else G.wait.push({a:r.a,b:r.b,lane,cost:r.cost})}
 // envoie une troupe : en ligne chez l'invité, c'est l'hôte qui la fait apparaître
 function launch(lane,a,b,mir){if(G.net==='guest'){netSend('act',{k:'troop',lane,a,b,m:mir?1:0});const p=spawnPos('p',lane);dust(p.x,p.y+8,10);sfx('spawn')}else spawn('p',lane,a,b,false,mir)}
 function deploy(lane){const[i,j]=sel,a=hv(G.p,i),b=hv(G.p,j);openPad({kind:'troop',a,b,op:'×',ans:a*b,lane,cards:[i,j]})}
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tapSlot(+b.dataset.s)});
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.id==='spellC'?tapSpell():tapCard(+b.dataset.i)});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tapCard(+b.dataset.i)});
 cv.addEventListener('pointerdown',e=>{if(mode!=='play'||pad||G.ended||paused)return;audioOn();if(jpick>=0){jpick=-1;showJk();return}const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/k,y=(e.clientY-r.top-oy)/k;
   if(mirMode>=0){let best=null,bd=1e9;for(const t of G.troops)if(t.side==='e'){const d=Math.hypot(t.x-x,t.y-8-y);if(d<t.r+26&&d<bd){bd=d;best=t}}
     if(!best)return;const N=Math.round(best.hp);
     if(!facs(N).length){float(best.x,best.y-best.r-30,`Aucun calcul de deux cartes ne donne ${N}`,'#FFC2BA',1.6,13,true);sfx('bad');return}
     const card=mirMode;mirMode=-1;openPad({kind:'mirror',N,ans:N,target:best,lane:best.lane,card});return}
-  if(spellMode){let best=null,bd=1e9;for(const t of G.troops)if(t.side==='e'&&canSpell(t)){const d=Math.hypot(t.x-x,t.y-8-y);if(d<t.r+26&&d<bd){bd=d;best=t}}
-    if(!best)return;if(spellDiv<0){banner('Choisis une carte');return}
-    const N=Math.round(best.hp),d=hv(G.p,spellDiv);
-    if(N%d){float(best.x,best.y-best.r-30,`${N} n'est pas dans la table de ${d}`,'#FFC2BA',1.6,14,true);sfx('bad');return}
-    spellMode=false;openPad({kind:'spell',a:N,op:'÷',b:d,ans:N/d,target:best,card:spellDiv});spellDiv=-1;return}
   if(selSlot>=0)return sendReady(x<W/2?0:1);
   if(sel.length===2)deploy(x<W/2?0:1)});
 
@@ -800,10 +782,6 @@ function submit(){const q=pad;q.lock=true;const ms=performance.now()-q.t0,S=G.p;
   else if(q.kind==='mirror'){
     if(ok){useCards(S,q.card);const c=q.a+q.b;if(S.el>=c&&!G.wait.length){S.el-=c;launch(q.lane,q.a,q.b,true)}else G.wait.push({a:q.a,b:q.b,lane:q.lane,cost:c,mir:true})}
     else S.el=Math.max(0,S.el-3)}
-  else{S.el=Math.max(0,S.el-SPELL);if(ok)useCards(S,q.card);const t=q.target;
-    if(G.net==='guest'){if(ok&&G.troops.includes(t))netSend('act',{k:'spell',id:t.id,d:q.b,n:q.a});else if(!ok)fizzle(t.x,t.y)}
-    else if(ok){if(G.troops.includes(t))divide(t,q.b,q.a);else float(t.x,t.y,'trop tard','#fff',1.2,14,true)}
-    else if(G.troops.includes(t))fizzle(t.x,t.y)}
   if(ok){$('qt').className='ok';sfx('ok');setTimeout(()=>{if(pad===q)closePad()},260)}
   else{$('qt').className='bad';showQ(`<small>tu as tapé ${q.kind==='mirror'?q.in[0]+' × '+q.in[1]:q.in} · tes cartes restent</small>`);sfx('bad');setTimeout(()=>{if(pad===q)closePad()},1600)}
   saveST()}
@@ -815,7 +793,7 @@ addEventListener('keydown',e=>{if(mode!=='play'||paused)return;
   if(/^[1-4]$/.test(e.key))tapCard(+e.key-1);else if(e.key==='5'||e.key==='/')tapSpell();
   else if(/^[6-8]$/.test(e.key))tapSlot(+e.key-6);
   else if((sel.length===2||selSlot>=0)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const l=e.key==='ArrowLeft'?0:1;selSlot>=0?sendReady(l):deploy(l)}
-  else if(e.key==='Escape'){sel=[];spellMode=false;spellDiv=-1;selSlot=-1;jpick=-1;mirMode=-1;showJk()}});
+  else if(e.key==='Escape'){sel=[];selSlot=-1;jpick=-1;mirMode=-1;showJk()}});
 
 // ---------- écrans ----------
 function show(id,on){$(id).classList.toggle('on',on)}
@@ -916,7 +894,7 @@ function hostAct(p){if(G.ended)return;const ok=d=>Number.isInteger(d)&&d>=1&&d<=
   if(p.k==='troop'&&ok(p.a)&&ok(p.b)){G.think.e=null;spawn('e',lane,p.a,p.b,false,!!p.m)}
   else if(p.k==='fizz'&&ok(p.a)&&ok(p.b)){G.think.e=null;const q=spawnPos('e',lane);fizzle(q.x,q.y,`${p.a} × ${p.b}`)}
   else if(p.k==='jav')javelin('e');
-  else if(p.k==='spell'&&ok(p.d)){const t=G.troops.find(o=>o.id===p.id&&o.side==='p');if(t&&!t.spelled)divide(t,p.d,Math.round(t.hp))}}
+}
 function snap(){const s={q:++G.seq,t:+G.t.toFixed(2),cr:[G.p.crowns,G.e.crowns],tw:G.towers.map(o=>Math.ceil(o.hp)),fx:G.outfx.splice(0,24),
     tr:G.troops.map(t=>[t.id,t.side==='p'?0:1,t.lane,t.a,t.b,Math.round(t.x),Math.round(t.y),Math.round(t.hp),t.max,(t.foe?1:0)|(t.moving?2:0)|(t.spelled?4:0)])};
   if(G.think.p)s.th=[G.think.p.a,G.think.p.b,G.think.p.lane];return s}
