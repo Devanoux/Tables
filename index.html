@@ -131,6 +131,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
     <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
     <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
   </div>
+  <button class="toggle sndrow" data-snd>Sons et bruitages <span class="sw"></span></button>
   <button class="btn soft" id="nameBtn" style="margin-bottom:14px">Changer de pseudo</button>
   <button class="btn soft" id="resetBtn">Réinitialiser mes données</button>
 </section>
@@ -187,7 +188,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .pad .ok{background:var(--lav2);color:#fff;box-shadow:0 6px 0 light-dark(#1B4AA0,#5B8FE0)}.pad .del{color:var(--mute)}
 #nextBtn{display:none}
 </style>
-<section class="screen" id="quiz">
+<section class="screen fit" id="quiz">
   <div class="qtop"><button class="back" id="quitQuiz" aria-label="Quitter">×</button><div class="prog"><i id="progBar"></i></div><span class="clock" id="clock"></span></div>
   <div class="phase" id="phase"></div>
   <div class="qcard" id="qcard"><div class="q" id="qText"></div><div class="a" id="aText"></div><div class="fix" id="fix"></div><div class="how" id="how"></div></div>
@@ -271,7 +272,10 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <section class="screen" id="raceHome">
   <div class="head"><button class="back" data-go="games" aria-label="Retour">‹</button><h1>Hippodrome</h1></div>
   <div class="rhero"><svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><p>Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p><b id="raceRec"></b></div>
-  <button class="btn" id="soloRace" style="margin-bottom:22px">Course contre les bots</button>
+  <h2 class="sec">Contre les bots</h2>
+  <div class="lvls" id="lvls"></div>
+  <button class="btn" id="soloRace" style="margin-bottom:14px">Course contre les bots</button>
+  <button class="toggle sndrow" data-snd style="margin-bottom:22px">Sons de la course <span class="sw"></span></button>
   <h2 class="sec">En ligne</h2>
   <div class="acts"><button class="btn soft" id="newRace">Créer un salon</button><button class="btn soft" id="joinBtn">Rejoindre</button></div>
   <div class="field" id="joinField" hidden><input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off"><button class="btn" id="joinGo">Go</button></div>
@@ -328,9 +332,8 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .rstat{display:flex;justify-content:space-between;font-weight:900;margin:0 4px 8px;color:var(--mute);font-size:15px}
 .count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 92%,transparent);font:900 110px/1 Cinzel,Georgia,serif;color:var(--lav2)}
 .count[hidden]{display:none}
-#rpad button{min-height:58px}
 </style>
-<section class="screen" id="race">
+<section class="screen fit" id="race">
   <div class="qtop"><button class="back" id="raceQuit" aria-label="Quitter">×</button><h1 style="font-size:22px;flex:1">Hippodrome</h1><span class="clock" id="rclock">0s</span></div>
   <div class="track" id="track"></div>
   <div class="rstat"><span id="rprog">0 / 20</span><span id="rinfo"></span></div>
@@ -416,6 +419,39 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .streak{box-shadow:0 0 0 1.5px #DDBE7A,var(--sh)}
 .sheet .in{border-top:3px solid #DDBE7A}
 .sec{font-size:19px}
+/* ---- Quiz et course : l'écran entier, sans jamais défiler ---- */
+body.fit .wrap{padding-bottom:0}
+body.fit{overflow:hidden}
+.screen.fit.on{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 10px);overflow:hidden}
+.fit>*{flex:none}
+.fit .qtop{margin-bottom:min(10px,1.2vh);padding-top:calc(var(--safe) + min(14px,1.6vh))}
+.fit .phase{margin-bottom:min(12px,1.4vh)}
+.fit .qcard{padding:min(22px,2.6vh) 16px min(30px,3.4vh);margin-bottom:min(16px,1.8vh)}
+.fit .qcard .q{font-size:min(clamp(48px,15vw,64px),8.5vh)}
+.fit .qcard .a{height:min(76px,9.5vh);font-size:min(46px,6vh);margin-top:min(12px,1.4vh)}
+.fit .fix{font-size:min(20px,2.6vh);margin-top:min(10px,1vh);min-height:min(28px,3.4vh)}
+.fit .how{font-size:min(15px,2vh)}
+.fit .hintBtn{min-height:min(44px,5.4vh);margin:0 auto min(12px,1.4vh)}
+.fit .pad{flex:1 1 0;min-height:min(150px,20vh);max-height:320px;margin-top:auto;grid-auto-rows:1fr;gap:min(10px,1.2vh) 10px}
+.fit .pad button{min-height:0}
+.fit #nextBtn{margin-top:auto}
+.fit .track{padding:min(16px,1.8vh) 10px min(18px,2vh);margin-bottom:min(12px,1.4vh)}
+.fit .lane{height:min(44px,calc(28vh / var(--n,4)))}
+@media (max-height:620px){.fit .lane{height:calc(24vh / var(--n,4))}.fit .qtop{padding-top:calc(var(--safe) + 6px)}}
+.fit .lane .h{top:1px;height:calc(100% - 2px);width:auto;aspect-ratio:64/44}
+.fit .rstat{margin-bottom:min(8px,1vh)}
+.fit .rcard{padding:min(14px,1.6vh) 16px min(26px,3vh);margin-bottom:min(12px,1.4vh)}
+.fit .rcard .q{font-size:min(clamp(44px,14vw,58px),7vh)}
+.fit .rcard .a{height:min(64px,7.4vh);font-size:min(40px,5.4vh);margin-top:min(8px,1vh)}
+.fit .rcard .fixr{font-size:min(18px,2.4vh);min-height:min(24px,2.2vh);margin-top:min(6px,.8vh)}
+/* sons */
+.sndrow{margin:0 0 14px;width:100%;background:var(--card);border-radius:20px;padding:0 16px;box-shadow:0 0 0 1px var(--line),var(--sh);color:var(--ink)}
+/* niveaux des chevaux */
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.lvls button{background:var(--card);border-radius:16px;padding:9px 8px;text-align:center;box-shadow:0 0 0 1.5px var(--line),0 4px 0 light-dark(#E3D8C2,#08111C);min-height:56px}
+.lvls button:first-child{grid-column:span 2}
+.lvls b{display:block;font-size:16px}.lvls span{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
+.lvls button.on{background:var(--lav2);color:#fff;box-shadow:0 4px 0 #1B4AA0}.lvls button.on span{color:#DCE8FF}
 </style>
 </div>
 <nav class="tabs" id="tabs">
@@ -506,6 +542,43 @@ function load(){
     for(const g of Object.values(nf)){g.box=g.w>0?0:g.ok>0?1:null;g.next=TODAY()}S.facts=nf;S.v=2;save()}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+// ================= Sons (synthétisés, aucun fichier à télécharger) =================
+// Sur iPhone, le son ne peut démarrer qu'après un premier toucher : on l'allume au premier doigt posé.
+let AC=null;
+function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
+addEventListener('pointerdown',audioOn,{passive:true});addEventListener('keydown',audioOn);
+function tone(f,d,type='triangle',v=.1,f2=0,at=0){
+  const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);return o}
+function noise(d,v=.1,fq=1200,at=0){ // petit bruit filtré : sabots
+  const t=AC.currentTime+at,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);
+  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=1.4;g.gain.value=v;
+  s.connect(f).connect(g).connect(AC.destination);s.start(t)}
+const SFX={
+  tap:()=>tone(720,.05,'triangle',.05),
+  del:()=>tone(420,.06,'triangle',.05),
+  ok:()=>{tone(660,.1,'triangle',.12);tone(990,.18,'triangle',.12,0,.07)},
+  bad:()=>{tone(220,.26,'sawtooth',.06,140);tone(165,.3,'square',.025,110,.02)},
+  hint:()=>tone(1320,.12,'sine',.06,1760),
+  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.24,'triangle',.12,0,i*.11)),
+  perfect:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,'triangle',.11,0,i*.09));tone(2093,.5,'sine',.05,0,.48)},
+  fail:()=>[392,349,294].forEach((f,i)=>tone(f,.28,'triangle',.09,0,i*.15)),
+  flame:()=>{tone(300,.5,'sine',.08,900);noise(.4,.05,2400,.05)},
+  beep:()=>tone(660,.14,'square',.05),
+  go:()=>{tone(990,.35,'square',.06);tone(1320,.35,'triangle',.06,0,.02)},
+  hoof:()=>[0,.07,.2,.27].forEach((a,i)=>noise(.05,i%2?.16:.22,i%2?900:650,a)),
+  neigh:()=>{const o=tone(700,.7,'sawtooth',.045,420),l=AC.createOscillator(),g=AC.createGain();l.frequency.value=18;g.gain.value=60;l.connect(g).connect(o.frequency);l.start();l.stop(AC.currentTime+.72)},
+  line:()=>tone(1568,.3,'sine',.05,0),
+  lose:()=>[440,392,330].forEach((f,i)=>tone(f,.3,'triangle',.09,0,i*.17)),
+};
+function sfx(n){if(S.muted||!AC||AC.state!=='running')return;try{SFX[n]?.()}catch(e){}}
+function buzz(ms){if(!S.muted&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted))}
+document.addEventListener('click',e=>{if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}});
 load();
 
 const liveStreak=()=>(S.lastDay===TODAY()||S.lastDay===YEST())?S.streak:0;
@@ -534,6 +607,7 @@ function go(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
   $('tabs').classList.toggle('hide',!['home','train','games','stats'].includes(id));
+  document.body.classList.toggle('fit',['quiz','race'].includes(id));renderSnd();
   if(id==='home')renderHome();if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='raceHome')renderRaceHome();
   if(id!=='home')window.scrollTo(0,0);
 }
@@ -714,7 +788,7 @@ document.addEventListener('keydown',e=>{
   if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')$('nextBtn').style.display==='block'?next():key('ok')});
 function key(k){
   if(Q.lock)return;
-  if(k==='del')Q.input=Q.input.slice(0,-1);else if(k==='ok'){if(Q.input)check();return}else if(Q.input.length<3)Q.input+=k;
+  if(k==='del'){Q.input=Q.input.slice(0,-1);sfx('del')}else if(k==='ok'){if(Q.input)check();return}else if(Q.input.length<3){Q.input+=k;sfx('tap')}
   $('aText').textContent=Q.input;
 }
 // Met à jour le niveau (0 à 5) d'un calcul : c'est ce qui pilote l'entraînement personnalisé
@@ -734,14 +808,14 @@ function check(){
   Q.lock=true;const it=Q.items[Q.i],good=+Q.input===it.a*it.b,c=$('qcard');
   if(!it.retry){record(it,good,Q.discover);if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
   save();$('hintBtn').style.visibility='hidden';
-  if(good){c.classList.add('good');setTimeout(next,it.hinted?1100:450)}
+  if(good){c.classList.add('good');sfx('ok');setTimeout(next,it.hinted?1100:450)}
   else{
-    c.classList.add('bad');$('fix').textContent=`${it.a} × ${it.b} = ${it.a*it.b}`;$('how').textContent=tipFor(it.a,it.b).full;
+    c.classList.add('bad');sfx('bad');buzz(120);$('fix').textContent=`${it.a} × ${it.b} = ${it.a*it.b}`;$('how').textContent=tipFor(it.a,it.b).full;
     if(Q.retry)Q.items.push({a:it.a,b:it.b,label:it.label,retry:true,flip:it.flip}); // revient à la fin jusqu'à être juste
     $('pad').style.display='none';$('nextBtn').style.display='block';
   }
 }
-$('hintBtn').onclick=()=>{if(Q.lock)return;const it=Q.items[Q.i];it.hinted=true;$('how').textContent=tipFor(it.a,it.b).hint;$('hintBtn').disabled=true};
+$('hintBtn').onclick=()=>{if(Q.lock)return;const it=Q.items[Q.i];it.hinted=true;sfx('hint');$('how').textContent=tipFor(it.a,it.b).hint;$('hintBtn').disabled=true};
 function next(){Q.i++;Q.i>=Q.items.length?finish():showQ()}
 $('nextBtn').onclick=next;
 $('quitQuiz').onclick=()=>confirmBox('Quitter ?','Cette séance ne comptera pas pour ton streak ni pour le parcours.',()=>go('home'));
@@ -776,6 +850,7 @@ function finish(){
   main.onclick=()=>retry?(jp?startJump(jp[0],jp[1]):startLesson(li)):go(Q.title==='Entraînement'?'train':'home');alt.onclick=()=>go('home');
   $('conf').innerHTML=pass?Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:${['#2E6FD8','#F2B53A','#D2463A','#4F8A3A','#FFFFFF','#8A57C8'][Math.random()*6|0]};animation-delay:${Math.random()*.8}s"></i>`).join(''):'';
   go('result');
+  sfx(!pass?'fail':score===1?'perfect':'win');if(pass&&!wasDone)setTimeout(()=>sfx('flame'),900);
 }
 
 // =====================================================================
@@ -788,6 +863,18 @@ function finish(){
 const API_URL='https://table.devanoux.fr';   // adresse publique du serveur (Cloudflare Tunnel)
 const GOAL=20,PENALTY=2000,HORSES=['#2E6FD8','#D2463A','#4F8A3A','#C48619','#8A57C8','#2E9E83','#E8823F','#1E2A3A'];
 const BOTS=[{name:'Pégase',f:.85,err:.08},{name:'Bucéphale',f:1.05,err:.12},{name:'Arion',f:1.3,err:.16}]; // f : multiple de ton temps de réponse
+// Niveaux des bots : « à ton rythme » s'adapte à ta vitesse ; les autres ont une vitesse fixe (secondes par calcul)
+const RLVL=[
+  {id:'adapt',name:'À ton rythme',desc:'les bots suivent ta vitesse'},
+  {id:'poney',name:'Poneys',desc:'≈ 4,5 s par calcul',s:4.5,err:.18,bots:['Caramel','Noisette','Pompon']},
+  {id:'trot',name:'Trotteurs',desc:'≈ 3 s par calcul',s:3,err:.11,bots:['Éclair','Tornade','Galop']},
+  {id:'pursang',name:'Pur-sang',desc:'≈ 2 s par calcul',s:2,err:.06,bots:['Bucéphale','Arion','Xanthos']},
+  {id:'pegase',name:'Pégase ailé',desc:'≈ 1,4 s : bonne chance',s:1.4,err:.03,bots:['Pégase','Zéphyr','Borée']}];
+const rlvl=()=>RLVL.find(l=>l.id===S.raceLvl)||RLVL[0];
+function soloBots(){const l=rlvl();return l.s?l.bots.map((name,i)=>({name,s:l.s,f:[.9,1,1.14][i],err:l.err})):BOTS}
+function renderLvls(){
+  $('lvls').innerHTML=RLVL.map(l=>{const b=(S.raceBests||{})[l.id];return `<button data-l="${l.id}" class="${l.id===rlvl().id?'on':''}"><b>${l.name}</b><span>${b?'Record '+(b/1000).toFixed(1).replace('.',',')+' s':l.desc}</span></button>`}).join('')}
+$('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.raceLvl=b.dataset.l;save();sfx('tap');renderLvls();renderRaceHome()};
 const TOKEN_KEY='tables-token';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let token=null,me=null,R=null,es=null;
@@ -865,7 +952,7 @@ function onEvent(m){
   const p=m.payload||{};
   if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids);
   if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
-  if(m.event==='fin'){R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
+  if(m.event==='fin'){if(R.status==='run')sfx('line');R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
   if(m.event==='lobby'&&R.status!=='lobby')backToLobby();
 }
 const sendRoom=(event,payload)=>R&&!R.solo&&api(`/api/rooms/${R.code}/send`,'POST',{event,payload}).catch(()=>{});
@@ -877,7 +964,9 @@ async function shareText(text,btn){
 
 // ---------- Menu de l'hippodrome ----------
 function renderRaceHome(){
-  $('raceRec').textContent=S.raceBest?`Record contre les bots : ${(S.raceBest/1000).toFixed(1).replace('.',',')} s`:'Première course ?';
+  if(S.raceBest&&!S.raceBests)S.raceBests={adapt:S.raceBest};
+  const l=rlvl(),b=(S.raceBests||{})[l.id];
+  $('raceRec').textContent=b?`Record (${l.name}) : ${(b/1000).toFixed(1).replace('.',',')} s`:'Première course ?';renderLvls();
   $('raceMe').textContent=S.name||'?';$('netErr').textContent='';
 }
 $('soloRace').onclick=()=>startSolo();
@@ -937,16 +1026,16 @@ function startSolo(){
   if(R)leaveRace(true);
   const color=HORSES[0];
   R={solo:true,code:'',host:true,color,me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
-    players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...BOTS.map((b,i)=>({id:'b'+i,pseudo:b.name,color:HORSES[i+1],bot:b}))]};
+    lvl:rlvl().id,players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:HORSES[i+1],bot:b}))]};
   countdown(Math.random()*2**31|0,R.players.map(p=>p.id));
 }
 // un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
-const botDelay=b=>Math.min(6,Math.max(1.2,S.rh||3))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
+const botDelay=b=>(b.s||Math.min(6,Math.max(1.2,S.rh||3)))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
 function botTick(){
   if(!R||!R.solo||!R.start)return;const now=Date.now();let ch=false;
   for(const p of R.racers)if(p.bot&&R.fins[p.id]==null&&now>=R.bt[p.id]){
     R.prog[p.id]=(R.prog[p.id]||0)+1;ch=true;
-    if(R.prog[p.id]>=GOAL)R.fins[p.id]=now-R.start;else R.bt[p.id]=now+botDelay(p.bot);
+    if(R.prog[p.id]>=GOAL){R.fins[p.id]=now-R.start;sfx('line')}else R.bt[p.id]=now+botDelay(p.bot);
   }
   if(ch){renderTrack();checkDone()}
   if(R.racers.every(p=>R.fins[p.id]!=null))clearInterval(rbotT);
@@ -966,10 +1055,10 @@ function countdown(seed,ids){
   const weak=R.solo?pickWeak(trainPool().filter(k=>!/^(1|10)x|x(1|10)$/.test(k)),12):null;
   R.status='count';R.qs=makeQs(seed,weak);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
   R.racers=R.players.filter(p=>ids.includes(p.id));
-  track('run');go('race');renderTrack();
+  track('run');go('race');$('track').style.setProperty('--n',R.racers.length);renderTrack();
   $('rq').textContent='';$('ra').textContent='';$('rfix').textContent='';$('rprog').textContent=`0 / ${GOAL}`;$('rinfo').textContent='';$('rclock').textContent='0s';$('rcard').className='rcard';
-  const c=$('count');c.hidden=false;let k=3;c.textContent=k;
-  const t=setInterval(()=>{if(!R){clearInterval(t);return}k--;if(k>0)c.textContent=k;else if(k===0)c.textContent='Partez !';else{clearInterval(t);c.hidden=true;go_race()}},800);
+  const c=$('count');c.hidden=false;let k=3;c.textContent=k;sfx('beep');
+  const t=setInterval(()=>{if(!R){clearInterval(t);return}k--;if(k>0){c.textContent=k;sfx('beep')}else if(k===0){c.textContent='Partez !';sfx('go')}else{clearInterval(t);c.hidden=true;go_race()}},800);
 }
 function go_race(){
   if(!R)return;R.status='run';R.start=Date.now();showRQ();renderTrack();
@@ -985,7 +1074,7 @@ $('rpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</butt
 $('rpad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)rkey(b.dataset.k)};
 function rkey(k){
   if(!R||R.status!=='run'||R.lock)return;
-  if(k==='del')R.input=R.input.slice(0,-1);else if(k==='ok'){if(R.input)rcheck();return}else if(R.input.length<3)R.input+=k;
+  if(k==='del'){R.input=R.input.slice(0,-1);sfx('del')}else if(k==='ok'){if(R.input)rcheck();return}else if(R.input.length<3){R.input+=k;sfx('tap')}
   $('ra').textContent=R.input;
 }
 function rcheck(){
@@ -994,13 +1083,13 @@ function rcheck(){
   if(good)S.rh=(S.rh||3)*.9+Math.min(8,Math.max(.6,(Date.now()-q.t0)/1000))*.1; // ton rythme, pour régler les bots
   save();
   if(good){
-    R.n++;R.prog[R.me]=R.n;$('rcard').classList.add('good');$('rprog').textContent=`${R.n} / ${GOAL}`;renderTrack();
+    R.n++;R.prog[R.me]=R.n;$('rcard').classList.add('good');sfx('hoof');$('rprog').textContent=`${R.n} / ${GOAL}`;renderTrack();
     sendRoom('prog',{n:R.n});
     if(R.n>=GOAL){finishRace();return}
     setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},250);
   }else{
     // erreur : la bonne réponse s'affiche et le cheval est bloqué 2 secondes
-    $('rcard').classList.add('bad');$('rfix').textContent=`${q.a} × ${q.b} = ${q.a*q.b}`;
+    $('rcard').classList.add('bad');sfx('neigh');buzz(150);$('rfix').textContent=`${q.a} × ${q.b} = ${q.a*q.b}`;
     const p=$('rpen');p.style.transition='none';p.style.width='100%';requestAnimationFrame(()=>{p.style.transition=`width ${PENALTY}ms linear`;p.style.width='0'});
     setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},PENALTY);
   }
@@ -1011,9 +1100,9 @@ function finishRace(){
   track('done');dayDone();
   $('rfix').textContent='';$('rq').textContent='Arrivé !';$('ra').textContent='';
   const won=Object.keys(R.fins).length===1; // premier arrivé = aucun autre temps reçu avant le mien
-  if(R.solo){if(!S.raceBest||ms<S.raceBest)S.raceBest=ms;save()}
+  if(R.solo){const B=S.raceBests||(S.raceBests=S.raceBest?{adapt:S.raceBest}:{});if(!B[R.lvl]||ms<B[R.lvl])B[R.lvl]=ms;if(R.lvl==='adapt')S.raceBest=B.adapt;save()}
   else if(!R.recorded){R.recorded=true;api('/api/race-result','POST',{won,ms}).catch(()=>{})}
-  $('rinfo').textContent=won?'1er !':'Arrivé !';
+  $('rinfo').textContent=won?'1er !':'Arrivé !';sfx(won?'win':'line');
   renderTrack();setTimeout(showPodium,900); // petit temps pour voir son cheval franchir la ligne
 }
 function renderTrack(){
