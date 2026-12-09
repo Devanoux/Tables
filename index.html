@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tables du jour</title>
-<meta name="claude:search" content="Application pour apprendre les tables de multiplication de 1 à 12 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables et l'Hippodrome (course de chevaux contre des bots ou en ligne), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies.">
+<meta name="claude:search" content="Application pour apprendre les tables de multiplication de 1 à 12 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, l'Hippodrome (course de chevaux contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies.">
 <meta name="theme-color" content="#F6F2EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -299,6 +299,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .game .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .game .tg span{background:#ffffffc4;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900}
 .g-clash{background:linear-gradient(135deg,#D3EEF6,#8FCFE2)}
+.g-bub{background:linear-gradient(135deg,#D3F3EC,#86D3C6)}
 .g-race{background:linear-gradient(135deg,#F8E8BF,#E9C47A)}
 .g-soon{display:block;text-align:center;color:var(--mute);background:none;border:2px dashed var(--line);box-shadow:none;padding:18px;font-weight:800;font-size:15px}
 .g-soon::after{display:none}
@@ -315,6 +316,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <p class="gnote mute">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
   <a class="game g-clash" href="clash.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg><div><h2>Clash des Tables</h2><p>Multiplie tes cartes, invoque des hoplites et fais tomber le temple adverse.</p><div class="tg"><span>contre un bot</span><span>en ligne</span></div></div></a>
   <button class="game g-race" data-go="raceHome"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><div><h2>Hippodrome</h2><p>20 calculs justes pour franchir la ligne. Une erreur et ton cheval s'arrête.</p><div class="tg"><span>contre les bots</span><span>en ligne</span></div></div></button>
+  <a class="game g-bub" href="bulles.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg><div><h2>Bulles</h2><p>Un calcul, des dizaines de bulles : touche la bonne réponse le plus vite possible.</p><div class="tg"><span>seul</span><span>60 secondes</span></div></div></a>
   <div class="game g-soon">D'autres jeux arrivent bientôt</div>
 </section>
 
@@ -993,6 +995,12 @@ function horseSVG(c,big){const d=shade(c,.68);
 const laurelPath=(flip)=>{let s=`<g ${flip?'transform="translate(150 0) scale(-1 1)"':''}><path d="M70 64C38 60 18 42 14 10" fill="none" stroke="#B08A2E" stroke-width="2.2" stroke-linecap="round"/>`;
   for(let i=0;i<7;i++){const t=i/7,x=70-56*t-10*Math.sin(t*3),y=62-52*t;s+=`<ellipse cx="${x-5}" cy="${y}" rx="3.4" ry="7" fill="#C9A24A" transform="rotate(-55 ${x-5} ${y})"/><ellipse cx="${x+3}" cy="${y-5}" rx="3" ry="6.4" fill="#E2BE62" transform="rotate(30 ${x+3} ${y-5})"/>`}return s+'</g>'};
 const LOGO={
+  bulles:`<circle cx="40" cy="40" r="37" fill="#C48619"/><circle cx="40" cy="40" r="34" fill="#F2C55C"/><circle cx="40" cy="40" r="29" fill="#3F9BD8"/>
+    <path d="M11 46q8-5 15 0t15 0 15 0 13-1v4a29 29 0 0 1-58 0z" fill="#2E6FD8"/>
+    <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
+    <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`,
   clash:`<circle cx="40" cy="40" r="37" fill="#C48619"/><circle cx="40" cy="40" r="34" fill="#F2C55C"/><circle cx="40" cy="40" r="29" fill="#2E6FD8"/><path d="M40 11a29 29 0 0 1 0 58z" fill="#D2463A"/>
     <circle cx="40" cy="40" r="23" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/>
     <g stroke="#FFF6DC" stroke-width="4" stroke-linecap="round"><path d="M25 55L53 27"/><path d="M55 55L27 27"/></g>
