@@ -115,9 +115,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .logo{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 0;font-size:clamp(30px,8.6vw,42px);line-height:1;color:var(--ink);letter-spacing:.01em;text-align:center}
 .logo svg{width:28px;height:44px;flex:none}
 .tag{margin:10px auto 16px;max-width:30em;text-align:center;color:var(--mute);font-weight:500;font-size:16px}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.st{background:var(--stone);border-radius:16px;padding:10px 6px 9px;text-align:center;font-size:13px;line-height:1.25;color:#4A4234;font-weight:600}
-.vis{display:flex;align-items:center;justify-content:center;gap:4px;height:34px;margin-bottom:5px;font:800 16px Rubik,system-ui;color:var(--ink)}
 .mc{width:24px;height:31px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #CDBF9F;display:grid;place-items:center;color:#fff;font:800 16px Rubik;background:var(--c)}
 .mb{min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center;color:#fff;font:800 13px Rubik;border:2px solid #E7C26A}
 .mb.p{background:var(--blue)}.mb.e{background:var(--red)}
@@ -175,6 +172,32 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .nin .play{width:auto;padding:0 22px;font-size:20px;min-height:56px}
 .nmsg{color:var(--mute);font-weight:500;margin:0 0 14px;text-align:center}
 .nerr{color:var(--redD);font-weight:600;min-height:1.2em;margin:0 0 10px;text-align:center}
+/* menu épuré et présentation en slides */
+.backb{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:2;display:flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;color:var(--ink);font:800 16px Rubik,system-ui;text-decoration:none;box-shadow:0 0 0 1.5px var(--line),0 4px 0 #DDD2BC}
+.backb svg{width:22px;height:22px}
+#menu .sheet{margin-top:calc(env(safe-area-inset-top) + 66px)}
+.backb:active{transform:translateY(3px);box-shadow:0 0 0 1.5px var(--line),0 1px 0 #DDD2BC}
+.howb{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 16px;min-height:44px;padding:0 18px;border-radius:22px;background:var(--stone);color:var(--blueD);font:800 16px Rubik,system-ui}
+.howb i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font:900 15px Rubik,system-ui;font-style:normal}
+.tu{justify-content:stretch;background:var(--marble);z-index:7}
+.tbox{display:flex;flex-direction:column;height:100%;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+.thd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.thd span{font:800 15px Rubik,system-ui;color:var(--mute)}
+.thd .skip{min-height:44px;padding:0 6px;font:700 16px Rubik,system-ui;color:var(--mute)}
+.tsls{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.tsls::-webkit-scrollbar{display:none}
+.tsl{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 4px;min-height:0}
+.tsl figure{flex:1;min-height:0;width:100%;margin:4px 0 14px;display:flex;align-items:center;justify-content:center}
+.tsl img{max-width:100%;max-height:100%;object-fit:contain}
+.tsl h2{margin:0 0 8px;font-size:clamp(26px,7.4vw,32px);color:var(--ink)}
+.tsl p{margin:0 auto;max-width:24em;font:500 17px/1.45 Rubik,system-ui;color:#4A4234;min-height:5.8em}
+.tsl p b{color:var(--ink)}.tsl p b.r{color:var(--red)}.tsl p b.b{color:var(--blue)}
+.tdots{display:flex;justify-content:center;gap:8px;margin:14px 0}
+.tdots i{width:9px;height:9px;border-radius:5px;background:var(--line);transition:width .2s,background .2s}
+.tdots i.on{width:26px;background:var(--gold)}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px}
+.trow.first{grid-template-columns:minmax(0,1fr)}.trow.first #tuPrev{display:none}
+@media (max-height:640px){.tsl p{font-size:15px;min-height:0}.tsl h2{font-size:24px}}
 @media (min-width:600px){.sheet{padding-inline:26px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#banner.on{opacity:1}}
 </style>
@@ -199,25 +222,30 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   </footer>
 
   <div class="ov on" id="menu">
+    <a class="backb" href="./#jeux" id="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeux</a>
     <div class="sheet">
       <svg class="emb" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="37" fill="#C48619"/><circle cx="40" cy="40" r="34" fill="#F2C55C"/><circle cx="40" cy="40" r="29" fill="#2E6FD8"/><path d="M40 11a29 29 0 0 1 0 58z" fill="#D2463A"/><circle cx="40" cy="40" r="23" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/><g stroke="#FFF6DC" stroke-width="4" stroke-linecap="round"><path d="M25 55L53 27"/><path d="M55 55L27 27"/></g><path d="M57 23l-1.5 8.5-7-7z" fill="#F2C55C" stroke="#8C6A2E" stroke-width="1.2" stroke-linejoin="round"/><path d="M23 23l8.5 1.5-7 7z" fill="#F2C55C" stroke="#8C6A2E" stroke-width="1.2" stroke-linejoin="round"/><circle cx="40" cy="41" r="6.5" fill="#F2C55C" stroke="#8C6A2E" stroke-width="1.4"/></svg>
       <h1 class="logo cz"><svg viewBox="0 0 28 44" aria-hidden="true" id="lauL"></svg>Clash des Tables<svg viewBox="0 0 28 44" aria-hidden="true" id="lauR" style="transform:scaleX(-1)"></svg></h1>
-      <p class="tag">Multiplie deux cartes, envoie ton hoplite et fais tomber le temple du roi. Un calcul raté ne change pas tes cartes : retente-le.</p>
-      <div class="steps">
-        <div class="st"><div class="vis"><span class="mc" style="--c:#2F8FC9">7</span>×<span class="mc" style="--c:#4D5FC4">8</span></div>Tape 56 : ta troupe a 56 de force</div>
-        <div class="st"><div class="vis"><span class="mb p">56</span><span class="mb e">42</span>→<span class="mb p">14</span></div>Le plus fort gagne et garde la différence</div>
-        <div class="st"><div class="vis"><span class="mb p">42</span><span class="mb e">42</span>→<span style="color:#C48619">+13</span></div>Égalité pile : contre parfait, élixir rendu</div>
-        <div class="st"><div class="vis"><span class="mb p">56</span><span class="mb p">18</span><span class="mb" style="background:#fff;color:#B3A68C;border:2px dashed #CDBF9F">+</span></div>Prépare 3 troupes d'avance dans la caserne</div>
-        <div class="st"><div class="vis"><i class="pip"></i><i class="pip"></i><i class="pip"></i>→<span style="color:#C48619">×1,4</span></div>3 justes d'affilée : l'élixir accélère. Une erreur : retour à ×1</div>
-        <div class="st"><div class="vis">56 ÷ <span style="color:#C48619">7</span> → <span class="mb e">8</span></div>Le sort ÷ : divise avec une carte de ta main</div>
-        <div class="st"><div class="vis"><span class="mc" style="--c:linear-gradient(140deg,#FFF3C9,#F5CB5C 48%,#E39B2D);color:#7A4A06">J</span>→<span class="mc" style="--c:#8A57C8">9</span></div>Joker : il devient le chiffre de ton choix</div>
-        <div class="st"><div class="vis">⚖</div>Le bot « à ton rythme » s'adapte à toi</div>
-        <div class="st"><div class="vis"><span class="mb e">24</span>=<span style="font-size:14px">3×8</span></div>Miroir : trouve le calcul d'un ennemi, il est copié chez toi</div>
-      </div>
+      <p class="tag">Multiplie deux cartes pour créer un soldat et fais tomber le temple du roi ennemi.</p>
+      <button class="howb" id="howBtn"><i>?</i>Comment jouer</button>
       <div class="diff" id="diff"></div>
       <button class="play" id="playBtn">Jouer</button>
       <button class="play soft alt" id="netBtn">Jouer en ligne</button>
-      <div class="foot"><span id="record"></span><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button><a href="./#jeux" id="back">Retour aux jeux</a></div>
+      <div class="foot"><span id="record"></span><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button></div>
+    </div>
+  </div>
+
+  <div class="ov tu" id="tuto" role="dialog" aria-label="Comment jouer">
+    <div class="tbox">
+      <div class="thd"><button class="ib" id="tuBack" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" fill="none" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="tuN">1 / 4</span><button class="skip" id="tuSkip">Passer</button></div>
+      <div class="tsls" id="tuTrack">
+        <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les temples ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les temples <b class="r">rouges</b> d'en haut. Chaque temple tombé te donne une couronne, et le grand temple du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
+        <div class="tsl"><figure><img src="img/clash-2.webp" alt="Les cartes 7 et 8, le calcul, puis le soldat 56" draggable="false"></figure><h2 class="cz">Crée un soldat</h2><p><b>1.</b> Touche deux cartes.<br><b>2.</b> Touche un chemin et tape le résultat.<br><b>3.</b> Ton soldat a la force de ta réponse&nbsp;: 7&nbsp;×&nbsp;8&nbsp;=&nbsp;56.</p></div>
+        <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Il continue vers le temple.</p></div>
+        <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p>Chaque soldat coûte de l'élixir. <b>3 bonnes réponses d'affilée</b> : il se remplit plus vite (×1,4). Une erreur : retour à ×1. Les cartes Joker, Miroir et ÷ : touche-les, le jeu t'explique.</p></div>
+      </div>
+      <div class="tdots" id="tuDots"><i></i><i></i><i></i><i></i></div>
+      <div class="trow"><button class="play soft" id="tuPrev">Retour</button><button class="play" id="tuNext">Suivant</button></div>
     </div>
   </div>
 
@@ -792,7 +820,22 @@ function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.op
   const bad=[...new Set(L.filter(x=>!x.ok).map(x=>x.txt))];
   $('resR').innerHTML=bad.length?bad.map(t=>`<span>${t}</span>`).join('')+'<p style="width:100%">Ils reviendront dans ton entraînement et dans tes cartes.</p>':'<p>Aucune erreur. Ces calculs reviendront moins souvent dans tes cartes.</p>';
   show('over',true)}
-$('playBtn').onclick=()=>startGame();$('again').onclick=()=>{if(G&&G.net){mode='menu';$('app').classList.add('menu');show('over',false);newGame(true);openNet()}else startGame()};
+$('playBtn').onclick=()=>startGame();
+// ---------- présentation « Comment jouer » ----------
+let tuI=0,tuLock=0;const tuN=4,tuT=$('tuTrack');
+function tuGo(i,smooth=true){tuI=Math.max(0,Math.min(tuN-1,i));tuLock=smooth?performance.now()+600:0; // pendant le défilement animé, on ignore les positions intermédiaires
+  tuT.scrollTo({left:tuI*tuT.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'});tuUI()}
+function tuUI(){$('tuN').textContent=`${tuI+1} / ${tuN}`;[...$('tuDots').children].forEach((d,k)=>d.classList.toggle('on',k===tuI));
+  $('tuNext').textContent=tuI===tuN-1?'Jouer !':'Suivant';document.querySelector('.trow').classList.toggle('first',tuI===0);$('tuSkip').style.visibility=tuI===tuN-1?'hidden':'visible'}
+function openTuto(){audioOn();show('tuto',true);tuGo(0,false);sfx('tap')}
+function closeTuto(){show('tuto',false);if(!ST.tuto){ST.tuto=1;saveST()}}
+const tuSync=()=>{const i=Math.round(tuT.scrollLeft/Math.max(1,tuT.clientWidth));if(i!==tuI){tuI=i;tuUI()}};
+tuT.addEventListener('scroll',()=>{if(performance.now()>=tuLock)tuSync()},{passive:true});tuT.addEventListener('scrollend',()=>{tuLock=0;tuSync()});
+$('howBtn').onclick=openTuto;
+$('tuBack').onclick=closeTuto;$('tuSkip').onclick=closeTuto;
+$('tuPrev').onclick=()=>{sfx('tap');tuGo(tuI-1)};
+$('tuNext').onclick=()=>{if(tuI<tuN-1){sfx('tap');tuGo(tuI+1)}else{closeTuto();startGame()}};
+addEventListener('resize',()=>{if($('tuto').classList.contains('on'))tuGo(tuI,false)});$('again').onclick=()=>{if(G&&G.net){mode='menu';$('app').classList.add('menu');show('over',false);newGame(true);openNet()}else startGame()};
 $('toMenu').onclick=()=>{if(G&&G.net)leaveRoom();toMenu()};
 $('diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;ST.diff=b.dataset.d;saveST();renderDiff()};
 $('snd').onclick=()=>{ST.muted=!ST.muted;saveST();renderDiff();audioOn();sfx('tap')};
@@ -935,6 +978,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;
   requestAnimationFrame(frame)}
 function start(data){if(data&&data.diff&&DIFF[data.diff])ST.diff=data.diff;if(data&&typeof data.muted==='boolean')ST.muted=data.muted;
   renderDiff();newGame(true);ro.observe($('stage'));resize();requestAnimationFrame(frame);
+  if(!ST.tuto)openTuto(); // première visite : la présentation s'ouvre toute seule
   if(document.fonts)document.fonts.ready.then(()=>{handKey=''},()=>{});
   const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Z]{4}$/.test(j.toUpperCase())){history.replaceState(null,'',location.pathname);openNet(j.toUpperCase())}}
 window.claude?.hot?.snapshot?.(()=>({diff:ST.diff,muted:ST.muted}));
