@@ -184,7 +184,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <div class="slist"><button data-beyond><span>Tables pas encore vues<small>Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le parcours</small></span><span class="sw"></span></button></div>
   <h2 class="sec">Données</h2>
   <div class="slist"><button id="resetBtn" class="danger"><span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span></button></div>
-  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 16</p>
+  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 17</p>
 </section>
 
 <!-- ================= APPRENDRE ================= -->
@@ -303,6 +303,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .game .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .game .tg span{background:#ffffffc4;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900}
 .g-clash{background:linear-gradient(135deg,#D3EEF6,#8FCFE2)}
+.g-radeau{background:linear-gradient(135deg,#DDF3E2,#9FD9B5)}
 .g-bub{background:linear-gradient(135deg,#D3F3EC,#86D3C6)}
 .g-race{background:linear-gradient(135deg,#F8E8BF,#E9C47A)}
 .g-soon{display:block;text-align:center;color:var(--mute);background:none;border:2px dashed var(--line);box-shadow:none;padding:18px;font-weight:800;font-size:15px}
@@ -320,6 +321,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <p class="gnote mute">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
   <a class="game g-clash" href="clash.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg><div><h2>Clash des Tables</h2><p>Multiplie tes cartes, invoque des canards et fais tomber les châteaux de sable adverses.</p><div class="tg"><span>contre un bot</span><span>en ligne</span></div></div></a>
   <button class="game g-race" data-go="raceHome"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><div><h2>Canard Race</h2><p>20 calculs justes pour franchir la ligne. Une erreur et ton canard s'arrête.</p><div class="tg"><span>contre les bots</span><span>en ligne</span></div></div></button>
+  <a class="game g-radeau" href="radeau.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg><div><h2>Le Radeau</h2><p>Une aventure à deux : chacun ses calculs, à son niveau, pour descendre la rivière ensemble.</p><div class="tg"><span>à deux</span><span>aventure</span></div></div></a>
   <a class="game g-bub" href="bulles.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg><div><h2>Bulles</h2><p>Un calcul, des dizaines de bulles : touche la bonne réponse le plus vite possible.</p><div class="tg"><span>seul</span><span>60 secondes</span></div></div></a>
   <div class="game g-soon">D'autres jeux arrivent bientôt</div>
 </section>
@@ -1061,6 +1063,9 @@ const LOGO={
     <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
     <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
     <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`,
+  radeau:`<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
+    <g transform="translate(10 22) scale(.5)"><g transform="translate(60 0) scale(-1 1)">${DUCK()}</g></g><g transform="translate(37 22) scale(.5)">${DUCK('#8EE3C0','#3FB58A')}</g>
+    <g fill="#C98F52" stroke="#7A5228" stroke-width="1.2">${[14,24,34,44,54,64].map(x=>`<circle cx="${x}" cy="53" r="5.2"/>`).join('')}</g><path d="M12 48h56" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>`,
   clash:`<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
     <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
     <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,
@@ -1149,11 +1154,12 @@ $('joinBtn').onclick=()=>{$('joinField').hidden=false;$('joinIn').focus()};
 $('joinGo').onclick=async()=>{const c=$('joinIn').value.trim().toUpperCase();
   if(!/^[A-Z]{4}$/.test(c)){$('netErr').textContent='Le code fait 4 lettres.';return}
   if(c[0]==='Z'){location.href='clash.html?join='+c;return} // code d'un salon Clash des Tables
+  if(c[0]==='Y'){location.href='radeau.html?join='+c;return} // code d'un salon du Radeau
   try{await ensureAccount();joinRace(c,false)}catch(e){$('netErr').textContent=e.message}};
 $('joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinGo').click()});
 
 // ---------- Salon en ligne ----------
-const newCode=()=>'ABCDEFGHJKLMNPQRSTUVWXY'[Math.random()*23|0]+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // les codes en Z sont ceux de Clash des Tables
+const newCode=()=>'ABCDEFGHJKLMNPQRSTUVWX'[Math.random()*22|0]+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // les codes en Z sont ceux de Clash des Tables, en Y ceux du Radeau
 async function createRace(){const c=newCode();await joinRace(c,true);return c}
 async function joinRace(code,host){
   if(R)await leaveRace(true);
