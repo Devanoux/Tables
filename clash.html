@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE   occasion : un jeu d'arène joyeux, qui récompense le calcul juste
-   IDEA    le thème canard de l'app : des canards en plastique bleus et rouges se disputent une plage et ses châteaux de sable
+   IDEA    le thème canard de l'app : des canards en plastique jaunes et noirs se disputent une plage et ses châteaux de sable
    PICTURE l'arène vue de haut au canvas, chaque canard porte son nombre sur une bouée
-   COLOUR  sable chaud et blanc, eau bleue autour ; toi en bleu, le bot en rouge, jaune canard pour l'action
+   COLOUR  sable chaud et blanc, eau bleue autour ; toi en canard jaune, le bot en canard noir
    TYPE    Nunito partout
    LAYOUT  une colonne de téléphone : bandeau du score, arène, tiroir de cartes en marbre et élixir en bas */
 :root{color-scheme:light;--ink:#1F2430;--mute:#6B6F7B;--marble:#FFFBF0;--stone:#F3ECDA;--line:#EFE3C8;--gold:#FFC933;--goldD:#E0A800;--blue:#2F6FD0;--blueD:#1F4F9E;--red:#E8504A;--redD:#A8302B;
@@ -119,7 +119,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tag{margin:10px auto 16px;max-width:30em;text-align:center;color:var(--mute);font-weight:500;font-size:16px}
 .mc{width:24px;height:31px;border-radius:6px;border:2px solid #fff;box-shadow:0 0 0 1px #CDBF9F;display:grid;place-items:center;color:#fff;font:800 16px Nunito;background:var(--c)}
 .mb{min-width:30px;height:30px;padding:0 4px;border-radius:15px;display:grid;place-items:center;color:#fff;font:800 13px Nunito;border:2px solid #E7C26A}
-.mb.p{background:var(--blue)}.mb.e{background:var(--red)}
+.mb.p{background:#FFC933;color:#1F2430}.mb.e{background:#2B2F3A}
 .diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 .diff button{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 6px;box-shadow:0 4px 0 #DDD2BC;min-height:58px;text-align:center}
 .diff button b{display:block;font:800 16px Nunito,system-ui}
@@ -202,7 +202,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tsl img{max-width:100%;max-height:100%;object-fit:contain}
 .tsl h2{margin:0 0 8px;font-size:clamp(26px,7.4vw,32px);color:var(--ink)}
 .tsl p{margin:0 auto;max-width:24em;font:500 17px/1.45 Nunito,system-ui;color:#4A4234;min-height:5.8em}
-.tsl p b{color:var(--ink)}.tsl p b.r{color:var(--red)}.tsl p b.b{color:var(--blue)}
+.tsl p b{color:var(--ink)}.tsl p b.r,.tsl p b.b{padding:0 5px;border-radius:6px}.tsl p b.r{background:#2B2F3A;color:#fff}.tsl p b.b{background:#FFC933;color:var(--ink)}
 .tdots{display:flex;justify-content:center;gap:8px;margin:14px 0}
 .tdots i{width:9px;height:9px;border-radius:5px;background:var(--line);transition:width .2s,background .2s}
 .tdots i.on{width:26px;background:var(--gold)}
@@ -235,7 +235,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="ov on" id="menu">
     <a class="backb" href="./#jeux" id="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeux</a>
     <div class="sheet">
-      <svg class="emb" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#2F6FD0"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#E8504A"/><g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g><circle cx="40" cy="41" r="8" fill="#FFC933" stroke="#fff" stroke-width="2.4"/></svg>
+      <svg class="emb" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/><g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g><circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/></svg>
       <h1 class="logo cz"><svg viewBox="0 0 28 44" aria-hidden="true" id="lauL"></svg>Clash des Tables<svg viewBox="0 0 28 44" aria-hidden="true" id="lauR" style="transform:scaleX(-1)"></svg></h1>
       <p class="tag">Multiplie deux cartes pour créer un soldat et fais tomber le château du roi ennemi.</p>
       <button class="howb" id="howBtn"><i>?</i>Comment jouer</button>
@@ -251,7 +251,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <div class="tbox">
       <div class="thd"><button class="ib" id="tuBack" aria-label="Retour"><svg viewBox="0 0 20 20"><path d="M12 4l-6 6 6 6" fill="none" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="tuN">1 / 4</span><button class="skip" id="tuSkip">Passer</button></div>
       <div class="tsls" id="tuTrack">
-        <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les châteaux ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les châteaux <b class="r">rouges</b> d'en haut. Chaque château tombé te donne une couronne, et le grand château du roi fait gagner tout de suite. Protège les tiens, en <b class="b">bleu</b>.</p></div>
+        <div class="tsl"><figure><img src="img/clash-1.webp" alt="L'arène : les châteaux ennemis en haut, les tiens en bas" draggable="false"></figure><h2 class="cz">Le but</h2><p>Détruis les châteaux des canards <b class="r">noirs</b>, en haut. Chaque château tombé te donne une couronne, et le grand château du roi fait gagner tout de suite. Protège les tiens : tes canards sont <b class="b">jaunes</b>.</p></div>
         <div class="tsl"><figure><img src="img/clash-2.webp" alt="Les cartes 7 et 8, le calcul, puis le soldat 56" draggable="false"></figure><h2 class="cz">Crée un soldat</h2><p><b>1.</b> Touche deux cartes.<br><b>2.</b> Touche un chemin et tape le résultat.<br><b>3.</b> Ton soldat a la force de ta réponse&nbsp;: 7&nbsp;×&nbsp;8&nbsp;=&nbsp;56.</p></div>
         <div class="tsl"><figure><img src="img/clash-3.webp" alt="Le soldat 56 bat le soldat 42 et repart avec 14" draggable="false"></figure><h2 class="cz">Le plus fort gagne</h2><p>Quand deux soldats se croisent, le plus fort gagne et garde la différence : 56 contre 42, il reste <b>14</b>. Mais plus un nombre est grand, plus il est <b>lent</b> : un 4 file, un 81 avance comme un mur.</p></div>
         <div class="tsl"><figure><img src="img/clash-4.webp" alt="La vitesse de l'élixir et les cartes spéciales" draggable="false"></figure><h2 class="cz">Vite et juste</h2><p><b>3 bonnes réponses d'affilée</b> : un javelot frappe le château ennemi le plus abîmé, et l'élixir se remplit plus vite. Une erreur : on repart de zéro. Les cartes Joker et Miroir : touche-les, le jeu t'explique.</p></div>
@@ -280,9 +280,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <h3 class="bname cz" id="bName">Cyclope</h3>
       <p class="blv" id="bLv"></p>
       <ul class="brules">
-        <li><b>4 vagues</b> de soldats rouges, puis le boss sort de son château.</li>
+        <li><b>4 vagues</b> de canards noirs, puis le boss sort de son château.</li>
         <li>Abattez-le avant qu'il ne détruise votre <b>château du roi</b>. Vos javelots le visent.</li>
-        <li>Chaque <b>château rouge</b> détruit l'affaiblit. Chaque victoire le rend plus fort.</li>
+        <li>Chaque <b>château noir</b> détruit l'affaiblit. Chaque victoire le rend plus fort.</li>
       </ul>
       <button class="play" id="bossSolo">Jouer seul</button>
       <button class="play soft alt" id="bossDuo">À deux en ligne<small>chacun défend un couloir avec ses cartes</small></button>
@@ -307,7 +307,7 @@ const $=id=>document.getElementById(id);
 const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.65,RATE=42,DUR=180,MIR=-1;
 // Vitesse d'élixir : chaque série de 3 bonnes réponses monte d'un cran, une erreur ramène à ×1
 const BOOST=[1,1.4,1.8,2.2],fmtB=b=>'×'+String(BOOST[b]).replace('.',',');
-const TEAM={b:{c:'#7C4DC4',l:'#C3A2F0',d:'#4A2A80',ink:'#1E0F33'},p:{c:'#2F7BE0',l:'#9CC8FF',d:'#1F4F9E',ink:'#0F2A5C'},e:{c:'#E8504A',l:'#FFA59C',d:'#A8302B',ink:'#4E120D'}};
+const TEAM={b:{c:'#7C4DC4',l:'#C3A2F0',d:'#4A2A80',ink:'#1E0F33',ui:'#7C4DC4'},p:{c:'#FFD23F',l:'#FFF0A8',d:'#F0A500',ink:'#6B4300',ui:'#F0A500'},e:{c:'#3A3F4C',l:'#6E7586',d:'#1C1F27',ink:'#0B0D12',ui:'#3A3F4C'}};
 const DIG={2:'#E0607E',3:'#E8823F',4:'#D9A21B',5:'#7FA83A',6:'#2E9E83',7:'#2F8FC9',8:'#4D5FC4',9:'#8A57C8'};
 const DIFF={
   adapt:{name:'À ton rythme',desc:"s'adapte à toi"},
@@ -432,7 +432,7 @@ function coopStep(dt){const C=G.co,el=COT-G.t;
 function spawnBoss(){const C=G.co,hp=l=>{const o=G.towers.find(t=>t.side==='p'&&t.lane===l);return o&&o.alive?o.hp:999},lane=hp(0)<=hp(1)?0:1;
   const t=spawn('e',lane,9,9,true);t.boss=true;C.bmax=bossHP(C.lvl,C.solo);t.hp=t.max=Math.round(C.bmax*(1-Math.min(.6,C.weak)));t.r=bossR(t.hp);C.boss=t;C.minT=10;
   banner(`${bossName(C.lvl)} arrive !`);sfx('boom');G.shake=reduce?0:10;dust(t.x,t.y+t.r*.6,24)}
-// un château rouge détruit affaiblit le boss (avant ou pendant son arrivée)
+// un château noir détruit affaiblit le boss (avant ou pendant son arrivée)
 function weaken(tw){const C=G.co,f=tw.king?.25:.15;C.weak+=f;float(tw.x,tw.y-80,'Le boss faiblit !','#E9D2FF',1.8,16,false);
   if(C.boss&&G.troops.includes(C.boss)){const cut=Math.round(C.boss.hp*f);C.boss.hp-=cut;C.boss.flash=1;float(C.boss.x,C.boss.y-C.boss.r*2.2,'−'+cut,'#E9D2FF',1.5,17)}}
 function fizzle(x,y,txt){for(let i=0;i<10;i++)G.parts.push({x:x+rand(-8,8),y:y+rand(-6,6),vx:rand(-20,20),vy:rand(-40,-10),life:.9,max:.9,col:'#E8E2D6',r:rand(4,8),smoke:1});float(x,y-22,'raté !','#FFC2BA',1.3,15);if(txt)float(x,y-4,txt,'#fff',1.3,12)}
@@ -720,37 +720,52 @@ function drawTower(c,o,T){
 function drawPlate(c,o){if(!o.alive)return;const C=TEAM[o.side],y=o.y+o.r*.52+13,N=String(Math.ceil(o.hp));
   c.font='800 13px Nunito';const w=Math.max(40,c.measureText(N).width+20);
   c.fillStyle='rgba(20,30,40,.22)';rr(c,o.x-w/2,y-7.5,w,18,9);c.fill();
-  c.fillStyle='#fff';rr(c,o.x-w/2,y-9.5,w,18,9);c.fill();c.strokeStyle=C.c;c.lineWidth=1.8;c.stroke();
-  c.fillStyle='rgba(30,42,58,.18)';rr(c,o.x-w/2+6,y+11,w-12,3.5,1.75);c.fill();c.fillStyle=C.c;rr(c,o.x-w/2+6,y+11,(w-12)*o.hp/o.max,3.5,1.75);c.fill();
+  c.fillStyle='#fff';rr(c,o.x-w/2,y-9.5,w,18,9);c.fill();c.strokeStyle=C.ui;c.lineWidth=1.8;c.stroke();
+  c.fillStyle='rgba(30,42,58,.18)';rr(c,o.x-w/2+6,y+11,w-12,3.5,1.75);c.fill();c.fillStyle=C.ui;rr(c,o.x-w/2+6,y+11,(w-12)*o.hp/o.max,3.5,1.75);c.fill();
   c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(N,o.x,y)}
 function drawTroop(c,t,T){
   const C=t.boss?TEAM.b:TEAM[t.side],s=t.r/8.2,face=t.side==='e',big=t.max>=49,huge=t.max>=64,pop=t.born<.3?1+Math.sin(t.born/.3*Math.PI)*.2-(1-t.born/.3)*.5:1;
-  const stp=t.moving?Math.sin(t.ph):0,bob=t.moving?Math.abs(Math.cos(t.ph))*1.1:0,wob=t.foe&&!reduce?Math.sin(T*38+t.id)*1.1:0,peck=t.foe?Math.max(0,Math.sin(T*10+t.id))*3:0,fx=face?-1:1;
+  const stp=t.moving?Math.sin(t.ph):0,bob=t.moving?Math.abs(Math.cos(t.ph))*1.2:0,wob=t.foe&&!reduce?Math.sin(T*38+t.id)*1.1:0,peck=t.foe?Math.max(0,Math.sin(T*10+t.id))*2.6:0,fx=face?-1:1;
   c.save();c.translate(t.x+wob,t.y+9*s);c.scale(s*pop,s*pop);
-  c.fillStyle='rgba(20,50,25,.3)';c.beginPath();c.ellipse(1,0,12,4,0,0,7);c.fill();
-  // pattes orange qui se dandinent
-  for(const sx of[-1,1]){const l=Math.min(0,sx*stp*2);c.fillStyle='#FF8A3D';rr(c,sx*3.6-2.6,-3.2+l,5.2,3.2,1.6);c.fill()}
-  c.translate(0,-bob);c.rotate(stp*.06);
-  // queue, corps
-  c.fillStyle=C.c;c.beginPath();c.moveTo(-fx*8,-13);c.quadraticCurveTo(-fx*15,-19,-fx*13,-22);c.quadraticCurveTo(-fx*10,-15,-fx*4,-13);c.closePath();c.fill();
-  c.fillStyle=lin(c,-11,0,11,0,[C.l,C.c,C.d]);ell(c,0,-10.5,11.5,8.6);c.fill();c.strokeStyle=C.ink;c.lineWidth=.8;c.stroke();
-  // tête : elle avance d'un coup de bec quand il se bat
-  const hx=fx*(5+peck),hy=-22.5;
-  c.fillStyle=lin(c,hx-6,0,hx+6,0,[C.l,C.c,C.d]);ell(c,hx,hy,6.4,6.2);c.fill();c.stroke();
-  c.fillStyle='#FF8A3D';c.beginPath();c.moveTo(hx+fx*5,hy-1.3);c.quadraticCurveTo(hx+fx*11.5,hy-1.6,hx+fx*11.2,hy+.9);c.quadraticCurveTo(hx+fx*8,hy+2.8,hx+fx*5,hy+1.7);c.closePath();c.fill();c.strokeStyle='#B9561C';c.lineWidth=.6;c.stroke();
-  c.fillStyle='#fff';ell(c,hx+fx*2,hy-1.8,2,2);c.fill();c.fillStyle='#1F2430';ell(c,hx+fx*2.5,hy-1.7,1.15,1.25);c.fill();
-  c.fillStyle='rgba(255,255,255,.55)';ell(c,hx-fx*2.3,hy-3.7,1.9,1.1);c.fill();
+  c.fillStyle='rgba(120,80,30,.28)';c.beginPath();c.ellipse(0,0,12,3.8,0,0,7);c.fill();
+  // petites pattes orange qui se dandinent
+  for(const sx of[-1,1]){const l=Math.min(0,sx*stp*2.2);c.fillStyle='#FF9A3D';ell(c,sx*4+fx*1.5,-1.2+l,3.2,1.8);c.fill()}
+  c.translate(0,-bob);c.rotate(stp*.07);
+  c.lineJoin='round';c.strokeStyle=C.ink;c.lineWidth=.9;
+  // corps tout rond avec la petite queue relevée
+  const body=new Path2D();body.moveTo(fx*10.5,-9);
+  body.bezierCurveTo(fx*11,-1.5,fx*4,0,0,0);body.bezierCurveTo(-fx*8,0,-fx*12.5,-3,-fx*12.5,-9);
+  body.bezierCurveTo(-fx*12.5,-12,-fx*13,-15,-fx*14,-17.5);body.quadraticCurveTo(-fx*12.5,-19.3,-fx*10.5,-18);body.bezierCurveTo(-fx*8,-16.4,-fx*6,-15.8,-fx*3.5,-15.5);
+  body.bezierCurveTo(fx*3,-17,fx*10,-15,fx*10.5,-9);body.closePath();
+  c.fillStyle=lin(c,0,-18,0,0,[C.l,C.c,C.d]);c.fill(body);c.stroke(body);
+  // aile
+  c.fillStyle=C.d;c.globalAlpha=.55;c.beginPath();c.moveTo(-fx*7.5,-10);c.quadraticCurveTo(-fx*2,-14.5,fx*2.5,-9.5);c.quadraticCurveTo(-fx*2,-6.5,-fx*7.5,-10);c.fill();c.globalAlpha=1;
+  // grosse tête ronde : elle avance d'un coup de bec quand il se bat
+  const hx=fx*(4.2+peck),hy=-21.5;
+  c.fillStyle=lin(c,0,hy-8,0,hy+8,[C.l,C.c,C.d]);ell(c,hx,hy,7.8,7.4);c.fill();c.stroke();
+  c.fillStyle='rgba(255,255,255,.55)';ell(c,hx-fx*2.6,hy-4.4,2.4,1.3);c.fill();
+  // bec plat et souriant
+  c.fillStyle='#FF9A3D';c.strokeStyle='#C2611C';c.lineWidth=.7;c.beginPath();
+  c.moveTo(hx+fx*5.2,hy-.6);c.bezierCurveTo(hx+fx*9.5,hy-2.6,hx+fx*12.6,hy-.8,hx+fx*12,hy+1.4);
+  c.bezierCurveTo(hx+fx*11.4,hy+3.6,hx+fx*7.5,hy+4.4,hx+fx*5,hy+3);c.closePath();c.fill();c.stroke();
+  c.beginPath();c.moveTo(hx+fx*6,hy+1.3);c.quadraticCurveTo(hx+fx*9,hy+2.2,hx+fx*11.6,hy+1.2);c.stroke();
+  // grand œil brillant et joue rose
+  const ex=hx+fx*2.3,ey=hy-1.6;
+  c.fillStyle='#fff';ell(c,ex,ey,2.7,3.1);c.fill();
+  c.fillStyle='#14171F';ell(c,ex+fx*.6,ey+.3,1.9,2.3);c.fill();
+  c.fillStyle='#fff';ell(c,ex+fx*.1,ey-.6,.8,.8);c.fill();ell(c,ex+fx*1.2,ey+1.2,.4,.4);c.fill();
+  c.fillStyle='rgba(255,120,140,.55)';ell(c,hx+fx*.8,hy+3,2,1.2);c.fill();
+  // une mèche sur le dessus
+  c.strokeStyle=C.d;c.lineWidth=1.3;c.lineCap='round';c.beginPath();c.moveTo(hx-fx*.5,hy-7);c.quadraticCurveTo(hx+fx*.5,hy-10.5,hx+fx*2.6,hy-9.6);c.stroke();
   // les gros canards ont un bandeau, les très gros une couronne
-  if(huge){c.fillStyle='#FFD45E';c.beginPath();c.moveTo(hx-4.6,hy-4.6);c.lineTo(hx-4.6,hy-10.5);c.lineTo(hx-2.2,hy-7.6);c.lineTo(hx,hy-11.5);c.lineTo(hx+2.2,hy-7.6);c.lineTo(hx+4.6,hy-10.5);c.lineTo(hx+4.6,hy-4.6);c.closePath();c.fill();c.strokeStyle='#B88A23';c.lineWidth=.7;c.stroke()}
-  else if(big){c.strokeStyle=C.d;c.lineWidth=2.4;c.beginPath();c.arc(hx,hy,6.1,Math.PI*1.12,Math.PI*1.88);c.stroke()}
-  // la bouée avec le nombre
-  const bx=-fx*1.5,by=-10,R=9.8;
-  c.fillStyle='rgba(20,30,20,.22)';ell(c,bx+1,by+1.5,R,R);c.fill();
-  c.fillStyle=t.mirror?'#E4EEF4':huge?'#FFE7A0':'#FFFFFF';ell(c,bx,by,R,R);c.fill();
-  c.strokeStyle=t.mirror?'#AFC0CC':huge?'#E0A800':C.c;c.lineWidth=2.6;for(let k=0;k<4;k++){const a=k*Math.PI/2+Math.PI/4;c.beginPath();c.arc(bx,by,R-1.4,a-.3,a+.3);c.stroke()}
-  const g=c.createRadialGradient(bx-3,by-4,1,bx,by,R);g.addColorStop(0,C.l);g.addColorStop(.6,C.c);g.addColorStop(1,C.d);c.fillStyle=g;ell(c,bx,by,R-3,R-3);c.fill();
-  const N=String(Math.max(0,Math.round(t.hp)));c.font=`900 ${N.length>2?9:N.length>1?11:12.5}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  c.strokeStyle=C.ink;c.lineWidth=2.4;c.strokeText(N,bx,by+.6);c.fillStyle='#fff';c.fillText(N,bx,by+.6);
+  if(huge){c.fillStyle='#FFD45E';c.strokeStyle='#B88A23';c.lineWidth=.7;c.beginPath();c.moveTo(hx-4.8,hy-5.8);c.lineTo(hx-5,hy-11.8);c.lineTo(hx-2.4,hy-8.8);c.lineTo(hx,hy-12.8);c.lineTo(hx+2.4,hy-8.8);c.lineTo(hx+5,hy-11.8);c.lineTo(hx+4.8,hy-5.8);c.closePath();c.fill();c.stroke()}
+  else if(big){c.strokeStyle='#E8504A';c.lineWidth=2.2;c.beginPath();c.arc(hx,hy,7.2,Math.PI*1.14,Math.PI*1.86);c.stroke()}
+  // le nombre sur une étiquette ronde, posée sur le ventre
+  const N=String(Math.max(0,Math.round(t.hp))),bw=N.length>2?18:N.length>1?14.5:11.5,bx=-fx*1,by=-7;
+  c.fillStyle='rgba(0,0,0,.18)';rr(c,bx-bw/2,by-5.2,bw,11.6,5.8);c.fill();
+  c.fillStyle=t.mirror?'#E4EEF4':huge?'#FFE7A0':'#FFFFFF';rr(c,bx-bw/2,by-6,bw,11.6,5.8);c.fill();
+  c.strokeStyle=t.mirror?'#AFC0CC':C.ink;c.lineWidth=1;c.stroke();
+  c.font=`900 ${N.length>2?8.6:10}px Nunito`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=t.boss?C.d:t.side==='e'?'#14171F':'#7A4D00';c.fillText(N,bx,by+.2);
   if(t.flash>0){c.globalAlpha=t.flash*.75;c.fillStyle='#FFF6C8';ell(c,0,-14,14,17);c.fill();c.globalAlpha=1}
   c.restore()}
 function bubble(c,x,y,txt,gold){c.font='700 14px Nunito';const w=c.measureText(txt).width+18;
@@ -791,7 +806,7 @@ function render(T){
 // ---------- interface ----------
 const dropSVG=n=>`<svg class="dp" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1C9 6 3 12 3 18a9 9 0 0 0 18 0C21 12 15 6 12 1Z" fill="#F2A72E" stroke="#fff" stroke-width="2"/><text x="12" y="22" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#fff">${n}</text></svg>`;
 const crownSVG=(on,col)=>`<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M2 6l5 5 5-8 5 8 5-5-2 12H4z" fill="${on?'#F4C24D':'#EDE6D8'}" stroke="${on?col:'#D3C8B2'}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-const shieldSVG=(c,d)=>`<circle cx="20" cy="20" r="18" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M9 30q-2-7 4-8 1 4 3 6z" fill="${c}"/><ellipse cx="19" cy="29" rx="10" ry="6" fill="${c}"/><circle cx="23" cy="17" r="7" fill="${c}"/><path d="M29 17q6-1 6 2-3 3-7 1z" fill="#FF8A3D"/><circle cx="25" cy="15" r="1.6" fill="#fff"/><circle cx="25.4" cy="15.1" r=".9" fill="#1F2430"/><path d="M13 29q5-4 10 0-5 4-10 0z" fill="${d}"/>`;
+const shieldSVG=(c,d)=>`<circle cx="20" cy="20" r="18" fill="#fff" stroke="${c}" stroke-width="3"/><path d="M9 30q-2-7 4-8 1 4 3 6z" fill="${c}"/><ellipse cx="19" cy="29" rx="10" ry="6" fill="${c}"/><circle cx="23" cy="17" r="7" fill="${c}"/><path d="M29 17q6-1 6 2-3 3-7 1z" fill="#FF8A3D"/><circle cx="25" cy="15" r="2.3" fill="#fff"/><circle cx="25.5" cy="15.3" r="1.5" fill="#14171F"/><circle cx="25" cy="14.6" r=".55" fill="#fff"/><path d="M13 29q5-4 10 0-5 4-10 0z" fill="${d}"/>`;
 const laurelSVG=()=>{let s='<path d="M22 42C8 32 5 18 12 3" fill="none" stroke="#B08A2E" stroke-width="1.6"/>';for(let i=0;i<6;i++){const t=i/6,x=22-14*t-3*Math.sin(t*3),y=40-36*t;s+=`<ellipse cx="${x-4}" cy="${y}" rx="2.4" ry="5.2" fill="#C9A24A" transform="rotate(-50 ${x-4} ${y})"/><ellipse cx="${x+3}" cy="${y-3}" rx="2.2" ry="4.8" fill="#DDB860" transform="rotate(35 ${x+3} ${y-3})"/>`}return s};
 $('avE').innerHTML=shieldSVG(TEAM.e.c,TEAM.e.d);$('lauL').innerHTML=$('lauR').innerHTML=laurelSVG();
 $('keys').innerHTML=[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-k="${n}">${n}</button>`).join('');
@@ -908,7 +923,7 @@ function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.op
   if(G.co){const C=G.co,nm=bossName(C.lvl);
     if(G.lost||G.forfeit){res='draw';why=G.lost||G.forfeit.replace('a abandonné','a quitté la partie')}
     else if(C.res==='win'){res='win';why=`${nm} est vaincu ! ${bossName(C.lvl+1)}, niveau ${C.lvl+1}, vous attend.`;ST.boss=Math.max(ST.boss||1,C.lvl+1)}
-    else{res='lose';why=G.t<=.5?`Le temps est écoulé : ${nm} a tenu bon.`:`Votre château du roi est tombé. Détruisez les châteaux rouges pour affaiblir ${nm}.`}}
+    else{res='lose';why=G.t<=.5?`Le temps est écoulé : ${nm} a tenu bon.`:`Votre château du roi est tombé. Détruisez les châteaux noirs pour affaiblir ${nm}.`}}
   else if(G.lost){res='draw';why=G.lost}
   else if(G.forfeit){res='win';why=G.forfeit}
   else if(P!==E){res=P>E?'win':'lose';why=G.t>.5?(res==='win'?'Le château du roi est tombé.':'Ton château du roi est tombé.'):`${P} couronne${P>1?'s':''} contre ${E}.`}
