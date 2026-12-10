@@ -212,21 +212,29 @@ const WDECO = [
     ['star', 30, 250, 5]
   ]
 ];
+// décors qui bougent un peu : bateau qui tangue, arbres qui se balancent, phare qui tourne…
+const ANIM = {
+  ship: 'wm-ship',
+  palm: 'wm-sway',
+  pine: 'wm-sway2',
+  lolly: 'wm-sway2',
+  planet: 'wm-float',
+  moon: 'wm-float',
+  disco: 'wm-glow',
+  tower: 'wm-glow',
+  snowman: 'wm-sway2',
+  rainbow: 'wm-glow'
+};
+const FLIP = ['ship', 'disco', 'palace', 'dojo', 'tower', 'toque', 'cake', 'moon'];
 function decoSVG(s) {
   return WDECO[s]
-    .map(([t, x, y, ...a]) => {
+    .map(([t, x, y, ...a], i) => {
       const X = mx(s, x),
-        Y = secTop(s) + y;
-      return t === 'ship' ||
-        t === 'disco' ||
-        t === 'palace' ||
-        t === 'dojo' ||
-        t === 'tower' ||
-        t === 'toque' ||
-        t === 'cake' ||
-        t === 'moon'
-        ? `<g transform="translate(${X} ${Y}) scale(${s % 2 ? -1 : 1} 1) translate(${-X} ${-Y})">${S_[t](X, Y, ...a)}</g>`
-        : S_[t](X, Y, ...a);
+        Y = secTop(s) + y,
+        g = FLIP.includes(t)
+          ? `<g transform="translate(${X} ${Y}) scale(${s % 2 ? -1 : 1} 1) translate(${-X} ${-Y})">${S_[t](X, Y, ...a)}</g>`
+          : S_[t](X, Y, ...a);
+      return ANIM[t] ? `<g class="${ANIM[t]}" style="animation-delay:-${(i * 0.7) % 3}s">${g}</g>` : g;
     })
     .join('');
 }
@@ -243,58 +251,154 @@ const MODIC = {
   ],
   maree: ['#3AA8CF', '<path d="M-5 1q2.5-3 5 0t5 0" stroke="#fff" stroke-width="1.6" fill="none"/>']
 };
-function worldSVG() {
-  const S = ST.story,
-    top = S.top;
-  wmSeed = 11;
-  let o = '',
-    clip = '';
-  // ciel puis mer
-  o += `<defs>${Duck.DEFS.slice(6, -7)}<linearGradient id="wmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F7FE0"/><stop offset=".2" stop-color="#A9C6FF"/><stop offset=".27" stop-color="#D8ECFF"/><stop offset=".3" stop-color="#7CD3EE"/><stop offset="1" stop-color="#2C8FBE"/></linearGradient></defs>`;
+// ---------- la carte dessinée : mer animée, 4 îles à thème, chemin doré, cases, brouillard des secteurs fermés ----------
+const f1 = v => v.toFixed(1);
+// couleurs d'accent des secteurs (raccourcis, bannières, drapeaux des boss)
+const SECA = ['#E8823F', '#3D8BEA', '#E0607E', '#8A57C8'];
+// une case au hasard dans le plateau d'un secteur (pour les petits détails : herbes, fissures, vermicelles…)
+const inTop = (s, mx0 = 110, my0 = 190) => [
+  206 + (wr() * 2 - 1) * mx0,
+  secTop(s) + WM.SH / 2 + 12 + (wr() * 2 - 1) * my0
+];
+function seaSVG() {
+  let o = `<defs>${Duck.DEFS.slice(6, -7)}
+<linearGradient id="wmBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2E6E"/><stop offset=".08" stop-color="#5B5FC7"/><stop offset=".17" stop-color="#A9B8FF"/><stop offset=".25" stop-color="#FFD9C2"/><stop offset=".285" stop-color="#9FE3F2"/><stop offset=".55" stop-color="#3FB0D8"/><stop offset="1" stop-color="#1F6FA8"/></linearGradient>
+<linearGradient id="wmAur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8EE3C0" stop-opacity="0"/><stop offset=".3" stop-color="#8EE3C0" stop-opacity=".55"/><stop offset=".7" stop-color="#C9B0FF" stop-opacity=".5"/><stop offset="1" stop-color="#C9B0FF" stop-opacity="0"/></linearGradient>
+<linearGradient id="wmFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EEF3FA" stop-opacity=".75"/><stop offset=".85" stop-color="#EEF3FA" stop-opacity=".5"/><stop offset="1" stop-color="#EEF3FA" stop-opacity="0"/></linearGradient>
+<radialGradient id="wmGlow"><stop offset="0" stop-color="#FFF6B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6B0" stop-opacity="0"/></radialGradient>
+<pattern id="wmWv" width="60" height="34" patternUnits="userSpaceOnUse"><path d="M0 10q7.5-5 15 0t15 0M30 27q7.5-5 15 0t15 0" stroke="#fff" stroke-opacity=".22" stroke-width="1.6" fill="none" stroke-linecap="round"/></pattern>
+<pattern id="wmWv2" width="90" height="52" patternUnits="userSpaceOnUse"><path d="M10 20q10-6 20 0M55 44q10-6 20 0" stroke="#0B4C7A" stroke-opacity=".18" stroke-width="2.2" fill="none" stroke-linecap="round"/></pattern>
+</defs>`;
   o += `<rect width="${WM.W}" height="${WMH}" fill="url(#wmBg)"/>`;
-  for (let i = 0; i < 70; i++) {
-    const x = wr() * WM.W,
-      y = WMH * 0.3 + wr() * WMH * 0.7,
-      l = 6 + wr() * 12;
-    o += `<path d="M${x.toFixed(0)} ${y.toFixed(0)}q${l / 2} -3 ${l} 0" stroke="#fff" stroke-opacity="${(0.15 + wr() * 0.25).toFixed(2)}" stroke-width="1.5" fill="none"/>`;
+  // ciel : aurore, étoiles qui scintillent, étoile filante
+  o += `<g class="wm-aur"><path d="M-40 70Q90 20 200 64T440 50v34Q310 100 200 96T-40 106z" fill="url(#wmAur)"/></g>`;
+  for (let i = 0; i < 30; i++)
+    o += `<g class="wm-tw" style="animation-delay:${f1(wr() * 3)}s">${S_.star(wr() * WM.W, 6 + wr() * WMH * 0.2, 1.6 + wr() * 3, '#fff')}</g>`;
+  o += `<g class="wm-shoot"><path d="M330 40l46-16" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><circle cx="376" cy="24" r="2.6" fill="#fff"/></g>`;
+  // la mer : deux couches de vagues qui glissent, et des reflets
+  const sy = (WMH * 0.29) | 0;
+  o += `<g class="wm-wv"><rect x="-120" y="${sy}" width="${WM.W + 240}" height="${WMH - sy}" fill="url(#wmWv)"/></g><g class="wm-wv2"><rect x="-180" y="${sy}" width="${WM.W + 360}" height="${WMH - sy}" fill="url(#wmWv2)"/></g>`;
+  for (let i = 0; i < 26; i++)
+    o += `<g class="wm-tw" style="animation-delay:${f1(wr() * 3)}s;animation-duration:${f1(2 + wr() * 2)}s"><path transform="translate(${f1(wr() * WM.W)} ${f1(sy + 30 + wr() * (WMH - sy - 40))})" d="M0-4L1 0 0 4-1 0zM-4 0L0 1 4 0 0-1z" fill="#fff" opacity=".85"/></g>`;
+  // nuages qui dérivent entre le ciel et la mer
+  for (let i = 0; i < 5; i++)
+    o += `<g class="wm-drift" style="animation-duration:${f1(12 + wr() * 8)}s;animation-delay:-${f1(wr() * 10)}s">${S_.cloud(20 + wr() * 340, WMH * 0.205 + wr() * 70, 0.7 + wr() * 0.6)}</g>`;
+  return o;
+}
+function islandSVG(s) {
+  const t = secTop(s),
+    C = WS[s],
+    cy = t + WM.SH / 2 + 8,
+    A = blob(200, cy, 180, WM.SH / 2 - 24, 16),
+    B = blob(206, cy + 4, 148, WM.SH / 2 - 62, 14);
+  let o = '';
+  // écume autour de l'île
+  o += `<path class="wm-foam" d="${A.d}" transform="translate(200 ${cy + 14}) scale(1.045) translate(-200 ${-cy - 14})" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>`;
+  o += `<path d="${A.d}" transform="translate(200 ${cy + 16}) scale(1.02) translate(-200 ${-cy - 16})" fill="#0B4C7A" opacity=".18"/>`;
+  if (s === 3)
+    o += A.p
+      .map(([x, y], i) =>
+        i % 2 ? '' : `<circle cx="${f1(x)}" cy="${f1(y + 12)}" r="24" fill="${C.cliff}"/>`
+      )
+      .join('');
+  o += `<path d="${A.d}" transform="translate(0 14)" fill="${C.cliff}"/>`;
+  // coulures de glaçage sur la falaise (bonbons) / reflets de glace (glacier)
+  if (s === 2)
+    o += A.p
+      .map(([x, y], i) =>
+        y > cy + 40 && i % 2 === 0
+          ? `<rect x="${f1(x - 5)}" y="${f1(y + 4)}" width="10" height="${(12 + wr() * 16) | 0}" rx="5" fill="#FF8FB8"/>`
+          : ''
+      )
+      .join('');
+  if (s === 1)
+    o += A.p
+      .map(([x, y], i) =>
+        y > cy && i % 3 === 0
+          ? `<path d="M${f1(x)} ${f1(y + 3)}l4 9 3-6" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/>`
+          : ''
+      )
+      .join('');
+  o += `<path d="${A.d}" fill="${C.land}"/>`;
+  if (s === 3)
+    o += A.p
+      .map(([x, y], i) => (i % 2 ? '' : `<circle cx="${f1(x)}" cy="${f1(y)}" r="24" fill="#fff"/>`))
+      .join('');
+  o += `<path d="${B.d}" transform="translate(0 10)" fill="${C.topC}"/><path d="${B.d}" fill="${C.top}"/>`;
+  // lumière douce en haut à gauche
+  o += `<ellipse cx="150" cy="${t + 150}" rx="90" ry="60" fill="#fff" opacity=".16"/>`;
+  for (let i = 0; i < 9; i++)
+    o += `<ellipse cx="${(60 + wr() * 280).toFixed(0)}" cy="${(t + 70 + wr() * 420).toFixed(0)}" rx="${(18 + wr() * 30).toFixed(0)}" ry="${(8 + wr() * 12).toFixed(0)}" fill="${C.patch}" opacity=".7"/>`;
+  // petits détails du sol
+  for (let i = 0; i < 26; i++) {
+    const [x, y] = inTop(s);
+    if (s === 0)
+      o +=
+        i % 4
+          ? `<path d="M${f1(x - 3)} ${f1(y)}l1.5-5 1.5 5 1.5-6 1.5 6" stroke="#5BA83F" stroke-width="1.4" fill="none" stroke-linecap="round"/>`
+          : `<g transform="translate(${f1(x)} ${f1(y)})"><circle r="2.4" fill="${i % 8 ? '#FFF' : '#FFD23F'}"/><circle r="1" fill="#F0A500"/></g>`;
+    else if (s === 1)
+      o +=
+        i % 3
+          ? ''
+          : `<path d="M${f1(x)} ${f1(y)}l6 3 4-2 7 4" stroke="#B3CDE4" stroke-width="1.4" fill="none"/>`;
+    else if (s === 2)
+      o += `<rect x="${f1(x)}" y="${f1(y)}" width="6" height="2.2" rx="1.1" fill="${['#FF5A8A', '#FFC933', '#8EE3C0', '#9CCBFF', '#C9B0FF'][i % 5]}" transform="rotate(${(wr() * 180) | 0} ${f1(x + 3)} ${f1(y + 1)})"/>`;
+    else
+      o += `<g class="wm-tw" style="animation-delay:${f1(wr() * 3)}s">${S_.star(x, y, 1.5 + wr() * 2, '#FFE08A')}</g>`;
   }
-  for (let i = 0; i < 28; i++) o += S_.star(wr() * WM.W, wr() * WMH * 0.22, 2 + wr() * 3, '#fff');
-  for (let i = 0; i < 5; i++) o += S_.cloud(30 + wr() * 340, WMH * 0.22 + wr() * 70, 0.7 + wr() * 0.6);
-  // les 4 terres
+  if (s === 2)
+    o += `<path d="M${mx(s, 30)} ${t + 250}C${mx(s, 60)} ${t + 235} ${mx(s, 110)} ${t + 275} ${mx(s, 170)} ${t + 262}" stroke="#7A4322" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  return o + decoSVG(s) + lifeSVG(s);
+}
+// la vie de chaque secteur : mouettes, neige, bulles sucrées, petits nuages
+function lifeSVG(s) {
+  const t = secTop(s);
+  let o = '';
+  if (s === 0)
+    for (let i = 0; i < 3; i++)
+      o += `<g transform="translate(0 ${t + 60 + i * 150})"><g class="wm-gull" style="animation-delay:-${i * 6}s;animation-duration:${18 + i * 4}s"><g class="wm-flap"><path d="M-7 0q3.5-5 7 0q3.5-5 7 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></g></g></g>`;
+  if (s === 1)
+    for (let i = 0; i < 26; i++)
+      o += `<circle class="wm-snow" cx="${f1(wr() * WM.W)}" cy="${f1(t + 20 + wr() * (WM.SH - 160))}" r="${f1(1.4 + wr() * 2)}" fill="#fff" style="animation-delay:-${f1(wr() * 8)}s;animation-duration:${f1(6 + wr() * 5)}s"/>`;
+  if (s === 2)
+    for (let i = 0; i < 14; i++)
+      o += `<circle class="wm-rise" cx="${f1(60 + wr() * 280)}" cy="${f1(t + 120 + wr() * 380)}" r="${f1(2 + wr() * 3)}" fill="${['#FF8FB8', '#FFF', '#FFC933'][i % 3]}" opacity=".8" style="animation-delay:-${f1(wr() * 6)}s"/>`;
+  if (s === 3)
+    for (let i = 0; i < 3; i++)
+      o += `<g class="wm-drift" style="animation-duration:${14 + i * 5}s;animation-delay:-${i * 4}s">${S_.cloud(mx(s, 40 + i * 120), t + 330 + i * 70, 0.55)}</g>`;
+  return o;
+}
+// segment du chemin entre deux cases voisines
+function segD(a, b) {
+  return `M${a[0]} ${a[1]}Q${f1((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.18)} ${f1((a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.18)} ${b[0]} ${b[1]}`;
+}
+function pathSVG(top) {
+  let o = '';
   for (let s = 0; s < 4; s++) {
-    const t = secTop(s),
-      C = WS[s],
-      cy = t + WM.SH / 2 + 8,
-      A = blob(200, cy, 180, WM.SH / 2 - 24, 16),
-      B = blob(206, cy + 4, 148, WM.SH / 2 - 62, 14);
-    if (s === 3) {
-      o += A.p
-        .map(([x, y], i) =>
-          i % 2 ? '' : `<circle cx="${x.toFixed(0)}" cy="${(y + 12).toFixed(0)}" r="24" fill="${C.cliff}"/>`
-        )
-        .join('');
+    const C = WS[s];
+    for (let l = s * 10 + 1; l < s * 10 + 10; l++) {
+      const d = segD(sqPos(l), sqPos(l + 1)),
+        done = l + 1 <= top;
+      o += `<path d="${d}" stroke="${C.trailE}" stroke-width="15" fill="none" stroke-linecap="round" opacity=".5"/><path d="${d}" stroke="${C.trail}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+      o += done
+        ? `<path d="${d}" stroke="#FFC933" stroke-width="5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#FFF3B8" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".9"/>`
+        : l === top
+          ? `<path class="wm-march" d="${d}" stroke="#FFC933" stroke-width="4" fill="none" stroke-linecap="round"/>`
+          : `<path d="${d}" stroke="${C.trailE}" stroke-width="2.6" stroke-dasharray="1 9" fill="none" stroke-linecap="round"/>`;
     }
-    o += `<path d="${A.d}" transform="translate(0 14)" fill="${C.cliff}"/><path d="${A.d}" fill="${C.land}"/>`;
-    if (s === 3)
-      o += A.p
-        .map(([x, y], i) =>
-          i % 2 ? '' : `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="24" fill="#fff"/>`
-        )
-        .join('');
-    o += `<path d="${B.d}" transform="translate(0 10)" fill="${C.topC}"/><path d="${B.d}" fill="${C.top}"/>`;
-    for (let i = 0; i < 9; i++)
-      o += `<ellipse cx="${(60 + wr() * 280).toFixed(0)}" cy="${(t + 70 + wr() * 420).toFixed(0)}" rx="${(18 + wr() * 30).toFixed(0)}" ry="${(8 + wr() * 12).toFixed(0)}" fill="${C.patch}" opacity=".7"/>`;
-    if (s === 2)
-      o += `<path d="M${mx(s, 30)} ${t + 250}C${mx(s, 60)} ${t + 235} ${mx(s, 110)} ${t + 275} ${mx(s, 170)} ${t + 262}" stroke="#7A4322" stroke-width="12" fill="none" stroke-linecap="round" opacity=".85"/>`;
-    o += decoSVG(s);
   }
-  // les passages entre secteurs : pont de bois, escalier de glace, arc-en-ciel
-  const link = (a, b, st) => {
-    const [x0, y0] = sqPos(a),
-      [x1, y1] = sqPos(b),
-      cx = (x0 + x1) / 2 + (x0 < 200 ? -50 : 50),
-      d = `M${x0} ${y0}Q${cx} ${(y0 + y1) / 2} ${x1} ${y1}`;
-    return st === 2
+  return o;
+}
+// les passages entre secteurs : pont de bois, escalier de glace, arc-en-ciel
+function linkSVG(a, b, st, top) {
+  const [x0, y0] = sqPos(a),
+    [x1, y1] = sqPos(b),
+    cx = (x0 + x1) / 2 + (x0 < 200 ? -50 : 50),
+    d = `M${x0} ${y0}Q${cx} ${(y0 + y1) / 2} ${x1} ${y1}`,
+    done = b <= top;
+  let o =
+    st === 2
       ? ['#FF8FB8', '#FFC933', '#8EE3C0', '#9CCBFF']
           .map(
             (c, i) =>
@@ -302,37 +406,40 @@ function worldSVG() {
           )
           .join('')
       : `<path d="${d}" stroke="#0003" stroke-width="22" fill="none" transform="translate(0 5)"/><path d="${d}" stroke="${st ? '#E4F0FA' : '#8E6236'}" stroke-width="20" fill="none"/><path d="${d}" stroke="${st ? '#9FC2DE' : '#D9A86A'}" stroke-width="16" stroke-dasharray="5 3" fill="none"/>`;
-  };
-  o += link(10, 11, 0) + link(20, 21, 1) + link(30, 31, 2);
-  // le chemin du plateau
-  for (let s = 0; s < 4; s++) {
-    const C = WS[s],
-      pts = [];
-    for (let l = s * 10 + 1; l <= s * 10 + 10; l++) pts.push(sqPos(l));
-    let d = `M${pts[0][0]} ${pts[0][1]}`;
-    for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1],
-        b = pts[i];
-      d += `Q${((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.18).toFixed(1)} ${((a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.18).toFixed(1)} ${b[0]} ${b[1]}`;
-    }
-    o += `<path d="${d}" stroke="${C.trailE}" stroke-width="15" fill="none" stroke-linecap="round" opacity=".55"/><path d="${d}" stroke="${C.trail}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${C.trailE}" stroke-width="2.6" stroke-dasharray="1 9" fill="none" stroke-linecap="round"/>`;
-  }
-  // les cases
+  if (done)
+    o += `<path d="${d}" stroke="#FFC933" stroke-width="3" stroke-dasharray="2 7" fill="none" stroke-linecap="round"/>`;
+  else if (a === top)
+    o += `<path class="wm-march" d="${d}" stroke="#FFC933" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return o;
+}
+function squaresSVG(S, top) {
+  let o = '',
+    clip = '';
   for (let l = 1; l <= LMAX; l++) {
     const [x, y] = sqPos(l),
       f = lvInfo(l),
       st = S.stars[l] || 0,
       lock = l > top,
       cur = l === top,
-      r = f.boss ? 24 : 17;
-    const face = lock ? '#FFFFFFb0' : st ? '#FFC933' : cur ? '#3D8BEA' : f.boss ? '#7C4DC4' : '#fff',
-      rim = lock ? '#0000001f' : st ? '#C48619' : cur ? '#1F4F9E' : f.boss ? '#3E2266' : '#C9BFA8';
-    let g = `<g class="sq${cur ? ' cur' : ''}${lock ? ' lk' : ''}" data-l="${l}"><ellipse cx="${x}" cy="${y + 6}" rx="${r + 2}" ry="${r * 0.55}" fill="#0003"/><ellipse cx="${x}" cy="${y + 3}" rx="${r}" ry="${r * 0.62}" fill="${rim}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.62}" fill="${face}"/>`;
+      won = st > 0,
+      r = f.boss ? 24 : 17,
+      sec = ((l - 1) / 10) | 0;
+    const face = lock ? '#ECE7DC' : won ? '#FFC933' : cur ? '#3D8BEA' : f.boss ? '#7C4DC4' : '#fff',
+      rim = lock ? '#C9C0AE' : won ? '#C48619' : cur ? '#1F4F9E' : f.boss ? '#3E2266' : '#C9BFA8';
+    let g = `<g class="sq${cur ? ' cur' : ''}${lock ? ' lk' : ''}" data-l="${l}">`;
+    if (cur)
+      g += `<ellipse cx="${x}" cy="${y + 3}" rx="${r + 14}" ry="${(r + 14) * 0.62}" fill="url(#wmGlow)"/><ellipse class="wm-halo" cx="${x}" cy="${y}" rx="${r + 2}" ry="${(r + 2) * 0.62}" fill="none" stroke="#fff" stroke-width="3"/>`;
+    // drapeau des boss : couleur du secteur, doré une fois battu
+    if (f.boss)
+      g += `<g transform="translate(${x + r - 4} ${y - r * 0.4})"><path d="M0 0v-${r + 14}" stroke="#5E3A1A" stroke-width="2.4" stroke-linecap="round"/><path class="wm-flag" d="M1-${r + 14}h18l-5 6 5 6H1z" fill="${won ? '#FFC933' : lock ? '#B9B2A4' : SECA[sec]}"/></g>`;
+    g += `<ellipse cx="${x}" cy="${y + 6}" rx="${r + 2}" ry="${r * 0.55}" fill="#0003"/><ellipse cx="${x}" cy="${y + 3}" rx="${r}" ry="${r * 0.62}" fill="${rim}"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.62}" fill="${face}"/><ellipse cx="${x - r * 0.25}" cy="${y - r * 0.22}" rx="${r * 0.45}" ry="${r * 0.18}" fill="#fff" opacity="${lock ? 0.3 : 0.35}"/>`;
     if (f.boss) {
       clip += `<clipPath id="bc${l}"><ellipse cx="${x}" cy="${y - 6}" rx="${r - 3}" ry="${r + 4}"/></clipPath>`;
-      g += `<g clip-path="url(#bc${l})" opacity="${lock ? 0.55 : 1}"><g transform="translate(${x - 1} ${y + 12}) scale(1.25)">${Duck.body(f.foe.k, true)}</g></g>`;
+      g += `<g clip-path="url(#bc${l})" opacity="${lock ? 0.5 : 1}"><g transform="translate(${x - 1} ${y + 12}) scale(1.25)">${Duck.body(f.foe.k, true)}</g></g>`;
+      if (won)
+        g += `<path transform="translate(${x} ${y - r - 14})" d="M-9 4l-2-10 6 5 5-8 5 8 6-5-2 10z" fill="#FFC933" stroke="#C48619" stroke-width="1.4" stroke-linejoin="round"/>`;
     } else
-      g += `<text x="${x}" y="${y + 5}" text-anchor="middle" class="wn" fill="${lock ? '#1E2A3A66' : cur ? '#fff' : '#1E2A3A'}">${l}</text>`;
+      g += `<text x="${x}" y="${y + 5}" text-anchor="middle" class="wn" fill="${lock ? '#1E2A3A55' : cur ? '#fff' : '#1E2A3A'}">${l}</text>`;
     if (f.mod && !lock) {
       const [c, ic] = MODIC[f.mod];
       g += `<g transform="translate(${x + r - 2} ${y - r * 0.5})"><circle r="7" fill="${c}" stroke="#fff" stroke-width="1.6"/>${ic}</g>`;
@@ -343,36 +450,63 @@ function worldSVG() {
         .join('');
     o += g + '</g>';
   }
+  return { o, clip };
+}
+// bannière d'un secteur : pastille numérotée, nom, étoiles et barre de progression
+function bannerSVG(s, S) {
+  const t = secTop(s),
+    n = [...Array(10)].reduce((a, _, j) => a + (S.stars[s * 10 + j + 1] || 0), 0),
+    bx = s % 2 === 1 ? WM.W - 212 : 8;
+  return `<g transform="translate(${bx} ${t + 28})"><rect y="3" width="204" height="48" rx="16" fill="#0B2A4A" opacity=".18"/><rect width="204" height="48" rx="16" fill="#fff"/><circle cx="24" cy="24" r="15" fill="${SECA[s]}"/><text x="24" y="30" text-anchor="middle" class="wn" fill="#fff">${s + 1}</text><text x="46" y="21" class="wt">${SECT[s].n}</text><rect x="46" y="30" width="96" height="7" rx="3.5" fill="#EFE9DC"/><rect x="46" y="30" width="${f1((96 * n) / 30)}" height="7" rx="3.5" fill="#FFC933"/><text x="194" y="37" text-anchor="end" class="ws">${n}/30</text></g>`;
+}
+// un secteur pas encore ouvert est caché sous les nuages ; ils s'envolent quand on y arrive
+function fogSVG(s) {
+  const t = secTop(s);
+  let sh = '',
+    p = '';
+  for (let i = 0; i < 16; i++) {
+    const x = f1((i % 4) * 120 - 20 + wr() * 60),
+      y = t + 70 + ((i / 4) | 0) * 118 + wr() * 44,
+      r = 54 + wr() * 28;
+    sh += `<circle cx="${x}" cy="${f1(y + 10)}" r="${f1(r)}" fill="#C9D6E6"/>`;
+    p += `<circle cx="${x}" cy="${f1(y)}" r="${f1(r)}" fill="#fff"/><circle cx="${f1(+x - r * 0.3)}" cy="${f1(y - r * 0.35)}" r="${f1(r * 0.35)}" fill="#fff" opacity=".9"/>`;
+  }
+  return `<g id="fog${s}" class="wm-fogw"><rect x="0" y="${t + 16}" width="${WM.W}" height="${WM.SH}" fill="url(#wmFogG)"/><g class="wm-fog" opacity=".96">${sh}${p}</g><g transform="translate(200 ${t + WM.SH / 2})"><rect x="-118" y="-30" width="236" height="60" rx="20" fill="#1E2A3Ae6"/><g transform="translate(-92 -1)"><rect x="-9" y="-4" width="18" height="15" rx="3.5" fill="#FFC933"/><path d="M-5.5 -4v-4a5.5 5.5 0 0 1 11 0v4" stroke="#FFC933" stroke-width="3" fill="none"/></g><text x="12" y="-5" text-anchor="middle" class="ws" fill="#ffffffb0">SECTEUR FERMÉ</text><text x="12" y="14" text-anchor="middle" class="wl" fill="#fff">Bats ${ISL[s * 2 - 1].boss.n}</text></g></g>`;
+}
+// fogTop : jusqu'où les nuages sont déjà partis (pour les faire s'envoler en direct quand on avance)
+function worldSVG(fogTop) {
+  const S = ST.story,
+    top = S.top;
+  fogTop = fogTop || top;
+  wmSeed = 11;
+  let o = seaSVG();
+  for (let s = 0; s < 4; s++) o += islandSVG(s);
+  o += linkSVG(10, 11, 0, top) + linkSVG(20, 21, 1, top) + linkSVG(30, 31, 2, top);
+  o += pathSVG(top);
+  const Q = squaresSVG(S, top);
+  o += Q.o;
   // les défis des champions, au-dessus du palais
   if (top > LMAX) {
     const [x, y] = sqPos(LMAX + 1);
-    o += `<g class="sq cur" data-l="${top}"><ellipse cx="${x}" cy="${y + 3}" rx="34" ry="20" fill="#C48619"/><ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#FFC933"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="wn" fill="#6B4300">Défi ${top - LMAX}</text></g>`;
+    o += `<g class="sq cur" data-l="${top}"><ellipse cx="${x}" cy="${y + 3}" rx="56" ry="34" fill="url(#wmGlow)"/><ellipse cx="${x}" cy="${y + 3}" rx="34" ry="20" fill="#C48619"/><ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="#FFC933"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="wn" fill="#6B4300">Défi ${top - LMAX}</text></g>`;
   }
-  // bannières des secteurs et brouillard sur les secteurs pas encore ouverts
   for (let s = 0; s < 4; s++) {
-    const t = secTop(s),
-      n = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].reduce((a, j) => a + (S.stars[s * 10 + j + 1] || 0), 0),
-      right = s % 2 === 1,
-      bx = right ? WM.W - 178 : 8,
-      lockd = s * 10 + 1 > top;
-    if (lockd)
-      o += `<path d="M0 ${t + 20}h${WM.W}v${WM.SH - 6}H0z" fill="#F4F7FB" opacity=".72"/><g transform="translate(200 ${t + WM.SH / 2})"><rect x="-118" y="-30" width="236" height="60" rx="20" fill="#1E2A3Ae6"/><g transform="translate(-92 -1)"><rect x="-9" y="-4" width="18" height="15" rx="3.5" fill="#FFC933"/><path d="M-5.5 -4v-4a5.5 5.5 0 0 1 11 0v4" stroke="#FFC933" stroke-width="3" fill="none"/></g><text x="12" y="-5" text-anchor="middle" class="ws" fill="#ffffffb0">SECTEUR FERMÉ</text><text x="12" y="14" text-anchor="middle" class="wl" fill="#fff">Bats ${ISL[s * 2 - 1].boss.n}</text></g>`;
-    o += `<g transform="translate(${bx} ${t + 30})"><rect width="170" height="40" rx="14" fill="#fff" opacity=".92"/><text x="12" y="16" class="ws">Secteur ${s + 1}</text><text x="12" y="33" class="wt">${SECT[s].n}</text><text x="160" y="16" text-anchor="end" class="ws">${n}/30 ★</text></g>`;
+    if (s * 10 + 1 > fogTop) o += fogSVG(s);
+    o += bannerSVG(s, S);
   }
   // ton canard
   const [tx, ty] = tokPos(Math.min(top, LMAX + 1));
-  o += `<g id="tok" transform="translate(${tx} ${ty})" pointer-events="none"><ellipse cx="0" cy="-2" rx="11" ry="4" fill="#0003"/><g class="bob"><g transform="translate(0 -6) scale(1.35)">${Duck.body(Duck.skin())}</g></g></g>`;
-  return `<svg viewBox="0 0 ${WM.W} ${WMH}" id="wmap" role="img" aria-label="Carte du mode histoire"><defs>${clip}</defs>${o}</svg>`;
+  o += `<g id="tok" transform="translate(${tx} ${ty})" pointer-events="none"><ellipse class="wm-tsh" cx="0" cy="-2" rx="11" ry="4" fill="#0003"/><g class="bob"><g transform="translate(0 -6) scale(1.35)">${Duck.body(Duck.skin())}</g></g></g>`;
+  return `<svg viewBox="0 0 ${WM.W} ${WMH}" id="wmap" role="img" aria-label="Carte du mode histoire"><defs>${Q.clip}</defs>${o}</svg>`;
 }
 // raccourcis 1 2 3 4 sous le titre : touche un secteur pour y aller
-const SECC = ['#8FD46A', '#9CCBFF', '#FF8FB8', '#B9AFE8'];
 function renderNav() {
   const S = ST.story,
     here = Math.min(3, ((Math.min(S.top, LMAX) - 1) / 10) | 0);
   $('wnav').innerHTML = SECT.map((c, s) => {
     const n = [...Array(10)].reduce((a, _, j) => a + (S.stars[s * 10 + j + 1] || 0), 0),
       lk = s * 10 + 1 > S.top;
-    return `<button data-s="${s}" class="${lk ? 'lk' : ''}${s === here ? ' here' : ''}" aria-label="Secteur ${s + 1} : ${c.n}"><i style="background:${SECC[s]}">${s + 1}</i>${lk ? '<svg viewBox="-10 -12 20 24" aria-hidden="true"><rect x="-8" y="-3" width="16" height="13" rx="3" fill="currentColor"/><path d="M-5 -3v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>' : `<span>${n}/30</span>`}</button>`;
+    return `<button data-s="${s}" class="${lk ? 'lk' : ''}${s === here ? ' here' : ''}" aria-label="Secteur ${s + 1} : ${c.n}"><i style="background:${SECA[s]}">${s + 1}</i>${lk ? '<svg viewBox="-10 -12 20 24" aria-hidden="true"><rect x="-8" y="-3" width="16" height="13" rx="3" fill="currentColor"/><path d="M-5 -3v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>' : `<span>${n}/30</span>`}</button>`;
   }).join('');
 }
 $('wnav').addEventListener('click', e => {
@@ -386,7 +520,8 @@ $('wnav').addEventListener('click', e => {
 });
 function renderStory() {
   $('stTot').innerHTML = starSVG(1) + stTotal();
-  $('wbox').innerHTML = worldSVG();
+  const S = ST.story;
+  $('wbox').innerHTML = worldSVG(Math.min(S.seen || S.top, S.top));
   renderNav();
   const t = ST.story.top,
     f = lvInfo(t);
@@ -427,8 +562,11 @@ function hop(from, to) {
       else {
         l++;
         sfx('tap');
-        if (l <= LMAX && (l - 1) % 10 === 0 && l > 1)
+        if (l <= LMAX && (l - 1) % 10 === 0 && l > 1) {
+          const fog = $('fog' + (l - 1) / 10);
+          if (fog) fog.classList.add('lift'); // les nuages s'envolent sur le nouveau secteur
           wToast(`Secteur ${(l - 1) / 10 + 1} : ${SECT[(l - 1) / 10].n} !`);
+        }
         setTimeout(step, 160);
       }
     };

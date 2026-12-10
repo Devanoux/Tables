@@ -1841,3 +1841,293 @@ button:focus-visible {
   width: 13px;
   height: 15px;
 }
+
+/* ---------- Carte du mode histoire : animations (douces, coupées si l'appareil demande moins de mouvement) ---------- */
+#wmap .wm-wv {
+  animation: wmwave 9s linear infinite;
+}
+#wmap .wm-wv2 {
+  animation: wmwave2 16s linear infinite;
+}
+@keyframes wmwave {
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes wmwave2 {
+  to {
+    transform: translateX(-90px);
+  }
+}
+#wmap .wm-tw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wmtw 2.6s ease-in-out infinite;
+}
+@keyframes wmtw {
+  50% {
+    opacity: 0.2;
+    transform: scale(0.6);
+  }
+}
+#wmap .wm-aur {
+  animation: wmaur 9s ease-in-out infinite alternate;
+}
+@keyframes wmaur {
+  to {
+    transform: translate(-24px, 8px);
+    opacity: 0.6;
+  }
+}
+#wmap .wm-shoot {
+  opacity: 0;
+  animation: wmshoot 11s ease-in 3s infinite;
+}
+@keyframes wmshoot {
+  0%,
+  90% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190px, 66px);
+  }
+}
+#wmap .wm-drift {
+  animation: wmdrift 14s ease-in-out infinite alternate;
+}
+@keyframes wmdrift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(18px);
+  }
+}
+#wmap .wm-foam {
+  animation: wmfoam 3.4s ease-in-out infinite;
+  opacity: 0.5;
+}
+@keyframes wmfoam {
+  50% {
+    opacity: 0.15;
+  }
+}
+#wmap .wm-sway,
+#wmap .wm-sway2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: wmsway 3.6s ease-in-out infinite;
+}
+#wmap .wm-sway2 {
+  animation-duration: 4.8s;
+}
+@keyframes wmsway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+#wmap .wm-ship {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: wmship 3.2s ease-in-out infinite;
+}
+@keyframes wmship {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+#wmap .wm-float {
+  animation: wmfloat 5s ease-in-out infinite;
+}
+@keyframes wmfloat {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+#wmap .wm-glow {
+  animation: wmglow 2.4s ease-in-out infinite;
+}
+@keyframes wmglow {
+  50% {
+    filter: brightness(1.15);
+  }
+}
+#wmap .wm-gull {
+  animation: wmgull 18s linear infinite;
+}
+@keyframes wmgull {
+  from {
+    transform: translate(-40px, 0);
+  }
+  50% {
+    transform: translate(200px, -18px);
+  }
+  to {
+    transform: translate(450px, 6px);
+  }
+}
+#wmap .wm-flap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wmflap 0.5s ease-in-out infinite alternate;
+}
+@keyframes wmflap {
+  to {
+    transform: scaleY(0.4);
+  }
+}
+#wmap .wm-snow {
+  animation: wmsnow 7s linear infinite;
+}
+@keyframes wmsnow {
+  0% {
+    transform: translate(0, -20px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(16px, 150px);
+    opacity: 0;
+  }
+}
+#wmap .wm-rise {
+  animation: wmrise 6s ease-in infinite;
+}
+@keyframes wmrise {
+  0% {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+}
+#wmap .wm-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wmhalo 1.6s ease-out infinite;
+}
+@keyframes wmhalo {
+  from {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+#wmap .wm-march {
+  stroke-dasharray: 2 10;
+  animation: wmmarch 0.9s linear infinite;
+}
+@keyframes wmmarch {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+#wmap .wm-flag {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: wmflag 1.5s ease-in-out infinite;
+}
+@keyframes wmflag {
+  50% {
+    transform: scaleX(0.82) skewY(5deg);
+  }
+}
+#wmap .wm-fog {
+  animation: wmdrift 10s ease-in-out infinite alternate;
+}
+#wmap .wm-fogw {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 1.6s ease,
+    transform 1.6s ease;
+}
+#wmap .wm-fogw.lift {
+  opacity: 0;
+  transform: scale(1.25);
+}
+#wmap .bob {
+  animation: wbob 0.9s ease-in-out infinite;
+}
+#wmap .wm-tsh {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wmtsh 0.9s ease-in-out infinite;
+}
+@keyframes wmtsh {
+  50% {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wmap * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Transitions : les fenêtres glissent, la carte s'ouvre en fondu, la fiche d'un niveau rebondit ---------- */
+.ov.on {
+  animation: ovfade 0.22s ease both;
+}
+.ov.on > .sheet {
+  animation: sheetup 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.12) both;
+}
+.ov.on > .sheet.story {
+  animation: storyin 0.4s ease both;
+}
+.lvp.on {
+  animation: ovfade 0.2s ease both;
+}
+.lvp.on .lvc {
+  animation: sheetup 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes ovfade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sheetup {
+  from {
+    transform: translateY(60%);
+    opacity: 0.4;
+  }
+}
+@keyframes storyin {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ov.on,
+  .ov.on > .sheet,
+  .lvp.on,
+  .lvp.on .lvc {
+    animation: none !important;
+  }
+}
