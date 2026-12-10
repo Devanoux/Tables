@@ -31,6 +31,11 @@ const HATS={
   haut:{n:'Haut-de-forme',p:50,s:'<rect x="-1.2" y="-38.6" width="10.8" height="11" rx="1" fill="#2B2F3A"/><rect x="-1.2" y="-30.6" width="10.8" height="2" fill="#E8504A"/><ellipse cx="4.2" cy="-27.6" rx="9" ry="1.9" fill="#2B2F3A"/><path d="M.4-37.4v6" stroke="#fff" stroke-width=".8" opacity=".35"/>'},
   viking:{n:'Casque de viking',p:60,s:'<path d="M-2.6-28Q-8-30-7.5-36Q-5-31-1.6-30.6Z" fill="#FFF4D6" stroke="#B8A47A" stroke-width=".6"/><path d="M11-28Q16.4-30 15.9-36Q13.4-31 10-30.6Z" fill="#FFF4D6" stroke="#B8A47A" stroke-width=".6"/><path d="M-3.2-25.6Q4.2-36.6 11.6-25.6Z" fill="#9AA7B8" stroke="#56657A" stroke-width=".7"/><rect x="-3.6" y="-26.8" width="15.6" height="2.2" rx="1" fill="#C9A24A"/>'},
   sorcier:{n:'Chapeau de sorcier',p:70,s:'<path d="M-1.6-27.4L6.5-41.5 10-27.2Z" fill="#7B4FC0" stroke="#5B3596" stroke-width=".6" stroke-linejoin="round"/><path d="M-4.5-26.6Q4.2-23.8 12.9-26.6Q4.2-29.6-4.5-26.6Z" fill="#5B3596"/><path d="M5-34.4l.6 1.3 1.4.2-1 .9.3 1.4-1.3-.7-1.2.7.2-1.4-1-.9 1.4-.2z" fill="#FFC933"/>'},
+  capitaine:{n:'Bicorne du Capitaine',x:'Capitaine Coin-Coin',s:'<path d="M-7-27.2Q4.2-41 15.4-27.2Q4.2-31.2-7-27.2Z" fill="#1F232D" stroke="#C9A24A" stroke-width=".8"/><path d="M-1-29Q4.2-37.6 9.4-29Z" fill="#1F232D"/><path d="M-1.6-31.4Q-6.4-37.4-2.2-40.8Q-2.6-36.2.2-32.4Z" fill="#E8504A" stroke="#9E2E22" stroke-width=".5"/><circle cx="4.2" cy="-32.4" r="1.8" fill="#fff"/><path d="M3.3-30.4h1.8" stroke="#fff" stroke-width="1"/><circle cx="3.5" cy="-32.5" r=".45" fill="#1F232D"/><circle cx="4.9" cy="-32.5" r=".45" fill="#1F232D"/>'},
+  givre:{n:'Couronne de givre',x:'Albinos le Givré',s:'<path d="M-2.4-27.6L-3.6-35l3.2 3 1.6-6.4 2.8 5.4L7-39.6l1.4 6.6 3-3.6-1 8.6Q4.2-29.8-2.4-27.6Z" fill="#CFEFFF" fill-opacity=".92" stroke="#4F9FD0" stroke-width=".7" stroke-linejoin="round"/><path d="M1.2-30.6l.8-4M6.6-30.4l.4-5" stroke="#fff" stroke-width=".8" stroke-linecap="round"/><circle cx="4.3" cy="-29.4" r="1.1" fill="#8FD3FF" stroke="#4F9FD0" stroke-width=".4"/>'},
+  afro:{n:'Coupe disco',x:'Disco Coin-Coin',s:'<g fill="#4A2E1C"><circle cx="4.2" cy="-30.2" r="7.4"/><circle cx="-2.6" cy="-26.6" r="4.2"/><circle cx="10.2" cy="-29.6" r="3.6"/><circle cx="-.2" cy="-34.6" r="4.4"/><circle cx="8.4" cy="-34.8" r="4.4"/></g><g fill="#6B4630"><circle cx="1.6" cy="-35.6" r="1.3"/><circle cx="7.4" cy="-36.4" r="1.1"/><circle cx="-2.6" cy="-29.4" r="1"/></g><g transform="rotate(18 12.6 -36)"><rect x="10.8" y="-37.2" width="4.4" height="2" rx=".7" fill="#FF5A8A"/><path d="M11.6-37.2v-4M12.9-37.2v-4M14.2-37.2v-4" stroke="#FF5A8A" stroke-width=".9" stroke-linecap="round"/></g>'},
+  bandeau:{n:'Bandeau de ninja',x:'Ninja Ombre',s:'<path d="M-3.4-25.2Q4.2-30.6 11.8-26.6L11.8-24.4Q4.2-28-3.4-22.6Z" fill="#E8504A" stroke="#9E2E22" stroke-width=".5"/><path d="M-3.2-24.2q-4.6-1.2-8 1.6 3.8-.2 5.8 1.4M-3.2-23.4q-4 .8-6.4 4.6" fill="none" stroke="#E8504A" stroke-width="1.7" stroke-linecap="round"/><circle cx="4.4" cy="-27.3" r="1.3" fill="#fff"/><path d="M4.4-28.3v2M3.4-27.3h2" stroke="#E8504A" stroke-width=".6"/>'},
+  spatial:{n:'Casque spatial',x:'Astro-Coin',s:'<circle cx="5" cy="-22" r="12" fill="#BFE6FF" fill-opacity=".3" stroke="#EAF6FF" stroke-width="1.5"/><circle cx="5" cy="-22" r="12.8" fill="none" stroke="#9AA7B8" stroke-width=".6"/><path d="M-2-31.4A12 12 0 0 1 6-33.9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><path d="M-4.2-12.6Q5-8.6 14.2-12.6" fill="none" stroke="#9AA7B8" stroke-width="2.6" stroke-linecap="round"/><path d="M5-34.8v-3.6" stroke="#9AA7B8" stroke-width=".9"/><circle cx="5" cy="-39.2" r="1.4" fill="#E8504A"/>'},
   couronne:{n:'Couronne',p:90,s:'<path d="M-1.6-27.6l-1.2-6.4 3.4 3 3.6-4.8 3.6 4.8 3.4-3-1.2 6.4z" fill="#FFC933" stroke="#B88A23" stroke-width=".7" stroke-linejoin="round"/><circle cx="4.2" cy="-29.2" r="1" fill="#E8504A"/>'}};
 // lunettes : un verre sur l'œil (6.5, -23), une branche vers l'arrière de la tête
 const arm='<path d="M3.4-23.6H-1.6" stroke="#2B2F3A" stroke-width=".9"/>';
@@ -40,6 +45,9 @@ const EYES={
   coeur:{n:'Lunettes cœur',p:35,s:'<path d="M6.9-19.9c-3.8-2.5-4.6-4.6-3.3-6 1-1.2 2.7-.8 3.3.5.6-1.3 2.3-1.7 3.3-.5 1.3 1.4.5 3.5-3.3 6z" fill="#FF5A8A" stroke="#B5285A" stroke-width=".7"/>'+arm},
   etoile:{n:'Lunettes étoile',p:40,s:'<path d="M6.9-27.2l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#FFC933" stroke="#B88A23" stroke-width=".7" stroke-linejoin="round"/>'+arm},
   monocle:{n:'Monocle',p:45,s:'<circle cx="6.9" cy="-23" r="3.2" fill="#fff" fill-opacity=".2" stroke="#C9A24A" stroke-width="1"/><path d="M6.9-19.8q-1.2 3.6-3.4 6" stroke="#C9A24A" stroke-width=".6" fill="none"/>'},
+  cacheoeil:{n:'Cache-œil',p:40,s:'<path d="M-3.2-27.8L11.8-20.4M-3-21.6L4-23.4" stroke="#1F232D" stroke-width=".9"/><ellipse cx="6.9" cy="-23.1" rx="3.3" ry="3.5" fill="#1F232D"/><path d="M5.6-25.2q1.2-.6 2.2.2" stroke="#fff" stroke-width=".5" opacity=".5" fill="none"/>'},
+  moustache:{n:'Moustache de chef',x:'Chef Plumeau',s:'<path d="M11.2-20.6c-1.5-1.7-3.9-1.6-4.6.4-.4 1.3.7 2.2 1.5 1.5-.8-.2-1-1.3 0-1.7 1.1-.4 2.2.4 3.1 1.3.9-.9 2-1.7 3.1-1.3 1 .4.8 1.5 0 1.7.8.7 1.9-.2 1.5-1.5-.7-2-3.1-2.1-4.6-.4z" fill="#5A3A1E" stroke="#3A230F" stroke-width=".3"/>'},
+  barbe:{n:'Barbe de viking',x:'Barbe-Rousse',s:'<path d="M7.4-18.6Q7.6-11 11.6-8.2Q12.4-10.6 14.2-10.4Q15.8-13.6 16.4-18.4Q12-16.4 7.4-18.6Z" fill="#E8823F" stroke="#A9541A" stroke-width=".6" stroke-linejoin="round"/><path d="M10-16.4l1.2 4.4M12.8-16.6l.6 3.8M15-17l-.4 3" stroke="#A9541A" stroke-width=".5" stroke-linecap="round"/><circle cx="11.7" cy="-9.4" r=".9" fill="#FFC933"/>'},
   masque:{n:'Masque de ninja',p:55,s:'<path d="M-3.4-25.4Q4.2-27.2 11.8-24.8L11.6-21.2Q4.2-23.6-3.4-21.6Z" fill="#2B2F3A"/><path d="M-3-24l-4 1.6M-3-22.8l-3.6 3" stroke="#2B2F3A" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="6.6" cy="-23.2" rx="2.3" ry="1.7" fill="#fff"/><circle cx="7.2" cy="-23.1" r="1.2" fill="#14171F"/>'}};
 // accessoires : au cou, autour du ventre, ou dans le dos (b = dessiné derrière le canard)
 const NECK={
@@ -48,8 +56,9 @@ const NECK={
   collier:{n:'Collier de fleurs',p:35,s:[[-2,-14.6],[.6,-12.6],[3.4,-11.6],[6.4,-11.6],[9.2,-12.6],[11.4,-14.4]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="1.7" fill="${['#FF8FB8','#FFC933','#8EE3C0','#FF8A3D','#C9B0FF','#FF8FB8'][i]}"/>`).join('')},
   bouee:{n:'Bouée canard',p:40,s:'<ellipse cx="-.5" cy="-5.6" rx="13" ry="4.4" fill="none" stroke="#fff" stroke-width="3.6"/><ellipse cx="-.5" cy="-5.6" rx="13" ry="4.4" fill="none" stroke="#E8504A" stroke-width="3.6" stroke-dasharray="6 6"/>'},
   medaille:{n:'Médaille d’or',p:60,s:'<path d="M1-15l4 6.2 4-6.2" fill="none" stroke="#2F6FD0" stroke-width="1.6"/><circle cx="5" cy="-8.2" r="2.7" fill="#FFC933" stroke="#B88A23" stroke-width=".7"/><path d="M5-9.6v2.8" stroke="#B88A23" stroke-width=".7"/>'},
+  ailes:{n:'Ailes du roi',x:'Roi Ailé',b:1,s:'<path d="M-4-14Q-11-25-16.5-31Q-15-23.4-16.6-21.4Q-12.6-19.8-14.2-15.4Q-9.4-14.6-8.2-9.4Z" fill="#fff" stroke="#AEB9CF" stroke-width=".7" stroke-linejoin="round"/><path d="M-7.6-15.6Q-11.6-20.6-15.2-23.4M-8.4-12.6Q-11.2-15.6-13.6-16.6" fill="none" stroke="#AEB9CF" stroke-width=".6" stroke-linecap="round"/>'},
   cape:{n:'Cape de héros',p:70,b:1,s:'<path d="M-1-15.4Q-14-13-15.6 0Q-8-2.6 1-3.6Z" fill="#E8504A" stroke="#9E2E22" stroke-width=".7" stroke-linejoin="round"/><path d="M-4-12Q-11-9-12.4-2" stroke="#fff" stroke-width=".8" fill="none" opacity=".4"/>'}};
-const CAT=[['c','Couleurs',COLORS],['h','Chapeaux',HATS],['e','Lunettes',EYES],['n','Accessoires',NECK]];
+const CAT=[['c','Couleurs',COLORS],['h','Chapeaux',HATS],['e','Visage',EYES],['n','Accessoires',NECK]];
 const catOf=k=>CAT.find(x=>x[0]===k)[2];
 const DEF={c:'jaune',h:'',e:'',n:''};
 
@@ -77,7 +86,7 @@ function icon(k,o={}){return`<svg viewBox="${o.vb||'-17 -43 36 45'}"${o.cls?` cl
 const pack=k=>{k=clean(k);return[k.c,k.h,k.e,k.n].join('.')};
 const unpack=s=>{const[c,h,e,n]=String(s||'').split('.');return clean({c,h,e,n})};
 // un canard au hasard (pour les adversaires bots)
-const pick=o=>{const ks=Object.keys(o);return ks[Math.random()*ks.length|0]};
+const pick=o=>{const ks=Object.keys(o).filter(k=>!o[k].x);return ks[Math.random()*ks.length|0]};
 function random(){return clean({c:pick(COLORS),h:Math.random()<.7?pick(HATS):'',e:Math.random()<.4?pick(EYES):'',n:Math.random()<.35?pick(NECK):''})}
 // les couleurs proches de la tienne (pour qu'on distingue ses troupes de celles de l'autre)
 const near=(a,b)=>{const g=['jaune','or','orange'],d=['noir'],w=['albinos'];const grp=x=>g.includes(x)?'g':d.includes(x)?'d':w.includes(x)?'w':x;return grp(a)===grp(b)};
@@ -98,17 +107,20 @@ function tx(fn){const S=init(rd()),r=fn(S);delete S._dirty;wr(S);return r}
 // lecture seule (n'écrit que si l'ancienne sauvegarde du Radeau vient d'être reprise)
 function view(){const S=init(rd());if(S._dirty){delete S._dirty;wr(S)}return S}
 const free=(cat,id)=>!id||(cat==='c'&&!COLORS[id].p);
+const excl=(cat,id)=>{const it=id&&catOf(cat)[id];return it&&it.x?it.x:''};
+// un objet exclusif se gagne (Clash, mode histoire) : il ne s'achète pas
+function grant(cat,id){return tx(S=>{const k=cat+':'+id;if(S.own.includes(k))return false;S.own.push(k);return true})}
 const owns=(cat,id)=>free(cat,id)||view().own.includes(cat+':'+id);
 function earn(n){n=Math.max(0,Math.round(n));if(!n)return 0;tx(S=>{S.coins+=n;S.earned=(S.earned||0)+n});try{dispatchEvent(new CustomEvent('duckcoins',{detail:n}))}catch(e){}return n}
 function spend(n){return tx(S=>{if(S.coins<n)return false;S.coins-=n;return true})}
-function buy(cat,id){const it=catOf(cat)[id];if(!it)return false;return tx(S=>{if(free(cat,id)||S.own.includes(cat+':'+id))return true;if(S.coins<it.p)return false;S.coins-=it.p;S.own.push(cat+':'+id);return true})}
+function buy(cat,id){const it=catOf(cat)[id];if(!it)return false;return tx(S=>{if(free(cat,id)||S.own.includes(cat+':'+id))return true;if(it.x||S.coins<it.p)return false;S.coins-=it.p;S.own.push(cat+':'+id);return true})}
 function wear(cat,id){tx(S=>{S.duck[cat]=id||'';if(cat==='c'&&!id)S.duck.c='jaune';S.duck=clean(S.duck)})}
 // apprendre ses tables rapporte aussi : 2 pièces par calcul maîtrisé (niveau 4 et plus), une seule fois par calcul
 function mastery(){return tx(S=>{const m=S.mast||(S.mast=[]);let n=0;for(const[k,f]of Object.entries(S.facts||{}))if(f&&f.box>=4&&!m.includes(k)){m.push(k);n+=2}
   if(n){S.coins+=n;S.earned=(S.earned||0)+n}return n})}
 const coinSVG=(s=18)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#FFC933" stroke="#E0A800" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#9A6A12" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
-window.Duck={COLORS,HATS,EYES,NECK,CAT,DEFS,clean,body,icon,parts,pack,unpack,random,near,owns,earn,spend,buy,wear,mastery,coinSVG,
+window.Duck={COLORS,HATS,EYES,NECK,CAT,DEFS,clean,body,icon,parts,excl,grant,pack,unpack,random,near,owns,earn,spend,buy,wear,mastery,coinSVG,
   use(get,save){bound={get,save}},
   skin:()=>({...view().duck}),
   coins:()=>view().coins,

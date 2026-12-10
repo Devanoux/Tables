@@ -1149,10 +1149,11 @@ function renderWard(){const sk=Duck.skin(),cat=WD.cat,list=Duck.CAT.find(x=>x[0]
   $('dkTabs').innerHTML=Duck.CAT.map(([k,n])=>`<button data-dc="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
   const items=(cat==='c'?[]:[['',{n:'Rien',p:0}]]).concat(Object.entries(list));
   $('dkGrid').innerHTML=items.map(([id,it])=>{const own=Duck.owns(cat,id),worn=sk[cat]===id,on=sel===id;
-    return`<button class="dkit${worn?' worn':''}${on?' sel':''}${own?'':' lockd'}" data-di="${id}">${Duck.icon({...sk,[cat]:id},{cls:'p'})}${esc(it.n)}<span class="pr${own?' ok':''}">${own?(worn?'porté':'à toi'):Duck.coinSVG(14)+' '+it.p}</span></button>`}).join('');
+    return`<button class="dkit${worn?' worn':''}${on?' sel':''}${own?'':' lockd'}" data-di="${id}">${Duck.icon({...sk,[cat]:id},{cls:'p'})}${esc(it.n)}<span class="pr${own?' ok':''}">${own?(worn?'porté':'à toi'):it.x?'à gagner':Duck.coinSVG(14)+' '+it.p}</span></button>`}).join('');
   const b=$('dkBtn'),it=sel!=null?(sel===''?{n:'Rien',p:0}:list[sel]):null;
   if(sel==null||sel===sk[cat]){b.textContent=sel==null?'Touche un habit pour l’essayer':'Tu le portes déjà';b.disabled=true;b.dataset.a=''}
   else if(Duck.owns(cat,sel)){b.textContent=sel===''?'Enlever':'Porter';b.disabled=false;b.dataset.a='wear'}
+  else if(it.x){b.textContent=`Bats ${it.x} dans Clash pour le gagner`;b.disabled=true;b.dataset.a=''}
   else{b.innerHTML=coins>=it.p?`Acheter pour ${it.p} pièces`:`Il te manque ${it.p-coins} pièces`;b.disabled=coins<it.p;b.dataset.a='buy'}}
 $('dkTabs').onclick=e=>{const b=e.target.closest('[data-dc]');if(!b)return;sfx('tap');WD={cat:b.dataset.dc,sel:null};renderWard()};
 $('dkGrid').onclick=e=>{const b=e.target.closest('[data-di]');if(!b)return;sfx('tap');const id=b.dataset.di;
