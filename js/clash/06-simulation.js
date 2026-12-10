@@ -121,8 +121,8 @@ function step(dt) {
       gx = tw.x;
       gy = tw.y - tw.h * 0.5;
       if (tw.alive && Math.hypot(t.x - gx, t.y - gy) < tw.r + t.r + 4) {
-        const d = t.boss ? Math.min(RATE * 1.4 * dt, tw.hp) : Math.min(RATE * dt, t.hp, tw.hp);
-        if (!t.boss) t.hp -= d;
+        const d = t.boss ? Math.min(RATE * BAL.bossAtk * dt, tw.hp) : Math.min(RATE * dt, t.hp, tw.hp);
+        t.hp -= t.boss ? d * BAL.recoil : d;
         tw.hp -= d;
         t.dealt += d;
         t.atk = tw;

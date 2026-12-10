@@ -78,6 +78,7 @@ function showOver() {
       const old = S.stars[l] || 0;
       newSt = Math.max(0, stars - old);
       if (stars > old) S.stars[l] = stars;
+      if (S.fails) delete S.fails[l];
       C.adv = S.top < l + 1;
       S.top = Math.max(S.top, l + 1);
       ST.boss = S.top;
@@ -96,6 +97,13 @@ function showOver() {
         G.t <= 0.5
           ? `Le temps est écoulé : ${nm} a tenu bon.`
           : `Ton château du roi est tombé. Détruis les châteaux noirs pour affaiblir ${nm}.`;
+      if (!G.net) {
+        S.fails = S.fails || {};
+        S.fails[l] = (S.fails[l] || 0) + 1;
+        const h = helpOf(l);
+        if (h)
+          why += ` Coup de pouce : la prochaine fois, ${nm} aura ${Math.round(h * 100)} % de PV en moins.`;
+      }
     }
   } else if (G.lost) {
     res = 'draw';

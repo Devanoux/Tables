@@ -2,6 +2,22 @@
 
 const COT = 240,
   BOSS_AT = 60;
+// ---------- réglages de difficulté du mode histoire (tous ici, vérifiés par la simulation d'équilibrage) ----------
+const BAL = {
+  botL0: 0.08, // force du bot au niveau 1 (0 = apprenti, 1 = champion)
+  botLk: 0.019, // + par niveau
+  botLmax: 0.92,
+  hp0: 120, // PV du boss seul au niveau 1…
+  hpK: 8, // … + par niveau (le boss du niveau 40 a ~4,5 fois les PV du niveau 1)
+  hpDuo0: 200,
+  hpDuoK: 13,
+  bossMul: 1.3, // vrai boss (toutes les 5 cases)
+  miniMul: 0.8, // chef de vague des autres cases
+  bossAtk: 0.8, // dégâts du boss sur un château (× ceux d'un canard)
+  recoil: 0.25, // le château riposte : part des dégâts renvoyée au boss
+  help: [0, 0, 0.1, 0.2, 0.3] // coup de pouce : PV en moins pour le boss après 2, 3, 4 défaites de suite
+};
+const helpOf = l => BAL.help[Math.min(4, (ST.story.fails || {})[l] || 0)];
 const ISL = [
   {
     n: 'Île aux Pirates',
@@ -158,13 +174,16 @@ function lvInfo(l) {
     maxe: l < 6 ? 20 : l < 16 ? 25 : 30,
     start: 8 + Math.min(8, ((l - 1) / 3) | 0),
     regen: 1 + Math.min(0.4, (l - 1) * 0.012),
-    L: Math.min(0.92, 0.08 + (l - 1) * 0.022)
+    L: Math.min(BAL.botLmax, BAL.botL0 + (l - 1) * BAL.botLk)
   };
 }
 const bossName = l => lvInfo(l).foe.n;
 const bossHP = (l, solo) => {
   const f = lvInfo(l);
-  return Math.round(((solo ? 120 : 200) + (l - 1) * (solo ? 30 : 48)) * (f.boss ? 1.3 : 0.8));
+  return Math.round(
+    (solo ? BAL.hp0 + (l - 1) * BAL.hpK : BAL.hpDuo0 + (l - 1) * BAL.hpDuoK) *
+      (f.boss ? BAL.bossMul : BAL.miniMul)
+  );
 };
 const bossR = hp => 24 + Math.sqrt(Math.max(hp, 1)) * 0.45,
   rOfT = t => (t.boss ? bossR(t.hp) : rOf(t.hp));

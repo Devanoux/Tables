@@ -476,7 +476,12 @@ function openLevel(l) {
   $('lvN').textContent = f.foe.n;
   $('lvSub').textContent = `Niveau ${l} · ${bossHP(l, true)} PV (${bossHP(l, false)} à deux)`;
   $('lvSt').innerHTML = [0, 1, 2].map(k => starSVG(k < st)).join('');
-  const li = [];
+  const li = [],
+    h = helpOf(l);
+  if (h)
+    li.push(
+      `<li><i style="background:#3D8BEA">+</i><span><b>Coup de pouce :</b> ${f.foe.n} arrive avec ${Math.round(h * 100)} % de PV en moins (en jouant seul).</span></li>`
+    );
   if (f.pow)
     li.push(
       `<li><i style="background:#6B3FA0">!</i><span><b>Pouvoir : ${POW[f.pow].n}.</b> ${POW[f.pow].d}</span></li>`

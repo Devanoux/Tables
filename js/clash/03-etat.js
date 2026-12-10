@@ -85,7 +85,7 @@ function newGame(demo, net) {
         solo: !net,
         boss: null,
         bmax: 0,
-        weak: 0,
+        weak: net ? 0 : helpOf(inf.l), // coup de pouce après plusieurs défaites (seul)
         res: null,
         seen: false,
         powT: 8,
