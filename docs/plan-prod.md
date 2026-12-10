@@ -15,6 +15,7 @@ Ce qui est marqué **À décider** attend ton avis. Le reste, je peux le faire d
 | Carte de Clash     | Raccourcis 1-2-3-4 pour aller à un secteur. Le canard ne cache plus le numéro de sa case. Cadenas clair sur les secteurs fermés. Un seul nom par secteur : la fiche disait « Glacier du Givré » alors que la carte disait « Pics Glacés ». |
 | Bandeau des pièces | Il est maintenant en bas, au-dessus des onglets, et ne cache plus les titres.                                                                                                                                                              |
 | Mon canard         | Le conseil « Touche un habit » ne recouvre plus la grille.                                                                                                                                                                                 |
+| Jeu en ligne       | Si le serveur ne répond pas ou plante, un message clair (« Le jeu en ligne fait une pause… ») remplace « Erreur 502 ».                                                                                                                     |
 | Police             | Nunito est embarquée dans l'app : plus besoin de Google, elle s'affiche hors ligne.                                                                                                                                                        |
 | Textes             | Plus de « streak » (on dit « série »). L'Entraînement cite tous les jeux. Le bouton Réglages en double dans Progrès est retiré, ainsi que l'encart « D'autres jeux arrivent bientôt ».                                                     |
 
@@ -35,7 +36,6 @@ Tous les tests passent : Clash (histoire, coop, en ligne, bot, arènes), Radeau 
 3. **Trop de récompenses différentes** : pièces, étoiles Clash, trophées Radeau, records de course, série de jours. Chacune est logique seule, mais rien ne les relie. Voir la partie 3.
 4. **Progrès est pauvre** : une grille, une semaine et deux chiffres. Voir la partie 5.
 5. **Le retour depuis un jeu** se fait par un lien « Jeux » en haut à gauche, et chaque jeu a ses propres boutons « Retour » internes. C'est correct, mais il manque une règle commune : la flèche « ‹ » ramène toujours à l'écran précédent, et la croix « × » quitte une partie en cours.
-6. **Le serveur en ligne** (table.devanoux.fr) : s'il est éteint, l'enfant voit une erreur technique. Il faut un message clair, du genre « Le jeu en ligne fait une pause, joue contre les bots ! ».
 
 ---
 
@@ -44,7 +44,7 @@ Tous les tests passent : Clash (histoire, coop, en ligne, bot, arènes), Radeau 
 | #   | Étape                                                                                  | Pourquoi                                | Taille                        |
 | --- | -------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------- |
 | 1   | Mettre la branche sur `main`                                                           | Les corrections ci-dessus               | Petit, j'attends ton feu vert |
-| 2   | Message « serveur indisponible », script qui monte la version (police locale : faite)  | Fiabilité en ligne                      | Petit                         |
+| 2   | Script qui monte la version, code serveur commun aux 3 jeux en ligne                   | Fiabilité en ligne                      | Petit                         |
 | 3   | Tests dans le dépôt (`npm test` lance tout)                                            | Ne plus rien casser                     | Moyen                         |
 | 4   | Économie unique et boutique (partie 3)                                                 | Cœur de la motivation                   | Moyen                         |
 | 5   | Objectifs du jour et coffre (partie 4)                                                 | Revenir chaque jour                     | Moyen                         |

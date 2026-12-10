@@ -57,7 +57,11 @@ async function api(p, method = 'GET', body) {
       body: body ? JSON.stringify(body) : undefined
     });
   } catch (e) {
-    throw new Error('Serveur injoignable. Vérifie ta connexion.');
+    throw new Error(
+      navigator.onLine === false
+        ? "Pas d'internet : vérifie ta connexion."
+        : 'Le jeu en ligne ne répond pas. Réessaie dans un moment, ou joue seul en attendant !'
+    );
   }
   const j = await r.json().catch(() => ({}));
   if (r.status === 401 && token) {
@@ -67,6 +71,7 @@ async function api(p, method = 'GET', body) {
       localStorage.removeItem(TOKEN_KEY);
     } catch (e) {}
   } // jeton inconnu : on recrée le compte
+  if (r.status >= 500) throw new Error('Le jeu en ligne fait une pause. Réessaie dans un moment !');
   if (!r.ok) throw new Error(j.error || 'Erreur ' + r.status);
   return j;
 }
