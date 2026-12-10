@@ -1,5 +1,9 @@
 // Pseudo du joueur et connexion au serveur (compte, salons, flux d'événements).
 
+// Pseudo dans Réglages : dans un <span> pour que « … » coupe les pseudos longs
+function showName() {
+  $('setName').innerHTML = `<span>${esc(S.name || '?')}</span>`;
+}
 function askName(change) {
   $('nsTitle').textContent = change ? 'Ton pseudo' : 'Bienvenue !';
   $('nsText').textContent = change
@@ -33,7 +37,7 @@ $('nameGo').onclick = () => {
     }
   }
   renderHome();
-  $('setName').textContent = S.name;
+  showName();
   if (navigator.onLine) ensureAccount(false).catch(() => {}); // le compte en ligne est prêt pour plus tard
 };
 $('nameIn').addEventListener('keydown', e => {

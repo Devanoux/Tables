@@ -391,7 +391,7 @@ function renderPodium() {
   $('podList').innerHTML = rows
     .map(
       (r, i) =>
-        `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}<span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + GOAL}</span></div>`
+        `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}<span class="pn">${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}</span><span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + GOAL}</span></div>`
     )
     .join('');
   $('podMain').textContent = R.solo

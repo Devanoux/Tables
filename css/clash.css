@@ -1768,3 +1768,19 @@ button:focus-visible {
     opacity: 1;
   }
 }
+
+/* Pseudo de l'adversaire en ligne (16 caractères max) : coupé par « … » au lieu de pousser l'horloge */
+#hud .side,
+#hud .nm {
+  min-width: 0;
+}
+#eName {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nrow > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -142,7 +142,7 @@ function renderLobby() {
   $('who').innerHTML = ps
     .map(
       p =>
-        `<div>${racerDuck(p)}${esc(p.pseudo)}${p.id === R.me ? ' (toi)' : ''}<small>${p.host ? 'hôte' : ''}</small></div>`
+        `<div>${racerDuck(p)}<span class="pn">${esc(p.pseudo)}${p.id === R.me ? ' (toi)' : ''}</span><small>${p.host ? 'hôte' : ''}</small></div>`
     )
     .join('');
   const running = R.players.some(p => p.status === 'run'),

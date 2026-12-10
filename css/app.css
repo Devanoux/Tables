@@ -608,7 +608,47 @@ details ul {
   font-size: 14px;
 }
 
+/* Accueil : canard et pastilles sur la 1re ligne, salutation pleine largeur dessous
+   (le pseudo peut faire 16 caractères : coupé par « … » plutôt que de passer sous les pastilles) */
+#home > .top {
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+#home > .top .topr {
+  margin-left: auto;
+}
+#hello {
+  order: 3;
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .topr {
+  margin-left: auto;
+}
+#hello {
+  order: 3;
+  flex: 1 0 100%;
+  min-width: 0;
+  line-height: 1.15;
+  font-size: 26px;
+}
+#hello small {
+  display: inline;
+}
+#hello span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#hello small {
+  display: none;
+}
+.topr {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -654,6 +694,7 @@ details ul {
   border-top: 1px solid var(--line);
 }
 .slist .v {
+  flex-shrink: 0;
   color: var(--mute);
   font-weight: 700;
   display: flex;
@@ -663,6 +704,11 @@ details ul {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.slist .v span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .slist .v::after {
   content: '›';
@@ -1483,7 +1529,15 @@ button.hduck svg {
   width: 34px;
   height: 40px;
 }
+/* Pseudo dans le salon et sur le podium : coupé par « … » s'il est long */
+.pn {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .who small {
+  flex: none;
   margin-left: auto;
   color: var(--mute);
   font-size: 13px;
@@ -1784,6 +1838,7 @@ button.hduck svg {
   height: 36px;
 }
 .podium .t {
+  flex: none;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -2015,6 +2070,7 @@ button.hduck svg {
 .room .btn {
   background: #1e2a3a;
   box-shadow: 0 6px 0 #0b141f;
+  color: #fff;
 }
 .qcard,
 .room {

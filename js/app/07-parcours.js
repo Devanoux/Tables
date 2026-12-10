@@ -6,8 +6,8 @@ function renderHome() {
   const mg = Duck.mastery();
   renderCoins();
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
-  $('hello').textContent =
-    (new Date().getHours() < 18 ? 'Salut' : 'Bonsoir') + (S.name ? ' ' + S.name : '') + ' !';
+  const hi = new Date().getHours() < 18 ? 'Salut' : 'Bonsoir';
+  $('hello').textContent = hi + (S.name ? ' ' + S.name : '') + '\u00a0!';
   const p = $('streakPill');
   p.className = 'streak' + (doneToday() ? '' : ' off');
   p.innerHTML = flameSVG() + liveStreak();

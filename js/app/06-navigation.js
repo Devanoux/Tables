@@ -5,7 +5,7 @@ function go(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
   $('tabs').classList.toggle('hide', !['home', 'train', 'games', 'stats'].includes(id));
-  if (id === 'settings') $('setName').textContent = S.name || '?';
+  if (id === 'settings') showName();
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
   renderSnd();
   if (id === 'home') renderHome();

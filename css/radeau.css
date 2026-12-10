@@ -1366,3 +1366,9 @@ svg.dim {
     animation: none;
   }
 }
+
+/* Pseudo long dans le salon : retour à la ligne plutôt que de déborder */
+.nrow > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
