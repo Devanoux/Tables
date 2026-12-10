@@ -4,7 +4,7 @@ function show(id, on) {
   $(id).classList.toggle('on', on);
 }
 function paintFoe() {
-  const k = G && G.co ? G.co.inf.foe.k : G && G.net && DK.opp ? foeSkin(DK.opp) : foeSkin(DK.bot);
+  const k = G && G.co ? foeK(G.co.inf) : G && G.net && DK.opp ? foeSkin(DK.opp) : foeSkin(DK.bot);
   $('avE').innerHTML = k
     ? `${Duck.DEFS}<g transform="translate(19 38) scale(.95)">${Duck.body(k, true)}</g>`
     : shieldSVG(TEAM.b.c, TEAM.b.d);

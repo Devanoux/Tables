@@ -18,7 +18,7 @@ const TEAM = {
   e: { c: '#3A3F4C', l: '#6E7586', d: '#1C1F27', ink: '#0B0D12', ui: '#3A3F4C' }
 };
 // ----- les canards perso (duck.js) : couleurs + accessoires dessinés en images, mis en cache -----
-const DK = { me: Duck.skin(), opp: null, mate: null, bot: { c: 'noir' } },
+const DK = { me: Duck.skin(), opp: null, mate: null, bot: { c: 'noir', e: 'cacheoeil' } }, // le bot : l'équipage pirate de la plage
   SKC = new Map();
 const lite = (h, a) => {
   const n = parseInt(h.slice(1), 16),
@@ -64,15 +64,21 @@ function skinData(k) {
   SKC.set(id, d);
   return d;
 }
-// l'adversaire ne doit pas ressembler à ton canard : s'il a une couleur trop proche, il passe en noir (ou en blanc si tu es noir)
-function foeSkin(k) {
+// l'adversaire ne doit pas ressembler à ton canard : s'il a une couleur trop proche, il prend la couleur
+// de son secteur (fb), sinon noir (ou blanc si tu es noir)
+function foeSkin(k, fb) {
   k = Duck.clean(k);
-  if (Duck.near(k.c, DK.me.c)) k.c = Duck.near(DK.me.c, 'noir') ? 'albinos' : 'noir';
+  if (Duck.near(k.c, DK.me.c))
+    k.c = fb && !Duck.near(fb, DK.me.c) ? fb : Duck.near(DK.me.c, 'noir') ? 'albinos' : 'noir';
   return k;
 }
+// couleur de secours des canards adverses, par secteur : marins bleus, pingouins noirs, gourmands roses, célestes violets
+const FOEC = ['bleu', 'noir', 'rose', 'violet'];
+// le canard adverse d'un niveau d'histoire tel qu'on le voit (le vrai boss garde toujours sa tenue)
+const foeK = inf => (inf.boss ? inf.foe.k : foeSkin(inf.foe.k, FOEC[inf.i >> 1]));
 function troopSkin(t) {
-  if (t.boss && G.co) return G.co.inf.foe.k;
-  if (t.side === 'e' && G.co) return foeSkin(G.co.inf.minion);
+  if (t.boss && G.co) return foeK(G.co.inf);
+  if (t.side === 'e' && G.co) return foeSkin(G.co.inf.minion, FOEC[G.co.inf.i >> 1]);
   if (t.side === 'p') {
     if (G.co && G.net) return (t.own === 'g') === (G.net === 'guest') ? DK.me : DK.mate || DK.me;
     return DK.me;

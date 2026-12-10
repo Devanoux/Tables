@@ -607,7 +607,7 @@ function openLevel(l) {
   const f = lvInfo(l),
     I = f.isl,
     st = ST.story.stars[l] || 0;
-  $('lvFoe').innerHTML = Duck.DEFS + Duck.body(f.foe.k, true);
+  $('lvFoe').innerHTML = Duck.DEFS + Duck.body(foeK(f), true);
   $('lvIsl').textContent = f.extra
     ? `Défi des champions ${l - LMAX}`
     : `Secteur ${(f.i >> 1) + 1} · ${SECT[f.i >> 1].n}`;
