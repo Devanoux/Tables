@@ -113,6 +113,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .big{text-align:center;margin:6px 0 2px;font:900 64px/1 Nunito;color:var(--blue)}
 .big small{font-size:20px;color:var(--mute);font-weight:800}
 .nrec{text-align:center;font-weight:800;margin:0 0 14px;color:var(--mute)}
+.nrec:empty{display:none}.nrec svg{vertical-align:-3px}
 .nrec.new{color:var(--gold2)}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
 .stats div{background:#F6F2EA;border-radius:16px;padding:9px 4px;text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
@@ -161,12 +162,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <h2 class="res" id="resT">Temps écoulé !</h2>
     <div class="big"><span id="resN">0</span> <small>bulles</small></div>
     <p class="nrec" id="resR"></p>
+    <p class="nrec" id="resC" style="color:#8A5A00"></p>
     <div class="stats"><div><b id="stOk">0</b>justes</div><div><b id="stBad">0</b>erreurs</div><div><b id="stSer">0</b>meilleure série</div></div>
     <div class="rev" id="rev"></div>
     <div class="row"><button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button></div>
   </div>
 </div>
 
+<script src="duck.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -347,10 +350,12 @@ function countdown(){const cd=document.createElement('div');cd.className='cd';fi
   tickc()}
 function finish(){G.playing=false;G.left=0;G.q=null;field.classList.add('frz');$('op').textContent='Temps écoulé !';
   const k=recKey(),old=ST.best[k]||0,isRec=G.score>old;if(isRec)ST.best[k]=G.score;saveST();if(G.ok)appDay();
+  // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
+  const coins=window.Duck?Duck.earn(Math.round(G.ok/2)+(isRec&&G.score>=5?3:0)):0;
   sfx(isRec&&old?'perfect':'win');
   setTimeout(()=>{$('resN').textContent=G.score;const r=$('resR');
     r.className='nrec'+(isRec?' new':'');r.textContent=isRec?(old?`Nouveau record ! L'ancien était ${old}.`:'Premier record avec ces tables !'):`Ton record : ${old} bulle${old>1?'s':''}.`;
-    $('stOk').textContent=G.ok;$('stBad').textContent=G.bad;$('stSer').textContent=G.bestS;
+    $('resC').innerHTML=coins?`${Duck.coinSVG(18)} +${coins} pièces pour ton canard`:'';$('stOk').textContent=G.ok;$('stBad').textContent=G.bad;$('stSer').textContent=G.bestS;
     const ms=[...G.missed.values()];
     $('rev').innerHTML=ms.length?`<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f=>`<span>${f.a} × ${f.b} = ${f.v}</span>`).join('')}</div>`:`<h3>Aucune erreur !</h3><p>Tous tes calculs étaient justes. Bravo.</p>`;
     $('over').classList.add('on')},900)}

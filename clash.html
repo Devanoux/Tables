@@ -137,6 +137,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tog.on i{background:var(--blue)}.tog.on i::after{left:19px}
 .res{margin:6px 0 0;text-align:center;font-size:clamp(36px,11vw,48px);line-height:1;color:var(--blueD)}
 .res.lose{color:var(--redD)}
+.earn{display:flex;align-items:center;justify-content:center;gap:6px;margin:-4px 0 10px;font-weight:800;color:#9A6A12}.earn:empty{display:none}
 .why{text-align:center;color:var(--mute);margin:8px 0 12px;font-weight:500}
 .bigc{display:flex;justify-content:center;gap:10px;margin:4px 0 14px}
 .bigc svg{width:54px;height:44px}
@@ -264,7 +265,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="ov" id="over">
     <div class="sheet">
       <h2 class="res cz" id="resT">Victoire !</h2>
-      <p class="why" id="resW"></p>
+      <p class="why" id="resW"></p><p class="earn" id="resK"></p>
       <div class="bigc" id="resC"></div>
       <div class="nums" id="resN"></div>
       <h3 class="rev">À revoir</h3>
@@ -301,6 +302,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   </div>
 </div>
 
+<script src="duck.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -308,6 +310,20 @@ const W=360,H=560,RIVER=280,LANES=[90,270],MAXE=20,REGEN=.65,RATE=42,DUR=180,MIR
 // Vitesse d'élixir : chaque série de 3 bonnes réponses monte d'un cran, une erreur ramène à ×1
 const BOOST=[1,1.4,1.8,2.2],fmtB=b=>'×'+String(BOOST[b]).replace('.',',');
 const TEAM={b:{c:'#7C4DC4',l:'#C3A2F0',d:'#4A2A80',ink:'#1E0F33',ui:'#7C4DC4'},p:{c:'#FFD23F',l:'#FFF0A8',d:'#F0A500',ink:'#6B4300',ui:'#F0A500'},e:{c:'#3A3F4C',l:'#6E7586',d:'#1C1F27',ink:'#0B0D12',ui:'#3A3F4C'}};
+// ----- les canards perso (duck.js) : couleurs + accessoires dessinés en images, mis en cache -----
+const DK={me:Duck.skin(),opp:null,mate:null,bot:{c:'noir'}},SKC=new Map();
+const lite=(h,a)=>{const n=parseInt(h.slice(1),16),m=(v)=>Math.round(v+(255-v)*a);return`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`};
+function skinData(k){k=Duck.clean(k);const id=Duck.pack(k);let d=SKC.get(id);if(d)return d;const C=Duck.COLORS[k.c],P=Duck.parts(k),f=Duck.flat(k);
+  const img=x=>{if(!x)return null;const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -45 40 48" width="320" height="384">${x}</svg>`);return im};
+  d={k,c:f,l:k.c==='or'?'#FFF0A0':lite(f,.5),d:C.d==='#ffffff'?'#8A63D2':C.d,ink:C.k,eye:C.e||'#14171F',
+    stops:k.c==='arc'?['#FF8FB8','#FFC933','#8EE3C0','#9CCBFF','#C9B0FF']:k.c==='or'?['#FFF0A0','#FFC933','#E0A000']:null,
+    back:img(P.back),neck:img(P.neck),head:img(P.head),hat:P.hat};
+  SKC.set(id,d);return d}
+// l'adversaire ne doit pas ressembler à ton canard : s'il a une couleur trop proche, il passe en noir (ou en blanc si tu es noir)
+function foeSkin(k){k=Duck.clean(k);if(Duck.near(k.c,DK.me.c))k.c=Duck.near(DK.me.c,'noir')?'albinos':'noir';return k}
+function troopSkin(t){if(t.side==='p'){if(G.co&&G.net)return(t.own==='g')===(G.net==='guest')?DK.me:DK.mate||DK.me;return DK.me}
+  return G.net&&!G.co&&DK.opp?foeSkin(DK.opp):foeSkin(DK.bot)}
+const skImg=(c,im)=>{if(im&&im.complete&&im.naturalWidth)c.drawImage(im,-20,-45,40,48)};
 const DIG={2:'#E0607E',3:'#E8823F',4:'#D9A21B',5:'#7FA83A',6:'#2E9E83',7:'#2F8FC9',8:'#4D5FC4',9:'#8A57C8'};
 const DIFF={
   adapt:{name:'À ton rythme',desc:"s'adapte à toi"},
@@ -320,16 +336,16 @@ const rand=(a,b)=>a+Math.random()*(b-a);
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
 // ---------- sauvegarde ----------
-const SK='clash-tables-v1';
+const STK='clash-tables-v1';
 let ST={diff:'adapt',muted:false,wins:0,played:0,miss:{},lvl:.35,rh:2.6,v:2,ow:0,op:0,boss:1};
-try{const o=JSON.parse(localStorage.getItem(SK))||{};if(!o.v)o.diff='adapt';Object.assign(ST,o,{v:2})}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(STK))||{};if(!o.v)o.diff='adapt';Object.assign(ST,o,{v:2})}catch(e){}
 if(!DIFF[ST.diff])ST.diff='adapt';
 const lerp=(a,b,t)=>a+(b-a)*t;
 // Bot « à ton rythme » : L va de 0 (apprenti) à 1 (champion) ; il met à peu près ton temps de réponse pour calculer
 function tuneBot(cfg,L){const A=DIFF.apprenti,C=DIFF.champion;
   for(const k of['smart','perfect','think','regen','err','react'])cfg[k]=lerp(A[k],C[k],L);
   const d=Math.max(.5,Math.min(3.2,ST.rh*lerp(1.3,.8,L)));cfg.delay=[d*.75,d*1.25];return cfg}
-const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+const saveST=()=>{try{localStorage.setItem(STK,JSON.stringify(ST))}catch(e){}};
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs et même streak ----------
 const AK='tables-du-jour-v1',IV=[0,1,2,4,7,14],p2=n=>String(n).padStart(2,'0');
 const dkey=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
@@ -724,25 +740,26 @@ function drawPlate(c,o){if(!o.alive)return;const C=TEAM[o.side],y=o.y+o.r*.52+13
   c.fillStyle='rgba(30,42,58,.18)';rr(c,o.x-w/2+6,y+11,w-12,3.5,1.75);c.fill();c.fillStyle=C.ui;rr(c,o.x-w/2+6,y+11,(w-12)*o.hp/o.max,3.5,1.75);c.fill();
   c.fillStyle=C.ink;c.textAlign='center';c.textBaseline='middle';c.fillText(N,o.x,y)}
 function drawTroop(c,t,T){
-  const C=t.boss?TEAM.b:TEAM[t.side],s=t.r/8.2,face=t.side==='e',big=t.max>=49,huge=t.max>=64,pop=t.born<.3?1+Math.sin(t.born/.3*Math.PI)*.2-(1-t.born/.3)*.5:1;
+  const K=t.boss?null:skinData(troopSkin(t)),C=t.boss?TEAM.b:K,s=t.r/8.2,face=t.side==='e',big=t.max>=49,huge=t.max>=64,pop=t.born<.3?1+Math.sin(t.born/.3*Math.PI)*.2-(1-t.born/.3)*.5:1;
   const stp=t.moving?Math.sin(t.ph):0,bob=t.moving?Math.abs(Math.cos(t.ph))*1.2:0,wob=t.foe&&!reduce?Math.sin(T*38+t.id)*1.1:0,peck=t.foe?Math.max(0,Math.sin(T*10+t.id))*2.6:0,fx=face?-1:1;
   c.save();c.translate(t.x+wob,t.y+9*s);c.scale(s*pop,s*pop);
   c.fillStyle='rgba(120,80,30,.28)';c.beginPath();c.ellipse(0,0,12,3.8,0,0,7);c.fill();
   // petites pattes orange qui se dandinent
   for(const sx of[-1,1]){const l=Math.min(0,sx*stp*2.2);c.fillStyle='#FF9A3D';ell(c,sx*4+fx*1.5,-1.2+l,3.2,1.8);c.fill()}
   c.translate(0,-bob);c.rotate(stp*.07);
+  if(K&&K.back){c.save();c.scale(fx,1);skImg(c,K.back);c.restore()}
   c.lineJoin='round';c.strokeStyle=C.ink;c.lineWidth=.9;
   // corps tout rond avec la petite queue relevée
   const body=new Path2D();body.moveTo(fx*10.5,-9);
   body.bezierCurveTo(fx*11,-1.5,fx*4,0,0,0);body.bezierCurveTo(-fx*8,0,-fx*12.5,-3,-fx*12.5,-9);
   body.bezierCurveTo(-fx*12.5,-12,-fx*13,-15,-fx*14,-17.5);body.quadraticCurveTo(-fx*12.5,-19.3,-fx*10.5,-18);body.bezierCurveTo(-fx*8,-16.4,-fx*6,-15.8,-fx*3.5,-15.5);
   body.bezierCurveTo(fx*3,-17,fx*10,-15,fx*10.5,-9);body.closePath();
-  c.fillStyle=lin(c,0,-18,0,0,[C.l,C.c,C.d]);c.fill(body);c.stroke(body);
+  c.fillStyle=lin(c,0,-18,0,0,C.stops||[C.l,C.c,C.d]);c.fill(body);c.stroke(body);
   // aile
   c.fillStyle=C.d;c.globalAlpha=.55;c.beginPath();c.moveTo(-fx*7.5,-10);c.quadraticCurveTo(-fx*2,-14.5,fx*2.5,-9.5);c.quadraticCurveTo(-fx*2,-6.5,-fx*7.5,-10);c.fill();c.globalAlpha=1;
   // grosse tête ronde : elle avance d'un coup de bec quand il se bat
   const hx=fx*(4.2+peck),hy=-21.5;
-  c.fillStyle=lin(c,0,hy-8,0,hy+8,[C.l,C.c,C.d]);ell(c,hx,hy,7.8,7.4);c.fill();c.stroke();
+  c.fillStyle=lin(c,0,hy-8,0,hy+8,C.stops||[C.l,C.c,C.d]);ell(c,hx,hy,7.8,7.4);c.fill();c.stroke();
   c.fillStyle='rgba(255,255,255,.55)';ell(c,hx-fx*2.6,hy-4.4,2.4,1.3);c.fill();
   // bec plat et souriant
   c.fillStyle='#FF9A3D';c.strokeStyle='#C2611C';c.lineWidth=.7;c.beginPath();
@@ -752,13 +769,15 @@ function drawTroop(c,t,T){
   // grand œil brillant et joue rose
   const ex=hx+fx*2.3,ey=hy-1.6;
   c.fillStyle='#fff';ell(c,ex,ey,2.7,3.1);c.fill();
-  c.fillStyle='#14171F';ell(c,ex+fx*.6,ey+.3,1.9,2.3);c.fill();
+  c.fillStyle=C.eye||'#14171F';ell(c,ex+fx*.6,ey+.3,1.9,2.3);c.fill();
   c.fillStyle='#fff';ell(c,ex+fx*.1,ey-.6,.8,.8);c.fill();ell(c,ex+fx*1.2,ey+1.2,.4,.4);c.fill();
   c.fillStyle='rgba(255,120,140,.55)';ell(c,hx+fx*.8,hy+3,2,1.2);c.fill();
-  // une mèche sur le dessus
-  c.strokeStyle=C.d;c.lineWidth=1.3;c.lineCap='round';c.beginPath();c.moveTo(hx-fx*.5,hy-7);c.quadraticCurveTo(hx+fx*.5,hy-10.5,hx+fx*2.6,hy-9.6);c.stroke();
+  // une mèche sur le dessus (cachée par le chapeau s'il y en a un), puis les accessoires de son canard
+  const hat=K&&K.hat;
+  if(K&&(K.neck||K.head)){c.save();c.scale(fx,1);skImg(c,K.neck);c.translate(peck,0);skImg(c,K.head);c.restore()}
+  if(!hat){c.strokeStyle=C.d;c.lineWidth=1.3;c.lineCap='round';c.beginPath();c.moveTo(hx-fx*.5,hy-7);c.quadraticCurveTo(hx+fx*.5,hy-10.5,hx+fx*2.6,hy-9.6);c.stroke()}
   // les gros canards ont un bandeau, les très gros une couronne
-  if(huge){c.fillStyle='#FFD45E';c.strokeStyle='#B88A23';c.lineWidth=.7;c.beginPath();c.moveTo(hx-4.8,hy-5.8);c.lineTo(hx-5,hy-11.8);c.lineTo(hx-2.4,hy-8.8);c.lineTo(hx,hy-12.8);c.lineTo(hx+2.4,hy-8.8);c.lineTo(hx+5,hy-11.8);c.lineTo(hx+4.8,hy-5.8);c.closePath();c.fill();c.stroke()}
+  if(hat);else if(huge){c.fillStyle='#FFD45E';c.strokeStyle='#B88A23';c.lineWidth=.7;c.beginPath();c.moveTo(hx-4.8,hy-5.8);c.lineTo(hx-5,hy-11.8);c.lineTo(hx-2.4,hy-8.8);c.lineTo(hx,hy-12.8);c.lineTo(hx+2.4,hy-8.8);c.lineTo(hx+5,hy-11.8);c.lineTo(hx+4.8,hy-5.8);c.closePath();c.fill();c.stroke()}
   else if(big){c.strokeStyle='#E8504A';c.lineWidth=2.2;c.beginPath();c.arc(hx,hy,7.2,Math.PI*1.14,Math.PI*1.86);c.stroke()}
   // le nombre sur une étiquette ronde, posée sur le ventre
   const N=String(Math.max(0,Math.round(t.hp))),bw=N.length>2?18:N.length>1?14.5:11.5,bx=-fx*1,by=-7;
@@ -915,9 +934,11 @@ addEventListener('keydown',e=>{if(mode!=='play'||paused)return;
 
 // ---------- écrans ----------
 function show(id,on){$(id).classList.toggle('on',on)}
-function startGame(net){audioOn();mode='play';paused=false;$('app').classList.remove('menu');for(const o of['menu','over','pause','net','boss'])show(o,false);
+function paintFoe(){const k=G&&G.co?null:G&&G.net&&DK.opp?foeSkin(DK.opp):foeSkin(DK.bot);
+  $('avE').innerHTML=k?`${Duck.DEFS}<g transform="translate(19 38) scale(.95)">${Duck.body(k,true)}</g>`:shieldSVG(TEAM.b.c,TEAM.b.d)}
+function startGame(net){audioOn();DK.me=Duck.skin();if(net==='guest')netSend('skin',{k:Duck.pack(DK.me)});mode='play';paused=false;$('app').classList.remove('menu');for(const o of['menu','over','pause','net','boss'])show(o,false);
   newGame(false,net);$('app').classList.toggle('coop',!!G.co);U={};
-  $('eName').textContent=G.co?`${bossName(G.co.lvl)}\nniveau ${G.co.lvl}`:net?NET.oppName:ST.diff==='adapt'?'Bot à ton rythme':'Bot '+DIFF[ST.diff].name;closePad();banner(G.co?(G.myLane>=0?`Tu défends à ${G.myLane?'droite':'gauche'} !`:'Défends tes châteaux !'):'À l\'attaque !')}
+  $('eName').textContent=G.co?`${bossName(G.co.lvl)}\nniveau ${G.co.lvl}`:net?NET.oppName:ST.diff==='adapt'?'Bot à ton rythme':'Bot '+DIFF[ST.diff].name;closePad();paintFoe();banner(G.co?(G.myLane>=0?`Tu défends à ${G.myLane?'droite':'gauche'} !`:'Défends tes châteaux !'):'À l\'attaque !')}
 function toMenu(){mode='menu';closePad();CO=null;NET.coop=false;$('app').classList.add('menu');$('app').classList.remove('coop');for(const o of['over','pause','net','boss'])show(o,false);show('menu',true);renderDiff();newGame(true)}
 function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.oppName:'du bot';let res,why;
   if(G.co){const C=G.co,nm=bossName(C.lvl);
@@ -931,6 +952,9 @@ function showOver(){mode='over';const P=G.p.crowns,E=G.e.crowns,foe=G.net?NET.op
   if(G.co){}else if(G.net){ST.op++;if(res==='win')ST.ow++}else{ST.played++;if(res==='win')ST.wins++}
   if(G.adapt){ST.lvl=Math.max(0,Math.min(1,G.L+(res==='win'?.06:res==='lose'?-.06:0)));why+=` Le bot a joué à ton rythme : environ ${ST.rh.toFixed(1).replace('.',',')} s par calcul.`}
   saveST();sfx(res==='lose'?'lose':'win');
+  // des pièces pour ton canard : un peu pour chaque calcul juste, un bonus si tu gagnes
+  const k=Duck.earn(Math.min(15,Math.round(G.log.filter(x=>x.ok).length/2))+(res==='win'?(G.co?10:G.net?8:5):0));
+  $('resK').innerHTML=k?`${Duck.coinSVG(20)} +${k} pièce${k>1?'s':''} pour ton canard`:'';
   $('resT').textContent=res==='win'?'Victoire !':res==='lose'?'Défaite':'Égalité';$('resT').className='res cz'+(res==='lose'?' lose':'');$('resW').textContent=why;
   $('again').textContent=G.co?(res==='win'?'Niveau suivant':'Réessayer'):G.net?'Revanche':'Rejouer';
   $('resC').innerHTML=G.co?`<b class="cz" style="font-size:22px;color:#6B3FA0">${bossName(G.co.lvl)} · niveau ${G.co.lvl}</b>`:[0,1,2].map(i=>crownSVG(i<P,TEAM.p.c)).join('');
@@ -1000,10 +1024,11 @@ function netEvent(m){
   if(m.type==='presence'){R.players=m.players||[];renderNet();watchOpp();return}
   if(m.type!=='bc'||(NET.me&&m.from===NET.me.id))return;
   const p=m.payload||{};
-  if(m.event==='start'){if(!R.host){if(p.guest===NET.me.id){NET.oppId=m.from;NET.oppName=p.host||'Ton ami';CO=p.coop&&p.coop.lvl>=1?{lvl:Math.min(99,p.coop.lvl|0)}:null;startGame('guest')}else{NET.msg='La partie a été lancée avec un autre joueur.';renderNet()}}return}
+  if(m.event==='start'){if(!R.host){if(p.guest===NET.me.id){NET.oppId=m.from;NET.oppName=p.host||'Ton ami';DK.opp=DK.mate=p.sk?Duck.unpack(p.sk):null;CO=p.coop&&p.coop.lvl>=1?{lvl:Math.min(99,p.coop.lvl|0)}:null;startGame('guest')}else{NET.msg='La partie a été lancée avec un autre joueur.';renderNet()}}return}
   if(!G||!G.net||G.ended&&m.event!=='end')return;
   if(G.net==='host'){
-    if(m.event==='act')hostAct(p);
+    if(m.event==='skin'){DK.opp=DK.mate=Duck.unpack(p.k);paintFoe()}
+    else if(m.event==='act')hostAct(p);
     else if(m.event==='think')G.think.e=G.co?null:p.a?{a:p.a,b:p.b,lane:p.lane}:null;
     else if(m.event==='quit')forfeit(`${NET.oppName} a abandonné.`)}
   else{
@@ -1025,7 +1050,7 @@ function hostAct(p){if(G.ended)return;const ok=d=>Number.isInteger(d)&&d>=1&&d<=
   else if(p.k==='jav')javelin(G.co?'p':'e');
 }
 function snap(){const s={q:++G.seq,t:+G.t.toFixed(2),cr:[G.p.crowns,G.e.crowns],tw:G.towers.map(o=>Math.ceil(o.hp)),fx:G.outfx.splice(0,24),
-    tr:G.troops.map(t=>[t.id,t.side==='p'?0:1,t.lane,t.a,t.b,Math.round(t.x),Math.round(t.y),Math.round(t.hp),t.max,(t.foe?1:0)|(t.moving?2:0)|(t.spelled?4:0)|(t.boss?8:0)])};
+    tr:G.troops.map(t=>[t.id,t.side==='p'?0:1,t.lane,t.a,t.b,Math.round(t.x),Math.round(t.y),Math.round(t.hp),t.max,(t.foe?1:0)|(t.moving?2:0)|(t.spelled?4:0)|(t.boss?8:0)|(t.own==='g'?16:0)])};
   if(G.co)s.co=[G.co.wave,G.co.res||'',G.co.bmax];
   if(G.think.p&&!G.co)s.th=[G.think.p.a,G.think.p.b,G.think.p.lane];return s}
 function netTick(dt){if((G.snapT-=dt)>0||NET.busy)return;G.snapT=.14;NET.busy=true;netSend('snap',snap()).finally(()=>NET.busy=false)}
@@ -1037,7 +1062,7 @@ function applySnap(s){if(!s||!(s.q>G.seq))return;G.seq=s.q;G.lastSnap=performanc
   for(const[id,hs,lane,a,b,x,y,hp,max,f]of s.tr||[]){seen.add(id);let t=G.byId.get(id);const Y=G.co?y:my(y);
     if(!t){t={id,side:G.co?(hs?'e':'p'):(hs?'p':'e'),lane,a,b,x,y:Y,hp,max,boss:!!(f&8),r:f&8?bossR(hp):rOf(hp),ph:rand(0,6),born:0,flash:0,dx:0,dealt:0};G.troops.push(t);G.byId.set(id,t);
       dust(x,Y+t.r*.6,12);if(t.side==='e')sfx('spawn')}
-    t.tx=x;t.ty=Y;t.hp=hp;t.max=max;t.foe=f&1?1:null;t.moving=!!(f&2);
+    t.tx=x;t.ty=Y;t.hp=hp;t.max=max;t.foe=f&1?1:null;if(f&16)t.own='g';t.moving=!!(f&2);
     if(f&4&&!t.spelled){t.spelled=true;t.flash=1;G.bolts.push({x:t.x,y:t.y,life:.35});sfx('zap')}}
   for(const t of G.troops)if(!seen.has(t.id)){t.dead=true;G.byId.delete(t.id);dust(t.x,t.y+t.r*.6,10);
     for(let i=0;i<6;i++)G.parts.push({x:t.x,y:t.y,vx:rand(-60,60),vy:rand(-90,-20),life:.5,max:.5,col:TEAM[t.side].c,r:rand(1.5,3),g:240});sfx('pop')}
@@ -1094,7 +1119,7 @@ $('netBox').addEventListener('click',async e=>{const t=e.target.closest('button'
     try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(x){return}
     try{await navigator.clipboard.writeText(txt+' '+url);t.textContent='Copié !';setTimeout(()=>t.textContent='Partager le code',1500)}catch(x){}}
   else if(t.id==='netGo'){const R=NET.room,o=R&&R.players.find(p=>p.id!==NET.me.id);if(!o)return;NET.oppId=o.id;NET.oppName=o.pseudo;
-    CO=NET.coop?{lvl:ST.boss||1}:null;netSend('start',{guest:o.id,host:NET.me.pseudo,coop:CO});startGame('host')}});
+    CO=NET.coop?{lvl:ST.boss||1}:null;DK.opp=DK.mate=null;netSend('start',{guest:o.id,host:NET.me.pseudo,coop:CO,sk:Duck.pack(DK.me)});startGame('host')}});
 $('netBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCode')$('netJoin').click()});
 $('netBtn').onclick=()=>{audioOn();openNet()};
 $('netBack').onclick=()=>{leaveRoom();toMenu()};

@@ -71,7 +71,7 @@ h1,h2,h3{margin:0;line-height:1.1;font-family:Nunito,system-ui,sans-serif;font-w
 .cplabel{font-size:14px;font-weight:900;color:var(--mute);margin-top:-8px;text-align:center}
 </style>
 <section class="screen on" id="home">
-  <div class="top"><svg class="hduck" viewBox="0 0 80 80" aria-hidden="true" data-logo="duck"></svg><h1 id="hello" style="flex:1">Salut&nbsp;!</h1><div class="topr"><div class="streak" id="streakPill"></div><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div></div>
+  <div class="top"><button class="hduck" id="myDuck" data-go="duck" aria-label="Mon canard"></button><h1 id="hello" style="flex:1">Salut&nbsp;!</h1><div class="topr"><button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button><div class="streak" id="streakPill"></div><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div></div>
   <div id="pathBox"></div>
 </section>
 
@@ -174,7 +174,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 <section class="screen" id="settings">
   <div class="head"><button class="back" id="setBack" aria-label="Retour">‹</button><h1>Réglages</h1></div>
   <h2 class="sec">Profil</h2>
-  <div class="slist"><button id="nameBtn"><span>Pseudo<small>Le nom que tes amis voient en ligne</small></span><span class="v" id="setName"></span></button></div>
+  <div class="slist"><button id="nameBtn"><span>Pseudo<small>Le nom que tes amis voient en ligne</small></span><span class="v" id="setName"></span></button><button data-go="duck"><span>Mon canard<small>Couleur, chapeau, lunettes : tes amis le voient en ligne</small></span><span class="v" id="setDuck"></span></button></div>
   <h2 class="sec">Sons</h2>
   <div class="slist">
     <button data-snd><span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span><span class="sw"></span></button>
@@ -184,8 +184,58 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
   <div class="slist"><button data-beyond><span>Tables pas encore vues<small>Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le parcours</small></span><span class="sw"></span></button></div>
   <h2 class="sec">Données</h2>
   <div class="slist"><button id="resetBtn" class="danger"><span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span></button></div>
-  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 18</p>
+  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 19</p>
 </section>
+
+<!-- ================= MON CANARD ================= -->
+<style>
+.coins{display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:8px 12px 8px 9px;box-shadow:var(--sh);font-weight:900;font-size:18px;flex:none;color:var(--ink)}
+.coins svg{width:22px;height:22px}
+button.hduck{padding:0;width:48px;height:52px;margin:-6px -4px -2px -6px}
+button.hduck svg{width:100%;height:100%;overflow:visible}
+.dkhero{position:relative;text-align:center;border-radius:32px;padding:10px 16px 16px;margin-bottom:14px;background:linear-gradient(170deg,#D6F1F9,#9FD6EE);color:#1E2A3A;border:3px solid #ffffffc0;box-shadow:0 0 0 1.5px #EFE3C2,var(--sh)}
+.dkhero .big{display:block;width:150px;height:186px;margin:0 auto -6px;overflow:visible}
+.dkhero .wat{position:absolute;left:0;right:0;bottom:0;height:46px;border-radius:0 0 30px 30px;background:#7FC4EA}
+.dkhero .bank{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 16px 6px 10px;font-weight:900;font-size:22px;box-shadow:0 3px 0 #1B549830}
+.dkhero .bank svg{width:26px;height:26px}
+.dktabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.dktabs button{min-height:44px;border-radius:14px;background:var(--card);font-weight:900;font-size:14px;box-shadow:var(--sh)}
+.dktabs button.on{background:var(--lav2);color:#fff}
+.dkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.dkit{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;padding:6px 4px 8px;background:var(--card);box-shadow:var(--sh);font-weight:800;font-size:13px;line-height:1.2;text-align:center;color:var(--ink)}
+.dkit svg.p{width:62px;height:76px}
+.dkit .pr{display:flex;align-items:center;gap:3px;font-weight:900;font-size:13px;color:#8A5A00}
+.dkit .pr svg{width:14px;height:14px}
+.dkit .pr.ok{color:#3FA45B}
+.dkit.sel{outline:3px solid var(--lav2);outline-offset:-1px}
+.dkit.worn::after{content:"✓";position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:#3FA45B;color:#fff;font:900 13px/22px Nunito,system-ui,sans-serif}
+.dkit.lockd svg.p{opacity:.85}
+.dkact{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:2;margin-bottom:14px}
+.dkact .btn[disabled]{opacity:1;background:#F4EBD3;color:#8A7A5A;box-shadow:0 6px 0 #E2D6B4}
+.earn{border-radius:22px;padding:14px 16px;margin-bottom:18px;background:var(--card);box-shadow:var(--sh);font-size:15px}
+.earn h3{margin:0 0 6px;font-size:17px}
+.earn ul{margin:0;padding:0 0 0 18px;display:grid;gap:5px}
+.coinwin{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:18px;color:#8A5A00;margin:6px 0 0;min-height:0}
+.coinwin:empty{display:none}
+.coinwin svg{width:22px;height:22px}
+.ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:40;transform:translate(-50%,-140%);display:flex;align-items:center;gap:8px;background:#FFF4D6;color:#1E2A3A;border-radius:99px;padding:8px 16px 8px 10px;font-weight:900;font-size:16px;box-shadow:0 0 0 2px #F2C55C,0 6px 18px #0002;white-space:nowrap;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;max-width:92vw}
+.ctoast.on{transform:translate(-50%,0)}
+.ctoast svg{width:24px;height:24px;flex:none}
+</style>
+<section class="screen" id="duck">
+  <div class="head"><button class="back" data-go="home" aria-label="Retour">‹</button><h1>Mon canard</h1></div>
+  <div class="dkhero"><i class="wat"></i><svg class="big" id="dkBig" viewBox="-19 -45 38 48" aria-hidden="true"></svg><span class="bank" id="dkBank"></span></div>
+  <div class="dktabs" id="dkTabs"></div>
+  <div class="dkgrid" id="dkGrid"></div>
+  <div class="dkact"><button class="btn" id="dkBtn"></button></div>
+  <div class="earn"><h3>Gagner des pièces</h3><ul>
+    <li><b>Parcours et entraînement</b> : 1 pièce par bonne réponse du premier coup, et des bonus pour une leçon réussie ou un sans-faute.</li>
+    <li><b>Tes tables</b> : 2 pièces pour chaque calcul que tu maîtrises vraiment.</li>
+    <li><b>Les jeux</b> : Canard Race, Bulles, Clash des Tables et Le Radeau rapportent des pièces à chaque partie.</li>
+  </ul></div>
+  <p class="mute" style="font-size:14px;text-align:center;margin:0 8px 20px">Ton canard te suit partout : dans les courses, au Radeau et dans Clash. Tes amis le voient quand vous jouez en ligne.</p>
+</section>
+<div class="ctoast" id="ctoast" role="status" aria-live="polite"></div>
 
 <!-- ================= APPRENDRE ================= -->
 <style>
@@ -277,6 +327,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
       <div class="card"><b id="kStreak">0</b><span class="mute">jours de suite</span></div>
     </div>
     <p class="miss mute" id="resMiss"></p>
+    <p class="coinwin" id="resCoins"></p>
     <button class="btn" id="resMain">Continuer</button>
     <button class="btn soft" id="resAlt">Retour au parcours</button>
   </div>
@@ -351,6 +402,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .who{display:grid;gap:10px;margin-bottom:20px}
 .who div{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 14px;font-weight:900;box-shadow:0 0 0 1px var(--line),var(--sh)}
 .who svg{width:46px;height:32px;flex:none}
+.who svg.rd{width:34px;height:40px}
 .who small{margin-left:auto;color:var(--mute);font-size:13px}
 .note{font-size:15px;text-align:center;margin:-6px 0 16px}
 </style>
@@ -415,6 +467,8 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
 .podium .p{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);flex:none;font-family:Nunito,system-ui,sans-serif;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
 .podium .p.m1{background:linear-gradient(#FFE08A,#F2B53A);color:#5A3A00}.podium .p.m2{background:linear-gradient(#F4F6F8,#C3CCD4);color:#34414E}.podium .p.m3{background:linear-gradient(#F2C29A,#C98048);color:#4A2408}
 .podium svg{width:46px;height:32px;flex:none}
+.podium svg.rd{width:36px;height:42px}.lane .h svg.rd{width:40px;height:44px;margin-top:-6px}
+.slist .v svg.sd{width:30px;height:36px}
 .podium .t{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
 .laurel{display:block;width:150px;height:70px;margin:0 auto 4px}
 </style>
@@ -425,6 +479,7 @@ details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
     <p class="sub mute" id="podSub"></p>
   </div>
   <div class="podium" id="podList"></div>
+  <p class="coinwin" id="podCoins"></p>
   <button class="btn" id="podMain">Revanche</button>
   <button class="btn soft" id="podQuit" style="margin-top:14px">Quitter</button>
 </section>
@@ -580,6 +635,7 @@ body.fit{overflow:hidden}
 .tabs button.on{color:var(--ink);background:light-dark(#FFF1CC,#3A3320)}
 .bubble{color:var(--ink)}
 </style>
+<script src="duck.js"></script>
 <script>
 {
 // ================= Données de base =================
@@ -709,6 +765,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-beyond]')){S.be
   if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}
   if(e.target.closest('[data-vib]')){S.noVibe=!S.noVibe;save();renderSnd();buzz(60)}});
 load();
+Duck.use(()=>S,save); // ton canard et tes pièces sont rangés dans la même sauvegarde
 
 const liveStreak=()=>(S.lastDay===TODAY()||S.lastDay===YEST())?S.streak:0;
 const doneToday=()=>S.lastDay===TODAY();
@@ -742,7 +799,7 @@ function go(id){
   $('tabs').classList.toggle('hide',!['home','train','games','stats'].includes(id));
   if(id==='settings')$('setName').textContent=S.name||'?';
   document.body.classList.toggle('fit',['quiz','race'].includes(id));renderSnd();
-  if(id==='home')renderHome();if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='raceHome')renderRaceHome();
+  if(id==='home')renderHome();if(id==='duck')renderWard();if(id==='settings')$('setDuck').innerHTML=Duck.icon(Duck.skin(),{cls:'sd'});if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='raceHome')renderRaceHome();
   if(id!=='home')window.scrollTo(0,0);
 }
 let setFrom='home';
@@ -756,6 +813,7 @@ function confirmBox(t,x,ok){$('cfTitle').textContent=t;$('cfText').textContent=x
 // ================= Parcours (accueil) =================
 const ZIG=[0,56,84,56,0,-56,-84,-56]; // décalage en zigzag des pastilles
 function renderHome(){
+  $('myDuck').innerHTML=Duck.icon(Duck.skin());const mg=Duck.mastery();renderCoins();if(mg)setTimeout(()=>coinToast(mg,'Calculs maîtrisés'),500);
   $('hello').textContent=(new Date().getHours()<18?'Salut':'Bonsoir')+(S.name?' '+S.name:'')+' !';
   const p=$('streakPill');p.className='streak'+(doneToday()?'':' off');p.innerHTML=flameSVG()+liveStreak();
   const cur=curIdx();let html='',lastT=0,z=0,nodes='';
@@ -988,7 +1046,10 @@ function finish(){
     for(const l of L)if(l.type==='cp'?l.to<=t1:l.t<=t1){const r=S.path[l.id]||{done:false,best:0,bestTime:null};r.done=true;r.best=Math.max(r.best,score);S.path[l.id]=r}}
   if(Q.lesson!=null&&pass){const id=L[Q.lesson].id,r=S.path[id]||{done:false,best:0,bestTime:null};newly=!r.done;r.done=true;r.best=Math.max(r.best,score);
     if(Q.timer&&(!r.bestTime||secs<r.bestTime))r.bestTime=secs;S.path[id]=r}
+  // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
+  let coins=Q.first+(newly?5:0)+(pass&&score===1&&Q.total>=5?3:0)+(!wasDone?5:0);Duck.earn(coins);coins+=Duck.mastery();
   save();
+  $('resCoins').innerHTML=coins?`${Duck.coinSVG()} +${coins} pièce${coins>1?'s':''} pour ton canard`:'';
   $('resFlame').innerHTML=pass?flameSVG():'';$('resFlame').style.display=pass?'block':'none';
   $('resStars').innerHTML=(Q.lesson!=null||Q.jump)&&pass?[1,2,3].map(n=>star(n<=starsOf(score))).join(''):'';
   $('resTitle').textContent=!pass?'Presque !':score===1?'Parfait !':score>=.8?'Bien joué !':'Bel effort !';
@@ -1046,6 +1107,8 @@ try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
 // ---------- Logos et chevaux (SVG) ----------
 const shade=(hex,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 // un canard en plastique de la couleur du joueur, qui nage vers la droite
+// le canard d'un coureur : son skin (envoyé par le salon), sinon un canard de sa couleur
+function racerDuck(p){const k=p.id===R.me?Duck.skin():p.skin||(R.skins&&R.skins[p.id])||null;return k?Duck.icon(k,{flip:false,cls:'rd',vb:'-17 -41 36 43'}):horseSVG(p.color)}
 function horseSVG(c){const d=shade(c,.82);
   return `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M7 25q-5-8 3-11 2 5 5 8z" fill="${c}"/><ellipse cx="26" cy="29" rx="19" ry="10.5" fill="${c}"/><circle cx="39" cy="15" r="10" fill="${c}"/>
   <path d="M48 15q8-2 9 2-4 4-10 1z" fill="#FF8A3D"/><circle cx="41.5" cy="12.5" r="2.4" fill="#fff"/><circle cx="42" cy="12.6" r="1.4" fill="#1F2430"/>
@@ -1075,6 +1138,29 @@ const LOGO={
 };
 function paintLogos(){document.querySelectorAll('[data-logo]').forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);$('podLaurel').innerHTML=LOGO.happy}
 paintLogos();
+
+// ---------- Mon canard : essayer, acheter, porter ----------
+let WD={cat:'c',sel:null};
+function renderCoins(){$('coinPill').innerHTML=Duck.coinSVG()+Duck.coins()}
+let ctT=0;function coinToast(n,why){const t=$('ctoast');t.innerHTML=`${Duck.coinSVG()}<span>${why} : +${n} pièce${n>1?'s':''}</span>`;t.classList.add('on');sfx('ok');clearTimeout(ctT);ctT=setTimeout(()=>t.classList.remove('on'),2600);renderCoins()}
+function renderWard(){const sk=Duck.skin(),cat=WD.cat,list=Duck.CAT.find(x=>x[0]===cat)[2],sel=WD.sel,coins=Duck.coins();
+  const tryOn=sel!=null?{...sk,[cat]:sel}:sk;
+  $('dkBig').innerHTML=Duck.DEFS+Duck.body(tryOn);$('dkBank').innerHTML=Duck.coinSVG()+coins;
+  $('dkTabs').innerHTML=Duck.CAT.map(([k,n])=>`<button data-dc="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
+  const items=(cat==='c'?[]:[['',{n:'Rien',p:0}]]).concat(Object.entries(list));
+  $('dkGrid').innerHTML=items.map(([id,it])=>{const own=Duck.owns(cat,id),worn=sk[cat]===id,on=sel===id;
+    return`<button class="dkit${worn?' worn':''}${on?' sel':''}${own?'':' lockd'}" data-di="${id}">${Duck.icon({...sk,[cat]:id},{cls:'p'})}${esc(it.n)}<span class="pr${own?' ok':''}">${own?(worn?'porté':'à toi'):Duck.coinSVG(14)+' '+it.p}</span></button>`}).join('');
+  const b=$('dkBtn'),it=sel!=null?(sel===''?{n:'Rien',p:0}:list[sel]):null;
+  if(sel==null||sel===sk[cat]){b.textContent=sel==null?'Touche un habit pour l’essayer':'Tu le portes déjà';b.disabled=true;b.dataset.a=''}
+  else if(Duck.owns(cat,sel)){b.textContent=sel===''?'Enlever':'Porter';b.disabled=false;b.dataset.a='wear'}
+  else{b.innerHTML=coins>=it.p?`Acheter pour ${it.p} pièces`:`Il te manque ${it.p-coins} pièces`;b.disabled=coins<it.p;b.dataset.a='buy'}}
+$('dkTabs').onclick=e=>{const b=e.target.closest('[data-dc]');if(!b)return;sfx('tap');WD={cat:b.dataset.dc,sel:null};renderWard()};
+$('dkGrid').onclick=e=>{const b=e.target.closest('[data-di]');if(!b)return;sfx('tap');const id=b.dataset.di;
+  // un habit déjà à toi : on le porte tout de suite ; sinon on l'essaie
+  if(Duck.owns(WD.cat,id)){Duck.wear(WD.cat,id);WD.sel=null}else WD.sel=id;renderWard()};
+$('dkBtn').onclick=()=>{const a=$('dkBtn').dataset.a,{cat,sel}=WD;if(!a||sel==null)return;
+  if(a==='buy'){if(!Duck.buy(cat,sel))return;sfx('win')}else sfx('tap');
+  Duck.wear(cat,sel);WD.sel=null;renderWard();renderCoins()};
 
 // ---------- Pseudo ----------
 function askName(change){
@@ -1119,15 +1205,18 @@ function openEvents(){
 }
 function onEvent(m){
   if(!R||R.solo||m.room!==R.code)return;
-  if(m.type==='presence'){R.players=m.players;if(R.host&&R.status==='lobby')sendRoom('tables',{tables:R.tables});renderLobby();renderTrack();checkDone();return}
+  if(m.type==='presence'){const nw=(m.players||[]).some(p=>p.id!==R.me&&!R.skins[p.id]);R.players=m.players;if(nw)sendSkin();if(R.host&&R.status==='lobby')sendRoom('tables',{tables:R.tables});renderLobby();renderTrack();checkDone();return}
   if(m.type!=='bc')return;
   const p=m.payload||{};
   if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids,p.tables,p.max);
   if(m.event==='tables'&&!R.host){R.tables=p.tables||[];renderLobby()}
+  if(m.event==='skin'&&typeof p.k==='string'){const had=R.skins[m.from];R.skins[m.from]=Duck.unpack(p.k);renderLobby();renderTrack();if(!had&&p.ask)sendSkin(true)}
   if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
   if(m.event==='fin'){if(R.status==='run')sfx('line');R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
   if(m.event==='lobby'&&R.status!=='lobby')backToLobby();
 }
+// ton canard est envoyé aux autres du salon (et renvoyé quand quelqu'un arrive)
+let skinT=0;function sendSkin(now){clearTimeout(skinT);skinT=setTimeout(()=>sendRoom('skin',{k:Duck.pack(Duck.skin()),ask:1}),now?50:400)}
 const sendRoom=(event,payload)=>R&&!R.solo&&api(`/api/rooms/${R.code}/send`,'POST',{event,payload}).catch(()=>{});
 const track=status=>R&&!R.solo&&api(`/api/rooms/${R.code}/status`,'POST',{status}).catch(()=>{});
 async function shareText(text,btn){
@@ -1163,11 +1252,11 @@ const newCode=()=>'ABCDEFGHJKLMNPQRSTUVWX'[Math.random()*22|0]+Array.from({lengt
 async function createRace(){const c=newCode();await joinRace(c,true);return c}
 async function joinRace(code,host){
   if(R)await leaveRace(true);
-  const color=HORSES[Math.random()*HORSES.length|0];
-  R={code,host,color,me:me.id,joined:false,tables:host?(S.raceTables||[]):[],players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
+  const color=Duck.flat(Duck.skin());
+  R={code,host,color,skins:{},me:me.id,joined:false,tables:host?(S.raceTables||[]):[],players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
   $('roomCode').textContent=code;$('lobbyNote').textContent='Connexion…';
   go('lobby');renderLobby();
-  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color,host,status:'lobby'});if(!R||R.code!==code)return;R.joined=true;R.players=j.players;renderLobby()}
+  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color,host,status:'lobby'});if(!R||R.code!==code)return;R.joined=true;R.players=j.players;renderLobby();sendSkin()}
   catch(e){$('lobbyNote').textContent=e.message}
 }
 function renderLobby(){
@@ -1175,7 +1264,7 @@ function renderLobby(){
   const ps=R.players.length?R.players:[{id:R.me,pseudo:S.name,color:R.color,host:R.host}];
   $('lobbyTables').innerHTML=tselHTML(R.tables,!R.host,R.host?gameMax():TMAX);
   $('lobbyTabT').textContent=R.host?'Tables de la course':'Tables choisies par l\'hôte';
-  $('who').innerHTML=ps.map(p=>`<div>${horseSVG(p.color)}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
+  $('who').innerHTML=ps.map(p=>`<div>${racerDuck(p)}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
   const running=R.players.some(p=>p.status==='run'),hostHere=R.players.some(p=>p.host);
   $('startRace').style.display=R.host?'block':'none';
   $('startRace').disabled=ps.length<2;
@@ -1205,9 +1294,9 @@ $('raceQuit').onclick=()=>confirmBox('Abandonner la course ?','Ton canard s\'arr
 let rbotT=null;
 function startSolo(){
   if(R)leaveRace(true);
-  const color=HORSES[0];
-  R={solo:true,code:'',host:true,color,me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
-    lvl:rlvl().id,tables:okTabs(S.raceTables),players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b}))]};
+  const color=Duck.flat(Duck.skin());
+  R={solo:true,code:'',host:true,color,skins:{},me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
+    lvl:rlvl().id,tables:okTabs(S.raceTables),players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b,skin:b.ghost?Duck.skin():Duck.random()}))]};
   countdown(Math.random()*2**31|0,R.players.map(p=>p.id),R.tables,gameMax());
 }
 // un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
@@ -1294,6 +1383,8 @@ function finishRace(){
   const won=Object.keys(R.fins).length===1; // premier arrivé = aucun autre temps reçu avant le mien
   if(R.solo){const B=S.raceBests||(S.raceBests={}),k=recKey(R.lvl,R.tables);R.prev=B[k];R.newRec=!B[k]||ms<B[k];if(R.newRec)B[k]=ms;save()}
   else if(!R.recorded){R.recorded=true;api('/api/race-result','POST',{won,ms}).catch(()=>{})}
+  // pièces : arriver, gagner, battre son record
+  R.coins=Duck.earn((R.solo?3:5)+(won&&R.racers.length>1?(R.solo?5:10):0)+(R.newRec?3:0));
   $('rinfo').textContent=won?'1er !':'Arrivé !';sfx(won||R.newRec?'win':'line');
   renderTrack();setTimeout(showPodium,900); // petit temps pour voir son canard franchir la ligne
 }
@@ -1301,12 +1392,13 @@ function renderTrack(){
   if(!R||!R.racers.length)return;
   const order=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
   $('track').innerHTML='<i class="gate"></i><i class="finish"></i>'+R.racers.map(p=>{const n=R.prog[p.id]||0,rk=order.indexOf(p.id),run=R.status==='run'&&rk<0;
-    return `<div class="lane${p.id===R.me?' me':''}${run?' run':''}${p.bot&&p.bot.ghost?' ghost':''}"><span class="nm">${rk>=0?`<b>${rk+1}${rk?'e':'er'}</b>`:''}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n/GOAL})">${horseSVG(p.color)}</span></div>`}).join('');
+    return `<div class="lane${p.id===R.me?' me':''}${run?' run':''}${p.bot&&p.bot.ghost?' ghost':''}"><span class="nm">${rk>=0?`<b>${rk+1}${rk?'e':'er'}</b>`:''}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n/GOAL})">${racerDuck(p)}</span></div>`}).join('');
 }
 function checkDone(){if(R&&R.status==='podium')renderPodium()}
 function showPodium(){if(!R||R.status!=='done')return;R.status='podium';renderPodium();go('podium')}
 // Podium en direct : il se met à jour à chaque arrivée, jusqu'à ce que tout le monde ait fini
 function renderPodium(){
+  $('podCoins').innerHTML=R.coins?`${Duck.coinSVG()} +${R.coins} pièces pour ton canard`:'';
   const here=new Set(R.solo?R.racers.map(p=>p.id):R.players.map(p=>p.id));
   const rows=R.racers.map(p=>({p,ms:R.fins[p.id],n:R.prog[p.id]||0,gone:!here.has(p.id)})).sort((a,b)=>(a.ms??1e12)-(b.ms??1e12)||b.n-a.n);
   const myRank=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).findIndex(x=>x[0]===R.me)+1;
@@ -1318,7 +1410,7 @@ function renderPodium(){
     $('podTitle').textContent=R.newRec?(R.prev?'Nouveau record !':'Premier record !'):t(ms);
     $('podSub').textContent=R.newRec?(R.prev?`${t(ms)}, soit ${t(R.prev-ms)} de mieux qu'avant.`:`${t(ms)} pour 20 calculs. Ton record courra contre toi la prochaine fois.`):`Ton record : ${t(R.prev)}. Encore ${t(ms-R.prev)} à gagner !`}
   else $('podSub').textContent=left?`Encore ${left} canard${left>1?'s':''} en course…`:myRank===1?'Ton canard a été le plus rapide.':"Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
-  $('podList').innerHTML=rows.map((r,i)=>`<div class="${r.p.id===R.me?'me':''}"><span class="p ${r.ms!=null&&i<3?'m'+(i+1):''}">${r.ms!=null?i+1:'…'}</span>${horseSVG(r.p.color)}${esc(r.p.pseudo)}${r.p.id===R.me?' (toi)':''}<span class="t">${r.ms!=null?(r.ms/1000).toFixed(1).replace('.',',')+' s':r.gone?'abandon':r.n+' / '+GOAL}</span></div>`).join('');
+  $('podList').innerHTML=rows.map((r,i)=>`<div class="${r.p.id===R.me?'me':''}"><span class="p ${r.ms!=null&&i<3?'m'+(i+1):''}">${r.ms!=null?i+1:'…'}</span>${racerDuck(r.p)}${esc(r.p.pseudo)}${r.p.id===R.me?' (toi)':''}<span class="t">${r.ms!=null?(r.ms/1000).toFixed(1).replace('.',',')+' s':r.gone?'abandon':r.n+' / '+GOAL}</span></div>`).join('');
   $('podMain').textContent=R.solo?'Rejouer':!R.host?"L'hôte peut lancer une revanche":left?'Revanche (attends les autres)':'Revanche';
   $('podMain').disabled=!R.solo&&(!R.host||left>0);
 }
