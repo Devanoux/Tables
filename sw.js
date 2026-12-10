@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v32';
+const VERSION = 'tables-v33';
 // Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
 // À compléter si on ajoute un fichier.
 const FILES = [
@@ -88,7 +88,8 @@ self.addEventListener('install', e => {
   e.waitUntil(
     caches
       .open(VERSION)
-      .then(c => c.addAll(FILES))
+      // « reload » : on prend les fichiers sur le serveur, jamais dans le cache du navigateur
+      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -103,11 +104,13 @@ self.addEventListener('activate', e => {
 });
 
 // Réseau d'abord (pour récupérer les mises à jour), cache si hors-ligne.
+// « no-cache » : le navigateur redemande toujours au serveur si le fichier a changé ; sinon, juste après
+// une mise à jour, il pouvait mélanger une page neuve avec un vieux CSS gardé en mémoire quelques minutes.
 self.addEventListener('fetch', e => {
   // On ne gère que les fichiers de l'app : Supabase et le CDN passent directement par le réseau
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
       .then(res => {
         if (res.ok && new URL(e.request.url).origin === location.origin) {
           const copy = res.clone();
