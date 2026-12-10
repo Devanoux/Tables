@@ -21,10 +21,13 @@ Le mode hors ligne (service worker) ne s'active qu'en `https`.
 index.html  clash.html  radeau.html  bulles.html   ← les pages : seulement le HTML
 css/
   app.css  clash.css  radeau.css  bulles.css      ← les styles, un fichier par page
+  police.css         ← la police Nunito, embarquée (marche hors ligne)
+fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
   duck.js            ← le canard perso (couleurs, chapeaux, pièces, garde-robe), partagé par toutes les pages
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
+    son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
   app/               ← l'app (index.html), de 01-donnees.js à 17-demarrage.js
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
@@ -32,6 +35,7 @@ js/
   bulles.js          ← Bulles (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
+docs/plan-prod.md    ← le plan pour passer en prod
 manifest.webmanifest, icônes
 ```
 
@@ -39,16 +43,16 @@ Chaque fichier JavaScript commence par une ligne qui dit ce qu'il contient.
 
 ### Clash des Tables en détail
 
-| Fichiers | Rôle |
-| --- | --- |
-| `01-reglages` → `03-etat` | réglages, sauvegarde, tirage des cartes, état d'une partie |
-| `04-troupes` → `07-bot` | troupes, mode histoire (îles, boss, pouvoirs), simulation, bot |
-| `08-effets-son`, `09-dessin-outils` | effets, sons, outils de dessin et palettes des thèmes |
-| `10-decor` | le décor de l'arène (sol, rivière, ponts) et le point d'entrée des arènes à thème (`ART`) |
-| `11-arene-pirates` → `14-arene-nuages` | une arène par fichier : ses objets dessinés et ses animations |
-| `15-rendu` | le dessin de chaque image (`render()`) |
-| `16-interface` → `19-tuto` | cartes en main, pavé de calcul, écrans, grande carte, présentation |
-| `20-en-ligne`, `21-boucle` | jeu en ligne à deux, boucle d'animation et démarrage |
+| Fichiers                               | Rôle                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `01-reglages` → `03-etat`              | réglages, sauvegarde, tirage des cartes, état d'une partie                                |
+| `04-troupes` → `07-bot`                | troupes, mode histoire (îles, boss, pouvoirs), simulation, bot                            |
+| `08-effets-son`, `09-dessin-outils`    | effets, sons, outils de dessin et palettes des thèmes                                     |
+| `10-decor`                             | le décor de l'arène (sol, rivière, ponts) et le point d'entrée des arènes à thème (`ART`) |
+| `11-arene-pirates` → `14-arene-nuages` | une arène par fichier : ses objets dessinés et ses animations                             |
+| `15-rendu`                             | le dessin de chaque image (`render()`)                                                    |
+| `16-interface` → `19-tuto`             | cartes en main, pavé de calcul, écrans, grande carte, présentation                        |
+| `20-en-ligne`, `21-boucle`             | jeu en ligne à deux, boucle d'animation et démarrage                                      |
 
 Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thème>`, une palette dans `THEMES`
 (`09-dessin-outils.js`) et le thème du secteur dans `SECT` (`05-histoire.js`).
@@ -65,11 +69,11 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 
 ## Sauvegardes (dans le téléphone, `localStorage`)
 
-| Clé | Contenu |
-| --- | --- |
+| Clé                 | Contenu                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------ |
 | `tables-du-jour-v1` | l'app : calculs et leurs niveaux, parcours, série de jours, pseudo, canard, pièces, habits |
-| `clash-tables-v1` | Clash : difficulté, records, progression du mode histoire |
-| `radeau-v1` | Radeau : niveau, or, améliorations du radeau, trophées |
+| `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                  |
+| `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard.

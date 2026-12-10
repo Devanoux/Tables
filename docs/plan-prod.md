@@ -7,15 +7,16 @@ Ce qui est marqué **À décider** attend ton avis. Le reste, je peux le faire d
 
 ## 0. Déjà fait (sur la branche, pas encore sur `main`)
 
-| Sujet | Ce qui a changé |
-| --- | --- |
-| Sons | Un seul moteur de sons pour les 4 pages. Le réglage « Son » est partagé par toute l'app (couper le son dans Clash le coupe partout). Le son revient après un passage en arrière-plan. Les petits « clics » au début des notes ont disparu. |
-| Pseudos longs | Accueil, Réglages, salon, podium, Clash et Radeau : un pseudo de 16 caractères ne déborde plus. Il est coupé par « … » ou passe à la ligne. Avant, « Devanoux » passait sous les pièces. |
-| Salon de course | Le bouton « Partager le code » était illisible (texte foncé sur fond foncé). |
-| Carte de Clash | Raccourcis 1-2-3-4 pour aller à un secteur. Le canard ne cache plus le numéro de sa case. Cadenas clair sur les secteurs fermés. Un seul nom par secteur : la fiche disait « Glacier du Givré » alors que la carte disait « Pics Glacés ». |
-| Bandeau des pièces | Il est maintenant en bas, au-dessus des onglets, et ne cache plus les titres. |
-| Mon canard | Le conseil « Touche un habit » ne recouvre plus la grille. |
-| Textes | Plus de « streak » (on dit « série »). L'Entraînement cite tous les jeux. Le bouton Réglages en double dans Progrès est retiré, ainsi que l'encart « D'autres jeux arrivent bientôt ». |
+| Sujet              | Ce qui a changé                                                                                                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sons               | Un seul moteur de sons pour les 4 pages. Le réglage « Son » est partagé par toute l'app (couper le son dans Clash le coupe partout). Le son revient après un passage en arrière-plan. Les petits « clics » au début des notes ont disparu. |
+| Pseudos longs      | Accueil, Réglages, salon, podium, Clash et Radeau : un pseudo de 16 caractères ne déborde plus. Il est coupé par « … » ou passe à la ligne. Avant, « Devanoux » passait sous les pièces.                                                   |
+| Salon de course    | Le bouton « Partager le code » était illisible (texte foncé sur fond foncé).                                                                                                                                                               |
+| Carte de Clash     | Raccourcis 1-2-3-4 pour aller à un secteur. Le canard ne cache plus le numéro de sa case. Cadenas clair sur les secteurs fermés. Un seul nom par secteur : la fiche disait « Glacier du Givré » alors que la carte disait « Pics Glacés ». |
+| Bandeau des pièces | Il est maintenant en bas, au-dessus des onglets, et ne cache plus les titres.                                                                                                                                                              |
+| Mon canard         | Le conseil « Touche un habit » ne recouvre plus la grille.                                                                                                                                                                                 |
+| Police             | Nunito est embarquée dans l'app : plus besoin de Google, elle s'affiche hors ligne.                                                                                                                                                        |
+| Textes             | Plus de « streak » (on dit « série »). L'Entraînement cite tous les jeux. Le bouton Réglages en double dans Progrès est retiré, ainsi que l'encart « D'autres jeux arrivent bientôt ».                                                     |
 
 Tous les tests passent : Clash (histoire, coop, en ligne, bot, arènes), Radeau solo et à deux, Bulles, Canard Race.
 
@@ -30,27 +31,27 @@ Tous les tests passent : Clash (histoire, coop, en ligne, bot, arènes), Radeau 
    - Course : Canetons / Colverts / Canards de course / Canard d'or.
 
    **À décider** : garder un vocabulaire par jeu (c'est l'ambiance de chaque jeu), ou une échelle commune affichée partout (par exemple 1 à 4 étoiles de difficulté, à côté du nom du jeu). Ma préférence : garder les noms, mais toujours avec la même petite jauge ●●○○.
+
 3. **Trop de récompenses différentes** : pièces, étoiles Clash, trophées Radeau, records de course, série de jours. Chacune est logique seule, mais rien ne les relie. Voir la partie 3.
 4. **Progrès est pauvre** : une grille, une semaine et deux chiffres. Voir la partie 5.
 5. **Le retour depuis un jeu** se fait par un lien « Jeux » en haut à gauche, et chaque jeu a ses propres boutons « Retour » internes. C'est correct, mais il manque une règle commune : la flèche « ‹ » ramène toujours à l'écran précédent, et la croix « × » quitte une partie en cours.
 6. **Le serveur en ligne** (table.devanoux.fr) : s'il est éteint, l'enfant voit une erreur technique. Il faut un message clair, du genre « Le jeu en ligne fait une pause, joue contre les bots ! ».
-7. **La police Nunito vient de Google.** Hors ligne, c'est la police du téléphone qui s'affiche. Il faut l'embarquer dans l'app (environ 100 Ko).
 
 ---
 
 ## 2. Étapes vers la prod (dans l'ordre)
 
-| # | Étape | Pourquoi | Taille |
-| --- | --- | --- | --- |
-| 1 | Mettre la branche sur `main` | Les corrections ci-dessus | Petit, j'attends ton feu vert |
-| 2 | Police locale, message « serveur indisponible », script qui monte la version | Fiabilité hors ligne et en ligne | Petit |
-| 3 | Tests dans le dépôt (`npm test` lance tout) | Ne plus rien casser | Moyen |
-| 4 | Économie unique et boutique (partie 3) | Cœur de la motivation | Moyen |
-| 5 | Objectifs du jour et coffre (partie 4) | Revenir chaque jour | Moyen |
-| 6 | Progrès refait (partie 5) | Voir qu'on avance | Moyen |
-| 7 | Entraînement / Course repensés (partie 6) | Supprimer le doublon | Moyen |
-| 8 | Espace parent (code à 4 chiffres) | Rassurer les parents, régler les tables | Moyen |
-| 9 | Passe finale : toutes tailles d'écran, mode sombre, accessibilité, temps de chargement | Qualité prod | Petit |
+| #   | Étape                                                                                  | Pourquoi                                | Taille                        |
+| --- | -------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------- |
+| 1   | Mettre la branche sur `main`                                                           | Les corrections ci-dessus               | Petit, j'attends ton feu vert |
+| 2   | Message « serveur indisponible », script qui monte la version (police locale : faite)  | Fiabilité en ligne                      | Petit                         |
+| 3   | Tests dans le dépôt (`npm test` lance tout)                                            | Ne plus rien casser                     | Moyen                         |
+| 4   | Économie unique et boutique (partie 3)                                                 | Cœur de la motivation                   | Moyen                         |
+| 5   | Objectifs du jour et coffre (partie 4)                                                 | Revenir chaque jour                     | Moyen                         |
+| 6   | Progrès refait (partie 5)                                                              | Voir qu'on avance                       | Moyen                         |
+| 7   | Entraînement / Course repensés (partie 6)                                              | Supprimer le doublon                    | Moyen                         |
+| 8   | Espace parent (code à 4 chiffres)                                                      | Rassurer les parents, régler les tables | Moyen                         |
+| 9   | Passe finale : toutes tailles d'écran, mode sombre, accessibilité, temps de chargement | Qualité prod                            | Petit                         |
 
 ---
 
@@ -59,12 +60,14 @@ Tous les tests passent : Clash (histoire, coop, en ligne, bot, arènes), Radeau 
 Les pièces sont **déjà** communes : parcours, entraînement, Clash, Radeau, Bulles et Course remplissent le même porte-monnaie. Il manque surtout **des choses intéressantes à acheter** et **des règles claires pour gagner**.
 
 **Gagner (à afficher pareil partout, avec le même bandeau « +N pièces »)**
+
 - 1 pièce par bonne réponse du premier coup (déjà en place).
 - Bonus fin de partie : victoire, sans-faute, record battu.
 - Objectifs du jour et coffre (partie 4).
 - Calcul maîtrisé : +2 (déjà en place).
 
 **Dépenser : une boutique unique « Mon canard » avec 3 rayons**
+
 1. **Look du canard** (existe déjà) : couleurs, chapeaux, visages, accessoires.
 2. **Améliorations de jeu**. On les achète une fois, elles servent dans un jeu :
    - Radeau : coque, rame, bouée, longue-vue (existe déjà dans le Radeau, à montrer aussi dans la boutique) ;
@@ -113,6 +116,7 @@ Aujourd'hui, Progrès est un tableau de chiffres. L'idée est d'en faire **la pa
 Le problème : « réviser une table » existe dans les deux.
 
 **Proposition**
+
 - **Entraînement = la salle de sport.** On y vient pour progresser, sans pression.
   - **Mes erreurs** (existe) : les calculs ratés partout reviennent ici.
   - **Révision espacée** : les calculs à revoir aujourd'hui, comme des cartes mémoire.
@@ -139,6 +143,7 @@ Résultat : Entraînement pour apprendre, Course pour aller vite. Plus de doublo
   - Progrès (être fier).
 
   « Mon canard » est accessible depuis les pièces et le canard en haut, partout.
+
 - **Le haut de l'écran est le même partout** : canard, pièces, série et réglages. Aujourd'hui, seul l'accueil l'a.
 - **Une règle de couleurs par rôle** : jaune = action principale, bleu = navigation, violet = histoire/boss, vert = réussite. C'est déjà presque le cas ; il reste à harmoniser les boutons des jeux.
 - **Transitions** : un petit glissement entre les écrans, et le canard qui « saute » vers un jeu quand on l'ouvre. Ça donne une impression d'app unique et non de 4 pages séparées.
