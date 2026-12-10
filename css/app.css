@@ -2496,3 +2496,52 @@ body.fit {
 .bubble {
   color: var(--ink);
 }
+
+/* ---------- fluidité : les blocs d'un écran arrivent l'un après l'autre ---------- */
+/* fill-mode « backwards » : l'animation ne laisse aucune trace une fois finie (pas de transform qui reste) */
+.screen.on:not(.fit) > :not(.top):not(.head):not(.conf):not(.dkact),
+#home.on > div:not(.top) > * {
+  /* propriétés séparées (pas « animation: ») pour garder les délais ci-dessous */
+  animation-name: rise;
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  animation-fill-mode: backwards;
+}
+.screen.on > :nth-child(2),
+#home.on > div:not(.top) > :nth-child(1) {
+  animation-delay: 0.03s;
+}
+.screen.on > :nth-child(3),
+#home.on > div:not(.top) > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+.screen.on > :nth-child(4),
+#home.on > div:not(.top) > :nth-child(3) {
+  animation-delay: 0.11s;
+}
+.screen.on > :nth-child(5),
+#home.on > div:not(.top) > :nth-child(4) {
+  animation-delay: 0.15s;
+}
+.screen.on > :nth-child(n + 6),
+#home.on > div:not(.top) > :nth-child(n + 5) {
+  animation-delay: 0.19s;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* les fenêtres du bas : le fond s'assombrit en douceur, le panneau monte avec un petit rebond */
+.sheet.on {
+  animation: shfade 0.22s ease-out;
+}
+.sheet .in {
+  animation: up 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.08);
+}
+@keyframes shfade {
+  from {
+    background: rgba(15, 27, 43, 0);
+  }
+}

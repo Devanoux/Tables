@@ -59,7 +59,7 @@ function coinToast(n, why) {
   const t = $('ctoast');
   t.innerHTML = `${Duck.coinSVG()}<span>${why} : +${n} pièce${n > 1 ? 's' : ''}</span>`;
   t.classList.add('on');
-  sfx('ok');
+  sfx('coin');
   clearTimeout(ctT);
   ctT = setTimeout(() => t.classList.remove('on'), 2600);
   renderCoins();

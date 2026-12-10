@@ -89,43 +89,79 @@ function banner(t) {
 // ---------- son ----------
 // Le moteur (AudioContext, tone) est dans js/commun/son.js ; ici, les sons de Clash.
 // ST.muted suit le réglage « Son » de l'app (voir syncMute).
-function sfx(n) {
+function sfx(n, k) {
   if ((G && G.demo) || !soundReady(ST.muted)) return;
   const o = tone;
   ({
-    tap: () => o(700, 0.05, 'triangle', 0.06),
-    ok: () => {
-      o(660, 0.1, 'triangle', 0.12);
-      o(990, 0.16, 'triangle', 0.12, 0, 0.07);
+    tap: () => {
+      o(880, 0.045, 'sine', 0.06, 620);
+      noise(0.02, 0.025, 3000);
     },
-    bad: () => o(180, 0.28, 'sawtooth', 0.07, 110),
-    spawn: () => o(300, 0.14, 'sine', 0.12, 620),
+    // bonne réponse : deux clochettes qui montent
+    ok: () => {
+      bell(1047, 0.2, 0.1);
+      bell(1568, 0.28, 0.09, 0.06);
+    },
+    bad: () => {
+      o(220, 0.22, 'sine', 0.13, 120);
+      o(165, 0.2, 'triangle', 0.05, 90, 0.04);
+    },
+    spawn: () => {
+      o(300, 0.14, 'sine', 0.12, 620);
+      noise(0.08, 0.05, 1600);
+    },
     pop: () => o(500, 0.08, 'square', 0.04, 240),
-    clash: () => o(1400, 0.04, 'triangle', 0.05, 700),
+    clash: () => {
+      o(1400, 0.04, 'triangle', 0.05, 700);
+      noise(0.03, 0.03, 4200);
+    },
     zap: () => {
-      o(1500, 0.18, 'sawtooth', 0.06, 200);
+      o(1500, 0.18, 'sawtooth', 0.05, 200);
+      noise(0.15, 0.04, 5000);
     },
     boom: () => {
       o(120, 0.5, 'sine', 0.25, 40);
       o(80, 0.4, 'square', 0.05, 30);
+      noise(0.45, 0.12, 380);
     },
-    perfect: () => [784, 988, 1319].forEach((f, i) => o(f, 0.2, 'triangle', 0.11, 0, i * 0.07)),
-    series: () => {
-      o(880, 0.12, 'triangle', 0.1);
-      o(1175, 0.2, 'triangle', 0.1, 0, 0.09);
-    },
+    perfect: () => arp([784, 988, 1319, 1568], 0.06, 0.28, 0.09),
+    series: () => arp([880, 1175, 1760], 0.07, 0.3, 0.08),
     x2: () => {
       o(520, 0.1, 'triangle', 0.1);
       o(780, 0.18, 'triangle', 0.1, 0, 0.1);
+      bell(1560, 0.3, 0.05, 0.18);
     },
-    jav: () => o(500, 0.32, 'triangle', 0.05, 1300),
+    jav: () => {
+      o(500, 0.32, 'triangle', 0.05, 1300);
+      noise(0.25, 0.04, 2600);
+    },
     thud: () => {
       o(150, 0.2, 'square', 0.07, 60);
       o(900, 0.06, 'triangle', 0.05);
     },
-    win: () => [523, 659, 784, 1047].forEach((f, i) => o(f, 0.22, 'triangle', 0.12, 0, i * 0.12)),
-    lose: () => [392, 330, 262].forEach((f, i) => o(f, 0.3, 'triangle', 0.1, 0, i * 0.16))
-  })[n]?.();
+    win: () => {
+      arp([523, 659, 784, 1047], 0.11, 0.3, 0.1);
+      [1047, 1319, 1568].forEach(f => bell(f, 0.8, 0.06, 0.48));
+    },
+    lose: () => [392, 330, 262].forEach((f, i) => o(f, 0.3, 'triangle', 0.1, 0, i * 0.16)),
+    // carte : le saut du canard (un « boing » qui monte un peu à chaque case)
+    hop: (k = 0) => {
+      o(330 * Math.pow(2, Math.min(k, 12) / 12), 0.16, 'sine', 0.09, 660 * Math.pow(2, Math.min(k, 12) / 12));
+      noise(0.05, 0.03, 900, 0.12);
+    },
+    // carte : un nouveau secteur se dévoile
+    unlock: () => {
+      noise(0.7, 0.05, 700);
+      o(220, 0.6, 'sine', 0.05, 440);
+      arp([523, 784, 1047, 1319, 1568, 2093], 0.07, 0.45, 0.07, 0.2);
+    },
+    // résultat : une étoile gagnée (k = 0, 1, 2 : de plus en plus aigu)
+    star: (k = 0) => bell([1319, 1568, 2093][k] || 2093, 0.45, 0.09),
+    coin: () => {
+      o(988, 0.07, 'square', 0.04);
+      o(1319, 0.3, 'square', 0.04, 0, 0.07);
+    }
+  })[n]?.(k);
 }
 function syncMute() {
   ST.muted = !!appLoad().muted;

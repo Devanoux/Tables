@@ -2,44 +2,61 @@
 
 // Le moteur (AudioContext, tone, noise) est dans js/commun/son.js ; ici, les sons de l'app.
 const SFX = {
-  tap: () => tone(700, 0.05, 'triangle', 0.06),
-  del: () => tone(500, 0.06, 'triangle', 0.05),
+  tap: () => {
+    tone(880, 0.045, 'sine', 0.06, 620);
+    noise(0.02, 0.025, 3000);
+  },
+  del: () => tone(520, 0.06, 'sine', 0.05, 380),
+  // bonne réponse : deux clochettes qui montent
   ok: () => {
-    tone(660, 0.1, 'triangle', 0.12);
-    tone(990, 0.16, 'triangle', 0.12, 0, 0.07);
+    bell(1047, 0.22, 0.1);
+    bell(1568, 0.3, 0.09, 0.07);
   },
-  bad: () => tone(180, 0.28, 'sawtooth', 0.07, 110),
-  series: () => {
-    tone(880, 0.12, 'triangle', 0.1);
-    tone(1175, 0.2, 'triangle', 0.1, 0, 0.09);
+  // erreur : un petit « bonk » doux, pas un buzzer
+  bad: () => {
+    tone(220, 0.22, 'sine', 0.13, 120);
+    tone(165, 0.2, 'triangle', 0.05, 90, 0.04);
   },
-  open: () => tone(300, 0.14, 'sine', 0.12, 620),
-  hint: () => tone(1320, 0.12, 'sine', 0.06, 1760),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12)),
+  series: () => arp([1047, 1319, 1568, 2093], 0.06, 0.28, 0.08),
+  open: () => {
+    noise(0.18, 0.03, 900);
+    tone(330, 0.16, 'sine', 0.07, 660);
+  },
+  hint: () => bell(1760, 0.2, 0.06),
+  coin: () => {
+    tone(988, 0.07, 'square', 0.045);
+    tone(1319, 0.32, 'square', 0.045, 0, 0.07);
+    bell(2637, 0.25, 0.03, 0.07);
+  },
+  win: () => {
+    arp([523, 659, 784, 1047], 0.11, 0.3, 0.1);
+    [1047, 1319, 1568].forEach(f => bell(f, 0.7, 0.06, 0.48));
+  },
   perfect: () => {
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12));
-    [784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', 0.11, 0, 0.5 + i * 0.07));
+    arp([523, 659, 784, 1047], 0.1, 0.3, 0.1);
+    arp([1568, 1976, 2637], 0.06, 0.35, 0.07, 0.46);
   },
-  fail: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.16)),
+  fail: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, 0, i * 0.16)),
   flame: () => {
     tone(300, 0.5, 'sine', 0.08, 900);
     noise(0.4, 0.05, 2400, 0.05);
+    arp([1568, 2093], 0.08, 0.3, 0.05, 0.25);
   },
-  beep: () => tone(660, 0.14, 'square', 0.05),
+  beep: () => bell(784, 0.16, 0.08),
   go: () => {
-    tone(990, 0.35, 'square', 0.06);
-    tone(1320, 0.35, 'triangle', 0.06, 0, 0.02);
+    bell(1568, 0.4, 0.1);
+    tone(784, 0.3, 'triangle', 0.05);
   },
   hoof: () => {
     noise(0.12, 0.2, 1700);
     tone(260, 0.09, 'sine', 0.07, 620, 0.02);
   }, // plouf : le canard avance
   neigh: () => {
-    tone(560, 0.11, 'sawtooth', 0.06, 420);
-    tone(520, 0.13, 'sawtooth', 0.06, 380, 0.15);
+    tone(560, 0.11, 'sawtooth', 0.05, 420);
+    tone(520, 0.13, 'sawtooth', 0.05, 380, 0.15);
   }, // coin-coin : le canard est bloqué
-  line: () => tone(1568, 0.3, 'sine', 0.05, 0),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.1, 0, i * 0.16))
+  line: () => bell(1568, 0.4, 0.06),
+  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, 0, i * 0.16))
 };
 function sfx(n) {
   if (!soundReady(S.muted)) return;

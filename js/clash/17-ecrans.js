@@ -162,10 +162,13 @@ function showOver() {
       ? 'Revanche'
       : 'Rejouer';
   $('resC').innerHTML = G.co
-    ? `<div style="width:100%"><div class="stars3">${[0, 1, 2].map(i => starSVG(i < stars).replace('<svg', `<svg class="${i < stars ? 'n' : ''}" style="animation-delay:${0.15 + i * 0.25}s"`)).join('')}</div>
+    ? `<div style="width:100%"><div class="stars3">${[0, 1, 2].map(i => starSVG(i < stars).replace('<svg', `<svg class="${i < stars ? 'n' : ''}" style="animation-delay:${0.85 + i * 0.3}s"`)).join('')}</div>
     <b class="cz" style="display:block;text-align:center;font-size:20px;color:#6B3FA0">${G.co.inf.foe.n} · niveau ${G.co.lvl}</b>
     ${prize ? `<div class="prize">${foeIcon({ ...Duck.skin(), [prize[0]]: prize[1] }, '-19 -43 38 45')}<div>Nouveau pour ton canard<b>${prizeName(prize)}</b></div><button id="wearPz">Le porter</button></div>` : ''}</div>`
     : [0, 1, 2].map(i => crownSVG(i < P, TEAM.p.c)).join('');
+  // une clochette par étoile, au moment où elle apparaît ; puis le bruit des pièces
+  if (G.co) for (let i = 0; i < stars; i++) setTimeout(() => sfx('star', i), 1050 + i * 300);
+  if (k) setTimeout(() => sfx('coin'), G.co ? 1200 + stars * 300 : 900);
   const L = G.log,
     good = L.filter(x => x.ok);
   if (L.length >= 3) appDay(); // une vraie partie compte pour ton streak

@@ -55,3 +55,30 @@ Campagne complète (on réessaie jusqu'à gagner, avec le coup de pouce) :
 Connaître les tables jusqu'à 15 aide beaucoup en fin de jeu : un joueur moyen gagne 67 % au boss final au lieu de 0 %. Le jeu récompense donc l'apprentissage.
 
 Les étoiles restent le vrai défi : un joueur moyen fait en moyenne 2 à 2,8 étoiles par niveau.
+
+## Idées pour monter la difficulté petit à petit
+
+Une nouvelle idée par secteur, pour que la difficulté vienne d'une chose à comprendre et pas seulement de chiffres qui grossissent.
+
+1. **Un pouvoir de boss par secteur.**
+   - Secteur 1 : le boss charge (accélère quand il est loin d'une tour).
+   - Secteur 2 : il gèle une voie quelques secondes.
+   - Secteur 3 : il se dédouble en deux mini-boss à mi-vie.
+   - Secteur 4 : il a un bouclier qui ne tombe qu'avec un contre parfait.
+
+   Chaque pouvoir est annoncé sur la fiche du niveau avant la partie.
+
+2. **Des vagues annoncées.** Dans les derniers niveaux, le bot envoie une vague à 2 voies à des moments fixes (un petit compte à rebours sur la voie). Elle se prépare, elle ne punit pas au hasard.
+3. **Deux modificateurs à la fois** à partir du niveau 31, par exemple marée + joker, en ne gardant que des paires qui vont bien ensemble.
+4. **La 3e étoile demande de la vitesse.** Les deux premières étoiles restent faciles ; la 3e demande de finir avant 2 min 30 ou sans perdre de tour. Les bons joueurs ont un défi, les autres ne sont pas bloqués.
+5. **Des calculs qui changent de forme** au fil des secteurs.
+   - Secteur 1 : a × b.
+   - Secteur 2 : quelques « ? × b = 42 ».
+   - Secteur 3 : des divisions.
+   - Secteur 4 : un mélange.
+
+   Le nombre d'erreurs du joueur règle la part de chaque forme.
+
+6. **Un mode « Défi des champions » après le niveau 40** : les boss reviennent avec +10 % par victoire, un classement de ta meilleure série et une couronne spéciale pour le canard.
+7. **Une jauge de rythme adaptative et visible.** Le bot suit déjà ton rythme (`ST.rh`) ; on peut l'afficher (« le bot s'adapte : rapide ») pour que l'enfant sente qu'il progresse.
+8. **Le coup de pouce doit rester discret.** Il est plafonné à 30 % et disparaît après la victoire. Il ne doit jamais rendre un niveau gratuit : garder le plafond.

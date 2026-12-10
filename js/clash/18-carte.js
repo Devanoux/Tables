@@ -561,11 +561,11 @@ function hop(from, to) {
       if (u < 1) requestAnimationFrame(f);
       else {
         l++;
-        sfx('tap');
+        sfx('hop', l - from - 1);
         if (l <= LMAX && (l - 1) % 10 === 0 && l > 1) {
           const fog = $('fog' + (l - 1) / 10);
           if (fog) fog.classList.add('lift'); // les nuages s'envolent sur le nouveau secteur
-          wToast(`Secteur ${(l - 1) / 10 + 1} : ${SECT[(l - 1) / 10].n} !`);
+          wToast(`Secteur ${(l - 1) / 10 + 1} : ${SECT[(l - 1) / 10].n} !`, 'unlock');
         }
         setTimeout(step, 160);
       }
@@ -574,13 +574,13 @@ function hop(from, to) {
   };
   setTimeout(step, 450);
 }
-function wToast(t) {
+function wToast(t, snd = 'series') {
   const e = $('wtoast');
   e.textContent = t;
   e.classList.remove('on');
   void e.offsetWidth;
   e.classList.add('on');
-  sfx('series');
+  sfx(snd);
 }
 function openStory() {
   renderStory();
