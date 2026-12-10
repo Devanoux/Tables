@@ -1,0 +1,160 @@
+// App Tables : données de base (couleurs des tables, astuces) et le parcours de leçons.
+
+const KEY = 'tables-du-jour-v1';
+const COLORS = [
+  '',
+  '#EDE5D3',
+  '#F6C9D2',
+  '#F8D2B4',
+  '#F5E1A4',
+  '#D5E5B4',
+  '#BFE6D9',
+  '#C3E1F4',
+  '#CCD3F5',
+  '#DCCBF0',
+  '#F3D2BE',
+  '#D2E6EE',
+  '#E6E0C4',
+  '#F4D3C4',
+  '#D3E8CC',
+  '#DAD6F2'
+]; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
+const LEVEL = ['#F2B8AA', '#F6D2A8', '#F3E19C', '#D6E6AE', '#B5D58C', '#86BE6A']; // couleur par niveau 0..5 : de la terre cuite à la couronne de laurier
+const IV = [0, 1, 2, 4, 7, 14]; // jours avant de revoir un calcul selon son niveau
+const TIPS = {
+  1: [
+    'Tout nombre × 1 reste lui-même : 1 × 8 = 8.',
+    "C'est la plus facile : le résultat, c'est juste l'autre nombre."
+  ],
+  2: [
+    "C'est le double : 2 × 7 = 7 + 7 = 14.",
+    'Le résultat est toujours pair : il finit par 0, 2, 4, 6 ou 8.',
+    "Pense à l'argent : 2 billets de 8 € = 16 €."
+  ],
+  3: [
+    'Double + une fois : 3 × 8 = 16 + 8 = 24.',
+    "Additionne les chiffres du résultat : tu tombes toujours sur 3, 6 ou 9 (24 → 2 + 4 = 6). Sinon, c'est faux.",
+    'Compte de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27, 30.'
+  ],
+  4: [
+    'Double du double : 4 × 7 → 14 → 28.',
+    "C'est 2 fois la table de 2 : 4 × 6 = 2 × 12 = 24.",
+    'Le résultat est toujours pair. Repères : 4 × 4 = 16, 4 × 8 = 32.'
+  ],
+  5: [
+    'La moitié de ×10 : 5 × 8 = 80, la moitié = 40.',
+    'Ça finit par 0 avec un nombre pair, par 5 avec un impair.',
+    "Pense à l'horloge : l'aiguille sur le 7 = 35 minutes, donc 5 × 7 = 35."
+  ],
+  6: [
+    '×5 puis + une fois : 6 × 7 = 35 + 7 = 42.',
+    'Avec un nombre pair, le résultat finit par le même chiffre : 6 × 4 = 24, 6 × 8 = 48.',
+    "C'est le double de la table de 3 : 6 × 7 = 2 × 21 = 42."
+  ],
+  7: [
+    '×5 + ×2 : 7 × 8 = 40 + 16 = 56.',
+    'Retiens la suite 5, 6, 7, 8 : 56 = 7 × 8.',
+    'Pars de 7 × 7 = 49, puis +7 : 7 × 8 = 56, 7 × 9 = 63.',
+    'Les deux pièges : 7 × 6 = 42 et 7 × 8 = 56.'
+  ],
+  8: [
+    'Double trois fois : 8 × 7 → 14 → 28 → 56.',
+    '×10 moins ×2 : 8 × 7 = 70 − 14 = 56.',
+    'Les unités descendent de 2 en 2 : 8, 16, 24, 32, 40, puis 48, 56, 64, 72, 80.'
+  ],
+  9: [
+    '×10 moins une fois : 9 × 7 = 70 − 7 = 63.',
+    "Jusqu'à 9 × 10, les chiffres du résultat font toujours 9 : 63 → 6 + 3 = 9.",
+    "Le chiffre des dizaines = le nombre moins 1 (9 × 7 → 6), puis complète jusqu'à 9 (6 + 3) : 63.",
+    'Avec les doigts : baisse le 7e doigt, il en reste 6 à gauche et 3 à droite = 63.'
+  ],
+  10: ['On ajoute un 0 : 10 × 7 = 70.', 'Elle sert de base pour 9, 11 et 12 : on part de ×10 et on ajuste.'],
+  11: [
+    "Jusqu'à 9, on répète le chiffre : 11 × 7 = 77.",
+    'Après : ×10 + une fois, 11 × 12 = 120 + 12 = 132.',
+    'Les trois à retenir : 11 × 10 = 110, 11 × 11 = 121, 11 × 12 = 132.'
+  ],
+  12: [
+    '×10 + ×2 : 12 × 7 = 70 + 14 = 84.',
+    "C'est le double de la table de 6 : 12 × 7 = 2 × 42 = 84.",
+    'Repère célèbre : 12 × 12 = 144 (une « grosse »).'
+  ],
+  13: [
+    '×10 + ×3 : 13 × 7 = 70 + 21 = 91.',
+    'Repères : 13 × 2 = 26, 13 × 5 = 65, 13 × 10 = 130.',
+    'Pour finir : 13 × 12 = 120 + 36 = 156.'
+  ],
+  14: [
+    "C'est le double de la table de 7 : 14 × 6 = 2 × 42 = 84.",
+    'Ou ×10 + ×4 : 14 × 7 = 70 + 28 = 98.',
+    'Repères : 14 × 5 = 70, 14 × 10 = 140.'
+  ],
+  15: [
+    '×10 + la moitié : 15 × 6 = 60 + 30 = 90.',
+    'Avec un nombre pair, le résultat finit par 0 ; avec un impair, par 5.',
+    "Pense aux quarts d'heure : 15 × 4 = 60 minutes."
+  ]
+};
+// Astuce pour UN calcul : on passe par la table la plus facile des deux nombres
+const EASY = [1, 10, 2, 5, 11, 15, 13, 14, 3, 4, 9, 6, 12, 8, 7];
+function tipFor(a, b) {
+  let t = a,
+    n = b;
+  if (EASY.indexOf(b) < EASY.indexOf(a)) {
+    t = b;
+    n = a;
+  }
+  const r = t * n,
+    H = {
+      1: `${n} × 1 : le nombre ne change pas`,
+      10: `${n} × 10 : on ajoute un 0 à ${n}`,
+      2: `le double : ${n} + ${n}`,
+      5: `${n} × 10 = ${10 * n}, puis la moitié`,
+      11: n <= 9 ? `11 × ${n} : on répète le chiffre ${n}` : `10 × ${n} + ${n} = ${10 * n} + ${n}`,
+      3: `double + une fois : ${2 * n} + ${n}`,
+      4: `double ${n} → ${2 * n}, puis encore le double`,
+      9: `10 × ${n} − ${n} = ${10 * n} − ${n}`,
+      6: `5 × ${n} + ${n} = ${5 * n} + ${n}`,
+      12: `10 × ${n} + 2 × ${n} = ${10 * n} + ${2 * n}`,
+      8: `double 3 fois : ${n} → ${2 * n} → ${4 * n} → ?`,
+      7: `5 × ${n} + 2 × ${n} = ${5 * n} + ${2 * n}`,
+      13: `10 × ${n} + 3 × ${n} = ${10 * n} + ${3 * n}`,
+      14: `10 × ${n} + 4 × ${n} = ${10 * n} + ${4 * n}`,
+      15: `10 × ${n} + 5 × ${n} = ${10 * n} + ${5 * n}`
+    };
+  const hint = H[t],
+    full = hint.endsWith('?') ? hint.replace('?', r) : hint + (/[0-9]$/.test(hint) ? ' = ' : ' → ') + r;
+  return { hint, full };
+}
+
+// ================= Le parcours =================
+// 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15
+const CP = { 3: [1, 3], 6: [1, 6], 10: [1, 10], 12: [1, 12], 15: [1, 15] },
+  TMAX = 15;
+const L = [];
+for (let t = 1; t <= TMAX; t++) {
+  L.push({ id: `t${t}-d`, type: 'd', t }, { id: `t${t}-p`, type: 'p', t }, { id: `t${t}-c`, type: 'c', t });
+  if (CP[t]) L.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
+}
+const KIND = {
+  d: {
+    name: 'Découverte',
+    desc: t =>
+      `Lis la table de ${t} avec ses astuces, puis 12 calculs dans l'ordre. Les indices sont autorisés.`
+  },
+  p: {
+    name: 'Pratique',
+    desc: t =>
+      `Les 12 calculs de la table de ${t} dans le désordre, sans indice, avec quelques révisions de tes calculs fragiles.`
+  },
+  c: {
+    name: 'Défi',
+    desc: t =>
+      `Chronométré, sans indice et sans seconde chance : 11 bonnes réponses sur 12 du premier coup pour débloquer la suite.`
+  },
+  cp: {
+    name: 'Révision',
+    desc: l =>
+      `20 calculs des tables ${l.from} à ${l.to}, choisis parmi tes points faibles. 16 sur 20 pour valider.`
+  }
+};

@@ -1,1180 +1,191 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Le Radeau · Tables du jour</title>
-<meta name="description" content="Le Radeau : une aventure de calcul à deux. Deux canards descendent une rivière ; chacun répond à ses propres calculs, à son niveau, pour éviter les rochers, ouvrir les coffres à deux clés et battre le crabe géant.">
-<meta name="theme-color" content="#BDE8F5">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tables">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style>
-/* Le Radeau : jeu coopératif à deux, dans le thème canard de l'app.
-   La rivière en haut (dessin SVG), un panneau blanc en bas avec le calcul et le pavé.
-   Chacun a ses propres calculs, à son niveau : personne ne répond à la place de l'autre. */
-:root{color-scheme:light;--ink:#1F2430;--mute:#5F6878;--gold:#FFC933;--gold2:#E0A800;--blue:#2F6FD0;--line:#EFE6CF;--red:#D2463A;--green:#3FA45B;--sh:#1B549840}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;
-  background:linear-gradient(180deg,#D6F1F9 0%,#A7DDF0 50%,#79C6E8 100%) fixed}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.wrap{position:relative;max-width:480px;height:100%;margin:0 auto;display:flex;flex-direction:column}
-.screen{display:none;flex:1;flex-direction:column;min-height:0}
-.screen.on{display:flex}
-
-/* ---------- menu ---------- */
-.backb{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:12px;z-index:3;display:flex;align-items:center;gap:4px;height:44px;padding:0 16px 0 10px;border-radius:22px;background:#fff;color:var(--ink);font:800 16px Nunito,system-ui;text-decoration:none;box-shadow:0 0 0 1.5px var(--line),0 4px 0 var(--sh)}
-.backb svg{width:22px;height:22px}
-.scroll{overflow-y:auto;padding:calc(env(safe-area-inset-top) + 66px) 16px calc(env(safe-area-inset-bottom) + 18px)}
-.hero{text-align:center;margin-bottom:12px}
-.hero svg{width:150px;height:112px;display:block;margin:0 auto}
-.hero h1{font:900 40px/1.1 Nunito,system-ui,sans-serif;margin:0}
-.hero p{margin:4px 0 0;font-weight:700;font-size:16px;color:#2D4A66}
-.sheet{background:#fff;border-radius:28px;padding:18px 16px;box-shadow:0 0 0 3px #ffffffa0,0 8px 0 var(--sh)}
-.rules{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px}
-.rules li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35}
-.rules i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 14px/1 Nunito;font-style:normal;color:#fff;background:var(--blue)}
-.sec{font:900 13px/1 Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 9px}
-.lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lvls button{display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:16px;padding:8px 2px 9px;background:#fff;font-weight:900;font-size:14px;box-shadow:0 0 0 1.5px var(--line),0 3px 0 var(--line)}
-.lvls svg{width:38px;height:38px}
-.lvls button.on{background:#EAF1FF;box-shadow:0 0 0 2.5px var(--blue),0 3px 0 #1B4AA0}
-.lvd{font-size:14px;color:var(--mute);margin:8px 2px 6px;text-align:center;font-weight:700;min-height:2.8em}
-.note{font-size:13px;color:var(--mute);background:#F6F2EA;border-radius:14px;padding:8px 12px;margin:0 0 14px;font-weight:700}
-.btn{display:block;width:100%;min-height:58px;border-radius:20px;background:var(--gold);color:var(--ink);font:900 22px Nunito,system-ui,sans-serif;box-shadow:0 5px 0 var(--gold2)}
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--gold2)}
-.btn2{background:#fff;box-shadow:0 0 0 1.5px var(--line),0 5px 0 var(--line);font-size:18px}
-.btn2:active{box-shadow:0 0 0 1.5px var(--line),0 1px 0 var(--line)}
-.btn[disabled]{opacity:.5}
-.stack{display:grid;gap:12px}
-.riv{display:flex;align-items:center;gap:12px;background:#F6F2EA;border-radius:16px;padding:10px 12px;margin-bottom:8px;font-weight:800;font-size:15px}
-.riv svg{width:34px;height:34px;flex:none}
-.riv small{display:block;font-weight:700;color:var(--mute);font-size:13px}
-.riv.lock{opacity:.55}
-.gold{display:inline-flex;align-items:center;gap:4px;font-weight:900}
-.gold svg{width:18px;height:18px}
-
-/* ---------- en ligne ---------- */
-.nmsg{text-align:center;font-weight:700;color:var(--mute);margin:0 0 14px}
-.nsub{font:900 13px Nunito;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 8px;text-align:center}
-.nin{display:grid;grid-template-columns:1fr 90px;gap:8px}
-.nin input{min-height:56px;border-radius:18px;border:2px solid var(--line);font:900 24px Nunito;text-align:center;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);background:#fff}
-.nin .btn{min-height:56px}
-.netc{text-align:center;background:#F6F2EA;border-radius:20px;padding:12px;margin-bottom:12px;font-weight:800;color:var(--mute)}
-.netc b{display:block;font:900 44px/1.1 Nunito;letter-spacing:.14em;color:var(--ink);margin:2px 0 10px}
-.nlist{display:grid;gap:6px;margin-bottom:14px}
-.nrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px;box-shadow:0 0 0 1.5px var(--line);font-weight:900}
-.nrow small{display:block;font-weight:700;color:var(--mute);font-size:13px}
-.nrow svg{width:30px;height:30px;flex:none}
-.nerr{color:var(--red);text-align:center;font-weight:800;min-height:1.4em;margin:10px 0 0}
-
-/* ---------- jeu ---------- */
-#game{padding:calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px);gap:8px}
-.hud{display:flex;align-items:center;gap:7px;flex:none}
-.quit{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 var(--sh)}
-.quit svg{width:22px;height:22px}
-.htitle{flex:1;height:44px;border-radius:22px;background:#ffffffd8;display:flex;flex-direction:column;justify-content:center;padding:0 14px;line-height:1.15;box-shadow:0 3px 0 var(--sh);overflow:hidden}
-.htitle b{font:900 15px Nunito;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.htitle small{font:800 12px Nunito;color:var(--mute)}
-.chip{flex:none;height:44px;border-radius:22px;background:#fff;display:flex;align-items:center;gap:5px;padding:0 11px 0 9px;font:900 18px Nunito;font-variant-numeric:tabular-nums;box-shadow:0 3px 0 var(--sh)}
-.chip svg{width:24px;height:24px}
-.chip.hurt{animation:hurt .5s}
-.chip.low{background:#FCE3DE}
-@keyframes hurt{20%{transform:translateX(-5px);background:#FCE3DE}50%{transform:translateX(5px)}80%{transform:translateX(-2px)}}
-.chip.gain{animation:gain .5s}
-@keyframes gain{40%{transform:scale(1.18);background:#DDF3E2}}
-.scene{position:relative;flex:1;min-height:150px;border-radius:24px;overflow:hidden;background:#4FAEE0;box-shadow:0 0 0 3px #ffffffb0,0 5px 0 var(--sh)}
-.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.scene.shake{animation:shake .4s}
-@keyframes shake{20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(2px,0)}}
-.toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);max-width:92%;background:#fff;border-radius:99px;padding:6px 14px;font:800 15px/1.25 Nunito;text-align:center;box-shadow:0 3px 0 var(--sh);pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-.toast.gold{background:#FFF4D6}
-.big{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font:900 min(54px,13vw)/1.05 Nunito;color:#fff;text-align:center;text-shadow:0 4px 0 #1B5498,0 0 18px #1B549880;padding:0 10px}
-.big b{animation:bigin .45s cubic-bezier(.2,.9,.3,1.3)}
-@keyframes bigin{from{transform:scale(.4);opacity:0}}
-.panel{flex:none;background:#fff;border-radius:24px;padding:10px;box-shadow:0 0 0 3px #ffffffb0,0 5px 0 var(--sh)}
-/* état des deux joueurs */
-.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
-.who{display:flex;align-items:center;gap:6px;background:#F6F2EA;border-radius:12px;padding:4px 8px;font:800 13px/1.2 Nunito;min-height:34px}
-.who svg{width:22px;height:22px;flex:none}
-.who .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.who.me{background:#FFF4D6}
-.pips{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end;max-width:70px}
-.pips i{width:8px;height:8px;border-radius:50%;background:#DCD2BE}
-.pips i.on{background:var(--green)}
-.pips i.x{background:#F0796A}
-.who .ok{color:var(--green);font-weight:900}
-.card{position:relative;text-align:center;border-radius:18px;background:#F6F2EA;padding:5px 8px 8px;margin-bottom:8px;transition:background .15s}
-.card .lab{font:800 12px/1.3 Nunito;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);min-height:16px}
-.card .op{font:900 38px/1.15 Nunito;white-space:nowrap;font-variant-numeric:tabular-nums}
-.card .op.in{animation:qin .22s ease-out}
-@keyframes qin{from{transform:scale(.85);opacity:.2}}
-.qm{display:inline-block;min-width:.9em;font-style:normal;color:var(--blue);border-bottom:3px solid var(--gold);line-height:1}
-.card .inp{font:900 30px/1.15 Nunito;min-height:35px;color:var(--blue);font-variant-numeric:tabular-nums}
-.card .inp:empty::before{content:"_";color:#C9BFA8}
-.card.good{background:#DDF3E2}
-.card.bad{background:#FCE3DE}
-.card.help{background:#E4F4FF}
-.card .fix{font:900 22px Nunito;color:var(--red)}
-.timer{height:8px;border-radius:4px;background:#E2D8C4;overflow:hidden;margin:5px 6px 0}
-.timer i{display:block;height:100%;width:100%;border-radius:4px;background:#4FB06A;transform-origin:left}
-.timer.mid i{background:#F2B33D}
-.timer.low i{background:#EE6A5A}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.pad button{min-height:48px;border-radius:14px;background:#fff;font:900 25px Nunito;box-shadow:0 0 0 1.5px var(--line),0 4px 0 var(--line)}
-.pad button:active{transform:translateY(3px);box-shadow:0 0 0 1.5px var(--line),0 1px 0 var(--line)}
-.pad .del svg{width:26px;height:26px;vertical-align:middle}
-.pad .ok{background:var(--gold);box-shadow:0 4px 0 var(--gold2);font-size:18px}
-.pad .ok:active{box-shadow:0 1px 0 var(--gold2)}
-.pad .ok[disabled]{opacity:.45;transform:none}
-/* coffre */
-.parch{background:#FFF4D6;border-radius:16px;padding:6px 10px 8px;margin-bottom:8px}
-.parch h3{margin:0 0 2px;font:900 12px/1.4 Nunito;text-transform:uppercase;letter-spacing:.05em;color:#8A6A2E}
-.clue{display:flex;align-items:center;gap:8px;min-height:38px}
-.clue svg{width:30px;height:30px;flex:none}
-.clue .ct{font:900 24px/1.1 Nunito;white-space:nowrap}
-.clue .say{font-weight:800;font-size:15px}
-.clue .tp{margin-left:auto;text-align:right;font:800 12px/1.2 Nunito;color:var(--mute)}
-.clue .tp b{display:block;font:900 19px Nunito;color:var(--ink)}
-.lock{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
-.dial{display:flex;flex-direction:column;align-items:center;gap:0;border-radius:14px;padding:4px 2px 3px;background:#F2EEE6;box-shadow:0 0 0 1.5px var(--line)}
-.dial svg{width:26px;height:26px}
-.dial b{font:900 22px/1.2 Nunito;min-height:27px;font-variant-numeric:tabular-nums}
-.dial small{font:800 10px/1.1 Nunito;color:var(--mute)}
-.dial.mine{background:#fff;box-shadow:0 0 0 2px #9DBCEB}
-.dial.sel{background:#EAF1FF;box-shadow:0 0 0 3px var(--blue)}
-.dial.ok{background:#DDF3E2;box-shadow:0 0 0 2px var(--green)}
-.dial.ko{background:#FCE3DE;box-shadow:0 0 0 2px var(--red);animation:hurt .5s}
-/* choix de la route, votes à deux */
-.mt{font:900 21px/1.2 Nunito;margin:0;text-align:center}
-.md{margin:2px 4px 8px;text-align:center;font-size:14px;line-height:1.35;color:var(--mute);font-weight:700}
-.opts{display:grid;gap:7px;margin-bottom:4px}
-.opt{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:58px;text-align:left;border-radius:16px;padding:6px 64px 6px 10px;background:#F6F2EA;box-shadow:0 0 0 1.5px var(--line)}
-.opt>svg{width:40px;height:40px;flex:none}
-.opt b{display:block;font:900 17px/1.2 Nunito}
-.opt small{display:block;font:700 13px/1.25 Nunito;color:var(--mute)}
-.tag{display:inline-block;margin-left:5px;padding:0 8px;border-radius:99px;font:900 11px/1.6 Nunito;vertical-align:2px;background:#E4F4FF;color:#1F5E9E;white-space:nowrap}
-.tag.r{background:#FCE3DE;color:#9E2E22}.tag.t{background:#FFF0C2;color:#8A5A00}.tag.c{background:#DDF3E2;color:#22663A}
-.opt.mine{background:#EAF1FF;box-shadow:0 0 0 3px var(--blue)}
-.opt .vt{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;gap:0}
-.opt .vt svg{width:28px;height:28px}
-.hint{text-align:center;font:800 14px/1.3 Nunito;color:#B5552C;margin:2px 0 6px;min-height:18px}
-.rdy{display:flex;justify-content:center;gap:16px;margin-bottom:10px;font:800 14px Nunito;color:var(--mute)}
-.rdy span{display:flex;align-items:center;gap:6px}
-.rdy i{width:12px;height:12px;border-radius:50%;background:#DCD2BE}
-.rdy .on{color:var(--green)}.rdy .on i{background:var(--green)}
-.wait{text-align:center;font-weight:800;color:var(--mute);padding:22px 0}
-/* messages entre coéquipiers dans le panneau */
-.say{display:flex;align-items:center;gap:8px;background:#2B2F3A;color:#fff;border-radius:14px;padding:6px 12px;margin-bottom:8px;font:800 14px/1.3 Nunito;animation:qin .3s}
-.say svg{width:26px;height:26px;flex:none}
-.say b{font:900 24px/1 Nunito;color:#FFC933;margin-left:auto}
-.ink{display:inline-block;width:1em;height:.8em;border-radius:45% 55% 50% 40%;background:#2B2F3A;vertical-align:-.06em;box-shadow:4px 3px 0 -2px #2B2F3A,-4px -3px 0 -2px #2B2F3A,6px -4px 0 -3px #2B2F3A}
-.turn{display:flex;align-items:center;justify-content:center;gap:8px;font:900 15px/1.2 Nunito;margin-bottom:8px}
-.turn svg{width:26px;height:26px}
-.water{position:relative;height:12px;border-radius:6px;background:#E2D8C4;overflow:hidden;margin:0 2px 8px}
-.water i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#7FD0EE,#2F6FD0);border-radius:6px;transition:width .4s}
-/* chantier naval */
-.bank{display:flex;align-items:center;justify-content:center;gap:8px;font:900 28px Nunito;margin:2px 0 12px}
-.bank svg{width:30px;height:30px}
-.prev{display:block;width:170px;height:118px;margin:0 auto 4px}
-.upg{display:flex;align-items:center;gap:10px;background:#F6F2EA;border-radius:16px;padding:9px 10px;margin-bottom:8px}
-.upg>svg{width:40px;height:40px;flex:none}
-.upg>div{flex:1}
-.upg b{display:block;font:900 16px/1.2 Nunito}
-.upg small{display:block;font:700 13px/1.3 Nunito;color:var(--mute)}
-.lvp{display:flex;gap:3px;margin-top:4px}.lvp i{width:18px;height:6px;border-radius:3px;background:#DCD2BE}.lvp i.on{background:var(--green)}
-.buy{flex:none;min-width:72px;min-height:44px;border-radius:14px;background:var(--gold);box-shadow:0 3px 0 var(--gold2);font:900 15px Nunito;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
-.buy svg{width:16px;height:16px}
-.buy[disabled]{opacity:.45}
-.buy.max{background:#DDF3E2;box-shadow:none;color:#22663A}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.cos{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:16px;padding:6px 4px 8px;background:#F6F2EA;font:800 12px/1.2 Nunito;text-align:center;box-shadow:0 0 0 1.5px var(--line)}
-.cos>svg{width:54px;height:54px}
-.cos .pr{display:flex;align-items:center;gap:3px;font:900 13px Nunito;color:#8A5A00}
-.cos .pr svg{width:14px;height:14px}
-.cos .pr.ok{color:var(--green)}
-.cos.on{background:#EAF1FF;box-shadow:0 0 0 3px var(--blue)}
-.riv{cursor:pointer;width:100%;text-align:left;font:inherit;font-weight:800;font-size:15px;color:inherit;border:0}
-.riv.sel{background:#EAF1FF;box-shadow:0 0 0 3px var(--blue)}
-.riv[disabled]{cursor:default}
-.riv>div{flex:1}
-.shopb{display:flex;align-items:center;justify-content:center;gap:8px}
-.shopb svg{width:22px;height:22px}
-/* carte au trésor (dans la scène) */
-.pulse{animation:pulse 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{50%{stroke-width:5px}}
-.ant{animation:ant 1s linear infinite}
-@keyframes ant{to{stroke-dashoffset:-22}}
-@media (prefers-reduced-motion:reduce){.pulse,.ant{animation:none}}
-/* trophées */
-.troh{font:900 18px Nunito;text-align:center;margin:4px 0 8px}
-.tros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.tro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:linear-gradient(180deg,#FFF8DC,#FFEDB0);border-radius:18px;padding:8px 8px 10px;box-shadow:0 0 0 2px #F4D27A;animation:troin .55s cubic-bezier(.2,.9,.3,1.35) both}
-.tros .tro:nth-child(2){animation-delay:.25s}
-.tros+.tro{flex-direction:row;text-align:left;gap:10px;margin-bottom:12px;animation-delay:.5s}
-.tro>svg{width:88px;height:108px;flex:none}
-.tros+.tro>svg{width:76px;height:94px}
-.tro small{display:block;font:800 12px Nunito;color:#8A6A2E;text-transform:uppercase;letter-spacing:.05em}
-.tro b{display:block;font:900 17px/1.15 Nunito}
-.tro span{display:block;font:700 13px/1.3 Nunito;color:var(--mute)}
-@keyframes troin{from{transform:scale(.3) rotate(-8deg);opacity:0}}
-.vit .cos{font-size:11.5px}
-.vit .cos>svg{width:54px;height:66px}
-.vit .cos.off{color:#B8AE9A}
-svg.dim{filter:grayscale(1);opacity:.35}
-@media (prefers-reduced-motion:reduce){.tro{animation:none}}
-/* ---------- fin ---------- */
-.over{position:fixed;inset:0;z-index:5;display:none;align-items:flex-end;justify-content:center;background:#0B2A5060}
-.over.on{display:flex}
-.over .sheet{width:100%;max-width:480px;border-radius:28px 28px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom) + 18px);animation:up .3s ease-out;max-height:94%;overflow-y:auto}
-@keyframes up{from{transform:translateY(60%)}}
-.res{font:900 30px/1.1 Nunito;text-align:center;margin:0}
-.ovs{display:block;width:140px;height:96px;margin:0 auto 4px}
-.resp{text-align:center;font-weight:700;color:var(--mute);margin:6px 0 12px}
-.tbl{width:100%;border-collapse:separate;border-spacing:0 4px;margin-bottom:12px;font-weight:800;font-size:15px}
-.tbl th{font:900 13px Nunito;color:var(--mute);text-align:center;padding:0 4px}
-.tbl td{background:#F6F2EA;padding:6px 8px;text-align:center}
-.tbl td:first-child{text-align:left;border-radius:12px 0 0 12px;color:var(--mute)}
-.tbl td:last-child{border-radius:0 12px 12px 0}
-.rev h3{font:900 16px Nunito;margin:0 0 6px}
-.rev p{margin:0 0 6px;font-size:14px;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.chips span{background:#FCE3DE;color:#8A2A1E;border-radius:99px;padding:4px 11px;font-weight:800;font-size:15px}
-.row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
-@media (prefers-reduced-motion:reduce){.scene.shake,.chip.hurt,.big b{animation:none}}
-</style>
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="dkDefs"></svg>
-<div class="wrap">
-  <section class="screen on" id="menu">
-    <a class="backb" href="./#jeux" id="back"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Jeux</a>
-    <div class="scroll">
-      <div class="hero"><svg viewBox="0 0 150 112" aria-hidden="true" id="heroArt"></svg><h1>Le Radeau</h1><p>Une aventure à deux : descendez la rivière ensemble.</p></div>
-      <div class="sheet">
-        <ul class="rules">
-          <li><i>1</i><span>Vos deux canards partagent <b>un radeau</b>. Chaque rocher, vague ou monstre qui vous touche lui arrache une planche.</span></li>
-          <li><i>2</i><span><b>Chacun a ses propres calculs</b>, à son niveau. Personne ne répond à la place de l'autre.</span></li>
-          <li><i>3</i><span>Choisissez votre route <b>ensemble</b> sur la carte, et aidez-vous : bouées, chiffres cachés, coffres à deux clés…</span></li>
-        </ul>
-        <h2 class="sec">Ton niveau de calculs</h2>
-        <div class="lvls" id="lvls"></div>
-        <p class="lvd" id="lvd"></p>
-        <h2 class="sec">Les rivières</h2>
-        <div id="rivs"></div>
-        <div class="stack" style="margin-top:14px">
-          <button class="btn" id="duo">Jouer à deux</button>
-          <button class="btn btn2" id="solo">S'entraîner avec Plume</button>
-          <button class="btn btn2 shopb" id="toShop"></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Le Radeau · Tables du jour</title>
+    <meta
+      name="description"
+      content="Le Radeau : une aventure de calcul à deux. Deux canards descendent une rivière ; chacun répond à ses propres calculs, à son niveau, pour éviter les rochers, ouvrir les coffres à deux clés et battre le crabe géant." />
+    <meta name="theme-color" content="#BDE8F5" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="css/radeau.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" id="dkDefs"></svg>
+    <div class="wrap">
+      <section class="screen on" id="menu">
+        <a class="backb" href="./#jeux" id="back"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Jeux</a
+        >
+        <div class="scroll">
+          <div class="hero">
+            <svg viewBox="0 0 150 112" aria-hidden="true" id="heroArt"></svg>
+            <h1>Le Radeau</h1>
+            <p>Une aventure à deux : descendez la rivière ensemble.</p>
+          </div>
+          <div class="sheet">
+            <ul class="rules">
+              <li>
+                <i>1</i
+                ><span
+                  >Vos deux canards partagent <b>un radeau</b>. Chaque rocher, vague ou monstre qui vous
+                  touche lui arrache une planche.</span
+                >
+              </li>
+              <li>
+                <i>2</i
+                ><span
+                  ><b>Chacun a ses propres calculs</b>, à son niveau. Personne ne répond à la place de
+                  l'autre.</span
+                >
+              </li>
+              <li>
+                <i>3</i
+                ><span
+                  >Choisissez votre route <b>ensemble</b> sur la carte, et aidez-vous : bouées, chiffres
+                  cachés, coffres à deux clés…</span
+                >
+              </li>
+            </ul>
+            <h2 class="sec">Ton niveau de calculs</h2>
+            <div class="lvls" id="lvls"></div>
+            <p class="lvd" id="lvd"></p>
+            <h2 class="sec">Les rivières</h2>
+            <div id="rivs"></div>
+            <div class="stack" style="margin-top: 14px">
+              <button class="btn" id="duo">Jouer à deux</button>
+              <button class="btn btn2" id="solo">S'entraîner avec Plume</button>
+              <button class="btn btn2 shopb" id="toShop"></button>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="screen" id="shop">
+        <button class="backb" id="shopBack">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Retour
+        </button>
+        <div class="scroll">
+          <div class="hero" style="margin-bottom: 8px">
+            <h1 style="font-size: 32px">Le chantier naval</h1>
+            <p>Tes pièces, tes améliorations : sur le radeau, elles s'ajoutent à celles de ton coéquipier.</p>
+          </div>
+          <div class="sheet" id="shopBox"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="net">
+        <button class="backb" id="netBack">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Retour
+        </button>
+        <div class="scroll">
+          <div class="hero" style="margin-bottom: 8px">
+            <h1 style="font-size: 32px">Jouer à deux</h1>
+            <p>Chacun sur son téléphone, côte à côte ou à distance.</p>
+          </div>
+          <div class="sheet" id="netBox"></div>
+        </div>
+      </section>
+
+      <section class="screen" id="game">
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter l'aventure">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="htitle"><b id="hRiv"></b><small id="hStep"></small></div>
+          <div class="chip" id="hPl" aria-label="Planches du radeau">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="7" width="20" height="5" rx="2.5" fill="#C98F52" />
+              <rect x="2" y="13" width="20" height="5" rx="2.5" fill="#B57A40" />
+              <path d="M7 6v13M17 6v13" stroke="#7A5228" stroke-width="1.6" /></svg
+            ><span id="pl">8</span>
+          </div>
+          <div class="chip" id="hGold" aria-label="Pièces">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="#FFC933" stroke="#E0A800" stroke-width="2" />
+              <path
+                d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"
+                fill="none"
+                stroke="#9A6A12"
+                stroke-width="1.6"
+                stroke-linecap="round" /></svg
+            ><span id="gold">0</span>
+          </div>
+        </div>
+        <div class="scene" id="scene">
+          <svg id="sv" aria-hidden="true"></svg>
+          <div class="toast" id="toast"></div>
+          <div class="big" id="big"></div>
+        </div>
+        <div class="panel" id="panel"></div>
+      </section>
     </div>
-  </section>
 
-  <section class="screen" id="shop">
-    <button class="backb" id="shopBack"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
-    <div class="scroll">
-      <div class="hero" style="margin-bottom:8px"><h1 style="font-size:32px">Le chantier naval</h1><p>Tes pièces, tes améliorations : sur le radeau, elles s'ajoutent à celles de ton coéquipier.</p></div>
-      <div class="sheet" id="shopBox"></div>
+    <div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet" id="overBox"></div>
     </div>
-  </section>
 
-  <section class="screen" id="net">
-    <button class="backb" id="netBack"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Retour</button>
-    <div class="scroll">
-      <div class="hero" style="margin-bottom:8px"><h1 style="font-size:32px">Jouer à deux</h1><p>Chacun sur son téléphone, côte à côte ou à distance.</p></div>
-      <div class="sheet" id="netBox"></div>
-    </div>
-  </section>
-
-  <section class="screen" id="game">
-    <div class="hud">
-      <button class="quit" id="quit" aria-label="Quitter l'aventure"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div class="htitle"><b id="hRiv"></b><small id="hStep"></small></div>
-      <div class="chip" id="hPl" aria-label="Planches du radeau"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="5" rx="2.5" fill="#C98F52"/><rect x="2" y="13" width="20" height="5" rx="2.5" fill="#B57A40"/><path d="M7 6v13M17 6v13" stroke="#7A5228" stroke-width="1.6"/></svg><span id="pl">8</span></div>
-      <div class="chip" id="hGold" aria-label="Pièces"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFC933" stroke="#E0A800" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#9A6A12" stroke-width="1.6" stroke-linecap="round"/></svg><span id="gold">0</span></div>
-    </div>
-    <div class="scene" id="scene"><svg id="sv" aria-hidden="true"></svg><div class="toast" id="toast"></div><div class="big" id="big"></div></div>
-    <div class="panel" id="panel"></div>
-  </section>
-</div>
-
-<div class="over" id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
-  <div class="sheet" id="overBox"></div>
-</div>
-
-<script src="duck.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id);
-const rand=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rand(a,b+1)),pickOne=a=>a[Math.random()*a.length|0];
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ck=(a,b)=>a<=b?a+'x'+b:b+'x'+a,TMAX=15;
-const now=()=>performance.now();
-
-// ---------- lien avec l'app Tables : tables vues, erreurs dans l'entraînement, série du jour ----------
-const AK='tables-du-jour-v1',IV=[0,1,2,4,7,14],p2=n=>String(n).padStart(2,'0');
-const dkey=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-function appLoad(){let S=null;try{S=JSON.parse(localStorage.getItem(AK))}catch(e){}return S&&typeof S==='object'?S:{v:2,streak:0,best:0,lastDay:null,days:[],facts:{},path:{}}}
-const appSave=S=>{try{localStorage.setItem(AK,JSON.stringify(S))}catch(e){}};
-const appName=()=>appLoad().name||'';
-function appRecord(a,b,ok,ms){if(!(a>=1&&b>=1&&a<=TMAX&&b<=TMAX))return;const S=appLoad(),T=dkey();S.facts=S.facts||{};
-  const f=S.facts[ck(a,b)]||(S.facts[ck(a,b)]={ok:0,err:0,w:0,box:null,next:null});
-  if(ok){f.ok++;f.w=Math.max(0,f.w-1);if(f.up!==T){const lv=ms>6000?Math.max(f.box??0,1):Math.min(5,(f.box??0)+1);f.box=lv;f.up=T;f.next=dkey(IV[lv])}}
-  else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=T;f.src='Le Radeau';f.eday=T}
-  appSave(S)}
-function appDay(){const S=appLoad(),T=dkey();if(S.lastDay===T)return;S.streak=S.lastDay===dkey(-1)?(S.streak||0)+1:1;S.lastDay=T;S.best=Math.max(S.best||0,S.streak);
-  S.days=(S.days||[]).filter(d=>d!==T).concat(T).slice(-120);appSave(S)}
-function seenMax(){const S=appLoad();let m=10;for(let t=11;t<=TMAX;t++)if(S.path&&S.path[`t${t}-d`]&&S.path[`t${t}-d`].done)m=t;return m}
-const gameMax=()=>appLoad().beyond?TMAX:seenMax();
-
-// ---------- ce qui est gardé sur ton téléphone : niveau, pièces, améliorations, chapeau ----------
-const SK='radeau-v1';
-let ST={lvl:null,gold:0,done:{},riv:0,up:{hull:0,pad:0,buoy:0,eye:0},hat:'',sail:'',own:[],tro:{}};
-try{const o=JSON.parse(localStorage.getItem(SK))||{};Object.assign(ST,o);ST.up=Object.assign({hull:0,pad:0,buoy:0,eye:0},o.up||{});ST.own=Array.isArray(o.own)?o.own:[];ST.tro=o.tro&&typeof o.tro==='object'?o.tro:{}}catch(e){}
-const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
-Duck.coins();delete ST.gold; // les pièces du Radeau ont rejoint celles de ton canard (dans l'app)
-if(!ST.lvl)ST.lvl=seenMax()>10?'cap':'mat';
-const myGear=()=>({up:{...ST.up},skin:Duck.skin(),sail:ST.sail||''});
-const PLUME={c:'menthe',h:'fleur',e:'',n:''},GUEST0={c:'menthe',h:'',e:'',n:''};
-
-// ---------- niveaux : chacun le sien ----------
-const LV={
-  mou:{n:'Moussaillon',T:14,mx:()=>Math.min(10,gameMax()),bt:10,miss:0,div:0,tri:0,d:'Tables de 2 à 10, que des multiplications. 14 secondes par rocher.'},
-  mat:{n:'Matelot',T:12,mx:()=>gameMax(),bt:12,miss:.3,div:0,tri:0,d:'Toutes tes tables, avec des calculs à trous. 12 secondes par rocher.'},
-  cap:{n:'Capitaine',T:10,mx:()=>TMAX,bt:12,miss:.3,div:.2,tri:.12,d:'Jusqu’à 15 : calculs à trous, divisions et calculs à 3 nombres. 10 secondes par rocher.'}};
-const W={2:.5,3:.9,4:1,5:.7,6:1.2,7:1.3,8:1.3,9:1.2,10:.3,11:.5,12:1,13:.9,14:.9,15:.8};
-const FT={};let RECENT=[];
-function facts(lvl){const lv=LV[lvl],mx=lv.mx(),app=appLoad().facts||{},m=new Map();
-  for(let a=2;a<=mx;a++)for(let b=2;b<=Math.min(lv.bt,mx);b++){const k=ck(a,b);if(m.has(k))continue;const f=app[k];
-    const weak=f?(f.box==null?.3:Math.max(0,3-f.box)*.25)+Math.min(f.w||0,6)*.15:.3;
-    m.set(k,{a,b,k,w:W[a]*W[b]*(1+weak)*(lvl==='cap'&&a*b<30?.35:1)})}
-  return[...m.values()]}
-function wpick(list,wf){let tot=0;const ws=list.map(x=>{const w=Math.max(0,wf(x));tot+=w;return w});let r=Math.random()*tot;for(let i=0;i<list.length;i++){r-=ws[i];if(r<=0)return list[i]}return list[list.length-1]}
-// un calcul : tk = les morceaux affichés (nombres, signes, le trou « ? »), ans = la réponse, a × b = le calcul de la table pour l'entraînement
-function genQ(lvl){const lv=LV[lvl]||LV.mat,F=FT[lvl]||(FT[lvl]=facts(lvl));let f,i=0;
-  do f=wpick(F,x=>x.w);while(RECENT.includes(f.k)&&i++<10);RECENT.push(f.k);if(RECENT.length>6)RECENT.shift();
-  const sw=Math.random()<.5,a=sw?f.b:f.a,b=sw?f.a:f.b,p=a*b,r=Math.random();
-  if(r<lv.tri){const x=ri(2,5),y=ri(2,6),z=ri(2,x*y<=15?9:5);return{tk:[x,'×',y,'×',z],ans:x*y*z}}
-  if(r<lv.tri+lv.div)return{tk:[p,'÷',a],ans:b,a,b};
-  if(r<lv.tri+lv.div+lv.miss)return Math.random()<.5?{tk:['?','×',b,'=',p],ans:a,a,b}:{tk:[a,'×','?','=',p],ans:b,a,b};
-  return{tk:[a,'×',b],ans:p,a,b}}
-const qHTML=q=>q.tk.map((t,i)=>t==='?'?'<i class="qm">?</i>':i===q.ink?'<i class="ink" title="chiffre caché"></i>':t).join(' ');
-const qText=q=>q.tk.join(' ');
-const qFull=q=>q.tk.includes('?')?q.tk.map(t=>t==='?'?`<b>${q.ans}</b>`:t).join(' '):`${q.tk.join(' ')} = <b>${q.ans}</b>`;
-
-// ---------- sons ----------
-let AC=null,PREF={muted:false,noVibe:false};
-function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
-for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,audioOn,{passive:true,capture:true});
-function tone(f,d,type='triangle',v=.1,f2=0,at=0){
-  const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
-  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)}
-function noise(d,v=.1,fq=1200,at=0){const t=AC.currentTime+at,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);
-  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=1.4;g.gain.value=v;
-  s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={
-  tap:()=>tone(700,.05,'triangle',.05),
-  ok:()=>{tone(660,.1,'triangle',.12);tone(990,.16,'triangle',.12,0,.07)},
-  bad:()=>tone(180,.28,'sawtooth',.07,110),
-  splash:()=>{noise(.22,.22,1500);tone(300,.12,'sine',.06,700,.02)},
-  crash:()=>{noise(.35,.3,380);tone(130,.3,'sawtooth',.08,60)},
-  block:()=>{tone(520,.12,'sine',.1,1040);noise(.15,.12,2600,.03)},
-  help:()=>{tone(740,.09,'sine',.09,1100);tone(1100,.14,'sine',.08,1480,.08)},
-  hit:()=>{noise(.12,.25,900);tone(220,.12,'square',.06,140)},
-  coin:()=>{tone(988,.07,'square',.05);tone(1319,.16,'square',.05,0,.07)},
-  sync:()=>{tone(784,.08,'triangle',.1);tone(1047,.08,'triangle',.1,0,.06);tone(1568,.2,'triangle',.09,0,.12)},
-  thunder:()=>{noise(.9,.35,180);noise(.4,.2,90,.15)},
-  gull:()=>{tone(1400,.12,'sawtooth',.05,900);tone(1300,.14,'sawtooth',.05,800,.16)},
-  ink:()=>{noise(.25,.2,500);tone(160,.2,'sine',.08,90)},
-  vote:()=>tone(880,.08,'sine',.07,1200),
-  chest:()=>{[523,659,784,1047,1319].forEach((f,i)=>tone(f,.2,'triangle',.11,0,i*.08));noise(.3,.06,4000,.3)},
-  buy:()=>{[659,880,1175].forEach((f,i)=>tone(f,.14,'triangle',.1,0,i*.07))},
-  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12)),
-  perfect:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12));[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.11,0,.5+i*.07))},
-  fail:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.1,0,i*.16)),
-  go:()=>{tone(990,.3,'square',.05);tone(1320,.3,'triangle',.05,0,.02)},
-  tick:()=>tone(1200,.04,'square',.03)};
-function sfx(n,...a){if(PREF.muted||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});try{SFX[n]?.(...a)}catch(e){}}
-function buzz(ms){if(!PREF.noVibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-
-// ---------- dessins : canards, chapeaux, voiles, icônes ----------
-// h = celui qui crée le salon (canard jaune), g = celui qui rejoint (canard menthe)
-const COL={h:{c:'#FFD23F',d:'#F0A500',ink:'#6B4300'},g:{c:'#8EE3C0',d:'#3FB58A',ink:'#14553D'}};
-const SAILS={'':{n:'Voile blanche',c:0},rayee:{n:'Voile rayée',c:15},etoile:{n:'Voile étoilée',c:20},arc:{n:'Voile arc-en-ciel',c:35}};
-function sailSVG(id,s=1){const p='M1-44c15 4 23 15 21 28-8-6-15-6-21-4z';const g=`<g transform="scale(${s})"><path d="M0-6V-48" stroke="#8A6236" stroke-width="2.4" stroke-linecap="round"/>`;
-  if(id==='rayee')return g+`<clipPath id="sc${s}"><path d="${p}"/></clipPath><path d="${p}" fill="#fff"/><g clip-path="url(#sc${s})">${[0,1,2,3].map(i=>`<rect x="0" y="${-44+i*8}" width="30" height="4" fill="#E8504A"/>`).join('')}</g><path d="${p}" fill="none" stroke="#C9B48A" stroke-width="1"/></g>`;
-  if(id==='etoile')return g+`<path d="${p}" fill="#2F6FD0" stroke="#1F4F9E" stroke-width="1"/><path d="M11-36l1.6 3.4 3.7.5-2.7 2.5.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.5 3.7-.5z" fill="#FFC933"/></g>`;
-  if(id==='arc')return g+`<clipPath id="sa${s}"><path d="${p}"/></clipPath><g clip-path="url(#sa${s})">${['#E8504A','#FF9A3D','#FFC933','#4FB06A','#2F6FD0','#9B6BD6'].map((c,i)=>`<rect x="0" y="${-46+i*5.4}" width="30" height="5.6" fill="${c}"/>`).join('')}</g><path d="${p}" fill="none" stroke="#fff" stroke-width="1"/></g>`;
-  return g+`<path d="${p}" fill="#fff" stroke="#C9B48A" stroke-width="1.2"/></g>`}
-// le canard d'un joueur : celui qu'il a habillé dans l'app (h = qui a créé le salon, g = qui a rejoint)
-const skinOf=r=>S&&S.gear&&S.gear[r]&&S.gear[r].skin?Duck.clean(S.gear[r].skin):r==='h'?Duck.skin():GUEST0;
-function duckSVG(r,flip,k){return Duck.body(k||skinOf(r),flip)}
-const duckIcon=(r,k)=>`<svg viewBox="-17 -43 36 45" aria-hidden="true">${duckSVG(r,false,k)}</svg>`;
-const SYM=[{n:'le coquillage',s:'<path d="M12 21L3.5 9.5A9.5 9.5 0 0 1 20.5 9.5Z" fill="#F7A1A8" stroke="#B5525C" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 21L8 6.5M12 21V5M12 21l4-14.5M12 21L5 8M12 21l7-13" stroke="#B5525C" stroke-width="1"/>'},
-  {n:'l’étoile',s:'<path d="M12 2.5l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3 1.2-6.4-4.7-4.4 6.4-.8z" fill="#FFB43D" stroke="#C2771C" stroke-width="1.3" stroke-linejoin="round"/><circle cx="12" cy="11.5" r="1.6" fill="#fff" opacity=".6"/>'},
-  {n:'le poisson',s:'<path d="M3 12c3-5 9-6.5 14-2l4-3v10l-4-3c-5 4.5-11 3-14-2z" fill="#4FA3E3" stroke="#1F5E9E" stroke-width="1.3" stroke-linejoin="round"/><circle cx="7.5" cy="11" r="1.3" fill="#14171F"/>'},
-  {n:'l’ancre',s:'<circle cx="12" cy="4.5" r="2.3" fill="none" stroke="#56657A" stroke-width="2"/><path d="M12 7v14M7.5 10.5h9M4 14.5c1 4 4.5 6.5 8 6.5s7-2.5 8-6.5" fill="none" stroke="#56657A" stroke-width="2.2" stroke-linecap="round"/>'}];
-const symSVG=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SYM[i].s}</svg>`;
-// icônes des étapes (contenu d'un carré 30 × 30)
-const IC={
-  start:'<circle cx="15" cy="15" r="11" fill="#DDF3E2" stroke="#3FA45B" stroke-width="1.6"/><path d="M11 21V9l9 4-9 4" fill="#3FA45B" stroke="#22663A" stroke-width="1.2" stroke-linejoin="round"/>',
-  rocks:'<path d="M4 24c0-6 3-11 8-12 2-5 9-5 11 0 3 1 4 6 3 12z" fill="#8B96A6" stroke="#55606F" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 17c1-2 3-3 5-3" stroke="#C3CBD6" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M2 25h26" stroke="#4FA3E3" stroke-width="2.4" stroke-linecap="round"/>',
-  rapids:'<path d="M6 24c0-5 2-9 6-10 2-4 7-4 9 0 2 1 3 5 2 10z" fill="#8B96A6" stroke="#55606F" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 9q4-3 8 0t8 0 8 0M3 15q3-2 5 0" stroke="#2F6FD0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 25h26" stroke="#4FA3E3" stroke-width="2.4" stroke-linecap="round"/>',
-  chest:'<path d="M5 13c0-5 4-7 10-7s10 2 10 7z" fill="#B8742F" stroke="#6E4114" stroke-width="1.3"/><rect x="5" y="13" width="20" height="11" rx="1.5" fill="#C9843A" stroke="#6E4114" stroke-width="1.3"/><path d="M5 13h20M10 7v17M20 7v17" stroke="#F4C24D" stroke-width="1.8"/><rect x="13" y="12" width="4" height="5" rx="1" fill="#F4C24D" stroke="#9A6A12" stroke-width=".9"/>',
-  storm:'<path d="M8 15a5 5 0 0 1 1-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8z" fill="#6E7A8C" stroke="#3E4756" stroke-width="1.3"/><path d="M15 15l-3 6h4l-2 6" stroke="#FFC933" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 18l-1 3M21 18l-1 3" stroke="#4FA3E3" stroke-width="1.8" stroke-linecap="round"/>',
-  event:'<circle cx="15" cy="15" r="11" fill="#FFF0C2" stroke="#E0A800" stroke-width="1.6"/><path d="M11.5 12a3.5 3.5 0 1 1 5 3c-1.2.6-1.5 1.3-1.5 2.5" fill="none" stroke="#8A5A00" stroke-width="2.4" stroke-linecap="round"/><circle cx="15" cy="21.5" r="1.5" fill="#8A5A00"/>',
-  camp:'<path d="M4 24L15 6l11 18z" fill="#E8504A" stroke="#9E2E22" stroke-width="1.3" stroke-linejoin="round"/><path d="M15 6v18M12 24l3-7 3 7" fill="#FFF4D6" stroke="#9E2E22" stroke-width="1.1" stroke-linejoin="round"/><path d="M3 25h24" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>',
-  fish:'<path d="M4 15c3-6 10-7 15-2l5-4v12l-5-4c-5 5-12 4-15-2z" fill="#4FA3E3" stroke="#1F5E9E" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9" cy="13.5" r="1.4" fill="#14171F"/><path d="M5 24q5-3 10 0t10 0" stroke="#7FB2F0" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  beaver:'<ellipse cx="15" cy="17" rx="9" ry="8" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.3"/><circle cx="9" cy="10" r="2.6" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.1"/><circle cx="21" cy="10" r="2.6" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.1"/><circle cx="12" cy="15" r="1.3"/><circle cx="18" cy="15" r="1.3"/><ellipse cx="15" cy="19" rx="2.4" ry="1.6" fill="#3A2412"/><rect x="13.3" y="20.4" width="3.4" height="3.6" rx=".8" fill="#fff" stroke="#5E3A1C" stroke-width=".7"/>',
-  gull:'<path d="M3 14q6-6 12 1 6-7 12-1-6-2-12 5-6-7-12-5z" fill="#fff" stroke="#56657A" stroke-width="1.3" stroke-linejoin="round"/><path d="M15 15l2 2-2 1" fill="#FF9A3D"/><circle cx="21" cy="22" r="4" fill="#FFC933" stroke="#E0A800" stroke-width="1.2"/>',
-  current:'<path d="M4 10q5-4 10 0t10 0M4 17q5-4 10 0t10 0M4 24q5-4 10 0t10 0" stroke="#2F6FD0" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M22 6l4 4-4 4" stroke="#3FA45B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
-  crab:'<ellipse cx="15" cy="19" rx="10" ry="6.5" fill="#F0644F" stroke="#9E2E22" stroke-width="1.3"/><path d="M6 15C2 13 2 8 5 7c0 2 1 3 3 3M24 15c4-2 4-7 1-8 0 2-1 3-3 3" fill="#F0644F" stroke="#9E2E22" stroke-width="1.3" stroke-linejoin="round"/><path d="M12 13V9M18 13V9" stroke="#9E2E22" stroke-width="1.4"/><circle cx="12" cy="8.5" r="2" fill="#fff" stroke="#9E2E22"/><circle cx="18" cy="8.5" r="2" fill="#fff" stroke="#9E2E22"/><circle cx="12.4" cy="8.7" r=".9"/><circle cx="18.4" cy="8.7" r=".9"/>',
-  octo:'<path d="M7 16a8 8 0 1 1 16 0" fill="#9B6BD6" stroke="#5B3596" stroke-width="1.3"/><path d="M7 16q-2 6-5 7M11 16q-1 6-3 9M15 16v10M19 16q1 6 3 9M23 16q2 6 5 7" stroke="#9B6BD6" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#fff"/><circle cx="18" cy="12" r="2" fill="#fff"/><circle cx="12.3" cy="12.3" r="1"/><circle cx="18.3" cy="12.3" r="1"/>',
-  shark:'<path d="M2 20q12-9 26 0-13 5-26 0z" fill="#7D8FA3" stroke="#3E4C5E" stroke-width="1.3" stroke-linejoin="round"/><path d="M13 15l3-9 4 10" fill="#7D8FA3" stroke="#3E4C5E" stroke-width="1.3" stroke-linejoin="round"/><path d="M20 21l1.5 1.6 1.5-1.6 1.5 1.4" stroke="#fff" stroke-width="1" fill="none"/><circle cx="22" cy="18" r="1.1"/>'};
-const icon=(k,cls='')=>`<svg viewBox="0 0 30 30" aria-hidden="true" class="${cls}">${IC[k]||IC.event}</svg>`;
-const coin=()=>'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#FFC933" stroke="#E0A800" stroke-width="2"/></svg>';
-
-// ---------- les rivières et les étapes ----------
-const RIV=[
-  {n:'La Rivière aux Roseaux',boss:'crab',th:'roseaux',need:6,bhp:7,w:{rocks:3,chest:2,storm:1.4,event:2.6,camp:1}},
-  {n:'Les Gorges du Geyser',boss:'octo',th:'gorges',need:7,bhp:8,w:{rocks:3,chest:2,storm:2.4,event:2.2,camp:1}},
-  {n:'La Mer des Requins',boss:'shark',th:'mer',need:7,bhp:12,w:{rocks:2.4,chest:2,storm:3,event:2.6,camp:1}}];
-const K={
-  rocks:{mode:'lane',thr:1,help:'buoy',t:'Les rochers',d:'Chacun ses rochers : réponds avant qu’ils touchent le radeau. Fini avant l’autre ? Lance-lui des bouées.'},
-  chest:{mode:'chest',t:'Le coffre à deux clés',d:'Chacun a la moitié du code : calcule tes symboles et dis les nombres à l’autre, c’est lui qui les tape.'},
-  storm:{mode:'relay',t:'La tempête',d:'Chacun son tour, écopez : un calcul juste et c’est à l’autre. Pendant son tour, tiens la voile pour lui donner du temps.'},
-  crab:{mode:'lane',thr:1,help:'buoy',boss:1,t:'Le Crabe géant',d:'Cassez chacun une pince en répondant avant qu’elle frappe, puis portez le coup final ensemble.'},
-  octo:{mode:'lane',thr:1,help:'buoy',boss:1,ink:1,t:'La Pieuvre des gorges',d:'Chacun coupe ses tentacules. Attention à l’encre : quand ton calcul est taché, c’est l’autre qui voit le chiffre caché !'},
-  shark:{mode:'relay',boss:1,t:'Le Grand Requin',d:'Il attaque l’un puis l’autre : réponds pendant ton tour, aide ton coéquipier pendant le sien. Puis le coup final ensemble.'},
-  fish:{mode:'lane',free:1,t:'Banc de poissons',d:'25 secondes de pêche éclair : chaque bonne réponse attrape un poisson, soit 1 pièce (12 au plus chacun).'},
-  beaver:{mode:'lane',help:'coin',t:'Le castor bricoleur',d:'Il répare le radeau si vous l’aidez : 4 calculs chacun, sans chrono. +2 planches.'},
-  gull:{mode:'lane',thr:1,once:1,t:'La mouette voleuse',d:'Un seul calcul chacun, vite ! Tous les deux justes : +6 pièces. Sinon, elle vole 5 pièces.'},
-  current:{mode:'auto',t:'Courant favorable',d:'Le courant vous pousse : +4 pièces et +1 planche, sans rien faire.'},
-  camp:{mode:'vote',t:'Le campement',d:'Une pause avant la suite. Choisissez ensemble : réparer, pêcher ou préparer les bouées.'}};
-const EVENTS=['fish','beaver','gull','current'];
-const CAMP=[{id:'repair',n:'Réparer le radeau',d:'+3 planches',ic:'camp'},{id:'fish',n:'Pêcher',d:'+8 pièces',ic:'fish'},{id:'buoys',n:'Préparer les bouées',d:'Chacun commence le prochain défi avec une bouée',ic:'current'}];
-const SLOTS={h:[0,2],g:[1,3]},FISH_S=25;
-const other=r=>r==='h'?'g':'h';
-const PL0=8;
-// la carte : 6 rangées de choix puis le boss ; chaque nœud mène à 1 à 3 nœuds de la rangée suivante
-function wkey(w){let t=0;for(const k in w)t+=w[k];let r=Math.random()*t;for(const k in w){r-=w[k];if(r<=0)return k}return'rocks'}
-function genMap(rv){const R=RIV[rv],rows=[[{t:'start'}]],N=6;let camps=0;
-  for(let i=1;i<=N;i++){const n=i===1||i===N?2:ri(2,3),used=new Set(),row=[];
-    for(let c=0;c<n;c++){let t,k=0;
-      do t=i===N&&c===0?'camp':wkey(R.w);while(k++<30&&(used.has(t)||(t==='camp'&&(i<3||camps>0||i===N&&c>0))||(t==='storm'&&i===1)));
-      used.add(t);if(t==='camp'&&i<N)camps++;const nd={t};if(t==='rocks'&&Math.random()<.35)nd.v='rapids';if(t==='event')nd.ev=pickOne(EVENTS);row.push(nd)}
-    rows.push(row)}
-  rows.push([{t:'boss'}]);
-  const ed=rows.map(()=>[]),xs=(row,c)=>(c+.5)/row.length;
-  for(let i=0;i<rows.length-1;i++){const a=rows[i],b=rows[i+1];
-    a.forEach((_,c)=>{const x=xs(a,c),near=b.map((_,d)=>d).sort((p,q)=>Math.abs(xs(b,p)-x)-Math.abs(xs(b,q)-x));
-      let ch=near.filter(d=>Math.abs(xs(b,d)-x)<=.34);if(!ch.length)ch=[near[0]];if(ch.length<2&&b.length>1)ch.push(near.find(d=>!ch.includes(d)));ed[i][c]=ch.sort()});
-    b.forEach((_,d)=>{if(!a.some((_,c)=>ed[i][c].includes(d))){const c=a.map((_,c)=>c).sort((p,q)=>Math.abs(xs(a,p)-xs(b,d))-Math.abs(xs(a,q)-xs(b,d)))[0];ed[i][c].push(d);ed[i][c].sort()}})}
-  return{rows,ed}}
-const node=(r,c)=>S.map.rows[r][c];
-const kindOf=nd=>nd.t==='event'?nd.ev:nd.t==='boss'?RIV[S.riv].boss:nd.t;
-const seesAll=()=>S&&S.gear&&(S.gear.h.up.eye||S.gear.g.up.eye);
-// ce qu'on montre d'un nœud de la carte (les « ? » restent cachés sauf avec la longue-vue)
-function nodeInfo(nd){if(nd.t==='event'&&!nd.seen&&!seesAll())return{ic:'event',t:'Mystère',d:'Une surprise : bonne ou mauvaise…',tag:['?','t']};
-  const k=kindOf(nd),ic=nd.t==='rocks'&&nd.v==='rapids'?'rapids':nd.t==='event'?nd.ev:nd.t==='boss'?k:nd.t;
-  if(nd.v==='rapids')return{ic,t:'Les rapides',d:'Plus de rochers, moins de temps, mais 2 pièces par rocher.',tag:['risqué','r']};
-  const tag={rocks:['classique',''],chest:['trésor','t'],storm:['risqué','r'],camp:['repos','c'],fish:['pièces','t'],beaver:['réparation','c'],gull:['risqué','r'],current:['facile','c'],crab:['boss','r'],octo:['boss','r'],shark:['boss','r']}[k]||['',''];
-  return{ic,t:K[k].t,d:K[k].d,tag}}
-
-// ---------- état partagé (tenu par celui qui a créé le salon, ou par toi en solo) ----------
-// S est envoyé tel quel à l'autre joueur à chaque changement. L = ce qui reste sur ton téléphone (ton calcul, ton chrono).
-let MODE=null,ME='h',S=null,L=null,OVER=false;
-const lane0=()=>({d:0,need:0,f:0,sh:0,bs:0,thr:0,T:10,ink:null});
-const plMax=()=>PL0+(S.gear.h.up.hull|0)+(S.gear.g.up.hull|0);
-function newState(nm,lv,gear,riv){const map=genMap(riv);
-  return{v:0,riv,map,at:[0,0],path:['0,0'],ph:'map',kind:'start',nv:null,pl:PL0+(gear.h.up.hull|0)+(gear.g.up.hull|0),gold:0,eid:0,nm,lv,gear,
-    vote:{k:'map',opts:map.ed[0][0].slice(),v:{h:-1,g:-1}},ln:{h:lane0(),g:lane0()},ch:null,bs:null,rl:null,fin:{h:0,g:0},fx:[],fxn:0,pre:0,gf:0,hc:0,step:0,
-    st:{h:st0(),g:st0()},syn:0,dis:0,wk:0,chb:0,tro:null}}
-const st0=()=>({ok:0,bad:0,help:0,hit:0,blk:0,fast:0,cur:0,best:0,fish:0,bail:0,ink:0,vchg:0,vfirst:0,fin1:0});
-function pushFx(r,k,x){S.fx.push({n:++S.fxn,r,k,x});if(S.fx.length>12)S.fx.shift()}
-function mkVote(k){if(k==='map'){const[r,c]=S.at;return{k,opts:S.map.ed[r][c].slice(),v:{h:-1,g:-1}}}
-  if(k==='camp')return{k,opts:[0,1,2],v:{h:-1,g:-1}};return{k,opts:[0],v:{h:-1,g:-1}}}
-function toMap(){S.ph='map';S.kind='map';S.vote=mkVote('map')}
-const needOf=k=>{const R=RIV[S.riv];return k==='rocks'?R.need+(S.nv==='rapids'?2:0):k==='crab'||k==='octo'?R.bhp:k==='beaver'?4:k==='gull'?1:k==='fish'?12:k==='storm'?10:k==='shark'?R.bhp:0};
-let hostT=0;
-function startEvent(){const nd=node(...S.at),k=kindOf(nd);S.kind=k;S.nv=nd.v||null;S.eid++;S.ph='play';S.vote=null;S.fin={h:0,g:0};S.gf=0;S.hc=0;nd.seen=1;
-  for(const r of['h','g']){S.ln[r]=lane0();S.ln[r].need=needOf(k);if(S.pre)S.ln[r].sh=1}
-  if(K[k].mode!=='auto'&&K[k].mode!=='vote')S.pre=0;
-  S.ch=k==='chest'?{dl:['','','',''],ans:[null,null,null,null],res:null}:null;
-  S.bs=k==='crab'||k==='octo'?{hp:{h:needOf(k),g:needOf(k)}}:k==='shark'?{hp:{t:needOf(k)},max:needOf(k)}:null;
-  S.rl=K[k].mode==='relay'?{turn:Math.random()<.5?'h':'g',k:1,n:0,need:needOf(k),hk:0}:null;
-  if(k==='camp')S.vote=mkVote('camp');
-  const eid=S.eid;clearTimeout(hostT);
-  if(k==='current'){S.gold+=4;S.pl=Math.min(plMax(),S.pl+1);hostT=setTimeout(()=>{if(S&&S.eid===eid&&S.ph==='play'){eventCleared();changed()}},2600)}
-  if(k==='fish')hostT=setTimeout(()=>{if(S&&S.eid===eid&&S.ph==='play'){eventCleared();changed()}},(FISH_S+2.5)*1000)}
-let clearT=0;
-function eventCleared(){S.ph='clear';S.step++;const eid=S.eid;clearTimeout(clearT);clearTimeout(hostT);
-  clearT=setTimeout(()=>{if(!S||S.eid!==eid||S.ph!=='clear')return;toMap();changed()},2600)}
-function hurt(r){if(r)S.st[r].hit++;S.pl=Math.max(0,S.pl-1);if(S.pl<=0){S.wk++;S.ph='wreck';S.vote=mkVote('wreck');clearTimeout(hostT);pushFx('*','wreck')}}
-function applyVote(){const V=S.vote,i=V.v.h;
-  if(V.k==='map'){const c=V.opts[i];S.at=[S.at[0]+1,c];S.path.push(S.at.join(','));startEvent();return}
-  if(V.k==='wreck'){S.pl=Math.max(5,Math.ceil(plMax()*.6));S.at=S.at.slice();startEvent();return}
-  if(V.k==='camp'){const o=CAMP[V.opts[i]].id;if(o==='repair')S.pl=Math.min(plMax(),S.pl+3);else if(o==='fish')S.gold+=8;else S.pre=1;S.vote=null;pushFx('*','camp',o);eventCleared()}}
-const lastOk={h:-9e9,g:-9e9};
-// toutes les actions passent par ici : les tiennes directement, celles de l'autre par le réseau (ou par Plume en solo)
-function act(r,m){if(!S||!m)return;const o=other(r),play=S.ph==='play',k=S.kind,KK=K[k]||{};
-  if(m.e!=null&&m.e!==S.eid)return; // message d'une étape déjà finie
-  switch(m.t){
-  case'hi':if(LV[m.lvl])S.lv[r]=m.lvl;if(m.name)S.nm[r]=String(m.name).slice(0,24);
-    if(m.gear&&typeof m.gear==='object'){const u=m.gear.up||{};S.gear[r]={up:{hull:Math.min(3,u.hull|0),pad:Math.min(3,u.pad|0),buoy:Math.min(3,u.buoy|0),eye:Math.min(1,u.eye|0)},skin:Duck.clean(m.gear.skin),sail:SAILS[m.gear.sail]?m.gear.sail:''};
-      if(S.eid===0)S.pl=plMax()}break;
-  case'vote':{const V=S.vote;if(!V||!(m.i>=-1&&m.i<V.opts.length))return;if(V.v[r]===m.i)return;
-    if(V.v[r]>=0&&V.v[o]>=0&&m.i===V.v[o])S.st[r].vchg++;if(V.v[r]<0&&V.v[o]<0&&V.opts.length>1)S.st[r].vfirst++;V.v[r]=m.i;if(V.v[o]>=0&&m.i>=0&&m.i!==V.v[o])S.dis++;if(V.v.h>=0&&V.v.h===V.v.g)applyVote();break}
-  case'thr':if(!play)return;S.ln[r].thr++;S.ln[r].T=+m.T||10;break;
-  case'ink':if(!play||!KK.ink)return;if(m.v!=null&&S.ln[r].ink==null)S.st[r].ink++;S.ln[r].ink=m.v==null?null:+m.v;break;
-  case'ans':{if(!play)return;const ln=S.ln[r];
-    if(m.help){ // tu aides ton coéquipier
-      if(KK.mode==='relay'){if(r===S.rl.turn||S.rl.hk>=2)return;S.rl.hk++;S.ln[o].bs+=2+(S.gear[r].up.buoy|0);S.st[r].help++;pushFx(r,'help');break}
-      if(KK.help==='buoy'){if(S.ln[o].f||S.ln[o].sh>=2)return;S.ln[o].sh++;S.ln[o].bs+=3+(S.gear[r].up.buoy|0);S.st[r].help++;pushFx(r,'help');break}
-      if(KK.help==='coin'){if(S.hc>=6)return;S.hc++;S.gold++;S.st[r].help++;pushFx(r,'coin');break}
-      return}
-    if(!m.ok){S.st[r].bad++;S.st[r].cur=0;break}
-    {const x=S.st[r];x.cur++;x.best=Math.max(x.best,x.cur);if(m.ms>0&&m.ms<2500)x.fast++}
-    if(KK.mode==='relay'){const R=S.rl;if(r!==R.turn)return;S.st[r].ok++;R.n++;
-      if(k==='storm'){S.gold++;S.st[r].bail++;pushFx(r,'bail')}else{S.bs.hp.t=Math.max(0,S.bs.hp.t-1);pushFx(r,'bite')}
-      R.turn=o;R.k++;R.hk=0;
-      if(R.n>=R.need){if(KK.boss){S.ph='final';S.fin={h:0,g:0};pushFx('*','final')}else eventCleared()}break}
-    if(KK.mode!=='lane'||ln.f)return;S.st[r].ok++;ln.d++;ln.ink=null;
-    if(k==='rocks'){S.gold+=S.nv==='rapids'?2:1;pushFx(r,'dodge')}
-    else if(KK.boss){S.bs.hp[r]=Math.max(0,S.bs.hp[r]-1);pushFx(r,S.bs.hp[r]?'hit':'claw')}
-    else if(k==='fish'){S.gold++;S.st[r].fish++;pushFx(r,'fish')}
-    else if(k==='beaver')pushFx(r,'log');
-    // synchro : deux bonnes réponses presque en même temps
-    if(k==='rocks'||KK.boss||k==='fish'){const t=now();if(t-lastOk[o]<1300){S.gold++;S.syn++;pushFx('*','sync');lastOk[o]=-9e9}else lastOk[r]=t}
-    if(ln.d>=ln.need)ln.f=1;laneEnd();break}
-  case'miss':{if(!play)return;const ln=S.ln[r];
-    S.st[r].cur=0;
-    if(KK.mode==='relay'){const R=S.rl;if(r!==R.turn)return;if(ln.sh>0){ln.sh--;S.st[r].blk++;pushFx(r,'block')}else{pushFx(r,k==='storm'?'wave':'bite2');hurt(r)}
-      if(S.ph==='play'){R.turn=o;R.k++;R.hk=0}break}
-    if(KK.mode!=='lane'||ln.f)return;ln.ink=null;
-    if(k==='gull'){if(!S.gf){S.gf=1;S.gold=Math.max(0,S.gold-5);pushFx(r,'steal')}ln.d++}
-    else{if(ln.sh>0){ln.sh--;S.st[r].blk++;pushFx(r,'block')}else{pushFx(r,'crash');hurt(r)}if(k==='rocks')ln.d++}
-    if(ln.d>=ln.need)ln.f=1;if(S.ph==='play')laneEnd();break}
-  case'clue':if(!play||k!=='chest'||!Array.isArray(m.ans))return;SLOTS[r].forEach((s,i)=>S.ch.ans[s]=+m.ans[i]);break;
-  case'dial':if(!play||k!=='chest')return;if(!(m.i>=0&&m.i<4))return;
-    if(MODE!=='solo'&&!SLOTS[o].includes(m.i))return; // on tape les symboles de l'autre
-    S.ch.dl[m.i]=String(m.v??'').replace(/\D/g,'').slice(0,3);break;
-  case'open':{if(!play||k!=='chest')return;const c=S.ch;if(c.dl.some(v=>v==='')||c.ans.some(v=>v==null))return;
-    const ok=c.dl.map((v,i)=>+v===c.ans[i]);c.res={n:(c.res?c.res.n:0)+1,ok,by:r};
-    if(ok.every(Boolean)){S.gold+=6;S.pl=Math.min(plMax(),S.pl+2);for(const rr of['h','g'])S.st[rr].ok+=2;pushFx('*','chest');eventCleared()}
-    else{ok.forEach((v,i)=>{if(!v)c.dl[i]=''});S.chb++;pushFx('*','chestbad');hurt()}
-    break}
-  case'bad':S.st[r].bad++;S.st[r].cur=0;break;
-  case'fin':if(S.ph!=='final'||S.fin[r])return;if(!S.fin[o])S.st[r].fin1=1;S.fin[r]=1;S.st[r].ok++;
-    if(S.fin.h&&S.fin.g){S.ph='won';S.gold+=10*(S.riv+1);S.tro=awardTrophies();pushFx('*','won')}break;
-  default:return}
-  changed()}
-function laneEnd(){if(S.ph!=='play')return;const k=S.kind;if(!(S.ln.h.f&&S.ln.g.f))return;
-  if(K[k].boss){S.ph='final';S.fin={h:0,g:0};pushFx('*','final');return}
-  if(k==='gull'&&!S.gf){S.gold+=6;pushFx('*','gullok')}
-  if(k==='beaver')S.pl=Math.min(plMax(),S.pl+2);
-  eventCleared()}
-function changed(){S.v++;if(MODE==='host')sendSt();onState();if(MODE==='solo')botThink()}
-// ce que tu fais : direct si tu tiens la partie, sinon envoyé à l'autre
-let sendQ=Promise.resolve();
-function me(m){if(m.e===undefined&&S)m.e=S.eid;if(MODE==='guest'){sendQ=sendQ.then(()=>netSend('a',m))}else act(ME,m)}
-
-// ---------- Plume, le canard d'entraînement (mode solo) ----------
-const BOT={t:0,t2:0,lv:'mat',seen:'',clues:null};
-function botThink(){if(MODE!=='solo'||!S)return;
-  // vote : Plume te suit (elle attend ton choix)
-  if(S.vote&&S.vote.v.h>=0&&S.vote.v.g!==S.vote.v.h){clearTimeout(BOT.t2);const want=S.vote.v.h,k=S.vote.k;BOT.t2=setTimeout(()=>{if(S&&S.vote&&S.vote.k===k&&S.vote.v.h===want)act('g',{t:'vote',i:want,e:null})},900)}
-  const key=S.ph+':'+S.eid+':'+(S.rl?S.rl.k:'');if(key===BOT.seen)return;BOT.seen=key;clearTimeout(BOT.t);const eid=S.eid;
-  if(S.ph==='final'){BOT.t=setTimeout(()=>act('g',{t:'fin',e:eid}),rand(2500,5000));return}
-  if(S.ph!=='play')return;const k=S.kind,KK=K[k];
-  if(k==='chest'){const qs=[genQ(BOT.lv),genQ(BOT.lv)];BOT.clues=qs;act('g',{t:'clue',ans:qs.map(q=>q.ans),e:eid});return}
-  if(KK.mode==='relay'){if(S.rl.turn==='g'){const T=LV[BOT.lv].T,t=rand(3,7.5),ok=Math.random()<.88;act('g',{t:'thr',T,e:eid});
-      BOT.t=setTimeout(()=>{if(botAlive(eid))act('g',ok?{t:'ans',ok:1,ms:t*1000,e:eid}:{t:'miss',e:eid})},(ok?t:T)*1000)}
-    else{const rk=S.rl.k;const help=()=>{BOT.t=setTimeout(()=>{if(botAlive(eid)&&S.rl.k===rk){act('g',{t:'ans',ok:1,help:1,e:eid});help()}},rand(3500,6000))};help()}return}
-  if(KK.mode==='lane')botLane(eid)}
-const botAlive=eid=>MODE==='solo'&&S&&S.eid===eid&&S.ph==='play';
-function botLane(eid){if(!botAlive(eid))return;const k=S.kind,KK=K[k];
-  if(S.ln.g.f){if(KK.help&&!S.ln.h.f)BOT.t=setTimeout(()=>{if(!botAlive(eid)||S.ln.h.f)return;act('g',{t:'ans',ok:1,help:1,e:eid});botLane(eid)},rand(4500,7000));return}
-  if(KK.free||!KK.thr){BOT.t=setTimeout(()=>{if(!botAlive(eid))return;act('g',{t:'ans',ok:1,e:eid});botLane(eid)},rand(k==='fish'?1800:2500,k==='fish'?3200:4500));return}
-  const T=LV[BOT.lv].T+(KK.boss?2:0)-(S.nv==='rapids'||k==='gull'?2:0),t=rand(3,8),ok=Math.random()<.87&&t<T;act('g',{t:'thr',T,e:eid});
-  BOT.t=setTimeout(()=>{if(!botAlive(eid))return;act('g',ok?{t:'ans',ok:1,ms:t*1000,e:eid}:{t:'miss',e:eid});BOT.t=setTimeout(()=>botLane(eid),650)},(ok?t:T)*1000)}
-
-// ---------- la scène ----------
-const sv=$('sv');let VW=360,VH=300,RY=230;
-const LX={h:146,g:214};
-const THEME={
-  roseaux:{w:['#7DD0EE','#3F9EDA'],bank:'#F1D79F',edge:'#E2C27E',plant:'#5DAA55'},
-  gorges:{w:['#6CC9C2','#2C8FA6'],bank:'#A89A8A',edge:'#7C6E60',plant:'#6E8B5A'},
-  mer:{w:['#5BB0E8','#1F5FA8'],bank:null,edge:null,plant:null}};
-function buildScene(){const r=$('scene').getBoundingClientRect();VH=Math.max(220,Math.round(VW*r.height/Math.max(1,r.width)));RY=VH-58;
-  sv.setAttribute('viewBox',`0 0 ${VW} ${VH}`);sv.setAttribute('preserveAspectRatio','xMidYMax slice');
-  const th=THEME[S?RIV[S.riv].th:'roseaux'];
-  let waves='';for(let y=-80;y<VH+80;y+=40)for(let x=48+((y/40)%2)*22;x<VW-48;x+=44)waves+=`<path d="M${x} ${y}q5-4 10 0t10 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>`;
-  let bank='';
-  for(let y=-120;y<VH+120;y+=60){const j=(y/60)%2;
-    if(th.bank&&th===THEME.roseaux){bank+=`<path d="M0 ${y}h${30+j*6}q10 15 0 30t2 30H0z" fill="${th.bank}"/><path d="M${VW} ${y}h-${34-j*5}q-10 15 0 30t-2 30H${VW}z" fill="${th.bank}"/>`;
-      bank+=j?`<g transform="translate(14 ${y+28})"><path d="M0 0v-16M-3 0l-3-12M3 0l3-13" stroke="${th.plant}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="0" cy="-18" rx="2" ry="5" fill="#8C5A2E"/></g>`
-        :`<g transform="translate(${VW-16} ${y+30})"><path d="M0 0v-14M-3 0l-4-11M3 0l2-12" stroke="${th.plant}" stroke-width="2.2" stroke-linecap="round"/><ellipse cx="0" cy="-16" rx="2" ry="5" fill="#8C5A2E"/></g><circle cx="${VW-24}" cy="${y+48}" r="2.4" fill="#F7A1A8"/>`}
-    else if(th.bank){ // falaises
-      bank+=`<path d="M0 ${y}h${36+j*8}l-8 18 10 22-6 20H0z" fill="${th.bank}" stroke="${th.edge}" stroke-width="2"/><path d="M${VW} ${y}h-${40-j*6}l8 20-10 18 6 22H${VW}z" fill="${th.bank}" stroke="${th.edge}" stroke-width="2"/>`;
-      bank+=`<path d="M6 ${y+12}l10 4M${VW-12} ${y+34}l-12 3" stroke="${th.edge}" stroke-width="1.6"/>`+(j?`<circle cx="18" cy="${y+44}" r="4" fill="${th.plant}"/>`:`<circle cx="${VW-20}" cy="${y+10}" r="5" fill="${th.plant}"/>`)}
-    else{ // pleine mer : écume et petites îles au loin
-      bank+=`<path d="M${j?20:VW-60} ${y+20}q8-5 16 0t16 0" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" fill="none" stroke-linecap="round"/>`+(y%240===0?`<g transform="translate(${j?28:VW-30} ${y+40})"><ellipse rx="22" ry="7" fill="#F1D79F"/><path d="M0-2q-2-12 4-20" stroke="#9B7043" stroke-width="2.4" fill="none"/><path d="M4-22q-10 0-12 6M4-22q10-1 12 5M4-22q-3-7-10-8" stroke="#3F9A4A" stroke-width="3" fill="none" stroke-linecap="round"/></g>`:'')}}
-  const foam=th.bank?`<path d="M${th===THEME.roseaux?38:44} 0V${VH}M${VW-(th===THEME.roseaux?40:46)} 0V${VH}" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-dasharray="6 9" id="foam"/>`:'<path id="foam"/>';
-  sv.innerHTML=`<defs><linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.w[0]}"/><stop offset="1" stop-color="${th.w[1]}"/></linearGradient>
-      <radialGradient id="rock" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#B9C2CE"/><stop offset=".6" stop-color="#8B96A6"/><stop offset="1" stop-color="#5F6A79"/></radialGradient>
-      <linearGradient id="parch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF6DA"/><stop offset="1" stop-color="#F3DFAE"/></linearGradient></defs>
-    <rect width="${VW}" height="${VH}" fill="url(#wat)"/>
-    <g id="waves">${waves}</g><g id="streaks"></g><g id="bank">${bank}</g>${foam}
-    <g id="deco"></g><g id="boss"></g>
-    <g id="rk-h" style="display:none"></g><g id="rk-g" style="display:none"></g>
-    <g id="raft"></g><g id="fxl"></g><g id="sky"></g><g id="mapv"></g>`;
-  raftKey='';drawRaft();sceneFor(true)}
-const rockSVG=()=>`<ellipse cx="0" cy="14" rx="24" ry="6" fill="#fff" opacity=".55"/><path d="M-21 12c-2-12 6-24 16-25 6-6 17-2 18 6 7 3 9 12 7 19z" fill="url(#rock)" stroke="#4E5866" stroke-width="1.5" stroke-linejoin="round"/><path d="M-11 0c2-5 6-7 10-7" stroke="#D6DCE4" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-22 13q22 6 44 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>`;
-const waveSVG=()=>`<path d="M-30 14q6-26 30-26 18 0 26 14-10-6-18-2 10 2 14 14z" fill="#2F6FD0" stroke="#1F4F9E" stroke-width="1.5" stroke-linejoin="round"/><path d="M-26 12q6-20 26-21 14 0 22 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/><circle cx="22" cy="2" r="2.4" fill="#fff"/><circle cx="17" cy="-3" r="1.6" fill="#fff"/>`;
-const gullSVG=()=>`<g><path d="M-22-4q10-10 22 2 12-12 22-2-10-2-22 10-12-12-22-10z" fill="#fff" stroke="#56657A" stroke-width="1.5" stroke-linejoin="round"/><circle cx="0" cy="2" r="4.5" fill="#fff" stroke="#56657A" stroke-width="1.2"/><path d="M0 5l3 4-5 0z" fill="#FF9A3D"/><circle cx="-1.5" cy="1" r=".9"/><circle cx="1.5" cy="1" r=".9"/></g>`;
-let raftKey='';
-function drawRaft(force){const g=$('raft');if(!g||!S)return;const mx=plMax(),n=S.pl,key=[n,mx,S.ph==='play'?S.ln.h.sh+','+S.ln.g.sh:'',Duck.pack(skinOf('h')),Duck.pack(skinOf('g'))].join(':');if(!force&&key===raftKey&&g.firstChild)return;raftKey=key;
-  const sp=Math.min(16,150/mx),first=Math.floor((mx-n)/2);let logs='';
-  for(let i=0;i<mx;i++){const x=(i-(mx-1)/2)*sp;if(i>=first&&i<first+n)logs+=`<g transform="translate(${x.toFixed(1)} 0)"><circle r="${(sp*.54).toFixed(1)}" fill="#C98F52" stroke="#7A5228" stroke-width="1.3"/><circle r="${(sp*.33).toFixed(1)}" fill="none" stroke="#9B6A38" stroke-width="1"/><circle r="1.8" fill="#9B6A38"/></g>`}
-  const half=(mx-1)/2*sp+sp*.6;
-  const sh=r=>S.ln[r].sh>0&&S.ph==='play'?`<g transform="translate(${r==='h'?-2:2} -12)"><circle r="15" fill="none" stroke="#fff" stroke-width="6"/><circle r="15" fill="none" stroke="#E8504A" stroke-width="6" stroke-dasharray="8 7.7"/>${S.ln[r].sh>1?`<text y="-17" x="${r==='h'?-14:14}" font-family="Nunito" font-weight="900" font-size="11" fill="#fff" stroke="#E8504A" stroke-width="3" paint-order="stroke" text-anchor="middle">×2</text>`:''}</g>`:'';
-  g.innerHTML=`<ellipse cx="0" cy="10" rx="${half+8}" ry="9" fill="#1B5498" opacity=".22"/><path d="M${-half} 2h${half*2}" stroke="#E7D3A6" stroke-width="3"/>${logs}
-    <path d="M${-half+6}-3h${half*2-12}" stroke="#8A6236" stroke-width="2.5" stroke-linecap="round" opacity="${n>0?1:0}"/>
-    <g transform="translate(0 -4)">${sailSVG(S.gear.h.sail,.9)}</g>
-    <g id="dk-h" transform="translate(-24 -8)"><g>${duckSVG('h',true)}</g><g id="pd-h"><path d="M-11-13L-27 6" stroke="#8A6236" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="-28" cy="8" rx="3.5" ry="6" transform="rotate(40 -28 8)" fill="#B57A40"/></g>${sh('h')}</g>
-    <g id="dk-g" transform="translate(24 -8)"><g>${duckSVG('g',false)}</g><g id="pd-g"><path d="M11-13L27 6" stroke="#8A6236" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="28" cy="8" rx="3.5" ry="6" transform="rotate(-40 28 8)" fill="#B57A40"/></g>${sh('g')}</g>`}
-// décor de chaque étape
-function decoSVG(k){
-  if(k==='chest')return`<g transform="translate(180 64)"><ellipse cx="0" cy="12" rx="92" ry="26" fill="#fff" opacity=".4"/><ellipse cx="0" cy="8" rx="86" ry="22" fill="#F1D79F"/><ellipse cx="0" cy="4" rx="78" ry="17" fill="#F8E6B9"/>
-    <g transform="translate(-58 6)"><path d="M0 0Q-3-18 4-34" stroke="#9B7043" stroke-width="3.4" fill="none" stroke-linecap="round"/>${[0,1,2,3,4,5].map(i=>{const a=i/6*6.28+.3;return`<path d="M4-34q${(Math.cos(a)*10).toFixed(1)} ${(Math.sin(a)*6-6).toFixed(1)} ${(Math.cos(a)*20).toFixed(1)} ${(Math.sin(a)*10+4).toFixed(1)}" stroke="${i%2?'#3F9A4A':'#5BB85E'}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}).join('')}</g>
-    <g><rect x="-24" y="-16" width="48" height="26" rx="3" fill="#C9843A" stroke="#6E4114" stroke-width="1.6"/><path d="M-14-16v26M14-16v26" stroke="#F4C24D" stroke-width="3"/>
-      <g id="lid"><path d="M-24-16c0-12 10-16 24-16s24 4 24 16z" fill="#B8742F" stroke="#6E4114" stroke-width="1.6"/><path d="M-14-28v12M14-28v12" stroke="#F4C24D" stroke-width="3"/></g>
-      ${[0,1,2,3].map(i=>`<g transform="translate(${-15+i*10} -3) scale(.36)"><rect x="-12" y="-12" width="24" height="24" rx="5" fill="#fff" stroke="#9A6A12" stroke-width="2.5"/><g transform="translate(-12 -12)">${SYM[i].s}</g></g>`).join('')}
-      <g id="coins" opacity="0">${[0,1,2,3,4,5].map(i=>`<circle cx="${-14+i*6}" cy="-20" r="4" fill="#FFC933" stroke="#E0A800" stroke-width="1.2"/>`).join('')}</g></g></g>`;
-  if(k==='camp')return`<g transform="translate(180 66)"><ellipse cx="0" cy="10" rx="96" ry="26" fill="#fff" opacity=".4"/><ellipse cx="0" cy="6" rx="90" ry="22" fill="#F1D79F"/><ellipse cx="0" cy="2" rx="80" ry="16" fill="#9ED07A"/>
-    <g transform="translate(-34 4)"><path d="M-22 6L0-26 22 6z" fill="#E8504A" stroke="#9E2E22" stroke-width="1.6" stroke-linejoin="round"/><path d="M0-26V6M-6 6l6-14 6 14" fill="#FFF4D6" stroke="#9E2E22" stroke-width="1.3" stroke-linejoin="round"/></g>
-    <g transform="translate(32 6)"><path d="M-10 4l20-6M-10-2l20 6" stroke="#7A5228" stroke-width="3.4" stroke-linecap="round"/><path id="fire" d="M0 0c-7-4-4-12 0-18 1 5 6 6 5 12 2-2 2-4 2-6 3 4 2 10-7 12z" fill="#FF9A3D" stroke="#E8504A" stroke-width="1.2"/></g></g>`;
-  if(k==='beaver')return`<g transform="translate(46 96)"><path d="M-20 6h60" stroke="#8A6236" stroke-width="7" stroke-linecap="round"/><path d="M-14-2h44" stroke="#9B6A38" stroke-width="6" stroke-linecap="round"/>
-    <g transform="translate(24 -16)"><ellipse cx="0" cy="8" rx="15" ry="13" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.6"/><ellipse cx="14" cy="16" rx="9" ry="4" fill="#6E4524" transform="rotate(-20 14 16)"/><circle cx="-6" cy="-6" r="4" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.2"/><circle cx="6" cy="-6" r="4" fill="#A0673A" stroke="#5E3A1C" stroke-width="1.2"/>
-      <circle cx="0" cy="-2" r="11" fill="#B37A48" stroke="#5E3A1C" stroke-width="1.4"/><circle cx="-4" cy="-4" r="1.7"/><circle cx="4" cy="-4" r="1.7"/><ellipse cx="0" cy="1" rx="3.2" ry="2.2" fill="#3A2412"/><rect x="-2.2" y="3" width="4.4" height="4.6" rx="1" fill="#fff" stroke="#5E3A1C" stroke-width=".8"/></g></g>`;
-  if(k==='fish')return`<g id="fishes"></g>`;
-  return''}
-function bossSVG(k){
-  const claw=(r,x)=>`<g id="cl-${r}" transform="translate(${x} 86)"><g class="arm"><path d="M0-30V18" stroke="#D94F3B" stroke-width="9" stroke-linecap="round"/><path d="M0-30V18" stroke="#F0644F" stroke-width="5.5" stroke-linecap="round"/>
-      <g transform="translate(0 24)"><path d="M-3-4C-20-2-22 18-6 24-12 14-10 6-1 2Z" fill="#F0644F" stroke="#9E2E22" stroke-width="1.6" stroke-linejoin="round"/><path d="M3-4C20-2 22 18 6 24 12 14 10 6 1 2Z" fill="#F0644F" stroke="#9E2E22" stroke-width="1.6" stroke-linejoin="round"/>
-      <path class="crack" d="M-12 6l4 3-3 4M10 4l-3 4 4 3" stroke="#6E1A10" stroke-width="1.6" fill="none" opacity="0"/></g></g></g>`;
-  const tent=(r,x)=>`<g id="cl-${r}" transform="translate(${x} 86)"><g class="arm"><path d="M0-34C-12-10 12 4 0 30" stroke="#7B4FC0" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M0-34C-12-10 12 4 0 30" stroke="#9B6BD6" stroke-width="8" fill="none" stroke-linecap="round"/>
-      ${[-20,-6,8,22].map((y,i)=>`<circle cx="${i%2?3:-3}" cy="${y}" r="2.4" fill="#E2C8FF"/>`).join('')}<path class="crack" d="M-6-4l5 3-4 4" stroke="#3A1F66" stroke-width="2" fill="none" opacity="0"/></g></g>`;
-  if(k==='crab')return`<g transform="translate(0 14)"><g id="bossB" transform="translate(180 0)">${[-1,1].map(s=>[0,1,2].map(i=>`<path d="M${s*44} ${46+i*9}q${s*22} ${-4+i*3} ${s*30} ${12+i*4}" stroke="#C9412F" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')).join('')}
-    <ellipse cx="0" cy="48" rx="62" ry="30" fill="#F0644F" stroke="#9E2E22" stroke-width="2"/><ellipse cx="0" cy="56" rx="48" ry="16" fill="#D94F3B" opacity=".55"/><ellipse cx="-18" cy="36" rx="14" ry="6" fill="#fff" opacity=".28"/>
-    <path d="M-16 24V8M16 24V8" stroke="#9E2E22" stroke-width="3"/><circle cx="-16" cy="6" r="8" fill="#fff" stroke="#9E2E22" stroke-width="1.6"/><circle cx="16" cy="6" r="8" fill="#fff" stroke="#9E2E22" stroke-width="1.6"/>
-    <circle cx="-15" cy="8" r="3.8" fill="#14171F"/><circle cx="17" cy="8" r="3.8" fill="#14171F"/><path d="M-24-1l12 3M24-1l-12 3" stroke="#6E1A10" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M-12 50q12 8 24 0" stroke="#6E1A10" stroke-width="2.6" fill="none" stroke-linecap="round"/></g></g>${claw('h',LX.h-10)}${claw('g',LX.g+10)}`;
-  if(k==='octo')return`<g transform="translate(0 10)"><g id="bossB" transform="translate(180 0)"><path d="M-46 52q-10 20-26 22M46 52q10 20 26 22M-30 60q-4 20-14 28M30 60q4 20 14 28" stroke="#9B6BD6" stroke-width="8" fill="none" stroke-linecap="round"/>
-    <path d="M-52 56C-60 10-30-12 0-12S60 10 52 56C30 68-30 68-52 56Z" fill="#9B6BD6" stroke="#5B3596" stroke-width="2"/><ellipse cx="-16" cy="8" rx="16" ry="8" fill="#fff" opacity=".25"/>
-    ${[[-22,30],[22,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#5B3596" stroke-width="1.6"/><circle cx="${x+1}" cy="${y+2}" r="5.5" fill="#14171F"/><circle cx="${x-1}" cy="${y}" r="1.8" fill="#fff"/>`).join('')}
-    <path d="M-34 16l14 6M34 16l-14 6" stroke="#3A1F66" stroke-width="3" stroke-linecap="round"/><path d="M-8 48q8 6 16 0" stroke="#3A1F66" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    ${[[-36,40],[36,44],[-6,4],[10,12]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#C9A8F2"/>`).join('')}</g></g>${tent('h',LX.h-10)}${tent('g',LX.g+10)}`;
-  if(k==='shark')return`<g id="shk" transform="translate(180 40)"><g class="body"><path d="M-46 4C-30-22 30-24 48 0 30 22-30 22-46 4Z" fill="#7D8FA3" stroke="#3E4C5E" stroke-width="2"/><path d="M-44 6C-20 18 24 18 46 2 30 14-30 16-44 6Z" fill="#E9EEF3"/>
-    <path d="M-6-14L4-40 18-14" fill="#7D8FA3" stroke="#3E4C5E" stroke-width="2" stroke-linejoin="round"/><path d="M-46 4l-18-16 4 18-4 16z" fill="#7D8FA3" stroke="#3E4C5E" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="30" cy="-4" r="3.4" fill="#14171F"/><circle cx="29" cy="-5" r="1" fill="#fff"/><path d="M24-10l10 2" stroke="#3E4C5E" stroke-width="2.4" stroke-linecap="round"/>
-    <path d="M22 8l3 4 3-4 3 4 3-4 3 4 3-4" stroke="#fff" stroke-width="1.6" fill="#3E4C5E" stroke-linejoin="round"/>${[-10,-4,2].map(x=>`<path d="M${x}-4v8" stroke="#3E4C5E" stroke-width="1.4"/>`).join('')}</g></g>`;
-  return''}
-// quel décor pour l'étape en cours
-let decoKey='';
-function sceneFor(force){if(!S||!$('deco'))return;const k=S.kind,ph=S.ph,inEv=ph==='play'||ph==='clear'||ph==='final';
-  const dk=(inEv?k:'none')+':'+S.eid;if(force||dk!==decoKey){decoKey=dk;$('deco').innerHTML=inEv?decoSVG(k):'';$('boss').innerHTML=inEv&&K[k]&&K[k].boss?bossSVG(k):'';
-    for(const r of['h','g']){$('rk-'+r).innerHTML=k==='storm'?waveSVG():k==='gull'?gullSVG():rockSVG();$('rk-'+r).style.display='none';RK[r].busy=false}
-    if(k==='chest'&&ph==='clear'){$('lid')?.setAttribute('transform','translate(0 -6) rotate(-32 24 -16)');$('coins')?.setAttribute('opacity','1');$('coins')?.setAttribute('transform','translate(0 -20)')}}
-  if(K[k]&&K[k].boss&&S.bs&&k!=='shark')for(const r of['h','g']){const c=$('cl-'+r);if(c){const gone=S.bs.hp[r]<=0;c.style.opacity=gone?'0':'1';
-    c.querySelectorAll('.crack').forEach(e=>e.setAttribute('opacity',Math.min(1,(needOf(k)-S.bs.hp[r])/needOf(k)*1.6).toFixed(2)))}}
-  // tempête : ciel sombre et pluie
-  const sky=$('sky');const stormy=k==='storm'&&inEv;if(sky.dataset.on!==String(stormy)){sky.dataset.on=String(stormy);
-    sky.innerHTML=stormy?`<rect width="${VW}" height="${VH}" fill="#1B2A44" opacity=".38"/><g id="rain">${Array.from({length:46},()=>`<path d="M${ri(0,VW)} ${ri(-40,VH)}l-5 14" stroke="#CFE3FF" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>`).join('')}</g><rect id="flash" width="${VW}" height="${VH}" fill="#fff" opacity="0"/>`:''}
-  const mv=$('mapv');if(ph==='map')drawMap();else if(mv.firstChild)mv.innerHTML=''}
-// la carte au trésor (sur la scène pendant le choix de la route)
-function drawMap(){const g=$('mapv');if(!S||!S.map)return;const M=S.map,n=M.rows.length,top=64,bot=VH-44,yy=r=>bot-(bot-top)*r/(n-1),xx=(r,c)=>70+220*(c+.5)/M.rows[r].length;
-  const V=S.vote,[cr,cc]=S.at,opt=new Set(V&&V.k==='map'?V.opts.map(c=>(cr+1)+','+c):[]),path=new Set(S.path);let s='';
-  s+=`<rect x="14" y="8" width="${VW-28}" height="${VH-16}" rx="18" fill="url(#parch)" stroke="#C9A866" stroke-width="2.5"/><text x="${VW/2}" y="30" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#8A6A2E">${esc(RIV[S.riv].n)}</text>`;
-  for(let r=0;r<n-1;r++)M.rows[r].forEach((_,c)=>M.ed[r][c].forEach(d=>{const on=path.has(r+','+c)&&path.has((r+1)+','+d)&&S.path.indexOf((r+1)+','+d)===S.path.indexOf(r+','+c)+1,
-    nx=r===cr&&c===cc&&opt.has((r+1)+','+d);s+=`<path d="M${xx(r,c)} ${yy(r)}L${xx(r+1,d)} ${yy(r+1)}" stroke="${on?'#8A5A2B':nx?'#E0A800':'#CDB487'}" stroke-width="${on||nx?3.4:2}" stroke-dasharray="${on?'0':'5 6'}" ${nx?'class="ant"':''} stroke-linecap="round"/>`}));
-  M.rows.forEach((row,r)=>row.forEach((nd,c)=>{const id=r+','+c,inf=nd.t==='start'?{ic:'start'}:nodeInfo(nd),cur=r===cr&&c===cc,op=opt.has(id),done=path.has(id)&&!cur,x=xx(r,c),y=yy(r),R=nd.t==='boss'?19:15;
-    const vs=op&&V?['h','g'].filter(p=>V.opts[V.v[p]]===c).map((p,i)=>`<g transform="translate(${x+R-2+i*16} ${y-R+4}) scale(.55)">${duckSVG(p,false)}</g>`).join(''):'';
-    s+=`<g ${op?`data-opt="${V.opts.indexOf(c)}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="${R+(op?4:0)}" fill="${done?'#DDF3E2':'#fff'}" stroke="${op?'#E0A800':done?'#3FA45B':cur?'#2F6FD0':'#CDB487'}" stroke-width="${op||cur?3:2}" ${op?'class="pulse"':''}/>
-      <svg x="${x-R*.72}" y="${y-R*.72}" width="${R*1.44}" height="${R*1.44}" viewBox="0 0 30 30">${IC[inf.ic]}</svg>${vs}</g>`;
-    if(cur)s+=`<g transform="translate(${x} ${y+R+2}) scale(.5)"><path d="M-22 0h44" stroke="#8A6236" stroke-width="7" stroke-linecap="round"/><g transform="translate(-9 -3)">${duckSVG('h',true)}</g><g transform="translate(9 -3)">${duckSVG('g',false)}</g></g>`}));
-  g.innerHTML=s}
-sv.addEventListener('click',e=>{const t=e.target.closest('[data-opt]');if(!t||!S||!S.vote||S.ph!=='map')return;audioOn();sfx('vote');me({t:'vote',i:+t.dataset.opt,e:null})});
-
-// petites animations ponctuelles
-const NS='http://www.w3.org/2000/svg';
-function splash(x,y,n=8,col='#fff'){if(reduce)return;const l=$('fxl');for(let i=0;i<n;i++){const c=document.createElementNS(NS,'circle'),a=-Math.PI*rand(.05,.95),d=rand(14,30);
-  c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',rand(1.8,3.6));c.setAttribute('fill',col);l.append(c);
-  c.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`,opacity:0}],{duration:520,easing:'ease-out'}).onfinish=()=>c.remove()}}
-function flyLog(inward){if(reduce)return;const l=$('fxl'),g=document.createElementNS(NS,'g');
-  g.innerHTML=`<circle r="8.6" fill="#C98F52" stroke="#7A5228" stroke-width="1.3"/><circle r="5.2" fill="none" stroke="#9B6A38"/>`;l.append(g);
-  const dx=rand(-90,90),kf=[{transform:`translate(180px,${RY}px) rotate(0)`},{transform:`translate(${180+dx*.6}px,${RY-60}px) rotate(200deg)`,offset:.45},{transform:`translate(${180+dx}px,${RY+40}px) rotate(400deg)`,opacity:0}];
-  g.animate(inward?[{transform:`translate(60px,96px) rotate(0)`,opacity:1},{transform:`translate(120px,${RY-80}px) rotate(200deg)`,offset:.5},{transform:`translate(180px,${RY}px) rotate(360deg)`,opacity:.2}]:kf,{duration:900,easing:'ease-out'}).onfinish=()=>g.remove()}
-function jumpFish(r){if(reduce)return;const l=$('fxl'),g=document.createElementNS(NS,'g'),x0=LX[r]+rand(-50,50),y0=RY-rand(30,90);
-  g.innerHTML=`<path d="M-10 0c4-7 12-8 17-2l5-4v12l-5-4c-5 6-13 5-17-2z" fill="${pickOne(['#4FA3E3','#FF9A3D','#F7A1A8'])}" stroke="#1F5E9E" stroke-width="1.2"/><circle cx="-5" cy="-1" r="1.2"/>`;l.append(g);
-  g.animate([{transform:`translate(${x0}px,${y0}px) rotate(-40deg)`},{transform:`translate(${(x0+180)/2}px,${y0-50}px) rotate(10deg)`,offset:.5},{transform:`translate(180px,${RY-10}px) rotate(60deg) scale(.6)`,opacity:.3}],{duration:700,easing:'ease-out'}).onfinish=()=>{g.remove();splash(180,RY-6,5)}}
-function paddle(r){const p=$('pd-'+r);if(!p||reduce)return;p.animate([{transform:'rotate(0)'},{transform:`rotate(${r==='h'?28:-28}deg)`},{transform:'rotate(0)'}],{duration:380,easing:'ease-in-out'})}
-function shake(){const s=$('scene');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
-function flash(){const f=$('flash');if(!f||reduce)return;f.animate([{opacity:0},{opacity:.85},{opacity:0},{opacity:.5},{opacity:0}],{duration:600})}
-let toastT=0;function toast(txt,gold){const t=$('toast');t.textContent=txt;t.classList.toggle('gold',!!gold);t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2300)}
-let bigT=0;function big(txt,ms=1500){const b=$('big');b.innerHTML=`<b>${txt}</b>`;clearTimeout(bigT);bigT=setTimeout(()=>b.innerHTML='',ms)}
-function tween(ms,fn){if(reduce){fn(1);return}const t0=now();const f=t=>{const k=Math.min(1,(t-t0)/ms);fn(k);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
-// rocher / vague / mouette qui s'écarte (bonne réponse) ou qui percute (raté)
-const RK={h:{on:false,k:0,busy:false},g:{on:false,k:0,busy:false}};
-const rockY=k=>-30+k*(RY-58+30);
-function rockOut(r,hitIt){const g=$('rk-'+r);if(!g||g.style.display==='none')return;const k=RK[r].k,y=rockY(k),x=LX[r];RK[r].on=false;RK[r].busy=true;
-  const done=()=>{g.style.display='none';RK[r].busy=false};if(reduce){done();return}
-  if(hitIt)g.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x}px,${RY-36}px) scale(1.08)`,offset:.5},{transform:`translate(${x}px,${RY-30}px) scale(.3)`,opacity:0}],{duration:420,easing:'ease-in'}).onfinish=done;
-  else{const dx=r==='h'?-110:110;splash(x,y+12,8);g.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x+dx}px,${y-26}px) rotate(${dx>0?40:-40}deg)`,opacity:0}],{duration:480,easing:'ease-out'}).onfinish=done}}
-function clawHit(r){const c=$('cl-'+r);if(!c||reduce)return;c.animate([{filter:'brightness(2)'},{filter:'none'}],{duration:260})}
-
-// ---------- boucle ----------
-let last=0,scroll=0;
-const P={h:{t0:0,T:10,thr:-1},g:{t0:0,T:10,thr:-1}}; // rocher, vague ou pince de l'autre, vu de chez toi
-function threatK(r){if(!S||S.ph!=='play')return null;const k=S.kind,KK=K[k];if(!KK)return null;
-  const active=KK.mode==='relay'?S.rl.turn===r:KK.mode==='lane'&&KK.thr&&!S.ln[r].f;if(!active)return null;
-  if(r===ME)return L&&L.eid===S.eid&&L.thr?Math.min(1,Math.max(0,1-L.t/L.T)):null;
-  return P[r].thr>=0?Math.min(1,Math.max(0,(now()-P[r].t0)/1000/P[r].T)):null}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;if(!S||!$('waves'))return;
-  const k=S.kind,moving=S.ph!=='wreck'&&S.ph!=='won';const sp=!moving||reduce?0:k==='current'||S.nv==='rapids'?80:k==='storm'?50:K[k]&&K[k].boss?14:34;scroll=(scroll+dt*sp)%240;
-  $('waves').setAttribute('transform',`translate(0 ${(scroll%40).toFixed(1)})`);$('bank').setAttribute('transform',`translate(0 ${(scroll%120).toFixed(1)})`);
-  $('foam').setAttribute('stroke-dashoffset',(-scroll).toFixed(1));
-  const bob=reduce?0:Math.sin(t/420)*(k==='storm'?4:1.6);$('raft').setAttribute('transform',`translate(180 ${(RY+bob).toFixed(1)}) rotate(${k==='storm'&&!reduce?(Math.sin(t/600)*3).toFixed(2):0})`);
-  if(k==='storm'&&!reduce){const rn=$('rain');if(rn)rn.setAttribute('transform',`translate(${(-(t/6)%14).toFixed(1)} ${((t/2.2)%40).toFixed(1)})`);if(Math.random()<dt*.18){flash();sfx('thunder')}}
-  if(L)tickLocal(dt);
-  if(S.ph==='play'||S.ph==='final'){
-    for(const r of['h','g']){const kk=threatK(r);
-      if(k==='rocks'||k==='storm'||k==='gull'){const g=$('rk-'+r);if(kk!=null&&RK[r].on&&!RK[r].busy){g.style.display='';RK[r].k=kk;const wob=k==='gull'?Math.sin(t/180)*14:0;g.setAttribute('transform',`translate(${(LX[r]+wob).toFixed(1)} ${rockY(kk).toFixed(1)})`)}else if(!RK[r].busy)g.style.display='none'}
-      else if(k==='crab'||k==='octo'){const c=$('cl-'+r);if(c){const e=kk==null?0:Math.pow(kk,1.6);c.setAttribute('transform',`translate(${r==='h'?LX.h-10:LX.g+10} ${(86+e*(RY-170)).toFixed(1)})`)}}}
-    if(k==='shark'&&S.rl){const s=$('shk');if(s){const r=S.rl.turn,kk=threatK(r),e=kk==null?0:Math.pow(kk,1.4),x=180+(r==='h'?-1:1)*(30+e*10),y=40+e*(RY-130);s.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${r==='h'?-1:1} 1) rotate(${(e*20).toFixed(1)})`)}}
-    const b=$('bossB');if(b)b.setAttribute('transform',`translate(${180+(reduce?0:Math.sin(t/700)*6)} ${reduce?0:Math.sin(t/350)*2})`);
-    const fire=$('fire');if(fire&&!reduce)fire.setAttribute('transform',`scale(${(1+Math.sin(t/120)*.08).toFixed(3)})`)}}
-
-// ---------- ton côté : ton calcul, ton chrono ----------
-function initLocal(){L={eid:S.eid,kind:S.kind,ph:S.ph,q:null,t:0,T:10,thr:false,inp:'',lock:0,help:false,d:0,seenBs:S.ln[ME].bs,miss:L?L.miss:new Map(),sel:-1,dl:['','','',''],clues:null,resN:0,done:false,t0:0,rk:-1,end:0,lastSec:0};
-  RK.h.on=RK.g.on=false;P.h.thr=P.g.thr=-1;
-  if(S.ph==='play'){const KK=K[S.kind];
-    if(KK.mode==='lane'){if(KK.thr)newThreat();else{if(KK.free)L.end=now()+FISH_S*1000;newQ()}}
-    else if(KK.mode==='relay')syncRelay();
-    else if(S.kind==='chest'){L.clues=[genQ(S.lv[ME]),genQ(S.lv[ME])];me({t:'clue',ans:L.clues.map(q=>q.ans)});L.sel=typable()[0]}}
-  else if(S.ph==='final')newQ();
-  renderPanel()}
-const typable=()=>MODE==='solo'?[0,1,2,3]:SLOTS[other(ME)];
-const mySlots=()=>SLOTS[ME];
-function newQ(){L.q=genQ(S.lv[ME]);L.inp='';L.t0=now()}
-const myT=()=>{const k=S.kind,KK=K[k];return LV[S.lv[ME]].T+(S.gear[ME].up.pad|0)+(KK.boss&&KK.mode==='lane'?2:0)-(S.nv==='rapids'||k==='gull'?2:0)};
-function newThreat(){if(S.ph!=='play')return; // le coup final a pu commencer entre-temps
-  const KK=K[S.kind];if(KK.mode==='lane'&&(S.ln[ME].f||L.d>=S.ln[ME].need)){L.thr=false;goHelp();return}
-  if(KK.mode==='relay'&&S.rl.turn!==ME)return;
-  L.T=myT();L.help=false;newQ();
-  if(KK.ink&&Math.random()<.35&&L.q.tk.some(t=>typeof t==='number')){L.q.ink=L.q.tk.findIndex(t=>typeof t==='number');L.T+=3;me({t:'ink',v:L.q.tk[L.q.ink]});sfx('ink')}
-  L.t=L.T;L.thr=true;RK[ME].on=true;me({t:'thr',T:L.T});renderPanel()}
-function goHelp(){const o=other(ME),KK=K[S.kind];if(S.ph!=='play'||S.ln[o].f||!KK.help){L.help=false;L.q=null;renderPanel();return}
-  L.help=true;newQ();renderPanel()}
-function syncRelay(){const R=S.rl;if(S.ph!=='play'||!R||!L||R.k===L.rk)return;L.rk=R.k;L.thr=false;
-  if(R.turn===ME){newThreat()}else{L.help=true;newQ();renderPanel()}}
-function tickLocal(dt){if(!L||L.eid!==S.eid||(S.ph!=='play'&&S.ph!=='final'))return;
-  if(L.lock>0){L.lock-=dt;if(L.lock<=0){L.lock=0;const f=L.after;L.after=null;f&&f()}}
-  if(S.ph!=='play')return;
-  if(L.end){const left=Math.max(0,(L.end-now())/1000),i=$('tbar');if(i)i.style.transform=`scaleX(${(left/FISH_S).toFixed(3)})`;
-    const sec=Math.ceil(left);if(sec<=3&&sec!==L.lastSec&&sec>0){L.lastSec=sec;sfx('tick')}
-    if(left<=0&&L.q){L.q=null;renderPanel()}return}
-  if(!L.thr)return;
-  if(L.lock<=0)L.t-=dt;
-  const i=$('tbar');if(i){const k=Math.max(0,L.t/L.T);i.style.transform=`scaleX(${k.toFixed(3)})`;const tm=i.parentNode;tm.classList.toggle('mid',k<.5&&k>=.25);tm.classList.toggle('low',k<.25)}
-  const sec=Math.ceil(L.t);if(sec<=3&&sec!==L.lastSec&&sec>0){L.lastSec=sec;sfx('tick')}
-  if(L.t<=0){L.thr=false;L.lastSec=0;missLocal('Trop tard !')}}
-// raté (temps écoulé, ou mauvaise réponse à la mouette)
-function missLocal(lab){const k=S.kind,KK=K[k],ln=S.ln[ME],shield=ln.sh>0&&k!=='gull';
-  if(k==='rocks'||k==='storm'||k==='gull')rockOut(ME,!shield);else if(KK.boss)clawHit(ME);
-  if(shield){sfx('block');toast('La bouée t’a protégé !')}else if(k==='gull'){sfx('gull');toast('La mouette a volé 5 pièces !')}else{sfx('crash');buzz([70,40,70]);shake()}
-  if(L.q&&L.q.a){appRecord(L.q.a,L.q.b,false,9999);L.miss.set(qText(L.q),L.q)}
-  if(KK.mode==='lane'&&(k==='rocks'||k==='gull'))L.d++;
-  showFix(L.q,lab);L.thr=false;L.lock=1.4;L.after=()=>{if(KK.mode==='lane')newThreat();else syncRelay()};me({t:'miss'})}
-function showFix(q,lab){const c=$('qcard');if(!c||!q)return;c.className='card bad';c.innerHTML=`<div class="lab">${lab}</div><div class="fix">${qFull(q)}</div>`}
-function answer(){if(!L||!L.q||L.lock>0)return;const q=L.q,v=+L.inp,ok=v===q.ans,ms=now()-L.t0,k=S.kind,KK=K[k]||{};
-  if(q.a)appRecord(q.a,q.b,ok,ms);
-  if(S.ph==='final'){if(ok){sfx('ok');L.q=null;L.done=true;me({t:'fin'});renderPanel()}else{sfx('bad');buzz(80);L.miss.set(qText(q),q);me({t:'bad'});showFix(q,'Pas tout à fait');L.lock=1.4;L.after=()=>{newQ();renderPanel()}}return}
-  if(L.help){if(ok){sfx('help');me({t:'ans',ok:1,help:1});paddle(ME);newQ();renderPanel(true);flashCard('good')}else{sfx('bad');L.miss.set(qText(q),q);showFix(q,'Pas tout à fait');L.lock=1.2;L.after=()=>{newQ();renderPanel()}}return}
-  if(KK.mode==='lane'&&!KK.thr){ // poissons, castor : pas de chrono
-    if(ok){sfx(k==='fish'?'coin':'ok');L.d++;me({t:'ans',ok:1,ms});if(k==='fish')jumpFish(ME);else flyLog(true);flashCard('good');
-      if(L.d>=S.ln[ME].need){if(k==='fish'){L.q=null;renderPanel();return}goHelp();return}newQ();renderPanel(true)}
-    else{sfx('bad');L.miss.set(qText(q),q);me({t:'ans',ok:0});showFix(q,'Pas tout à fait');L.lock=1;L.after=()=>{newQ();renderPanel()}}return}
-  if(!L.thr)return;
-  if(ok){L.thr=false;sfx(k==='rocks'||k==='storm'?'splash':'hit');buzz(15);if(KK.mode==='lane')L.d++;paddle(ME);
-    if(k==='rocks'||k==='storm'||k==='gull')rockOut(ME,false);else clawHit(ME);
-    flashCard('good');L.lock=.35;L.after=()=>{if(KK.mode==='lane')newThreat();else syncRelay()};me({t:'ans',ok:1,ms})}
-  else if(k==='gull'){missLocal('Raté !')}
-  else{sfx('bad');buzz(80);L.miss.set(qText(q),q);me({t:'ans',ok:0});L.t=Math.max(.6,L.t-L.T*.25);
-    showFix(q,(KK.boss?'Il se rapproche…':k==='storm'?'La vague se rapproche…':'Le rocher se rapproche…'));
-    const ink=q.ink;L.lock=1.3;L.after=()=>{newQ();if(ink!=null&&KK.ink){L.q.ink=L.q.tk.findIndex(t=>typeof t==='number');if(L.q.ink>=0)me({t:'ink',v:L.q.tk[L.q.ink]})}renderPanel()}}}
-function flashCard(cls){const c=$('qcard');if(!c)return;c.classList.add(cls);setTimeout(()=>c.classList.remove(cls),250)}
-
-// ---------- panneau du bas ----------
-const PAD=(okLabel='OK')=>`<div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}
-  <button data-k="del" class="del" aria-label="Effacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 9l5 6M17 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-  <button data-k="0">0</button><button data-k="ok" class="ok" id="okb">${okLabel}</button></div>`;
-const pips=(n,d)=>`<span class="pips">${Array.from({length:n},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('')}</span>`;
-function whoRow(r,right){const me_=r===ME,nm=me_?'Toi':S.nm[r];return`<div class="who${me_?' me':''}">${duckIcon(r)}<span class="nm">${esc(nm)}</span>${right}</div>`}
-function laneStatus(r){const k=S.kind,KK=K[k],ln=S.ln[r];
-  if(KK.mode==='relay')return S.rl.turn===r?'<span class="ok" style="color:#B5552C">à toi…</span>'.replace('à toi',r===ME?'à toi':'son tour'):'<span>…</span>';
-  if(k==='fish')return`<span class="ok" style="display:flex;align-items:center;gap:3px">${ln.d}${icon('fish')}</span>`;
-  if(ln.f)return'<span class="ok">fini ✓</span>';
-  if(KK.boss)return`<span>${S.bs.hp[r]} ${S.bs.hp[r]>1?'coups':'coup'}</span>`;return pips(ln.need,ln.d)}
-function stepTxt(){const n=S.map.rows.length-1;return S.ph==='won'?'Rivière terminée':`Étape ${Math.min(S.at[0]+(S.ph==='map'?1:0),n)} sur ${n}`}
-function renderPanel(soft){const p=$('panel');if(!S){p.innerHTML='<p class="wait">Connexion avec ton coéquipier…</p>';return}
-  const ph=S.ph,o=other(ME);
-  if(ph==='map'||ph==='wreck'){renderVote(p);return}
-  if(ph==='clear'){const k=S.kind;const msg={chest:['Coffre ouvert !','+2 planches et 6 pièces.'],rocks:['Rochers passés !','Bien pagayé, tous les deux.'],storm:['La tempête est passée !','Le radeau tient bon.'],
-      fish:['Belle pêche !','Les poissons valent des pièces.'],beaver:['Merci les canards !','Le castor a ajouté 2 planches.'],gull:[S.gf?'La mouette est partie…':'Mouette repoussée !',S.gf?'Elle a volé 5 pièces.':'+6 pièces pour vous.'],
-      current:['Courant favorable !','+4 pièces et +1 planche.'],camp:['Repos terminé','On repart !']}[k]||['Bravo !',''];
-    p.innerHTML=`<p class="mt" style="padding-top:8px">${msg[0]}</p><p class="md">${msg[1]}</p><p class="wait" style="padding:6px 0 12px">On continue…</p>`;return}
-  if(ph==='won'){p.innerHTML=`<p class="mt" style="padding:16px 0">Victoire !</p>`;return}
-  if(S.kind==='current'){p.innerHTML=`<p class="mt" style="padding-top:8px">${K.current.t}</p><p class="md">${K.current.d}</p><p class="wait" style="padding:6px 0 12px">Le courant vous emporte…</p>`;return}
-  if(S.kind==='camp'){renderVote(p);return}
-  if(!L||L.eid!==S.eid){p.innerHTML='<p class="wait">…</p>';return}
-  if(ph==='final'){const st=r=>S.fin[r]?'<span class="ok">touché ✓</span>':'<span>…</span>';
-    p.innerHTML=`<div class="duo">${whoRow(ME,st(ME))}${whoRow(o,st(o))}</div>
-      <div class="card help" id="qcard"><div class="lab">Coup final : répondez tous les deux !</div>${L.done?`<div class="op" style="font-size:24px;padding:8px 0">En attente de ${esc(S.nm[o])}…</div>`:`<div class="op in">${L.q?qHTML(L.q):''}</div><div class="inp" id="inp"></div>`}</div>${PAD()}`;
-    syncInp();return}
-  if(S.kind==='chest'){renderChest(p);return}
-  const k=S.kind,KK=K[k],rel=KK.mode==='relay';
-  const say=MODE==='solo'&&L.q&&L.q.ink!=null?`<div class="say">${duckIcon('g')}<span>Plume voit le chiffre caché sous l’encre :</span><b>${L.q.tk[L.q.ink]}</b></div>`:S.ln[o].ink!=null&&KK.ink?`<div class="say">${icon('octo')}<span>Le calcul de ${esc(S.nm[o])} est taché d’encre ! Dis-lui le chiffre caché :</span><b>${S.ln[o].ink}</b></div>`:'';
-  const top=rel?`<div class="turn">${duckIcon(S.rl.turn)}<span>${S.rl.turn===ME?(k==='storm'?'À toi d’écoper !':'Le requin t’attaque !'):`Au tour de ${esc(S.nm[o])}`}</span></div><div class="water" title="progression"><i style="width:${Math.round(S.rl.n/S.rl.need*100)}%"></i></div>`
-    :`<div class="duo">${whoRow(ME,laneStatus(ME))}${whoRow(o,laneStatus(o))}</div>`;
-  let lab='';
-  if(L.help)lab=rel?`Pendant son tour : tiens la voile (+${2+(S.gear[ME].up.buoy|0)} s pour ${esc(S.nm[o])})`:KK.help==='coin'?'En attendant : chaque bonne réponse = 1 pièce de plus':(S.ln[o].sh>=2?`${esc(S.nm[o])} a déjà 2 bouées : continue pour la suivante`:`Aide ${esc(S.nm[o])} : une bonne réponse = une bouée`);
-  else if(L.end)lab='Pêche éclair : vite, vite !';
-  else if(L.thr)lab=k==='gull'?'Un seul essai !':KK.boss?(L.q&&L.q.ink!=null?`Encre ! ${esc(S.nm[o])} voit le chiffre caché`:'Réponds avant qu’il frappe'):k==='storm'?'Écope avant la vague !':'Réponds avant le rocher';
-  else if(k==='beaver'&&L.q)lab='Pas de chrono : prends ton temps';
-  const content=L.q?`<div class="op${soft?'':' in'}">${qHTML(L.q)}</div><div class="inp" id="inp"></div>`:`<div class="op" style="font-size:22px;padding:8px 0">${L.end?(L.d>=S.ln[ME].need?'Filet plein !':'Temps écoulé !'):S.ln[o].f?'…':`Bravo ! On attend ${esc(S.nm[o])}…`}</div>`;
-  p.innerHTML=`${top}${say}<div class="card${L.help?' help':''}" id="qcard"><div class="lab">${lab}</div>${content}${(L.thr&&!L.help)||L.end?'<div class="timer"><i id="tbar"></i></div>':''}</div>${PAD()}`;
-  syncInp()}
-// choisir ensemble : la route, le campement, réparer après un naufrage
-function renderVote(p){const V=S.vote,o=other(ME);if(!V){p.innerHTML='<p class="wait">…</p>';return}
-  const mine=V.v[ME],his=V.v[o],dis=mine>=0&&his>=0&&mine!==his;
-  const vt=i=>['h','g'].filter(r=>V.v[r]===i).map(r=>duckIcon(r)).join('');
-  let head,opts;
-  if(V.k==='map'){const n=V.opts.length;head=`<p class="mt">${n>1?'Bifurcation !':'La suite de la rivière'}</p><p class="md">${n>1?'Choisissez votre route ensemble : touchez un chemin ici ou sur la carte.':'Touchez le chemin quand vous êtes prêts.'}</p>`;
-    opts=V.opts.map((c,i)=>{const inf=nodeInfo(node(S.at[0]+1,c));return`<button class="opt${mine===i?' mine':''}" data-v="${i}">${icon(inf.ic)}<span><b>${esc(inf.t)}${inf.tag&&inf.tag[0]?`<span class="tag ${inf.tag[1]}">${inf.tag[0]}</span>`:''}</b><small>${esc(inf.d)}</small></span><span class="vt">${vt(i)}</span></button>`}).join('')}
-  else if(V.k==='camp'){head=`<p class="mt">${K.camp.t}</p><p class="md">Choisissez ensemble une seule chose.</p>`;
-    opts=V.opts.map((c,i)=>{const C=CAMP[c];return`<button class="opt${mine===i?' mine':''}" data-v="${i}">${icon(C.ic)}<span><b>${C.n}</b><small>${C.d}</small></span><span class="vt">${vt(i)}</span></button>`}).join('')}
-  else{head=`<p class="mt">Naufrage !</p><p class="md">Le radeau n’a plus de planches. Réparez-le et retentez l’étape.</p>`;
-    opts=`<button class="opt${mine===0?' mine':''}" data-v="0">${icon('camp')}<span><b>Réparer et repartir</b><small>Le radeau repart avec ${Math.max(5,Math.ceil(plMax()*.6))} planches.</small></span><span class="vt">${vt(0)}</span></button>`}
-  const hint=dis?`Pas d’accord ! ${esc(S.nm[o])} préfère un autre choix : parlez-vous.`:mine>=0&&his<0?`On attend ${esc(S.nm[o])}…`:'';
-  p.innerHTML=`${head}<div class="opts">${opts}</div><p class="hint">${hint}</p>`}
-function renderChest(p){const o=other(ME),c=S.ch,mine=mySlots(),typ=typable(),solo=MODE==='solo';
-  const clueRow=(s,q)=>`<div class="clue">${symSVG(s)}<span class="ct">${qHTML(q)}</span>${solo?'':`<span class="tp">${esc(S.nm[o])} a tapé<b>${c.dl[s]===''?'–':esc(c.dl[s])}</b></span>`}</div>`;
-  const botRow=(s,i)=>{const q=BOT.clues&&BOT.clues[i];return`<div class="clue">${symSVG(s)}<span class="say" style="background:none;color:inherit;padding:0;margin:0;animation:none">Plume te dit :</span><b style="font:900 22px Nunito;margin-left:6px">${q?q.ans:'…'}</b></div>`};
-  p.innerHTML=`<div class="parch"><h3>${solo?'Ton parchemin et celui de Plume':'Ton parchemin : calcule, puis dis le nombre'}</h3>
-      ${mine.map((s,i)=>clueRow(s,L.clues[i])).join('')}${solo?[1,3].map((s,i)=>botRow(s,i)).join(''):''}</div>
-    <div class="lock" id="lock">${[0,1,2,3].map(i=>{const t=typ.includes(i),v=t?L.dl[i]:c.dl[i],res=c.res&&L.resShow?c.res.ok[i]:null;
-      return`<button class="dial${t?' mine':''}${t&&L.sel===i?' sel':''}${res===true?' ok':res===false&&L.resN===c.res.n?' ko':''}" data-dial="${i}" ${t?'':'tabindex="-1"'} aria-label="${SYM[i].n}">${symSVG(i)}<b>${esc(v)||'&nbsp;'}</b><small>${t?'tu tapes':esc(S.nm[o])}</small></button>`}).join('')}</div>
-    ${PAD('Ouvrir')}`;
-  const full=[0,1,2,3].every(i=>(typ.includes(i)?L.dl[i]:c.dl[i])!=='');$('okb').disabled=!full}
-function syncInp(){const i=$('inp');if(i)i.textContent=L?L.inp:''}
-$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioOn();
-  if(b.dataset.v!=null){sfx('vote');me({t:'vote',i:+b.dataset.v,e:S.vote&&S.vote.k==='camp'?S.eid:null});return}
-  if(b.dataset.dial!=null){if(!L)return;const i=+b.dataset.dial;if(!typable().includes(i))return;sfx('tap');L.sel=i;renderPanel();return}
-  if(b.dataset.k!=null)key(b.dataset.k)});
-function key(k){if(!L||!S)return;
-  if(S.ph==='play'&&S.kind==='chest'){const i=L.sel;if(k==='ok'){if(!$('okb')||$('okb').disabled)return;sfx('tap');me({t:'open'});return}
-    if(i<0)return;if(k==='del')L.dl[i]=L.dl[i].slice(0,-1);else if(L.dl[i].length<3)L.dl[i]+=k;sfx('tap');me({t:'dial',i,v:L.dl[i]});renderPanel();return}
-  if(!L.q||L.lock>0||L.done)return;
-  if(k==='del'){L.inp=L.inp.slice(0,-1);sfx('tap')}
-  else if(k==='ok'){if(L.inp)answer();return}
-  else if(L.inp.length<4){L.inp+=k;sfx('tap')}
-  syncInp();if(L.inp.length>=String(L.q.ans).length)answer()}
-addEventListener('keydown',e=>{if(!$('game').classList.contains('on')||OVER)return;
-  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')key('ok')});
-
-// ---------- réagir à chaque nouvel état ----------
-let PREV=null;
-function onState(){if(!S)return;const pv=PREV;PREV=JSON.parse(JSON.stringify(S));const o=other(ME);
-  $('hRiv').textContent=RIV[S.riv].n;$('hStep').textContent=stepTxt();
-  $('pl').textContent=S.pl;$('gold').textContent=S.gold;$('hPl').classList.toggle('low',S.pl<=2);
-  if(pv&&S.pl<pv.pl&&pv.eid===S.eid){const c=$('hPl');c.classList.remove('hurt');void c.offsetWidth;c.classList.add('hurt');for(let i=0;i<Math.min(3,pv.pl-S.pl);i++)flyLog()}
-  if(pv&&S.pl>pv.pl){const c=$('hPl');c.classList.remove('gain');void c.offsetWidth;c.classList.add('gain')}
-  if(pv&&S.gold>pv.gold){const c=$('hGold');c.classList.remove('gain');void c.offsetWidth;c.classList.add('gain')}
-  drawRaft();
-  const lastN=pv?pv.fxn:S.fxn;for(const f of S.fx)if(f.n>lastN)playFx(f);
-  // la menace de l'autre repart (rocher, vague, pince, requin)
-  if(S.ph==='play'){const ln=S.ln[o];
-    if(!pv||pv.eid!==S.eid||ln.thr!==pv.ln[o].thr){if(ln.thr>0){P[o].thr=ln.thr;P[o].t0=now();P[o].T=ln.T;RK[o].on=true}else{P[o].thr=-1;RK[o].on=false}}
-    if(pv&&pv.eid===S.eid&&ln.bs>pv.ln[o].bs)P[o].T+=ln.bs-pv.ln[o].bs}
-  // du temps en plus, offert par l'autre
-  if(L&&L.eid===S.eid&&S.ln[ME].bs>L.seenBs){const n=S.ln[ME].bs-L.seenBs;L.seenBs=S.ln[ME].bs;if(L.thr){L.t+=n;L.T=Math.max(L.T,L.t)}toast(`${S.nm[o]} t’aide : +${n} s !`)}
-  const newEv=!L||L.eid!==S.eid;
-  if(S.ph==='play'&&newEv){sceneFor();initLocal();const t={rocks:S.nv==='rapids'?'Les rapides !':'Les rochers !',chest:'Un coffre !',storm:'La tempête !',fish:'Des poissons !',beaver:'Un castor !',gull:'Une mouette !',current:'Le courant !',camp:'Un campement',crab:'Le Crabe géant !',octo:'La Pieuvre !',shark:'Le Grand Requin !'}[S.kind];big(t);sfx(S.kind==='storm'?'thunder':'go');if(S.kind==='storm')flash()}
-  else if(S.ph==='final'&&L&&L.ph!=='final'){L.ph='final';L.done=false;L.help=false;L.thr=false;newQ();renderPanel()}
-  else if(S.ph==='play'&&S.kind==='chest'&&L&&S.ch.res&&S.ch.res.n!==L.resN)chestResult();
-  else if(S.ph==='play'&&L&&S.rl&&S.rl.k!==L.rk){if(L.lock>0)L.after=syncRelay;else syncRelay();refreshTop()}
-  else if(pv&&(pv.ph!==S.ph||!L))renderPanel();
-  else if(S.ph!=='play'&&S.ph!=='final')renderPanel();
-  else if(S.ph==='play'&&(S.kind==='chest'||S.kind==='camp'||S.kind==='current'))renderPanel();
-  else if(S.ph==='play'&&L&&K[S.kind].mode==='lane'&&!L.q&&!L.thr&&!L.end){if(L.d>=S.ln[ME].need&&!L.help&&K[S.kind].help&&!S.ln[o].f)goHelp();else refreshTop()}
-  else refreshTop();
-  if(L)L.ph=S.ph;
-  sceneFor();
-  if(pv&&pv.ph!==S.ph){if(S.ph==='wreck'){sfx('fail');big('Naufrage !',1800)}if(S.ph==='won')setTimeout(showWin,1400)}
-  else if(!pv&&S.ph==='won')showWin()}
-// mise à jour légère du haut du panneau (états des deux joueurs, encre, aide)
-function refreshTop(){if(!S||!L||S.ph!=='play')return;const o=other(ME),k=S.kind,KK=K[k];if(!KK||KK.mode==='chest')return;
-  if(L.help&&KK.mode==='lane'&&S.ln[o].f){L.help=false;L.q=null;renderPanel();return}
-  const d=document.querySelector('#panel .duo');if(d)d.innerHTML=whoRow(ME,laneStatus(ME))+whoRow(o,laneStatus(o));
-  const w=document.querySelector('#panel .water i');if(w&&S.rl)w.style.width=Math.round(S.rl.n/S.rl.need*100)+'%';
-  const sy=document.querySelector('#panel .say'),want=S.ln[o].ink!=null&&KK.ink;if(!!sy!==want)renderPanel(true);else if(sy){const b=sy.querySelector('b');if(b)b.textContent=S.ln[o].ink}
-  const lb=document.querySelector('#qcard .lab');if(L.help&&lb&&KK.help==='buoy')lb.textContent=S.ln[o].sh>=2?`${S.nm[o]} a déjà 2 bouées : continue pour la suivante`:`Aide ${S.nm[o]} : une bonne réponse = une bouée`}
-function playFx(f){
-  if(f.k==='sync'){sfx('sync');toast('Synchro ! +1 pièce',true);return}
-  if(f.k==='wreck'||f.k==='final'){if(f.k==='final'){big('Coup final !');sfx('go')}return}
-  if(f.k==='won'){sfx('perfect');big('Victoire !',2000);return}
-  if(f.k==='chest'||f.k==='chestbad')return;
-  if(f.k==='gullok'){sfx('coin');toast('Mouette repoussée : +6 pièces !',true);return}
-  if(f.k==='camp'){sfx('buy');toast(f.x==='repair'?'Radeau réparé : +3 planches':f.x==='fish'?'Belle pêche : +8 pièces':'Chacun aura une bouée au prochain défi',true);return}
-  if(f.r===ME&&f.k!=='claw')return; // tes propres gestes sont déjà joués chez toi
-  switch(f.k){
-  case'dodge':rockOut(f.r,false);paddle(f.r);break;
-  case'bail':rockOut(f.r,false);paddle(f.r);break;
-  case'crash':rockOut(f.r,true);sfx('crash');shake();break;
-  case'wave':rockOut(f.r,true);sfx('crash');shake();break;
-  case'bite':sfx('hit');paddle(f.r);break;
-  case'bite2':sfx('crash');shake();break;
-  case'block':rockOut(f.r,false);sfx('block');break;
-  case'hit':clawHit(f.r);paddle(f.r);break;
-  case'claw':{const a=document.querySelector('#cl-'+f.r+' .arm');if(a&&!reduce)a.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(70px) rotate(25deg)',opacity:0}],{duration:700,easing:'ease-in'});sfx('hit');toast(f.r===ME?(S.kind==='octo'?'Tes tentacules sont coupés !':'Ta pince est cassée !'):`${S.nm[f.r]} a fini sa part !`);setTimeout(()=>sceneFor(),700);break}
-  case'help':sfx('help');break;
-  case'coin':sfx('coin');break;
-  case'fish':jumpFish(f.r);break;
-  case'log':flyLog(true);break;
-  case'steal':sfx('gull');toast('La mouette a volé 5 pièces !');break}}
-function chestResult(){const c=S.ch.res;L.resN=c.n;L.resShow=true;
-  // tes symboles : tu sais maintenant si tes calculs étaient justes
-  mySlots().forEach((s,i)=>{const q=L.clues[i];if(q&&q.a)appRecord(q.a,q.b,c.ok[s],5000);if(!c.ok[s]&&q)L.miss.set(qText(q),q)});
-  for(const i of typable())if(!c.ok[i])L.dl[i]='';
-  if(c.ok.every(Boolean)){sfx('chest');openChest();big('Coffre ouvert !')}else{const n=c.ok.filter(x=>!x).length;sfx('bad');buzz([60,40,60]);shake();toast(`Mauvais code : ${n} symbole${n>1?'s':''} faux. Vérifiez vos calculs !`)}
-  renderPanel();setTimeout(()=>{if(L&&L.resN===c.n){L.resShow=false;if(S.ph==='play')renderPanel()}},1600)}
-function openChest(){const lid=$('lid'),co=$('coins');if(!lid)return;
-  tween(520,k=>{const e=1-Math.pow(1-k,3);lid.setAttribute('transform',`translate(0 ${(-6*e).toFixed(2)}) rotate(${(-32*e).toFixed(2)} 24 -16)`);
-    co.setAttribute('opacity',Math.min(1,k*2).toFixed(2));co.setAttribute('transform',`translate(0 ${(-20*e).toFixed(2)})`)})}
-
-// ---------- les trophées de fin : un pour chaque canard selon sa partie, un pour l'équipage ----------
-// s = score (0 : pas mérité) ; le plus haut score l'emporte, et les deux canards n'ont jamais le même
-const PT=[
-  {id:'parfait',n:'Bec d’or',s:x=>x.bad===0&&x.hit===0&&x.ok>=10?40:0,d:()=>'Aucune erreur, aucun choc. Pas une plume de travers.'},
-  {id:'eclair',n:'Canard Éclair',s:x=>x.fast>=6?x.fast*1.3:0,d:x=>`${x.fast} réponses en un clin d’œil. Les rochers n’ont rien vu venir.`},
-  {id:'nageur',n:'Maître-nageur',s:x=>x.help>=4?x.help*1.5:0,d:x=>`${x.help} coups de main à son coéquipier. Le canard le plus serviable de la rivière.`},
-  {id:'serie',n:'Série infernale',s:x=>x.best>=10?x.best*1.2:0,d:x=>`${x.best} bonnes réponses d’affilée sans trembler du bec.`},
-  {id:'machine',n:'Calculatrice à plumes',s:x=>x.ok>=30?x.ok*.3:0,d:x=>`${x.ok} bonnes réponses. Une vraie machine à calculer.`},
-  {id:'friture',n:'Roi de la friture',s:x=>x.fish>=7?x.fish*1.5:0,d:x=>`${x.fish} poissons attrapés à la main. Ça sent la friture.`},
-  {id:'ecope',n:'Écopeur de compétition',s:x=>x.bail>=4?x.bail*2:0,d:x=>`${x.bail} seaux vidés pendant la tempête. Il a fini trempé.`},
-  {id:'encre',n:'Canard à l’encre',s:x=>x.ink>=3?x.ink*2.5:0,d:x=>`Taché d’encre ${x.ink} fois par la pieuvre. Même pas peur.`},
-  {id:'bouees',n:'Ceinture de bouées',s:x=>x.blk>=2?x.blk*3:0,d:x=>`${x.blk} bouées ont éclaté sur lui à la place du radeau. Pop !`},
-  {id:'aimant',n:'Aimant à rochers',s:x=>x.hit>=3?x.hit*1.6:0,d:x=>`A pris ${x.hit} chocs dans le bec… et le radeau flotte encore !`},
-  {id:'diplomate',n:'Grand diplomate',s:x=>x.vchg>=2?x.vchg*3.5:0,d:x=>`A changé d’avis ${x.vchg} fois pour suivre l’autre. La paix avant tout.`},
-  {id:'tetu',n:'Capitaine têtu',s:(x,y)=>x.vfirst>=4&&y.vchg>=1?x.vfirst*1.5+y.vchg*2:0,d:x=>`A choisi la route en premier ${x.vfirst} fois. C’est lui qui tient la carte.`},
-  {id:'grace',n:'Coup de grâce',s:x=>x.fin1?5:0,d:()=>'Le premier à frapper pendant le coup final. Bim !'},
-  {id:'chance',n:'Porte-bonheur',s:()=>1,d:()=>'Le radeau est arrivé grâce à sa bonne étoile. Coin coin.'},
-  {id:'supporter',n:'Supporter officiel',s:()=>.5,d:()=>'A encouragé l’équipage du début à la fin.'}];
-const DT=[
-  {id:'rescapes',n:'Les Rescapés',s:S=>S.wk?20+S.wk:0,d:S=>S.wk>1?`${S.wk} naufrages, ${S.wk} réparations… et la victoire !`:'Naufragés, réparés… et vainqueurs !'},
-  {id:'intact',n:'Radeau de compétition',s:S=>S.pl>=plMax()?16:0,d:()=>'Pas une planche perdue. Le chantier naval est fier de vous.'},
-  {id:'ames',n:'Âmes sœurs',s:S=>S.syn>=3?S.syn*3:0,d:S=>`${S.syn} synchros : vous répondez en même temps, c’est louche.`},
-  {id:'couple',n:'Vieux couple',s:S=>S.dis>=3?S.dis*3:0,d:S=>`${S.dis} disputes sur la route… et toujours sur le même radeau.`},
-  {id:'coffre',n:'Casseurs de coffre',s:S=>S.chb>=2?S.chb*4:0,d:S=>`Il a fallu ${S.chb+1} essais pour ouvrir le coffre. Mais il est ouvert !`},
-  {id:'pirates',n:'Pirates millionnaires',s:S=>S.gold>=100?12:0,d:S=>`${S.gold} pièces dans les poches. Ça brille.`},
-  {id:'equipage',n:'Équipage soudé',s:()=>1,d:()=>'Deux canards, un radeau, zéro abandon.'}];
-function awardTrophies(){const st=S.st,pairs=[];
-  for(const r of['h','g'])for(const t of PT){const v=t.s(st[r],st[other(r)]);if(v>0)pairs.push({r,t,v})}
-  pairs.sort((a,b)=>b.v-a.v);const out={};
-  for(const p of pairs)if(!out[p.r]&&!Object.values(out).some(x=>x.id===p.t.id))out[p.r]={id:p.t.id,d:p.t.d(st[p.r])};
-  const du=DT.map(t=>({t,v:t.s(S)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0].t;
-  out.duo={id:du.id,d:du.d(S)};return out}
-const troName=id=>(PT.find(t=>t.id===id)||DT.find(t=>t.id===id)||{n:''}).n;
-// la coupe en or, avec un ou deux canards dorés qui gardent leur chapeau
-function trophySVG(ducks,band,dim){const dk=ducks.length>1?ducks.map((d,i)=>`<g transform="translate(${i?63:37} 58) scale(1.15)">${Duck.body({...d,c:'or'},!i)}</g>`).join(''):`<g transform="translate(50 58) scale(1.45)">${Duck.body({...ducks[0],c:'or'},false)}</g>`;
-  return`<svg viewBox="0 0 100 122" aria-hidden="true"${dim?' class="dim"':''}><defs><linearGradient id="tgold" x1="0" x2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#FFC933"/><stop offset="1" stop-color="#D99A00"/></linearGradient></defs>
-    <path d="M31 64c-13 0-15 16-1 18M69 64c13 0 15 16 1 18" fill="none" stroke="#D99A00" stroke-width="4.5" stroke-linecap="round"/>
-    <path d="M26 58h48c0 20-10 31-24 31S26 78 26 58z" fill="url(#tgold)" stroke="#9A6A12" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M33 63c1 9 5 15 11 18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
-    <rect x="44" y="88" width="12" height="9" fill="#E0A800" stroke="#9A6A12" stroke-width="1.2"/><rect x="31" y="96" width="38" height="7" rx="2" fill="url(#tgold)" stroke="#9A6A12" stroke-width="1.2"/>
-    <rect x="23" y="103" width="54" height="16" rx="3" fill="#7A5228" stroke="#4E3418" stroke-width="1.4"/><rect x="32" y="107" width="36" height="8" rx="2" fill="${band}" stroke="#4E3418" stroke-width=".8"/>
-    ${dk}<g fill="#FFF6C8">${[[14,30,3],[86,40,2.4],[80,14,2],[18,74,2]].map(([x,y,r])=>`<path d="M${x} ${y-r*2}l${r*.5} ${r*1.5} ${r*1.5} ${r*.5}-${r*1.5} ${r*.5}-${r*.5} ${r*1.5}-${r*.5}-${r*1.5}-${r*1.5}-${r*.5} ${r*1.5}-${r*.5}z"/>`).join('')}</g></svg>`}
-function troCard(id,d,who,svg){return`<div class="tro">${svg}<div><small>${esc(who)}</small><b>${esc(troName(id))}</b><span>${esc(d)}</span></div></div>`}
-
-// ---------- fin ----------
-function showWin(){if(OVER)return;OVER=true;const o=other(ME),missed=L?[...L.miss.values()]:[],first=!ST.done[S.riv];
-  const T=S.tro||awardTrophies();for(const id of[T[ME].id,T.duo.id])ST.tro[id]=(ST.tro[id]||0)+1;
-  Duck.earn(S.gold);ST.done[S.riv]=(ST.done[S.riv]||0)+1;saveST();if(S.st[ME].ok)appDay();
-  const tros=`<h3 class="troh">Les trophées du radeau</h3><div class="tros">${[ME,o].map(r=>troCard(T[r].id,T[r].d,r===ME?'Toi':S.nm[r],trophySVG([skinOf(r)],COL[r].c))).join('')}</div>
-    ${troCard(T.duo.id,T.duo.d,'Pour vous deux',trophySVG([skinOf('h'),skinOf('g')],'#fff'))}`;
-  setTimeout(()=>sfx('chest'),900);
-  sfx('win');const unlock=first&&S.riv<RIV.length-1;
-  $('overBox').innerHTML=`<svg class="ovs" viewBox="0 0 140 96" aria-hidden="true">${heroArt(true)}</svg><h2 class="res" id="resT">Rivière terminée !</h2>
-    <p class="resp">${esc(K[RIV[S.riv].boss].t)} est ${RIV[S.riv].boss==='octo'?'vaincue':'vaincu'}. Le radeau arrive avec <b>${S.pl} planche${S.pl>1?'s':''}</b>.<br>Tu gagnes <span class="gold">${coin()} ${S.gold}</span> pièces pour ton canard (dans l’app et au chantier naval).</p>
-    ${unlock?`<p class="note" style="text-align:center">Nouvelle rivière débloquée : <b>${esc(RIV[S.riv+1].n)}</b></p>`:''}
-    ${tros}
-    <table class="tbl"><tr><th></th><th>Toi</th><th>${esc(S.nm[o])}</th></tr>
-      <tr><td>Bonnes réponses</td><td>${S.st[ME].ok}</td><td>${S.st[o].ok}</td></tr>
-      <tr><td>Erreurs</td><td>${S.st[ME].bad}</td><td>${S.st[o].bad}</td></tr>
-      <tr><td>Coups de main</td><td>${S.st[ME].help}</td><td>${S.st[o].help}</td></tr></table>
-    <div class="rev">${missed.length?`<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${missed.slice(0,12).map(q=>`<span>${qFull(q).replace(/<\/?b>/g,'')}</span>`).join('')}</div>`:'<h3>Aucune erreur de ton côté !</h3><p>Tous tes calculs étaient justes. Bravo.</p>'}</div>
-    <div class="row"><button class="btn btn2" id="ovMenu">Menu</button>${MODE==='guest'?`<button class="btn" disabled>${esc(S.nm[o])} relance…</button>`:'<button class="btn" id="ovAgain">Rejouer</button>'}</div>`;
-  $('over').classList.add('on')}
-$('overBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;audioOn();sfx('tap');
-  if(b.id==='ovMenu'){if(MODE==='host'||MODE==='guest'){netSend('quit',{});leaveRoom()}toMenu()}
-  else if(b.id==='ovAgain'){if(MODE==='solo')startSolo();else if(MODE==='host')hostStart()}});
-function partnerLeft(msg){if(!S||$('over').classList.contains('on'))return;OVER=true;
-  $('overBox').innerHTML=`<h2 class="res" id="resT">Aventure interrompue</h2><p class="resp">${esc(msg)}</p><button class="btn" id="ovMenu">Menu</button>`;$('over').classList.add('on');leaveRoom()}
-
-// ---------- écrans : menu, chantier naval ----------
-const show=id=>document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-function heroArt(small,sail=ST.sail){return`<ellipse cx="70" cy="${small?80:92}" rx="${small?66:72}" ry="12" fill="#4FA3E3" opacity=".35"/>
-  <g transform="translate(70 ${small?76:86}) scale(${small?.78:.9})">${[0,1,2,3,4,5,6].map(i=>`<circle cx="${(i-3)*15}" r="8" fill="#C98F52" stroke="#7A5228" stroke-width="1.3"/><circle cx="${(i-3)*15}" r="2" fill="#9B6A38"/>`).join('')}
-  <path d="M-52-3h104" stroke="#8A6236" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(0 -4) scale(1.3)">${sailSVG(sail,1)}</g>
-  <g transform="translate(-24 -8) scale(1.5)">${duckSVG('h',true,Duck.skin())}</g><g transform="translate(24 -8) scale(1.5)">${duckSVG('g',false,GUEST0)}</g></g>`}
-const unlocked=i=>i===0||!!ST.done[i-1];
-function renderMenu(){$('heroArt').innerHTML=heroArt(false);
-  $('lvls').innerHTML=Object.entries(LV).map(([k,v],i)=>`<button data-lv="${k}" class="${ST.lvl===k?'on':''}" aria-pressed="${ST.lvl===k}"><svg viewBox="-16 -40 34 42" aria-hidden="true">${duckSVG('h',false,{c:'jaune',h:['','marin','pirate'][i]})}</svg>${v.n}</button>`).join('');
-  $('lvd').textContent=LV[ST.lvl].d;
-  if(!unlocked(ST.riv))ST.riv=0;
-  $('rivs').innerHTML=RIV.map((r,i)=>{const u=unlocked(i);return`<button class="riv${ST.riv===i?' sel':''}${u?'':' lock'}" data-riv="${i}" ${u?'':'disabled'}>${icon(r.boss)}<div>${r.n}<small>${u?`${K[r.boss].t}${ST.done[i]?` · terminée ${ST.done[i]} fois`:''}`:`Termine « ${RIV[i-1].n} » pour la débloquer`}</small></div></button>`}).join('');
-  $('toShop').innerHTML=`Le chantier naval <span class="gold">${coin()} ${Duck.coins()}</span>`}
-$('lvls').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;audioOn();sfx('tap');ST.lvl=b.dataset.lv;saveST();renderMenu()});
-$('rivs').addEventListener('click',e=>{const b=e.target.closest('[data-riv]');if(!b||b.disabled)return;audioOn();sfx('tap');ST.riv=+b.dataset.riv;saveST();renderMenu()});
-const UPG={
-  hull:{n:'Coque renforcée',d:'+1 planche sur le radeau. S’ajoute à celle de ton coéquipier.',cost:[15,30,50],ic:'<rect x="3" y="12" width="24" height="7" rx="3.5" fill="#C98F52" stroke="#7A5228" stroke-width="1.3"/><rect x="3" y="19" width="24" height="7" rx="3.5" fill="#B57A40" stroke="#7A5228" stroke-width="1.3"/><path d="M15 3v8M11 7h8" stroke="#3FA45B" stroke-width="2.6" stroke-linecap="round"/>'},
-  pad:{n:'Pagaie légère',d:'+1 seconde sur chacun de tes rochers, vagues et attaques.',cost:[12,25,40],ic:'<path d="M6 25L21 8" stroke="#8A6236" stroke-width="3" stroke-linecap="round"/><ellipse cx="23" cy="6" rx="4" ry="6.5" transform="rotate(42 23 6)" fill="#B57A40" stroke="#7A5228" stroke-width="1.2"/><circle cx="9" cy="9" r="5" fill="#fff" stroke="#2F6FD0" stroke-width="1.6"/><path d="M9 6v3l2 1.4" stroke="#2F6FD0" stroke-width="1.4" fill="none" stroke-linecap="round"/>'},
-  buoy:{n:'Bouées gonflées',d:'Quand tu aides ton coéquipier, il gagne 1 seconde de plus.',cost:[10,20,35],ic:'<circle cx="15" cy="15" r="10" fill="none" stroke="#fff" stroke-width="6"/><circle cx="15" cy="15" r="10" fill="none" stroke="#E8504A" stroke-width="6" stroke-dasharray="7.8 7.9"/><circle cx="15" cy="15" r="13" fill="none" stroke="#9E2E22" stroke-width="1"/>'},
-  eye:{n:'Longue-vue',d:'Les « ? » de la carte sont dévoilés, pour vous deux.',cost:[25],ic:'<path d="M4 20l16-9 3 5-16 9z" fill="#C9843A" stroke="#6E4114" stroke-width="1.3" stroke-linejoin="round"/><path d="M20 11l3-1.6 3 5-3 1.6z" fill="#F4C24D" stroke="#9A6A12" stroke-width="1.2"/><circle cx="25" cy="8" r="3" fill="#BFE3FA" stroke="#2F6FD0" stroke-width="1.2"/>'}};
-function renderShop(){const g=Duck.coins(),price=(c)=>`<span class="buy-c">${coin()} ${c}</span>`;
-  $('shopBox').innerHTML=`<svg class="prev" viewBox="0 0 140 110" aria-hidden="true">${heroArt(true)}</svg><p class="bank">${coin()} ${g}</p>
-    <h2 class="sec">Améliorations</h2>
-    ${Object.entries(UPG).map(([k,u])=>{const lv=ST.up[k]|0,mx=u.cost.length,c=u.cost[lv];return`<div class="upg"><svg viewBox="0 0 30 30" aria-hidden="true">${u.ic}</svg><div><b>${u.n}</b><small>${u.d}</small>${mx>1?`<span class="lvp">${u.cost.map((_,i)=>`<i class="${i<lv?'on':''}"></i>`).join('')}</span>`:''}</div>
-      ${lv>=mx?'<span class="buy max">✓</span>':`<button class="buy" data-up="${k}" ${g<c?'disabled':''} aria-label="Acheter ${u.n} pour ${c} pièces">${coin()} ${c}</button>`}</div>`}).join('')}
-    <p class="note" style="margin-top:14px">Les chapeaux, lunettes et couleurs de ton canard se choisissent maintenant dans l’app : <b>Mon canard</b>. Ils te suivent dans tous les jeux.</p>
-    <h2 class="sec">Voiles</h2>
-    <div class="grid3">${Object.entries(SAILS).map(([id,s])=>{const own=!s.c||ST.own.includes('s:'+id),on=ST.sail===id;return`<button class="cos${on?' on':''}" data-sail="${id}" ${!own&&g<s.c?'disabled':''}><svg viewBox="-12 -52 40 56" aria-hidden="true">${sailSVG(id,1)}</svg>${s.n}<span class="pr${own?' ok':''}">${own?(on?'hissée':'à toi'):coin()+' '+s.c}</span></button>`}).join('')}</div>
-    <p class="note">Sur le radeau, la voile hissée est celle de celui qui crée le salon.</p>
-    <h2 class="sec" style="margin-top:14px">Ta vitrine de trophées · ${Object.keys(ST.tro).length} / ${PT.length+DT.length}</h2>
-    <div class="grid3 vit">${[...PT.map(t=>[t,0]),...DT.map(t=>[t,1])].map(([t,duo])=>{const n=ST.tro[t.id]|0;return`<div class="cos${n?'':' off'}">${trophySVG(duo?[Duck.skin(),GUEST0]:[Duck.skin()],n?(duo?'#fff':COL.h.c):'#DCD2BE',!n)}${n?esc(t.n):'???'}<span class="pr ok">${n?(n>1?'×'+n:'gagné'):''}</span></div>`}).join('')}</div>`}
-$('shopBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();
-  if(b.dataset.up){const k=b.dataset.up,u=UPG[k],lv=ST.up[k]|0,c=u.cost[lv];if(c==null||!Duck.spend(c))return;ST.up[k]=lv+1;sfx('buy')}
-  else if(b.dataset.sail!=null){const id=b.dataset.sail,s=SAILS[id],own=!s.c||ST.own.includes('s:'+id);if(!own){if(!Duck.spend(s.c))return;ST.own.push('s:'+id);sfx('buy')}else sfx('tap');ST.sail=id}
-  saveST();renderShop()});
-$('toShop').onclick=()=>{audioOn();sfx('tap');renderShop();show('shop')};
-$('shopBack').onclick=()=>{renderMenu();show('menu')};
-function prefs(){const A=appLoad();PREF={muted:!!A.muted,noVibe:!!A.noVibe}}
-function enterGame(){OVER=false;$('over').classList.remove('on');PREV=null;L=null;for(const k in FT)delete FT[k];RECENT=[];show('game');sceneWH='';buildScene();onState();renderPanel()}
-function startSolo(){prefs();MODE='solo';ME='h';BOT.seen='';clearTimeout(BOT.t);clearTimeout(BOT.t2);
-  S=newState({h:appName()||'Toi',g:'Plume'},{h:ST.lvl,g:BOT.lv},{h:myGear(),g:{up:{hull:0,pad:0,buoy:0,eye:0},skin:PLUME,sail:''}},ST.riv);enterGame();botThink()}
-function toMenu(){MODE=null;S=null;L=null;clearTimeout(BOT.t);clearTimeout(BOT.t2);clearTimeout(clearT);clearTimeout(hostT);OVER=false;$('over').classList.remove('on');renderMenu();show('menu')}
-$('solo').onclick=()=>{audioOn();startSolo()};
-$('duo').onclick=()=>{audioOn();openNet()};
-$('quit').onclick=()=>{if(MODE==='host'||MODE==='guest'){if(!confirm('Quitter l’aventure ? Ton coéquipier sera prévenu.'))return;netSend('quit',{});leaveRoom()}toMenu()};
-// la scène se redessine quand sa taille change (le panneau du bas change de hauteur selon l'étape)
-let sceneWH='';new ResizeObserver(()=>{const r=$('scene').getBoundingClientRect();if(!r.width||!r.height)return;const k=Math.round(r.width)+'x'+Math.round(r.height);if(k===sceneWH)return;sceneWH=k;if(S||MODE)buildScene()}).observe($('scene'));
-
-// ---------- en ligne : le même serveur que les courses et Clash (salons, messages, flux SSE) ----------
-// Celui qui crée le salon tient la partie (S) et l'envoie à l'autre à chaque changement ;
-// l'autre envoie seulement ses gestes (« j'ai répondu », « je vote pour ce chemin », « j'ai tapé 42 sur l'étoile »).
-const API=(()=>{try{return localStorage.getItem('tables-api-dev')}catch(e){}})()||'https://table.devanoux.fr';
-let tok=null;try{tok=localStorage.getItem('tables-token')}catch(e){}
-const NET={me:null,es:null,room:null,msg:'',err:'',opp:null,goneT:null};
-async function api(path,method='GET',body){let r;
-  try{r=await fetch(API+path,{method,headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:body?JSON.stringify(body):undefined})}
-  catch(e){throw new Error('Serveur injoignable. Vérifie ta connexion.')}
-  const j=await r.json().catch(()=>({}));
-  if(r.status===401&&tok){tok=null;NET.me=null;try{localStorage.removeItem('tables-token')}catch(e){}}
-  if(!r.ok)throw new Error(j.error||'Erreur '+r.status);return j}
-const netSend=(event,payload)=>NET.room&&NET.room.joined?api(`/api/rooms/${NET.room.code}/send`,'POST',{event,payload}).catch(()=>{}):Promise.resolve();
-let stBusy=false,stAgain=false;
-function sendSt(){if(MODE!=='host')return;if(stBusy){stAgain=true;return}stBusy=true;netSend('st',S).finally(()=>{stBusy=false;if(stAgain){stAgain=false;sendSt()}})}
-setInterval(()=>{if(MODE==='host'&&S&&!OVER)sendSt()},4000); // au cas où un message se perd
-async function netInit(){if(NET.me)return;const name=appName();
-  try{if(tok){try{NET.me=await api('/api/me')}catch(e){if(tok)throw e}}
-    if(NET.me&&name&&NET.me.pseudo!==name){NET.me=null;tok=null}
-    if(!tok){if(!name)return;const j=await api('/api/register','POST',{pseudo:name});tok=j.token;NET.me=j.me;try{localStorage.setItem('tables-token',tok)}catch(e){}}
-    NET.err='';openEvents()}catch(e){NET.err=e.message}}
-function openEvents(){if(NET.es||!tok)return;
-  NET.es=new EventSource(API+'/api/events?token='+encodeURIComponent(tok));
-  NET.es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}netEvent(m)};
-  NET.es.onopen=()=>{const R=NET.room;if(R&&R.joined)api(`/api/rooms/${R.code}/join`,'POST',{color:R.host?COL.h.c:COL.g.c,host:R.host,status:'lobby'}).then(j=>{if(NET.room===R){R.players=j.players||R.players;renderNet()}}).catch(()=>{})}}
-function netEvent(m){const R=NET.room;if(!R||m.room!==R.code)return;
-  if(m.type==='presence'){R.players=m.players||[];renderNet();watchOpp();return}
-  if(m.type!=='bc'||(NET.me&&m.from===NET.me.id))return;
-  const p=m.payload||{};
-  if(m.event==='start'){if(!R.host){if(p.guest===NET.me.id){NET.opp={id:m.from,name:p.host||'Ton coéquipier'};beginGuest()}else{NET.msg='L’aventure a été lancée avec quelqu’un d’autre.';renderNet()}}return}
-  if(m.event==='quit'){if(MODE)partnerLeft(`${NET.opp?NET.opp.name:'Ton coéquipier'} a quitté l'aventure.`);return}
-  if(MODE==='host'&&m.event==='a')act('g',p);
-  else if(MODE==='guest'&&m.event==='st'&&p&&typeof p.v==='number'){if(!S||p.v>S.v||p.eid>S.eid){const fresh=!S;S=p;if(fresh){OVER=false;buildScene()}onState();if(fresh)renderPanel()}}}
-function watchOpp(){const R=NET.room;if(!MODE||MODE==='solo'||!R||!NET.opp||OVER)return;const here=R.players.some(p=>p.id===NET.opp.id);clearTimeout(NET.goneT);
-  if(!here)NET.goneT=setTimeout(()=>{if(NET.room&&NET.opp&&!NET.room.players.some(p=>p.id===NET.opp.id))partnerLeft(`${NET.opp.name} a quitté l'aventure.`)},9000)}
-const newRoomCode=()=>'Y'+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // Y… = Le Radeau
-async function openNet(code){show('net');NET.msg='';renderNet();await netInit();renderNet();if(NET.me&&code&&(!NET.room||NET.room.code!==code))joinRoom(code,false)}
-async function joinRoom(code,host){if(NET.room&&NET.room.code!==code)leaveRoom();
-  NET.room={code,host,players:[],joined:false};NET.msg='';renderNet();
-  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color:host?COL.h.c:COL.g.c,host,status:'lobby'});
-    if(!NET.room||NET.room.code!==code)return;NET.room.joined=true;NET.room.players=j.players||[];renderNet()}
-  catch(e){NET.room=null;NET.msg=e.message;renderNet()}}
-function leaveRoom(){const R=NET.room;NET.room=null;clearTimeout(NET.goneT);if(R&&R.joined)api(`/api/rooms/${R.code}/leave`,'POST',{}).catch(()=>{})}
-addEventListener('pagehide',()=>{const R=NET.room;if(R&&R.joined&&tok)try{fetch(`${API}/api/rooms/${R.code}/leave`,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:'{}'})}catch(e){}});
-function renderNet(){const b=$('netBox');
-  if(!tok&&!appName()){b.innerHTML=`<p class="nmsg">Pour jouer à deux, choisis d'abord ton pseudo dans l'app Tables.</p><a class="btn" href="./" style="display:grid;place-items:center;text-decoration:none">Aller dans l'app</a>`;return}
-  if(!NET.me){b.innerHTML=NET.err?`<p class="nmsg">${esc(NET.err)}</p><button class="btn btn2" id="netRetry">Réessayer</button>`:'<p class="nmsg">Connexion au serveur…</p>';return}
-  const R=NET.room;
-  if(!R){b.innerHTML=`<p class="nmsg">L'un crée le salon, l'autre tape le code. Tu joues sous le pseudo <b>${esc(NET.me.pseudo)}</b>, au niveau <b>${LV[ST.lvl].n}</b>.</p>
-      <button class="btn" id="netNew">Créer un salon</button>
-      <p class="nsub" style="margin-top:18px">Rejoindre avec un code</p>
-      <div class="nin"><input id="netCode" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" aria-label="Code du salon"><button class="btn" id="netJoin">Go</button></div>
-      <p class="nerr">${esc(NET.msg)}</p>`;return}
-  const ps=R.players.length?R.players:[{id:NET.me.id,pseudo:NET.me.pseudo,host:R.host}],two=ps.length>=2,host=ps.find(p=>p.host);
-  b.innerHTML=`<div class="netc">Code du salon<b>${esc(R.code)}</b><button class="btn btn2" id="netShare" style="min-height:48px">Partager le code</button></div>
-    <div class="nlist">${ps.map(p=>`<div class="nrow">${duckIcon(p.host?'h':'g',p.id===NET.me.id?Duck.skin():GUEST0)}<span>${esc(p.pseudo)}${p.id===NET.me.id?' (toi)':''}<small>${p.host?'a créé le salon · canard jaune':'a rejoint · canard menthe'}</small></span></div>`).join('')}</div>
-    ${R.host?`<p class="nmsg" style="margin-bottom:10px">Rivière : <b>${esc(RIV[ST.riv].n)}</b></p><button class="btn" id="netGo" ${two?'':'disabled'}>${two?'Partir à l’aventure':'En attente de ton coéquipier…'}</button>`
-      :`<p class="nmsg">${!R.joined?'Connexion…':host?`En attente que ${esc(host.pseudo)} lance l'aventure…`:"Personne n'a encore créé ce salon. Vérifie le code."}</p>`}
-    <p class="nerr">${esc(NET.msg)}</p>`}
-$('netBox').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;audioOn();sfx('tap');
-  if(t.id==='netRetry'){NET.err='';renderNet();await netInit();renderNet()}
-  else if(t.id==='netNew')joinRoom(newRoomCode(),true);
-  else if(t.id==='netJoin'){const c=$('netCode').value.trim().toUpperCase();if(/^[A-Z]{4}$/.test(c))joinRoom(c,false);else{NET.msg='Le code fait 4 lettres.';renderNet()}}
-  else if(t.id==='netShare'){const url=location.href.split(/[?#]/)[0]+'?join='+NET.room.code,txt=`Viens descendre la rivière avec moi au Radeau ! Code du salon : ${NET.room.code}`;
-    try{if(navigator.share){await navigator.share({text:txt,url});return}}catch(x){return}
-    try{await navigator.clipboard.writeText(txt+' '+url);t.textContent='Copié !';setTimeout(()=>t.textContent='Partager le code',1500)}catch(x){}}
-  else if(t.id==='netGo')hostStart()});
-$('netBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='netCode')$('netJoin').click()});
-$('netBack').onclick=()=>{leaveRoom();toMenu()};
-function hostStart(){const R=NET.room,o=R&&R.players.find(p=>p.id!==NET.me.id);if(!o){toMenu();return}
-  prefs();NET.opp={id:o.id,name:o.pseudo};MODE='host';ME='h';
-  S=newState({h:NET.me.pseudo,g:o.pseudo},{h:ST.lvl,g:'mat'},{h:myGear(),g:{up:{hull:0,pad:0,buoy:0,eye:0},skin:GUEST0,sail:''}},ST.riv);
-  netSend('start',{guest:o.id,host:NET.me.pseudo}).then(()=>sendSt());enterGame()}
-function beginGuest(){prefs();MODE='guest';ME='g';S=null;L=null;PREV=null;OVER=false;$('over').classList.remove('on');show('game');renderPanel();
-  sendQ=sendQ.then(()=>netSend('a',{t:'hi',lvl:ST.lvl,name:NET.me.pseudo,gear:myGear()}))}
-
-// ---------- départ ----------
-$('dkDefs').innerHTML=Duck.DEFS;renderMenu();requestAnimationFrame(loop);
-if(window.top!==window)$('back').hidden=true;
-const j=new URLSearchParams(location.search).get('join');if(j&&/^[A-Z]{4}$/.test(j.toUpperCase())){history.replaceState(null,'',location.pathname);openNet(j.toUpperCase())}
-}
-</script>
-</body>
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/radeau/01-sauvegarde.js"></script>
+    <script src="js/radeau/02-calculs.js"></script>
+    <script src="js/radeau/03-sons.js"></script>
+    <script src="js/radeau/04-dessins.js"></script>
+    <script src="js/radeau/05-rivieres.js"></script>
+    <script src="js/radeau/06-etat.js"></script>
+    <script src="js/radeau/07-bot.js"></script>
+    <script src="js/radeau/08-scene.js"></script>
+    <script src="js/radeau/09-boucle.js"></script>
+    <script src="js/radeau/10-reponses.js"></script>
+    <script src="js/radeau/11-panneau.js"></script>
+    <script src="js/radeau/12-trophees.js"></script>
+    <script src="js/radeau/13-ecrans.js"></script>
+    <script src="js/radeau/14-en-ligne.js"></script>
+    <script src="js/radeau/15-depart.js"></script>
+  </body>
 </html>

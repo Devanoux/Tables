@@ -1,15 +1,98 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v27';
-const FILES = ['./', './index.html', './clash.html', './bulles.html', './radeau.html', './duck.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './img/clash-1.webp', './img/clash-2.webp', './img/clash-3.webp', './img/clash-4.webp'];
+const VERSION = 'tables-v28';
+// Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
+// À compléter si on ajoute un fichier.
+const FILES = [
+  './',
+  './index.html',
+  './clash.html',
+  './bulles.html',
+  './radeau.html',
+  './manifest.webmanifest',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './img/clash-1.webp',
+  './img/clash-2.webp',
+  './img/clash-3.webp',
+  './img/clash-4.webp',
+  './css/app.css',
+  './css/clash.css',
+  './css/bulles.css',
+  './css/radeau.css',
+  './js/duck.js',
+  './js/commun/outils.js',
+  './js/commun/lien-app.js',
+  './js/app/01-donnees.js',
+  './js/app/02-outils.js',
+  './js/app/03-sauvegarde.js',
+  './js/app/04-sons.js',
+  './js/app/05-calculs.js',
+  './js/app/06-navigation.js',
+  './js/app/07-parcours.js',
+  './js/app/08-entrainement.js',
+  './js/app/09-progres.js',
+  './js/app/10-apprendre.js',
+  './js/app/11-quiz.js',
+  './js/app/12-course-reglages.js',
+  './js/app/13-canards.js',
+  './js/app/14-pseudo-serveur.js',
+  './js/app/15-course-menu.js',
+  './js/app/16-course.js',
+  './js/app/17-demarrage.js',
+  './js/clash/01-reglages.js',
+  './js/clash/02-sauvegarde.js',
+  './js/clash/03-etat.js',
+  './js/clash/04-troupes.js',
+  './js/clash/05-histoire.js',
+  './js/clash/06-simulation.js',
+  './js/clash/07-bot.js',
+  './js/clash/08-effets-son.js',
+  './js/clash/09-dessin-outils.js',
+  './js/clash/10-decor.js',
+  './js/clash/11-arene-pirates.js',
+  './js/clash/12-arene-glacier.js',
+  './js/clash/13-arene-bonbons.js',
+  './js/clash/14-arene-nuages.js',
+  './js/clash/15-rendu.js',
+  './js/clash/16-interface.js',
+  './js/clash/17-ecrans.js',
+  './js/clash/18-carte.js',
+  './js/clash/19-tuto.js',
+  './js/clash/20-en-ligne.js',
+  './js/clash/21-boucle.js',
+  './js/radeau/01-sauvegarde.js',
+  './js/radeau/02-calculs.js',
+  './js/radeau/03-sons.js',
+  './js/radeau/04-dessins.js',
+  './js/radeau/05-rivieres.js',
+  './js/radeau/06-etat.js',
+  './js/radeau/07-bot.js',
+  './js/radeau/08-scene.js',
+  './js/radeau/09-boucle.js',
+  './js/radeau/10-reponses.js',
+  './js/radeau/11-panneau.js',
+  './js/radeau/12-trophees.js',
+  './js/radeau/13-ecrans.js',
+  './js/radeau/14-en-ligne.js',
+  './js/radeau/15-depart.js',
+  './js/bulles.js'
+];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(VERSION)
+      .then(c => c.addAll(FILES))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys()
+    caches
+      .keys()
       .then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );

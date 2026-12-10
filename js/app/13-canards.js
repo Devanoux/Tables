@@ -1,0 +1,139 @@
+// Dessins des canards de course et écran « Mon canard » (essayer, acheter, porter).
+
+const shade = (hex, f) =>
+  '#' +
+  [1, 3, 5]
+    .map(i =>
+      Math.round(parseInt(hex.slice(i, i + 2), 16) * f)
+        .toString(16)
+        .padStart(2, '0')
+    )
+    .join('');
+// un canard en plastique de la couleur du joueur, qui nage vers la droite
+// le canard d'un coureur : son skin (envoyé par le salon), sinon un canard de sa couleur
+function racerDuck(p) {
+  const k = p.id === R.me ? Duck.skin() : p.skin || (R.skins && R.skins[p.id]) || null;
+  return k ? Duck.icon(k, { flip: false, cls: 'rd', vb: '-17 -41 36 43' }) : horseSVG(p.color);
+}
+function horseSVG(c) {
+  const d = shade(c, 0.82);
+  return `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M7 25q-5-8 3-11 2 5 5 8z" fill="${c}"/><ellipse cx="26" cy="29" rx="19" ry="10.5" fill="${c}"/><circle cx="39" cy="15" r="10" fill="${c}"/>
+  <path d="M48 15q8-2 9 2-4 4-10 1z" fill="#FF8A3D"/><circle cx="41.5" cy="12.5" r="2.4" fill="#fff"/><circle cx="42" cy="12.6" r="1.4" fill="#1F2430"/>
+  <path d="M15 28q9-6 16 1-7 7-16-1z" fill="${d}"/><ellipse cx="35" cy="9.5" rx="2.4" ry="1.4" fill="#fff" opacity=".6"/>
+  <path d="M3 40q5-3 10 0t10 0 10 0 10 0 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`;
+}
+const DUCK = (c = '#FFC933', d = '#F2B200') =>
+  `<path d="M8 41q-3-11 6-13 2 7 5 11z" fill="${c}"/><ellipse cx="31" cy="44" rx="23" ry="13" fill="${c}"/><circle cx="40" cy="25" r="13" fill="${c}"/><path d="M51 25q9-2 10 2-4 5-11 2z" fill="#FF8A3D"/><circle cx="43" cy="22" r="2.3" fill="#1F2430"/><path d="M20 43q10-7 18 1-8 8-18-1z" fill="${d}"/><ellipse cx="35" cy="18" rx="3" ry="2" fill="#fff" opacity=".7"/>`;
+const LOGO = {
+  duck: `<g transform="translate(8 6)">${DUCK()}</g>`,
+  happy: `<path d="M4 64q9-5 18 0t18 0 18 0 18 0" fill="none" stroke="#7FB2F0" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="14" r="4" fill="none" stroke="#7FB2F0" stroke-width="1.8"/><circle cx="24" cy="6" r="2.6" fill="none" stroke="#7FB2F0" stroke-width="1.6"/><g transform="translate(8 8)">${DUCK().replace('<circle cx="43" cy="22" r="2.3" fill="#1F2430"/>', '<path d="M40.5 22q2.5-3 5 0" fill="none" stroke="#1F2430" stroke-width="1.8" stroke-linecap="round"/>')}</g>`,
+  bulles: `<circle cx="40" cy="40" r="36" fill="#4FA3E3"/>
+    <path d="M4 46q9-5 18 0t18 0 18 0 18-1v2a36 36 0 0 1-72 0z" fill="#2F6FD0"/>
+    <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
+    <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`,
+  radeau: `<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
+    <g transform="translate(10 22) scale(.5)"><g transform="translate(60 0) scale(-1 1)">${DUCK()}</g></g><g transform="translate(37 22) scale(.5)">${DUCK('#8EE3C0', '#3FB58A')}</g>
+    <g fill="#C98F52" stroke="#7A5228" stroke-width="1.2">${[14, 24, 34, 44, 54, 64].map(x => `<circle cx="${x}" cy="53" r="5.2"/>`).join('')}</g><path d="M12 48h56" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>`,
+  clash: `<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
+    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
+    <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,
+  race: `<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
+    <path d="M58 14v24" stroke="#1F2430" stroke-width="2" stroke-linecap="round"/><path d="M58 14h12v9H58z" fill="#fff" stroke="#1F2430" stroke-width="1.4"/><path d="M58 14h4v3h-4zM66 14h4v3h-4zM62 17h4v3h-4zM58 20h4v3h-4zM66 20h4v3h-4z" fill="#1F2430"/>
+    <g transform="translate(8 14) scale(.78)">${DUCK()}</g>`
+};
+function paintLogos() {
+  document.querySelectorAll('[data-logo]').forEach(s => (s.innerHTML = LOGO[s.dataset.logo]));
+  $('podLaurel').innerHTML = LOGO.happy;
+}
+paintLogos();
+
+// ---------- Mon canard : essayer, acheter, porter ----------
+let WD = { cat: 'c', sel: null };
+function renderCoins() {
+  $('coinPill').innerHTML = Duck.coinSVG() + Duck.coins();
+}
+let ctT = 0;
+function coinToast(n, why) {
+  const t = $('ctoast');
+  t.innerHTML = `${Duck.coinSVG()}<span>${why} : +${n} pièce${n > 1 ? 's' : ''}</span>`;
+  t.classList.add('on');
+  sfx('ok');
+  clearTimeout(ctT);
+  ctT = setTimeout(() => t.classList.remove('on'), 2600);
+  renderCoins();
+}
+function renderWard() {
+  const sk = Duck.skin(),
+    cat = WD.cat,
+    list = Duck.CAT.find(x => x[0] === cat)[2],
+    sel = WD.sel,
+    coins = Duck.coins();
+  const tryOn = sel != null ? { ...sk, [cat]: sel } : sk;
+  $('dkBig').innerHTML = Duck.DEFS + Duck.body(tryOn);
+  $('dkBank').innerHTML = Duck.coinSVG() + coins;
+  $('dkTabs').innerHTML = Duck.CAT.map(
+    ([k, n]) => `<button data-dc="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`
+  ).join('');
+  const items = (cat === 'c' ? [] : [['', { n: 'Rien', p: 0 }]]).concat(Object.entries(list));
+  $('dkGrid').innerHTML = items
+    .map(([id, it]) => {
+      const own = Duck.owns(cat, id),
+        worn = sk[cat] === id,
+        on = sel === id;
+      return `<button class="dkit${worn ? ' worn' : ''}${on ? ' sel' : ''}${own ? '' : ' lockd'}" data-di="${id}">${Duck.icon({ ...sk, [cat]: id }, { cls: 'p' })}${esc(it.n)}<span class="pr${own ? ' ok' : ''}">${own ? (worn ? 'porté' : 'à toi') : it.x ? 'à gagner' : Duck.coinSVG(14) + ' ' + it.p}</span></button>`;
+    })
+    .join('');
+  const b = $('dkBtn'),
+    it = sel != null ? (sel === '' ? { n: 'Rien', p: 0 } : list[sel]) : null;
+  if (sel == null || sel === sk[cat]) {
+    b.textContent = sel == null ? 'Touche un habit pour l’essayer' : 'Tu le portes déjà';
+    b.disabled = true;
+    b.dataset.a = '';
+  } else if (Duck.owns(cat, sel)) {
+    b.textContent = sel === '' ? 'Enlever' : 'Porter';
+    b.disabled = false;
+    b.dataset.a = 'wear';
+  } else if (it.x) {
+    b.textContent = `Bats ${it.x} dans Clash pour le gagner`;
+    b.disabled = true;
+    b.dataset.a = '';
+  } else {
+    b.innerHTML = coins >= it.p ? `Acheter pour ${it.p} pièces` : `Il te manque ${it.p - coins} pièces`;
+    b.disabled = coins < it.p;
+    b.dataset.a = 'buy';
+  }
+}
+$('dkTabs').onclick = e => {
+  const b = e.target.closest('[data-dc]');
+  if (!b) return;
+  sfx('tap');
+  WD = { cat: b.dataset.dc, sel: null };
+  renderWard();
+};
+$('dkGrid').onclick = e => {
+  const b = e.target.closest('[data-di]');
+  if (!b) return;
+  sfx('tap');
+  const id = b.dataset.di;
+  // un habit déjà à toi : on le porte tout de suite ; sinon on l'essaie
+  if (Duck.owns(WD.cat, id)) {
+    Duck.wear(WD.cat, id);
+    WD.sel = null;
+  } else WD.sel = id;
+  renderWard();
+};
+$('dkBtn').onclick = () => {
+  const a = $('dkBtn').dataset.a,
+    { cat, sel } = WD;
+  if (!a || sel == null) return;
+  if (a === 'buy') {
+    if (!Duck.buy(cat, sel)) return;
+    sfx('win');
+  } else sfx('tap');
+  Duck.wear(cat, sel);
+  WD.sel = null;
+  renderWard();
+  renderCoins();
+};

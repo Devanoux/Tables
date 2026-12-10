@@ -1,0 +1,424 @@
+// Canard Race : la course elle-même (solo contre les bots ou en ligne) et le podium.
+
+let rbotT = null;
+function startSolo() {
+  if (R) leaveRace(true);
+  const color = Duck.flat(Duck.skin());
+  R = {
+    solo: true,
+    code: '',
+    host: true,
+    color,
+    skins: {},
+    me: 'me',
+    joined: true,
+    status: 'lobby',
+    prog: {},
+    fins: {},
+    racers: [],
+    n: 0,
+    i: 0,
+    qs: [],
+    start: 0,
+    lock: false,
+    input: '',
+    recorded: false,
+    bt: {},
+    lvl: rlvl().id,
+    tables: okTabs(S.raceTables),
+    players: [
+      { id: 'me', pseudo: S.name || 'Toi', color, host: true },
+      ...soloBots().map((b, i) => ({
+        id: 'b' + i,
+        pseudo: b.name,
+        color: b.ghost ? '#A7ADB5' : HORSES[i + 1],
+        bot: b,
+        skin: b.ghost ? Duck.skin() : Duck.random()
+      }))
+    ]
+  };
+  countdown(
+    (Math.random() * 2 ** 31) | 0,
+    R.players.map(p => p.id),
+    R.tables,
+    gameMax()
+  );
+}
+// un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
+const botDelay = b =>
+  b.ghost
+    ? b.s * 1000
+    : (b.s || Math.min(6, Math.max(1.2, S.rh || 3))) * 1000 * b.f * (0.7 + Math.random() * 0.6) +
+      (Math.random() < b.err ? PENALTY : 0);
+function botTick() {
+  if (!R || !R.solo || !R.start) return;
+  const now = Date.now();
+  let ch = false;
+  for (const p of R.racers)
+    if (p.bot && R.fins[p.id] == null && now >= R.bt[p.id]) {
+      R.prog[p.id] = (R.prog[p.id] || 0) + 1;
+      ch = true;
+      if (R.prog[p.id] >= GOAL) {
+        R.fins[p.id] = now - R.start;
+        sfx('line');
+      } else R.bt[p.id] = now + botDelay(p.bot);
+    }
+  if (ch) {
+    renderTrack();
+    checkDone();
+  }
+  if (R.racers.every(p => R.fins[p.id] != null)) clearInterval(rbotT);
+}
+
+// ---------- Course ----------
+// Générateur pseudo-aléatoire « à graine » : même graine = mêmes calculs sur tous les téléphones
+function rng(seed) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+// En solo, un calcul sur deux vient de tes points faibles
+// Calculs variés : peu de ×2 et de ×11, pas de ×1 ni de ×10 (sauf si tu choisis ces tables),
+// et jamais le même calcul deux fois de suite à moins de 8 questions d'écart
+// max : la plus grande table permise (10 tant que les tables d'après ne sont pas vues)
+function makeQs(seed, weak, tables, max = 12) {
+  const r = rng(seed),
+    q = [],
+    recent = [],
+    T = tables && tables.length ? tables : null;
+  const B = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15].filter(v => v <= max),
+    BT = B.filter(v => v <= 12),
+    W = {
+      2: 0.5,
+      3: 1,
+      4: 1,
+      5: 0.8,
+      6: 1.2,
+      7: 1.3,
+      8: 1.3,
+      9: 1.2,
+      11: 0.4,
+      12: 0.9,
+      13: 0.7,
+      14: 0.7,
+      15: 0.6
+    },
+    SW = B.reduce((s, v) => s + W[v], 0);
+  const pick = () => {
+    let x = r() * SW;
+    for (const v of B) {
+      x -= W[v];
+      if (x < 0) return v;
+    }
+    return 9;
+  };
+  let bag = [],
+    tries = 0;
+  while (q.length < 80) {
+    let a, b;
+    if (weak && weak.length >= 4 && q.length % 3 === 2)
+      [a, b] = weak[((q.length / 3) | 0) % weak.length].split('x').map(Number);
+    else if (T) {
+      if (!bag.length) {
+        for (const t of T) for (const n of BT) bag.push([t, n]);
+        for (let i = bag.length - 1; i > 0; i--) {
+          const j = (r() * (i + 1)) | 0;
+          [bag[i], bag[j]] = [bag[j], bag[i]];
+        }
+      }
+      [a, b] = bag.pop();
+    } else {
+      a = pick();
+      b = pick();
+      if (a > 12 && b > 12) continue;
+    } // 13 × 14 n'est dans aucune table (elles vont jusqu'à ×12)
+    const k = ck(a, b);
+    if (recent.includes(k) && tries++ < 30) continue;
+    tries = 0;
+    if (r() < 0.5) [a, b] = [b, a];
+    q.push({ a, b });
+    recent.push(k);
+    if (recent.length > 8) recent.shift();
+  }
+  return q;
+}
+let rclockT = null;
+function countdown(seed, ids, tables, max) {
+  R.tables = tables || [];
+  R.max = max || 12;
+  // en solo, un calcul sur trois vient de tes erreurs (dans les tables choisies)
+  const weak = R.solo
+    ? hardFacts()
+        .filter(k => {
+          const [a, b] = k.split('x').map(Number);
+          return (
+            b <= R.max &&
+            (a <= 12 || b <= 12) &&
+            (!R.tables.length || R.tables.includes(a) || R.tables.includes(b))
+          );
+        })
+        .slice(0, 12)
+    : null;
+  R.status = 'count';
+  R.qs = makeQs(seed, weak, R.tables, R.max);
+  R.n = 0;
+  R.i = 0;
+  R.prog = {};
+  R.fins = {};
+  R.recorded = false;
+  R.start = 0;
+  R.racers = R.players.filter(p => ids.includes(p.id));
+  track('run');
+  go('race');
+  $('track').style.setProperty('--n', R.racers.length);
+  renderTrack();
+  $('rq').textContent = '';
+  $('ra').textContent = '';
+  $('rfix').textContent = '';
+  $('rprog').textContent = `0 / ${GOAL}`;
+  $('rinfo').textContent = '';
+  $('rclock').textContent = '0s';
+  $('rcard').className = 'rcard';
+  const c = $('count');
+  c.hidden = false;
+  let k = 3;
+  c.textContent = k;
+  sfx('beep');
+  const t = setInterval(() => {
+    if (!R) {
+      clearInterval(t);
+      return;
+    }
+    k--;
+    if (k > 0) {
+      c.textContent = k;
+      sfx('beep');
+    } else if (k === 0) {
+      c.textContent = 'Partez !';
+      sfx('go');
+    } else {
+      clearInterval(t);
+      c.hidden = true;
+      go_race();
+    }
+  }, 800);
+}
+function go_race() {
+  if (!R) return;
+  R.status = 'run';
+  R.start = Date.now();
+  showRQ();
+  renderTrack();
+  rclockT = setInterval(() => {
+    if (R && R.status === 'run') $('rclock').textContent = fmt(Math.round((Date.now() - R.start) / 1000));
+  }, 500);
+  if (R.solo) {
+    for (const p of R.racers) if (p.bot) R.bt[p.id] = R.start + botDelay(p.bot);
+    clearInterval(rbotT);
+    rbotT = setInterval(botTick, 100);
+  }
+}
+function showRQ() {
+  const q = R.qs[R.i % R.qs.length];
+  q.t0 = Date.now();
+  $('rq').textContent = `${q.a} × ${q.b}`;
+  R.input = '';
+  $('ra').textContent = '';
+  $('rfix').textContent = '';
+  $('rcard').className = 'rcard';
+  $('rpen').style.transition = 'none';
+  $('rpen').style.width = '0';
+  R.lock = false;
+}
+$('rpad').innerHTML =
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
+  '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
+$('rpad').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) rkey(b.dataset.k);
+};
+function rkey(k) {
+  if (!R || R.status !== 'run' || R.lock) return;
+  if (k === 'del') {
+    R.input = R.input.slice(0, -1);
+    sfx('del');
+  } else if (k === 'ok') {
+    if (R.input) rcheck();
+    return;
+  } else if (R.input.length < 3) {
+    R.input += k;
+    sfx('tap');
+  }
+  $('ra').textContent = R.input;
+}
+function rcheck() {
+  R.lock = true;
+  const q = R.qs[R.i % R.qs.length],
+    good = +R.input === q.a * q.b;
+  record(q, good, false, 'Canard Race'); // la course compte aussi pour ton entraînement
+  if (good) S.rh = (S.rh || 3) * 0.9 + Math.min(8, Math.max(0.6, (Date.now() - q.t0) / 1000)) * 0.1; // ton rythme, pour régler les bots
+  save();
+  if (good) {
+    R.n++;
+    R.prog[R.me] = R.n;
+    $('rcard').classList.add('good');
+    sfx('hoof');
+    $('rprog').textContent = `${R.n} / ${GOAL}`;
+    renderTrack();
+    sendRoom('prog', { n: R.n });
+    if (R.n >= GOAL) {
+      finishRace();
+      return;
+    }
+    setTimeout(() => {
+      if (R && R.status === 'run') {
+        R.i++;
+        showRQ();
+      }
+    }, 250);
+  } else {
+    // erreur : la bonne réponse s'affiche et le canard est bloqué 2 secondes
+    $('rcard').classList.add('bad');
+    sfx('neigh');
+    buzz(150);
+    $('rfix').textContent = `${q.a} × ${q.b} = ${q.a * q.b}`;
+    const p = $('rpen');
+    p.style.transition = 'none';
+    p.style.width = '100%';
+    requestAnimationFrame(() => {
+      p.style.transition = `width ${PENALTY}ms linear`;
+      p.style.width = '0';
+    });
+    setTimeout(() => {
+      if (R && R.status === 'run') {
+        R.i++;
+        showRQ();
+      }
+    }, PENALTY);
+  }
+}
+function finishRace() {
+  const ms = Date.now() - R.start;
+  R.status = 'done';
+  R.fins[R.me] = ms;
+  clearInterval(rclockT);
+  sendRoom('fin', { ms });
+  track('done');
+  dayDone();
+  $('rfix').textContent = '';
+  $('rq').textContent = 'Arrivé !';
+  $('ra').textContent = '';
+  const won = Object.keys(R.fins).length === 1; // premier arrivé = aucun autre temps reçu avant le mien
+  if (R.solo) {
+    const B = S.raceBests || (S.raceBests = {}),
+      k = recKey(R.lvl, R.tables);
+    R.prev = B[k];
+    R.newRec = !B[k] || ms < B[k];
+    if (R.newRec) B[k] = ms;
+    save();
+  } else if (!R.recorded) {
+    R.recorded = true;
+    api('/api/race-result', 'POST', { won, ms }).catch(() => {});
+  }
+  // pièces : arriver, gagner, battre son record
+  R.coins = Duck.earn(
+    (R.solo ? 3 : 5) + (won && R.racers.length > 1 ? (R.solo ? 5 : 10) : 0) + (R.newRec ? 3 : 0)
+  );
+  $('rinfo').textContent = won ? '1er !' : 'Arrivé !';
+  sfx(won || R.newRec ? 'win' : 'line');
+  renderTrack();
+  setTimeout(showPodium, 900); // petit temps pour voir son canard franchir la ligne
+}
+function renderTrack() {
+  if (!R || !R.racers.length) return;
+  const order = Object.entries(R.fins)
+    .sort((a, b) => a[1] - b[1])
+    .map(x => x[0]);
+  $('track').innerHTML =
+    '<i class="gate"></i><i class="finish"></i>' +
+    R.racers
+      .map(p => {
+        const n = R.prog[p.id] || 0,
+          rk = order.indexOf(p.id),
+          run = R.status === 'run' && rk < 0;
+        return `<div class="lane${p.id === R.me ? ' me' : ''}${run ? ' run' : ''}${p.bot && p.bot.ghost ? ' ghost' : ''}"><span class="nm">${rk >= 0 ? `<b>${rk + 1}${rk ? 'e' : 'er'}</b>` : ''}${esc(p.pseudo)}${p.id === R.me ? ' (toi)' : ''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n / GOAL})">${racerDuck(p)}</span></div>`;
+      })
+      .join('');
+}
+function checkDone() {
+  if (R && R.status === 'podium') renderPodium();
+}
+function showPodium() {
+  if (!R || R.status !== 'done') return;
+  R.status = 'podium';
+  renderPodium();
+  go('podium');
+}
+// Podium en direct : il se met à jour à chaque arrivée, jusqu'à ce que tout le monde ait fini
+function renderPodium() {
+  $('podCoins').innerHTML = R.coins ? `${Duck.coinSVG()} +${R.coins} pièces pour ton canard` : '';
+  const here = new Set(R.solo ? R.racers.map(p => p.id) : R.players.map(p => p.id));
+  const rows = R.racers
+    .map(p => ({ p, ms: R.fins[p.id], n: R.prog[p.id] || 0, gone: !here.has(p.id) }))
+    .sort((a, b) => (a.ms ?? 1e12) - (b.ms ?? 1e12) || b.n - a.n);
+  const myRank =
+    Object.entries(R.fins)
+      .sort((a, b) => a[1] - b[1])
+      .findIndex(x => x[0] === R.me) + 1;
+  const left = rows.filter(r => r.ms == null && !r.gone).length;
+  $('podLaurel').style.visibility = myRank === 1 ? 'visible' : 'hidden';
+  $('podTitle').textContent = myRank === 1 ? 'Victoire !' : `${myRank}e place`;
+  if (R.solo && R.lvl === 'chrono') {
+    const t = x => (x / 1000).toFixed(1).replace('.', ',') + ' s',
+      ms = R.fins[R.me];
+    $('podLaurel').style.visibility = R.newRec ? 'visible' : 'hidden';
+    $('podTitle').textContent = R.newRec ? (R.prev ? 'Nouveau record !' : 'Premier record !') : t(ms);
+    $('podSub').textContent = R.newRec
+      ? R.prev
+        ? `${t(ms)}, soit ${t(R.prev - ms)} de mieux qu'avant.`
+        : `${t(ms)} pour 20 calculs. Ton record courra contre toi la prochaine fois.`
+      : `Ton record : ${t(R.prev)}. Encore ${t(ms - R.prev)} à gagner !`;
+  } else
+    $('podSub').textContent = left
+      ? `Encore ${left} canard${left > 1 ? 's' : ''} en course…`
+      : myRank === 1
+        ? 'Ton canard a été le plus rapide.'
+        : "Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
+  $('podList').innerHTML = rows
+    .map(
+      (r, i) =>
+        `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}<span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + GOAL}</span></div>`
+    )
+    .join('');
+  $('podMain').textContent = R.solo
+    ? 'Rejouer'
+    : !R.host
+      ? "L'hôte peut lancer une revanche"
+      : left
+        ? 'Revanche (attends les autres)'
+        : 'Revanche';
+  $('podMain').disabled = !R.solo && (!R.host || left > 0);
+}
+$('podMain').onclick = () => {
+  if (!R) return;
+  if (R.solo) {
+    startSolo();
+    return;
+  }
+  if (!R.host) return;
+  sendRoom('lobby', {});
+  backToLobby();
+};
+function backToLobby() {
+  if (!R) return;
+  clearInterval(rclockT);
+  R.status = 'lobby';
+  R.racers = [];
+  track('lobby');
+  go('lobby');
+  renderLobby();
+}

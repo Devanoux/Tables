@@ -1,1436 +1,499 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Tables du jour</title>
-<meta name="claude:search" content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies.">
-<meta name="theme-color" content="#FFFBF0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tables">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<style>
-/* VOICE: encourageant et léger, comme l'heure du bain
-   IDEA: un canard en plastique accompagne l'élève, sans être partout : logo, bienvenue, victoire, Canard Race
-   PICTURE: un fond blanc chaud, des cartes blanches simples, des vagues bleues à la place des frises
-   COLOUR and TYPE: blanc chaud dominant, jaune canard pour l'action, bleu eau en soutien, orange du bec en touche ; Nunito partout
-   LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées ; la nuit, la même île sous un ciel bleu profond */
-:root{color-scheme:light dark;--bg:light-dark(#FFFBF0,#14171F);--card:light-dark(#FFFFFF,#1F2430);--ink:light-dark(#1F2430,#F4EFE3);--mute:light-dark(#6B6F7B,#A7ACB8);--lav:#FFC933;--lav2:light-dark(#2F6FD0,#8DB8FF);--peach:#FFF1CC;--mint:#CFE6B0;--mint2:light-dark(#4F8A3A,#9ED27F);--rose:#F6CFC4;--rose2:light-dark(#C2452F,#FF9C8A);--line:light-dark(#EFE6CF,#2E3442);--sh:0 5px 0 light-dark(#EFE6CF,#0A0C11);--safe:env(safe-area-inset-top);--gold:#FFC933;--goldD:#E0A800;
-  --meander:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 6q4-5 8 0t8 0' fill='none' stroke='%237FB2F0' stroke-width='1.6'/%3E%3C/svg%3E")}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
-button:focus-visible{outline:3px solid var(--lav2);outline-offset:3px}
-h1,h2,h3{margin:0;line-height:1.1;font-family:Nunito,system-ui,sans-serif;font-weight:900;letter-spacing:.01em;text-wrap:balance}
-.wrap{max-width:520px;margin:0 auto;padding:0 18px calc(env(safe-area-inset-bottom) + 100px)}
-.screen{display:none}.screen.on{display:block;animation:pop .28s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.btn{display:block;width:100%;min-height:58px;border-radius:20px;background:var(--lav2);color:#fff;font-weight:900;font-size:19px;box-shadow:0 6px 0 light-dark(#1B4AA0,#5B8FE0);transition:transform .08s}
-.btn:active{transform:translateY(4px);box-shadow:0 2px 0 light-dark(#1B4AA0,#5B8FE0)}
-.btn.soft{background:var(--card);color:var(--lav2);box-shadow:var(--sh)}.btn[disabled]{opacity:.45}
-.card{background:var(--card);border-radius:28px;padding:20px;box-shadow:var(--sh)}
-.mute{color:var(--mute)}
-.top{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(var(--safe) + 14px) 0 12px}
-.top h1{font-size:28px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div class="wrap">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Tables du jour</title>
+    <meta
+      name="claude:search"
+      content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies." />
+    <meta name="theme-color" content="#FFFBF0" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ================= PARCOURS ================= -->
+      <section class="screen on" id="home">
+        <div class="top">
+          <button class="hduck" id="myDuck" data-go="duck" aria-label="Mon canard"></button>
+          <h1 id="hello" style="flex: 1">Salut&nbsp;!</h1>
+          <div class="topr">
+            <button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button>
+            <div class="streak" id="streakPill"></div>
+            <button class="gear" data-set aria-label="Réglages">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="pathBox"></div>
+      </section>
 
-<!-- ================= PARCOURS ================= -->
-<style>
-.streak{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:99px;padding:8px 14px 8px 10px;box-shadow:var(--sh);font-weight:900;font-size:20px;flex:none}
-.streak svg{width:26px;height:26px}.streak.off{filter:grayscale(1);opacity:.6}
-.chap{border-radius:28px;padding:18px 20px;margin:8px 0 6px;background:var(--lav2);color:#fff}
-.chap h2{font-size:24px}.chap p{margin:4px 0 0;font-size:15px;opacity:.85}
-.chap.lock{background:var(--line);color:var(--mute)}
-.unit{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:24px;padding:14px 14px 14px 18px;margin:26px 0 22px;color:#1E2A3A}
-.unit h3{font-size:22px}.unit p{margin:2px 0 0;font-size:14px;opacity:.75}
-.unit button{flex:none;min-height:44px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.7);font-size:14px;font-weight:900}
-.unit.lock{background:var(--line)!important;color:var(--mute)}
-.path{display:flex;flex-direction:column;align-items:center;gap:22px;padding:34px 0 8px}
-.node{position:relative;width:78px;height:72px;border-radius:50%;display:grid;place-items:center;color:#1E2A3A;box-shadow:0 7px 0 rgba(30,42,58,.22)}
-.node svg{width:32px;height:32px}
-.node.cp{width:96px;height:84px;border-radius:30px}.node.cp svg{width:40px;height:40px}
-.node.lock{background:var(--line)!important;color:var(--mute);box-shadow:0 7px 0 light-dark(#EFE6CF,#08111C)}
-.node.cur{background:var(--lav2)!important;color:#fff;box-shadow:0 7px 0 light-dark(#1B4AA0,#5B8FE0)}
-.node.cur::before{content:"";position:absolute;inset:-9px;border-radius:inherit;border:4px solid var(--lav);animation:ring 1.6s ease-in-out infinite}
-@keyframes ring{50%{transform:scale(1.06);opacity:.5}}
-.node .stars{position:absolute;bottom:-12px;display:flex;gap:1px}.node .stars svg{width:16px;height:16px}
-.bubble{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:var(--card);color:var(--lav2);font-weight:900;font-size:15px;padding:7px 14px;border-radius:14px;white-space:nowrap;box-shadow:0 4px 0 light-dark(#EFE6CF,#08111C);animation:bob 1.6s ease-in-out infinite}
-.bubble::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--card)}
-@keyframes bob{50%{transform:translate(-50%,-4px)}}
-.cplabel{font-size:14px;font-weight:900;color:var(--mute);margin-top:-8px;text-align:center}
-</style>
-<section class="screen on" id="home">
-  <div class="top"><button class="hduck" id="myDuck" data-go="duck" aria-label="Mon canard"></button><h1 id="hello" style="flex:1">Salut&nbsp;!</h1><div class="topr"><button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button><div class="streak" id="streakPill"></div><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div></div>
-  <div id="pathBox"></div>
-</section>
+      <!-- ================= ENTRAÎNEMENT ================= -->
+      <section class="screen" id="train">
+        <div class="top"><h1>Entraînement</h1></div>
+        <p class="lead">
+          Chaque calcul que tu rates (dans le parcours, à <b>Clash des Tables</b> ou à <b>Canard Race</b>)
+          arrive ici. Révise-les jusqu'à les savoir par cœur.
+        </p>
+        <div class="trainHero">
+          <div class="n" id="trainN">0</div>
+          <p id="trainTxt"></p>
+          <button class="btn" id="trainGo">Réviser mes erreurs</button>
+        </div>
+        <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
+        <div class="hard" id="hardList"></div>
+        <h2 class="sec">Réviser une table</h2>
+        <p class="mute small">12 calculs mélangés de la table choisie, avec les astuces.</p>
+        <div class="tpick" id="trainTables"></div>
+        <h2 class="sec">Comment ça marche</h2>
+        <div class="steps">
+          <div>
+            <i>1</i>
+            <p><b>Tu te trompes</b> dans le parcours ou dans un jeu : le calcul arrive dans ta liste.</p>
+          </div>
+          <div>
+            <i>2</i>
+            <p><b>Tu le réussis vite</b>, un jour après l'autre : il gagne une étoile (5 au total).</p>
+          </div>
+          <div>
+            <i>3</i>
+            <p>
+              <b>Maîtrisé</b> : il quitte la liste et revient seulement de temps en temps, pour ne pas
+              l'oublier.
+            </p>
+          </div>
+        </div>
+        <details class="card">
+          <summary>Les détails pour les curieux</summary>
+          <ul>
+            <li>
+              Juste mais lent (plus de 6 s), ou juste avec un indice : le calcul ne gagne pas d'étoile. Tu le
+              sais, mais pas encore par cœur.
+            </li>
+            <li>
+              Une étoile au maximum par jour : il faut réussir un calcul sur plusieurs jours, pas 5 fois de
+              suite le même soir.
+            </li>
+            <li>Un calcul revient après 1 jour, puis 2, 4, 7 et 14 jours.</li>
+            <li>Une erreur remet le calcul à 0 étoile, où que tu l'aies faite.</li>
+          </ul>
+        </details>
+      </section>
 
-<!-- ================= ENTRAÎNEMENT ================= -->
-<style>
-.trainHero{border-radius:32px;padding:22px;margin-bottom:20px;background:var(--peach);color:#1E2A3A}
-.trainHero .n{font-size:clamp(64px,22vw,96px);font-weight:900;line-height:.95;letter-spacing:-2px}
-.trainHero p{margin:6px 0 18px;font-size:16px}
-.trainHero .btn{background:#1E2A3A;box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
-.chips span{background:var(--card);border-radius:14px;padding:8px 12px;font-weight:900;box-shadow:var(--sh)}
-.chips span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-.sec{font-size:20px;margin:6px 4px 12px}
-details.card{padding:16px 18px;font-size:15px}details summary{font-weight:900;cursor:pointer;min-height:28px}
-details ul{margin:10px 0 0;padding-left:18px;display:grid;gap:6px}
-.lead{margin:-4px 4px 16px;font-size:16px}.small{font-size:14px;margin:-6px 4px 10px}
-.hard{display:grid;gap:8px;margin-bottom:22px}
-.hrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;width:100%;text-align:start;background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:0 0 0 1px var(--line),var(--sh)}
-.hrow>b{font-size:22px;font-weight:900;min-width:76px}
-.hrow small{font-size:13px;color:var(--mute);line-height:1.3}
-.hrow .st{display:flex;gap:1px}.hrow .st path[fill="#E6DCC8"]{fill:var(--line);stroke:var(--line)}.hrow .st svg{width:15px;height:15px}
-.hrow .tip2{grid-column:1/-1;display:none;font-size:15px;color:var(--ink);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
-.hrow.open .tip2{display:block}.hrow .tip2 b{color:var(--lav2)}
-.hempty{background:var(--card);border-radius:18px;padding:16px;font-size:15px;color:var(--mute);box-shadow:0 0 0 1px var(--line)}
-.tpick{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:24px}
-.tpick button{aspect-ratio:1;border-radius:16px;font-size:20px;font-weight:900;color:#1E2A3A;box-shadow:0 4px 0 rgba(30,42,58,.18)}
-.tpick button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(30,42,58,.18)}
-.steps{display:grid;gap:8px;margin-bottom:14px}
-.steps div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 0 0 1px var(--line)}
-.steps i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--lav);color:#1E2A3A;font:900 16px Nunito,system-ui,sans-serif;font-style:normal}
-.steps p{margin:0;font-size:15px}
-</style>
-<section class="screen" id="train">
-  <div class="top"><h1>Entraînement</h1></div>
-  <p class="lead">Chaque calcul que tu rates (dans le parcours, à <b>Clash des Tables</b> ou à <b>Canard Race</b>) arrive ici. Révise-les jusqu'à les savoir par cœur.</p>
-  <div class="trainHero"><div class="n" id="trainN">0</div><p id="trainTxt"></p><button class="btn" id="trainGo">Réviser mes erreurs</button></div>
-  <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
-  <div class="hard" id="hardList"></div>
-  <h2 class="sec">Réviser une table</h2>
-  <p class="mute small">12 calculs mélangés de la table choisie, avec les astuces.</p>
-  <div class="tpick" id="trainTables"></div>
-  <h2 class="sec">Comment ça marche</h2>
-  <div class="steps">
-    <div><i>1</i><p><b>Tu te trompes</b> dans le parcours ou dans un jeu : le calcul arrive dans ta liste.</p></div>
-    <div><i>2</i><p><b>Tu le réussis vite</b>, un jour après l'autre : il gagne une étoile (5 au total).</p></div>
-    <div><i>3</i><p><b>Maîtrisé</b> : il quitte la liste et revient seulement de temps en temps, pour ne pas l'oublier.</p></div>
-  </div>
-  <details class="card"><summary>Les détails pour les curieux</summary><ul>
-    <li>Juste mais lent (plus de 6 s), ou juste avec un indice : le calcul ne gagne pas d'étoile. Tu le sais, mais pas encore par cœur.</li>
-    <li>Une étoile au maximum par jour : il faut réussir un calcul sur plusieurs jours, pas 5 fois de suite le même soir.</li>
-    <li>Un calcul revient après 1 jour, puis 2, 4, 7 et 14 jours.</li>
-    <li>Une erreur remet le calcul à 0 étoile, où que tu l'aies faite.</li>
-  </ul></details>
-</section>
+      <!-- ================= PROGRÈS ================= -->
+      <section class="screen" id="stats">
+        <div class="top">
+          <h1>Progrès</h1>
+          <button class="gear" data-set aria-label="Réglages">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+        <h2 class="sec">Ta carte des calculs</h2>
+        <div class="heat" id="heat"></div>
+        <div class="legend" id="legend"></div>
+        <div class="card info" id="cellInfo">
+          <span class="mute">Touche une case pour voir le détail d'un calcul.</span>
+        </div>
+        <h2 class="sec">Cette semaine</h2>
+        <div class="card week" id="week"></div>
+        <div class="rec">
+          <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
+          <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
+        </div>
+        <button class="btn soft" data-set>Réglages</button>
+      </section>
 
-<!-- ================= PROGRÈS ================= -->
-<style>
-.heat{display:grid;gap:3px;margin-bottom:10px}
-.heat b,.heat button{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;font-size:12px;font-weight:900}
-.heat b{color:var(--mute)}
-.heat button{background:var(--line);color:var(--mute)}.heat button[style*=background]{color:#1E2A3A}.heat button.sel{outline:3px solid var(--lav2)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--mute);margin:0 4px 12px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
-.info{min-height:64px;margin-bottom:24px;font-size:15px}.info b{font-size:20px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
-.week div{display:grid;gap:6px;justify-items:center;font-size:13px;font-weight:800;color:var(--mute)}
-.week i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--line);font-style:normal}
-.week i.ok{background:var(--peach)}.week i.ok svg{width:20px;height:20px}.week i.now{outline:3px solid var(--lav);outline-offset:2px}
-.rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 26px}
-.rec .card{padding:16px}.rec b{display:block;font-size:30px;font-weight:900;line-height:1.1}.rec span{font-size:14px}
-</style>
-<section class="screen" id="stats">
-  <div class="top"><h1>Progrès</h1><button class="gear" data-set aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
-  <h2 class="sec">Ta carte des calculs</h2>
-  <div class="heat" id="heat"></div>
-  <div class="legend" id="legend"></div>
-  <div class="card info" id="cellInfo"><span class="mute">Touche une case pour voir le détail d'un calcul.</span></div>
-  <h2 class="sec">Cette semaine</h2>
-  <div class="card week" id="week"></div>
-  <div class="rec">
-    <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
-    <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
-  </div>
-  <button class="btn soft" data-set>Réglages</button>
-</section>
+      <!-- ================= RÉGLAGES ================= -->
+      <section class="screen" id="settings">
+        <div class="head">
+          <button class="back" id="setBack" aria-label="Retour">‹</button>
+          <h1>Réglages</h1>
+        </div>
+        <h2 class="sec">Profil</h2>
+        <div class="slist">
+          <button id="nameBtn">
+            <span>Pseudo<small>Le nom que tes amis voient en ligne</small></span
+            ><span class="v" id="setName"></span></button
+          ><button data-go="duck">
+            <span>Mon canard<small>Couleur, chapeau, lunettes : tes amis le voient en ligne</small></span
+            ><span class="v" id="setDuck"></span>
+          </button>
+        </div>
+        <h2 class="sec">Sons</h2>
+        <div class="slist">
+          <button data-snd>
+            <span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span
+            ><span class="sw"></span>
+          </button>
+          <button data-vib>
+            <span>Vibrations<small>Quand tu te trompes</small></span
+            ><span class="sw"></span>
+          </button>
+        </div>
+        <h2 class="sec">Jeux</h2>
+        <div class="slist">
+          <button data-beyond>
+            <span
+              >Tables pas encore vues<small
+                >Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le
+                parcours</small
+              ></span
+            ><span class="sw"></span>
+          </button>
+        </div>
+        <h2 class="sec">Données</h2>
+        <div class="slist">
+          <button id="resetBtn" class="danger">
+            <span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span>
+          </button>
+        </div>
+        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 22</p>
+      </section>
 
-<!-- ================= RÉGLAGES ================= -->
-<style>
-.topr{display:flex;align-items:center;gap:8px}
-.gear{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none;color:var(--ink)}
-.gear svg{width:24px;height:24px}
-.slist{background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--line),var(--sh);margin-bottom:22px;overflow:hidden}
-.slist>*{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 16px;font-size:17px;font-weight:800;color:var(--ink);text-align:start}
-.slist>*+*{border-top:1px solid var(--line)}
-.slist .v{color:var(--mute);font-weight:700;display:flex;align-items:center;gap:6px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slist .v::after{content:"›";font-size:24px;line-height:1;color:var(--mute)}
-.slist .danger{color:#C2412F}
-.slist small{display:block;font-size:13px;font-weight:600;color:var(--mute)}
-</style>
-<section class="screen" id="settings">
-  <div class="head"><button class="back" id="setBack" aria-label="Retour">‹</button><h1>Réglages</h1></div>
-  <h2 class="sec">Profil</h2>
-  <div class="slist"><button id="nameBtn"><span>Pseudo<small>Le nom que tes amis voient en ligne</small></span><span class="v" id="setName"></span></button><button data-go="duck"><span>Mon canard<small>Couleur, chapeau, lunettes : tes amis le voient en ligne</small></span><span class="v" id="setDuck"></span></button></div>
-  <h2 class="sec">Sons</h2>
-  <div class="slist">
-    <button data-snd><span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span><span class="sw"></span></button>
-    <button data-vib><span>Vibrations<small>Quand tu te trompes</small></span><span class="sw"></span></button>
-  </div>
-  <h2 class="sec">Jeux</h2>
-  <div class="slist"><button data-beyond><span>Tables pas encore vues<small>Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le parcours</small></span><span class="sw"></span></button></div>
-  <h2 class="sec">Données</h2>
-  <div class="slist"><button id="resetBtn" class="danger"><span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span></button></div>
-  <p class="mute" style="font-size:13px;text-align:center">Tables du jour · version 21</p>
-</section>
+      <!-- ================= MON CANARD ================= -->
+      <section class="screen" id="duck">
+        <div class="head">
+          <button class="back" data-go="home" aria-label="Retour">‹</button>
+          <h1>Mon canard</h1>
+        </div>
+        <div class="dkhero">
+          <i class="wat"></i><svg class="big" id="dkBig" viewBox="-19 -45 38 48" aria-hidden="true"></svg
+          ><span class="bank" id="dkBank"></span>
+        </div>
+        <div class="dktabs" id="dkTabs"></div>
+        <div class="dkgrid" id="dkGrid"></div>
+        <div class="dkact"><button class="btn" id="dkBtn"></button></div>
+        <div class="earn">
+          <h3>Gagner des pièces</h3>
+          <ul>
+            <li>
+              <b>Parcours et entraînement</b> : 1 pièce par bonne réponse du premier coup, et des bonus pour
+              une leçon réussie ou un sans-faute.
+            </li>
+            <li><b>Tes tables</b> : 2 pièces pour chaque calcul que tu maîtrises vraiment.</li>
+            <li>
+              <b>Les jeux</b> : Canard Race, Bulles, Clash des Tables et Le Radeau rapportent des pièces à
+              chaque partie.
+            </li>
+          </ul>
+        </div>
+        <p class="mute" style="font-size: 14px; text-align: center; margin: 0 8px 20px">
+          Ton canard te suit partout : dans les courses, au Radeau et dans Clash. Tes amis le voient quand
+          vous jouez en ligne.
+        </p>
+      </section>
+      <div class="ctoast" id="ctoast" role="status" aria-live="polite"></div>
 
-<!-- ================= MON CANARD ================= -->
-<style>
-.coins{display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:8px 12px 8px 9px;box-shadow:var(--sh);font-weight:900;font-size:18px;flex:none;color:var(--ink)}
-.coins svg{width:22px;height:22px}
-button.hduck{padding:0;width:48px;height:52px;margin:-6px -4px -2px -6px}
-button.hduck svg{width:100%;height:100%;overflow:visible}
-.dkhero{position:relative;text-align:center;border-radius:32px;padding:10px 16px 16px;margin-bottom:14px;background:linear-gradient(170deg,#D6F1F9,#9FD6EE);color:#1E2A3A;border:3px solid #ffffffc0;box-shadow:0 0 0 1.5px #EFE3C2,var(--sh)}
-.dkhero .big{display:block;width:150px;height:186px;margin:0 auto -6px;overflow:visible}
-.dkhero .wat{position:absolute;left:0;right:0;bottom:0;height:46px;border-radius:0 0 30px 30px;background:#7FC4EA}
-.dkhero .bank{position:relative;display:inline-flex;align-items:center;gap:6px;background:#fff;border-radius:99px;padding:6px 16px 6px 10px;font-weight:900;font-size:22px;box-shadow:0 3px 0 #1B549830}
-.dkhero .bank svg{width:26px;height:26px}
-.dktabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-.dktabs button{min-height:44px;border-radius:14px;background:var(--card);font-weight:900;font-size:14px;box-shadow:var(--sh)}
-.dktabs button.on{background:var(--lav2);color:#fff}
-.dkgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
-.dkit{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:18px;padding:6px 4px 8px;background:var(--card);box-shadow:var(--sh);font-weight:800;font-size:13px;line-height:1.2;text-align:center;color:var(--ink)}
-.dkit svg.p{width:62px;height:76px}
-.dkit .pr{display:flex;align-items:center;gap:3px;font-weight:900;font-size:13px;color:#8A5A00}
-.dkit .pr svg{width:14px;height:14px}
-.dkit .pr.ok{color:#3FA45B}
-.dkit.sel{outline:3px solid var(--lav2);outline-offset:-1px}
-.dkit.worn::after{content:"✓";position:absolute;top:6px;right:8px;width:22px;height:22px;border-radius:50%;background:#3FA45B;color:#fff;font:900 13px/22px Nunito,system-ui,sans-serif}
-.dkit.lockd svg.p{opacity:.85}
-.dkact{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:2;margin-bottom:14px}
-.dkact .btn[disabled]{opacity:1;background:#F4EBD3;color:#8A7A5A;box-shadow:0 6px 0 #E2D6B4}
-.earn{border-radius:22px;padding:14px 16px;margin-bottom:18px;background:var(--card);box-shadow:var(--sh);font-size:15px}
-.earn h3{margin:0 0 6px;font-size:17px}
-.earn ul{margin:0;padding:0 0 0 18px;display:grid;gap:5px}
-.coinwin{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:18px;color:#8A5A00;margin:6px 0 0;min-height:0}
-.coinwin:empty{display:none}
-.coinwin svg{width:22px;height:22px}
-.ctoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:40;transform:translate(-50%,-140%);display:flex;align-items:center;gap:8px;background:#FFF4D6;color:#1E2A3A;border-radius:99px;padding:8px 16px 8px 10px;font-weight:900;font-size:16px;box-shadow:0 0 0 2px #F2C55C,0 6px 18px #0002;white-space:nowrap;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;max-width:92vw}
-.ctoast.on{transform:translate(-50%,0)}
-.ctoast svg{width:24px;height:24px;flex:none}
-</style>
-<section class="screen" id="duck">
-  <div class="head"><button class="back" data-go="home" aria-label="Retour">‹</button><h1>Mon canard</h1></div>
-  <div class="dkhero"><i class="wat"></i><svg class="big" id="dkBig" viewBox="-19 -45 38 48" aria-hidden="true"></svg><span class="bank" id="dkBank"></span></div>
-  <div class="dktabs" id="dkTabs"></div>
-  <div class="dkgrid" id="dkGrid"></div>
-  <div class="dkact"><button class="btn" id="dkBtn"></button></div>
-  <div class="earn"><h3>Gagner des pièces</h3><ul>
-    <li><b>Parcours et entraînement</b> : 1 pièce par bonne réponse du premier coup, et des bonus pour une leçon réussie ou un sans-faute.</li>
-    <li><b>Tes tables</b> : 2 pièces pour chaque calcul que tu maîtrises vraiment.</li>
-    <li><b>Les jeux</b> : Canard Race, Bulles, Clash des Tables et Le Radeau rapportent des pièces à chaque partie.</li>
-  </ul></div>
-  <p class="mute" style="font-size:14px;text-align:center;margin:0 8px 20px">Ton canard te suit partout : dans les courses, au Radeau et dans Clash. Tes amis le voient quand vous jouez en ligne.</p>
-</section>
-<div class="ctoast" id="ctoast" role="status" aria-live="polite"></div>
+      <!-- ================= APPRENDRE ================= -->
+      <section class="screen" id="learn">
+        <div class="head">
+          <button class="back" data-go="home" aria-label="Retour">‹</button>
+          <h1 id="learnTitle">Table de 7</h1>
+        </div>
+        <div class="tip" id="learnTip"></div>
+        <button class="toggle" id="hideToggle">
+          Cacher les résultats pour me tester <span class="sw" id="hideSw"></span>
+        </button>
+        <p class="hintline mute">Touche un calcul pour voir comment le retrouver.</p>
+        <div class="rows" id="learnRows"></div>
+        <button class="btn" id="learnGo">Je suis prêt, au quiz&nbsp;!</button>
+      </section>
 
-<!-- ================= APPRENDRE ================= -->
-<style>
-.head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-top:calc(var(--safe) + 14px)}
-.back{width:44px;height:44px;border-radius:14px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;flex:none;font-size:22px;font-weight:900}
-.head h1{font-size:28px}
-.tip{border-radius:22px;padding:14px 16px;margin-bottom:14px;color:#1E2A3A;font-size:16px}
-.tip b{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
-.tip ul{margin:0;padding:0 0 0 18px;display:grid;gap:8px}.tip li::marker{color:#1B4AA0}
-.toggle{display:flex;justify-content:space-between;align-items:center;margin:0 4px 4px;font-size:15px;font-weight:800;color:var(--mute);min-height:44px;width:calc(100% - 8px)}
-.sw{width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.15)}
-.sw.on{background:var(--mint2)}.sw.on::after{transform:translateX(20px)}
-.hintline{font-size:14px;margin:0 4px 10px}
-.rows{display:grid;gap:8px;margin-bottom:18px}
-.row{display:block;text-align:start;background:var(--card);border-radius:16px;padding:10px 16px;font-size:21px;font-weight:800;min-height:50px;width:100%}
-.row .l{display:flex;justify-content:space-between;align-items:center}
-.row .r{font-weight:900;color:var(--lav2);transition:filter .2s}
-.row.hid .r{filter:blur(9px);opacity:.6}
-.row .ft{display:none;font-size:15px;color:var(--mute);margin-top:4px}.row.open .ft{display:block}.row.hid .ft{display:none}
-</style>
-<section class="screen" id="learn">
-  <div class="head"><button class="back" data-go="home" aria-label="Retour">‹</button><h1 id="learnTitle">Table de 7</h1></div>
-  <div class="tip" id="learnTip"></div>
-  <button class="toggle" id="hideToggle">Cacher les résultats pour me tester <span class="sw" id="hideSw"></span></button>
-  <p class="hintline mute">Touche un calcul pour voir comment le retrouver.</p>
-  <div class="rows" id="learnRows"></div>
-  <button class="btn" id="learnGo">Je suis prêt, au quiz&nbsp;!</button>
-</section>
+      <!-- ================= QUIZ ================= -->
+      <section class="screen fit" id="quiz">
+        <div class="qtop">
+          <button class="back" id="quitQuiz" aria-label="Quitter">×</button>
+          <div class="prog"><i id="progBar"></i></div>
+          <span class="clock" id="clock"></span>
+        </div>
+        <div class="phase" id="phase"></div>
+        <div class="qcard" id="qcard">
+          <div class="q" id="qText"></div>
+          <div class="a" id="aText"></div>
+          <div class="fix" id="fix"></div>
+          <div class="how" id="how"></div>
+        </div>
+        <button class="hintBtn" id="hintBtn">Besoin d'un indice ?</button>
+        <div class="pad" id="pad"></div>
+        <button class="btn" id="nextBtn">Continuer</button>
+      </section>
 
-<!-- ================= QUIZ ================= -->
-<style>
-.qtop{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-top:calc(var(--safe) + 14px)}
-.prog{flex:1;height:16px;border-radius:99px;background:var(--line);overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:var(--mint2);border-radius:99px;transition:width .3s}
-.clock{font-weight:900;font-size:17px;color:var(--lav2);min-width:48px;text-align:end;font-variant-numeric:tabular-nums}
-.phase{font-size:15px;font-weight:800;color:var(--mute);margin:0 4px 12px;min-height:22px}
-.qcard{border-radius:32px;padding:22px 16px;text-align:center;margin-bottom:16px;color:#1E2A3A;transition:background .2s}
-.qcard .q{font-size:clamp(48px,15vw,64px);font-weight:900;line-height:1.1}
-.qcard .a{margin:12px auto 0;width:min(220px,80%);height:76px;border-radius:22px;background:rgba(255,255,255,.75);display:grid;place-items:center;font-size:46px;font-weight:900}
-.qcard.good{background:var(--mint)!important}
-.qcard.bad{background:var(--rose)!important;animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.fix{font-size:20px;font-weight:900;margin-top:10px;min-height:28px}
-.how{font-size:15px;font-weight:800;opacity:.8;margin-top:4px}
-.hintBtn{display:block;margin:-6px auto 12px;min-height:44px;padding:0 18px;border-radius:99px;background:var(--card);color:var(--lav2);font-size:15px;font-weight:900;box-shadow:var(--sh)}
-.hintBtn[disabled]{opacity:.4}
-.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.pad button{min-height:64px;border-radius:20px;background:var(--card);font-size:28px;font-weight:900;box-shadow:var(--sh);transition:transform .06s}
-.pad button:active{transform:translateY(4px);box-shadow:0 3px 0 light-dark(#EFE6CF,#08111C)}
-.pad .ok{background:var(--lav2);color:#fff;box-shadow:0 6px 0 light-dark(#1B4AA0,#5B8FE0)}.pad .del{color:var(--mute)}
-#nextBtn{display:none}
-</style>
-<section class="screen fit" id="quiz">
-  <div class="qtop"><button class="back" id="quitQuiz" aria-label="Quitter">×</button><div class="prog"><i id="progBar"></i></div><span class="clock" id="clock"></span></div>
-  <div class="phase" id="phase"></div>
-  <div class="qcard" id="qcard"><div class="q" id="qText"></div><div class="a" id="aText"></div><div class="fix" id="fix"></div><div class="how" id="how"></div></div>
-  <button class="hintBtn" id="hintBtn">Besoin d'un indice ?</button>
-  <div class="pad" id="pad"></div>
-  <button class="btn" id="nextBtn">Continuer</button>
-</section>
+      <!-- ================= RÉSULTAT ================= -->
+      <section class="screen" id="result">
+        <div class="res">
+          <svg class="resduck" viewBox="0 0 80 80" aria-hidden="true" data-logo="happy"></svg>
+          <div class="flame" id="resFlame"></div>
+          <div class="bigstars" id="resStars"></div>
+          <h1 id="resTitle">Bravo&nbsp;!</h1>
+          <p class="sub mute" id="resSub"></p>
+          <div class="kpi">
+            <div class="card"><b id="kScore">0/12</b><span class="mute">du 1er coup</span></div>
+            <div class="card"><b id="kTime">0s</b><span class="mute">temps</span></div>
+            <div class="card"><b id="kStreak">0</b><span class="mute">jours de suite</span></div>
+          </div>
+          <p class="miss mute" id="resMiss"></p>
+          <p class="coinwin" id="resCoins"></p>
+          <button class="btn" id="resMain">Continuer</button>
+          <button class="btn soft" id="resAlt">Retour au parcours</button>
+        </div>
+        <div class="conf" id="conf"></div>
+      </section>
 
-<!-- ================= RÉSULTAT ================= -->
-<style>
-.res{text-align:center;padding-top:calc(var(--safe) + 30px)}
-.flame{width:120px;height:120px;margin:0 auto 6px;animation:grow .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes grow{from{transform:scale(.3)}to{transform:none}}
-.bigstars{display:flex;justify-content:center;gap:6px;margin-bottom:10px}.bigstars svg{width:44px;height:44px}
-.res h1{font-size:40px;margin-bottom:6px}
-.res .sub{font-size:18px;margin:0 0 22px}
-.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
-.kpi .card{padding:14px 8px}.kpi b{display:block;font-size:26px;font-weight:900}.kpi span{font-size:13px}
-.miss{margin:0 0 22px;font-size:16px}
-.res .btn+.btn{margin-top:14px}
-.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.conf i{position:absolute;top:-20px;width:10px;height:14px;border-radius:3px;animation:fall 2.4s ease-in forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-</style>
-<section class="screen" id="result">
-  <div class="res">
-    <svg class="resduck" viewBox="0 0 80 80" aria-hidden="true" data-logo="happy"></svg>
-    <div class="flame" id="resFlame"></div>
-    <div class="bigstars" id="resStars"></div>
-    <h1 id="resTitle">Bravo&nbsp;!</h1>
-    <p class="sub mute" id="resSub"></p>
-    <div class="kpi">
-      <div class="card"><b id="kScore">0/12</b><span class="mute">du 1er coup</span></div>
-      <div class="card"><b id="kTime">0s</b><span class="mute">temps</span></div>
-      <div class="card"><b id="kStreak">0</b><span class="mute">jours de suite</span></div>
+      <!-- ================= JEUX ================= -->
+      <section class="screen" id="games">
+        <div class="top"><h1>Jeux</h1></div>
+        <p class="gnote mute">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
+        <a class="game g-clash" href="clash.html"
+          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg>
+          <div>
+            <h2>Clash des Tables</h2>
+            <p>Multiplie tes cartes, invoque des canards et fais tomber les châteaux de sable adverses.</p>
+            <div class="tg"><span>contre un bot</span><span>en ligne</span></div>
+          </div></a
+        >
+        <button class="game g-race" data-go="raceHome">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
+          <div>
+            <h2>Canard Race</h2>
+            <p>20 calculs justes pour franchir la ligne. Une erreur et ton canard s'arrête.</p>
+            <div class="tg"><span>contre les bots</span><span>en ligne</span></div>
+          </div>
+        </button>
+        <a class="game g-radeau" href="radeau.html"
+          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg>
+          <div>
+            <h2>Le Radeau</h2>
+            <p>
+              Une aventure à deux : chacun ses calculs, à son niveau. Choisissez votre route, bravez tempêtes
+              et monstres, améliorez votre radeau.
+            </p>
+            <div class="tg"><span>à deux</span><span>aventure</span></div>
+          </div></a
+        >
+        <a class="game g-bub" href="bulles.html"
+          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg>
+          <div>
+            <h2>Bulles</h2>
+            <p>Un calcul, des dizaines de bulles : touche la bonne réponse le plus vite possible.</p>
+            <div class="tg"><span>seul</span><span>60 secondes</span></div>
+          </div></a
+        >
+        <div class="game g-soon">D'autres jeux arrivent bientôt</div>
+      </section>
+
+      <section class="screen" id="raceHome">
+        <div class="head">
+          <button class="back" data-go="games" aria-label="Retour">‹</button>
+          <h1>Canard Race</h1>
+        </div>
+        <div class="rhero">
+          <svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
+          <p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p>
+          <b id="raceRec"></b>
+        </div>
+        <h2 class="sec">Quelles tables ?</h2>
+        <div class="tsel" id="raceTables"></div>
+        <button
+          class="toggle sndrow"
+          data-beyond
+          id="beyondRow"
+          style="text-align: left; gap: 12px; padding: 6px 16px; line-height: 1.3">
+          <span id="beyondTxt">Ajouter les tables pas encore vues</span> <span class="sw"></span>
+        </button>
+        <h2 class="sec">Seul</h2>
+        <div class="lvls" id="lvls"></div>
+        <button class="btn" id="soloRace" style="margin-bottom: 14px">Partir</button>
+        <button class="toggle sndrow" data-snd style="margin-bottom: 22px">
+          Sons de la course <span class="sw"></span>
+        </button>
+        <h2 class="sec">En ligne</h2>
+        <div class="acts">
+          <button class="btn soft" id="newRace">Créer un salon</button
+          ><button class="btn soft" id="joinBtn">Rejoindre</button>
+        </div>
+        <div class="field" id="joinField" hidden>
+          <input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off" /><button
+            class="btn"
+            id="joinGo">
+            Go
+          </button>
+        </div>
+        <p class="err" id="netErr"></p>
+        <p class="mute" style="font-size: 14px; margin: 0 4px">
+          Tu joues en ligne sous le pseudo <b id="raceMe"></b>.
+        </p>
+      </section>
+
+      <!-- ================= SALON ================= -->
+      <section class="screen" id="lobby">
+        <div class="head">
+          <button class="back" id="lobbyQuit" aria-label="Quitter">‹</button>
+          <h1>Salon de course</h1>
+        </div>
+        <div class="room">
+          <div class="c" id="roomCode">----</div>
+          <p>Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre</p>
+          <button class="btn" id="shareCode">Partager le code</button>
+        </div>
+        <h2 class="sec" id="lobbyTabT">Tables de la course</h2>
+        <div class="tsel" id="lobbyTables"></div>
+        <h2 class="sec">Sur la ligne de départ</h2>
+        <div class="who" id="who"></div>
+        <p class="note mute" id="lobbyNote"></p>
+        <button class="btn" id="startRace">Lancer la course</button>
+      </section>
+
+      <!-- ================= COURSE ================= -->
+      <section class="screen fit" id="race">
+        <div class="qtop">
+          <button class="back" id="raceQuit" aria-label="Quitter">×</button>
+          <h1 style="font-size: 22px; flex: 1">Canard Race</h1>
+          <span class="clock" id="rclock">0s</span>
+        </div>
+        <div class="track" id="track"></div>
+        <div class="rstat"><span id="rprog">0 / 20</span><span id="rinfo"></span></div>
+        <div class="rcard" id="rcard">
+          <div class="q" id="rq"></div>
+          <div class="a" id="ra"></div>
+          <div class="fixr" id="rfix"></div>
+          <i class="pen" id="rpen"></i>
+        </div>
+        <div class="pad" id="rpad"></div>
+        <div class="count" id="count" hidden></div>
+      </section>
+
+      <!-- ================= PODIUM ================= -->
+      <section class="screen" id="podium">
+        <div class="res" style="padding-top: calc(var(--safe) + 24px)">
+          <svg class="laurel" id="podLaurel" viewBox="0 0 80 80" aria-hidden="true"></svg>
+          <h1 id="podTitle">Arrivée&nbsp;!</h1>
+          <p class="sub mute" id="podSub"></p>
+        </div>
+        <div class="podium" id="podList"></div>
+        <p class="coinwin" id="podCoins"></p>
+        <button class="btn" id="podMain">Revanche</button>
+        <button class="btn soft" id="podQuit" style="margin-top: 14px">Quitter</button>
+      </section>
+
+      <!-- ================= DIALOGUES ================= -->
+      <div class="sheet" id="lessonSheet">
+        <div class="in">
+          <span class="tag" id="lsTag"></span>
+          <h2 id="lsTitle"></h2>
+          <p class="mute" id="lsText"></p>
+          <p id="lsBest" style="font-weight: 800"></p>
+          <button class="btn" id="lsGo">Commencer</button>
+        </div>
+      </div>
+      <div class="sheet" id="nameSheet">
+        <div class="in">
+          <svg class="welc" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
+          <h2 id="nsTitle">Bienvenue&nbsp;!</h2>
+          <p class="mute" id="nsText">
+            Comment tu t'appelles&nbsp;? Ce sera ton pseudo si tu joues en ligne avec tes amis.
+          </p>
+          <div class="field">
+            <input
+              id="nameIn"
+              class="nocase"
+              maxlength="16"
+              placeholder="Ton pseudo"
+              autocomplete="nickname"
+              enterkeyhint="done" />
+          </div>
+          <p class="err" id="nameErr"></p>
+          <button class="btn" id="nameGo">C'est parti</button>
+        </div>
+      </div>
+      <div class="sheet" id="confirmSheet">
+        <div class="in">
+          <h2 id="cfTitle"></h2>
+          <p class="mute" id="cfText"></p>
+          <div class="two">
+            <button class="btn soft" data-close>Annuler</button><button class="btn" id="cfOk">Oui</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ONGLETS ================= -->
     </div>
-    <p class="miss mute" id="resMiss"></p>
-    <p class="coinwin" id="resCoins"></p>
-    <button class="btn" id="resMain">Continuer</button>
-    <button class="btn soft" id="resAlt">Retour au parcours</button>
-  </div>
-  <div class="conf" id="conf"></div>
-</section>
+    <nav class="tabs" id="tabs">
+      <button class="on" data-go="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M7 21c0-5 10-4 10-9S7 8 7 3" />
+          <circle cx="7" cy="3" r="1" />
+          <circle cx="7" cy="21" r="1" /></svg
+        >Parcours
+      </button>
+      <button data-go="train">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11" /></svg
+        >Entraînement
+      </button>
+      <button data-go="games">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" /></svg
+        >Jeux
+      </button>
+      <button data-go="stats">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M5 20V12M12 20V5M19 20v-5" /></svg
+        >Progrès
+      </button>
+    </nav>
 
-<!-- ================= JEUX ================= -->
-<style>
-.field{display:flex;gap:10px;margin-bottom:14px}.field[hidden]{display:none}
-.sndrow[hidden]{display:none}
-.field input{flex:1;min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:800;padding:0 16px;text-transform:uppercase;-webkit-user-select:text;user-select:text}
-.field input.nocase{text-transform:none}
-.field input:focus{outline:none;border-color:var(--lav2)}
-.field .btn{width:auto;padding:0 20px;flex:none}
-.err{color:var(--rose2);font-weight:800;margin:-4px 4px 14px;font-size:15px}
-.err:empty{display:none}
-.gnote{font-size:15px;margin:-2px 4px 18px}
-.game{position:relative;display:flex;align-items:center;gap:14px;width:100%;text-align:start;border-radius:28px;padding:16px 16px 30px;margin-bottom:18px;color:#1E2A3A;overflow:hidden;text-decoration:none;border:3px solid #ffffffc0;box-shadow:0 0 0 1.5px #EFE3C2,0 7px 0 light-dark(#EFE6CF,#08111C);transition:transform .08s}
-.game:active{transform:translateY(3px)}
-.game::after{content:"";position:absolute;left:16px;right:16px;bottom:9px;height:9px;background:var(--meander) repeat-x center/14px 9px;opacity:.65}
-.game .lg{width:86px;height:86px;flex:none;filter:drop-shadow(0 4px 0 #0000001c)}
-.game h2{font-size:23px;margin-bottom:4px}
-.game p{margin:0;font-size:14px;line-height:1.35;opacity:.85}
-.game .tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.game .tg span{background:#ffffffc4;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900}
-.g-clash{background:linear-gradient(135deg,#D3EEF6,#8FCFE2)}
-.g-radeau{background:linear-gradient(135deg,#DDF3E2,#9FD9B5)}
-.g-bub{background:linear-gradient(135deg,#D3F3EC,#86D3C6)}
-.g-race{background:linear-gradient(135deg,#F8E8BF,#E9C47A)}
-.g-soon{display:block;text-align:center;color:var(--mute);background:none;border:2px dashed var(--line);box-shadow:none;padding:18px;font-weight:800;font-size:15px}
-.g-soon::after{display:none}
-/* Canard Race : menu */
-.rhero{position:relative;text-align:center;border-radius:32px;padding:18px 18px 34px;margin-bottom:18px;background:linear-gradient(160deg,#F8E8BF,#E9C47A);color:#1E2A3A;border:3px solid #ffffffc0;box-shadow:0 0 0 1.5px #EFE3C2}
-.rhero::after{content:"";position:absolute;left:16px;right:16px;bottom:10px;height:9px;background:var(--meander) repeat-x center/14px 9px;opacity:.65}
-.rhero svg{width:120px;height:120px;display:block;margin:0 auto 4px}
-.rhero p{margin:0 0 4px;font-size:15px}
-.rhero b{font-family:Nunito,system-ui,sans-serif;font-size:15px}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-</style>
-<section class="screen" id="games">
-  <div class="top"><h1>Jeux</h1></div>
-  <p class="gnote mute">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
-  <a class="game g-clash" href="clash.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg><div><h2>Clash des Tables</h2><p>Multiplie tes cartes, invoque des canards et fais tomber les châteaux de sable adverses.</p><div class="tg"><span>contre un bot</span><span>en ligne</span></div></div></a>
-  <button class="game g-race" data-go="raceHome"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><div><h2>Canard Race</h2><p>20 calculs justes pour franchir la ligne. Une erreur et ton canard s'arrête.</p><div class="tg"><span>contre les bots</span><span>en ligne</span></div></div></button>
-  <a class="game g-radeau" href="radeau.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg><div><h2>Le Radeau</h2><p>Une aventure à deux : chacun ses calculs, à son niveau. Choisissez votre route, bravez tempêtes et monstres, améliorez votre radeau.</p><div class="tg"><span>à deux</span><span>aventure</span></div></div></a>
-  <a class="game g-bub" href="bulles.html"><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg><div><h2>Bulles</h2><p>Un calcul, des dizaines de bulles : touche la bonne réponse le plus vite possible.</p><div class="tg"><span>seul</span><span>60 secondes</span></div></div></a>
-  <div class="game g-soon">D'autres jeux arrivent bientôt</div>
-</section>
-
-<section class="screen" id="raceHome">
-  <div class="head"><button class="back" data-go="games" aria-label="Retour">‹</button><h1>Canard Race</h1></div>
-  <div class="rhero"><svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p><b id="raceRec"></b></div>
-  <h2 class="sec">Quelles tables ?</h2>
-  <div class="tsel" id="raceTables"></div>
-  <button class="toggle sndrow" data-beyond id="beyondRow" style="text-align:left;gap:12px;padding:6px 16px;line-height:1.3"><span id="beyondTxt">Ajouter les tables pas encore vues</span> <span class="sw"></span></button>
-  <h2 class="sec">Seul</h2>
-  <div class="lvls" id="lvls"></div>
-  <button class="btn" id="soloRace" style="margin-bottom:14px">Partir</button>
-  <button class="toggle sndrow" data-snd style="margin-bottom:22px">Sons de la course <span class="sw"></span></button>
-  <h2 class="sec">En ligne</h2>
-  <div class="acts"><button class="btn soft" id="newRace">Créer un salon</button><button class="btn soft" id="joinBtn">Rejoindre</button></div>
-  <div class="field" id="joinField" hidden><input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off"><button class="btn" id="joinGo">Go</button></div>
-  <p class="err" id="netErr"></p>
-  <p class="mute" style="font-size:14px;margin:0 4px">Tu joues en ligne sous le pseudo <b id="raceMe"></b>.</p>
-</section>
-
-<!-- ================= SALON ================= -->
-<style>
-.room{text-align:center;border-radius:32px;padding:22px;margin-bottom:18px;background:linear-gradient(160deg,#F8E8BF,#E9C47A);color:#1E2A3A;box-shadow:0 0 0 1.5px #EFE3C2}
-.room .c{font-size:clamp(56px,20vw,84px);font-weight:900;letter-spacing:10px;line-height:1;font-family:Nunito,system-ui,sans-serif}
-.room p{margin:6px 0 14px;font-size:15px}
-.who{display:grid;gap:10px;margin-bottom:20px}
-.who div{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:8px 14px;font-weight:900;box-shadow:0 0 0 1px var(--line),var(--sh)}
-.who svg{width:46px;height:32px;flex:none}
-.who svg.rd{width:34px;height:40px}
-.who small{margin-left:auto;color:var(--mute);font-size:13px}
-.note{font-size:15px;text-align:center;margin:-6px 0 16px}
-</style>
-<section class="screen" id="lobby">
-  <div class="head"><button class="back" id="lobbyQuit" aria-label="Quitter">‹</button><h1>Salon de course</h1></div>
-  <div class="room"><div class="c" id="roomCode">----</div><p>Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre</p><button class="btn" id="shareCode">Partager le code</button></div>
-  <h2 class="sec" id="lobbyTabT">Tables de la course</h2>
-  <div class="tsel" id="lobbyTables"></div>
-  <h2 class="sec">Sur la ligne de départ</h2>
-  <div class="who" id="who"></div>
-  <p class="note mute" id="lobbyNote"></p>
-  <button class="btn" id="startRace">Lancer la course</button>
-</section>
-
-<!-- ================= COURSE ================= -->
-<style>
-/* Canard Race : une piscine à couloirs, claire même la nuit */
-.track{position:relative;border-radius:24px;padding:16px 10px 18px;margin-bottom:12px;background:linear-gradient(#F1DDAE,#E6C98C);border:3px solid #fff;box-shadow:0 0 0 1.5px #EFE3C2,0 6px 0 light-dark(#EFE6CF,#08111C)}
-.track::before,.track::after{content:"";position:absolute;left:14px;right:14px;height:8px;background:var(--meander) repeat-x center/13px 8px;opacity:.7}
-.track::before{top:4px}.track::after{bottom:5px}
-.lane{position:relative;height:44px;border-bottom:2px solid #ffffffb0;background:repeating-linear-gradient(90deg,#0000 0 22px,#ffffff1c 22px 24px)}
-.lane:last-of-type{border-bottom:0}
-.lane .nm{position:absolute;right:36px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:900;color:#5A4A2C;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.lane .h{position:absolute;top:1px;left:0;width:56px;height:40px;transition:left .35s ease-out}
-.lane .h svg{width:100%;height:100%;overflow:visible}
-.lane.run .h svg{animation:gallop .32s ease-in-out infinite alternate}
-@keyframes gallop{to{transform:translateY(-3px) rotate(-3deg)}}
-.lane.me{background:repeating-linear-gradient(90deg,#0000 0 22px,#ffffff1c 22px 24px),linear-gradient(90deg,#ffffff00,#ffffff55)}
-.lane .nm b{font-family:Nunito,system-ui,sans-serif;font-size:14px;color:#1E2A3A;margin-right:5px}
-.gate{position:absolute;top:14px;bottom:16px;left:6px;width:18px;border-radius:5px;background:linear-gradient(90deg,#FFFFFF,#E6DFD0);box-shadow:0 0 0 1px #CDBF9F}
-.finish{position:absolute;top:10px;bottom:12px;right:14px;width:12px;border-radius:6px;background:linear-gradient(90deg,#FFE08A,#F2B53A,#C48619);box-shadow:0 0 0 1.5px #fff,0 0 10px #F2B53A88}
-.finish::before{content:"";position:absolute;top:-9px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:radial-gradient(circle,#fff 0 35%,#F2B53A 36% 60%,#C48619 61%);box-shadow:0 0 0 1.5px #fff}
-.rcard{position:relative;overflow:hidden;border-radius:28px;padding:14px 16px 26px;text-align:center;margin-bottom:12px;color:var(--ink);background:var(--card);border:3px solid light-dark(#fff,#263A52);box-shadow:0 0 0 1.5px #EFE3C2,var(--sh)}
-.rcard::after{content:"";position:absolute;left:16px;right:16px;bottom:8px;height:9px;background:var(--meander) repeat-x center/14px 9px;opacity:.55}
-.rcard .q{font-size:clamp(44px,14vw,58px);font-weight:900;line-height:1.1}
-.rcard .a{margin:8px auto 0;width:min(200px,70%);height:64px;border-radius:20px;background:var(--bg);display:grid;place-items:center;font-size:40px;font-weight:900;color:var(--ink)}
-.rcard.good{background:var(--mint);color:#1E2A3A}.rcard.bad{background:var(--rose);color:#1E2A3A;animation:shake .35s}
-.rcard.good .a,.rcard.bad .a{background:#ffffffc0;color:#1E2A3A}
-.rcard .pen{position:absolute;left:0;bottom:0;height:6px;background:var(--rose2);width:0}
-.rcard .fixr{font-size:18px;font-weight:900;min-height:24px;margin-top:6px}
-.rstat{display:flex;justify-content:space-between;font-weight:900;margin:0 4px 8px;color:var(--mute);font-size:15px}
-.count{position:fixed;inset:0;z-index:25;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 92%,transparent);font:900 110px/1 Nunito,system-ui,sans-serif;color:var(--lav2)}
-.count[hidden]{display:none}
-.count{white-space:nowrap;font-size:min(110px,25vw)}
-.lane.ghost .h{opacity:.5}.lane.ghost .nm{font-style:italic;opacity:.75}
-</style>
-<section class="screen fit" id="race">
-  <div class="qtop"><button class="back" id="raceQuit" aria-label="Quitter">×</button><h1 style="font-size:22px;flex:1">Canard Race</h1><span class="clock" id="rclock">0s</span></div>
-  <div class="track" id="track"></div>
-  <div class="rstat"><span id="rprog">0 / 20</span><span id="rinfo"></span></div>
-  <div class="rcard" id="rcard"><div class="q" id="rq"></div><div class="a" id="ra"></div><div class="fixr" id="rfix"></div><i class="pen" id="rpen"></i></div>
-  <div class="pad" id="rpad"></div>
-  <div class="count" id="count" hidden></div>
-</section>
-
-<!-- ================= PODIUM ================= -->
-<style>
-.podium{display:grid;gap:10px;margin:8px 0 22px}
-.podium div{display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px 16px 10px 10px;background:var(--card);box-shadow:0 0 0 1px var(--line),var(--sh);font-weight:900}
-.podium div.me{outline:3px solid var(--lav2)}
-.podium div:first-child{background:linear-gradient(135deg,#FFF1C4,#F5D27A);color:#1E2A3A}
-.podium .p{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--ink);flex:none;font-family:Nunito,system-ui,sans-serif;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
-.podium .p.m1{background:linear-gradient(#FFE08A,#F2B53A);color:#5A3A00}.podium .p.m2{background:linear-gradient(#F4F6F8,#C3CCD4);color:#34414E}.podium .p.m3{background:linear-gradient(#F2C29A,#C98048);color:#4A2408}
-.podium svg{width:46px;height:32px;flex:none}
-.podium svg.rd{width:36px;height:42px}.lane .h svg.rd{width:40px;height:44px;margin-top:-6px}
-.slist .v svg.sd{width:30px;height:36px}
-.podium .t{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
-.laurel{display:block;width:150px;height:70px;margin:0 auto 4px}
-</style>
-<section class="screen" id="podium">
-  <div class="res" style="padding-top:calc(var(--safe) + 24px)">
-    <svg class="laurel" id="podLaurel" viewBox="0 0 80 80" aria-hidden="true"></svg>
-    <h1 id="podTitle">Arrivée&nbsp;!</h1>
-    <p class="sub mute" id="podSub"></p>
-  </div>
-  <div class="podium" id="podList"></div>
-  <p class="coinwin" id="podCoins"></p>
-  <button class="btn" id="podMain">Revanche</button>
-  <button class="btn soft" id="podQuit" style="margin-top:14px">Quitter</button>
-</section>
-
-<!-- ================= DIALOGUES ================= -->
-<style>
-.sheet{position:fixed;inset:0;background:rgba(15,27,43,.45);display:none;align-items:flex-end;z-index:20}
-.sheet.on{display:flex}
-.sheet .in{width:100%;max-width:520px;margin:0 auto;background:var(--bg);border-radius:32px 32px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);animation:up .25s ease-out}
-@keyframes up{from{transform:translateY(100%)}}
-.sheet h2{font-size:24px;margin-bottom:6px}.sheet p{margin:0 0 16px}
-.sheet .tag{display:inline-block;border-radius:99px;padding:4px 12px;font-size:14px;font-weight:900;color:#1E2A3A;margin-bottom:10px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.welc{display:block;width:84px;height:84px;margin:0 0 8px}
-#nameSheet{align-items:center}#nameSheet .in{border-radius:32px;margin:0 14px;width:auto;flex:1}
-</style>
-<div class="sheet" id="lessonSheet"><div class="in"><span class="tag" id="lsTag"></span><h2 id="lsTitle"></h2><p class="mute" id="lsText"></p><p id="lsBest" style="font-weight:800"></p><button class="btn" id="lsGo">Commencer</button></div></div>
-<div class="sheet" id="nameSheet"><div class="in"><svg class="welc" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg><h2 id="nsTitle">Bienvenue&nbsp;!</h2><p class="mute" id="nsText">Comment tu t'appelles&nbsp;? Ce sera ton pseudo si tu joues en ligne avec tes amis.</p><div class="field"><input id="nameIn" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="done"></div><p class="err" id="nameErr"></p><button class="btn" id="nameGo">C'est parti</button></div></div>
-<div class="sheet" id="confirmSheet"><div class="in"><h2 id="cfTitle"></h2><p class="mute" id="cfText"></p><div class="two"><button class="btn soft" data-close>Annuler</button><button class="btn" id="cfOk">Oui</button></div></div></div>
-
-<!-- ================= ONGLETS ================= -->
-<style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--line);padding:8px 8px calc(env(safe-area-inset-bottom) + 8px);display:flex;justify-content:center;gap:6px;z-index:10}
-.tabs button{display:grid;justify-items:center;gap:2px;flex:1;max-width:120px;min-height:52px;border-radius:16px;font-size:13px;font-weight:900;color:var(--mute)}
-.tabs svg{width:26px;height:26px}
-.tabs button.on{color:var(--lav2);background:var(--bg)}
-.tabs.hide{display:none}
-/* ---- Athènes : frises, médaillons et bandeaux ---- */
-.top h1,.head h1{font-size:26px}
-.tabs{border-top:0;box-shadow:0 -1px 0 var(--line),0 -8px 20px light-dark(#1E2A3A10,#0006)}
-.tabs button.on{background:light-dark(#EAF1FF,#1F3550)}
-.chap{position:relative;overflow:hidden;background:linear-gradient(135deg,#3C7EE6,#1B4AA0);padding:18px 20px 30px;box-shadow:0 7px 0 light-dark(#C9D8F2,#08111C)}
-.chap::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:10px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 9h16M12 9V1H4v5h4V4' fill='none' stroke='%23F2C55C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x center/16px 10px;opacity:.9}
-.chap h2{font-size:26px}
-.chap.lock{background:var(--line);box-shadow:var(--sh)}.chap.lock::after{opacity:.35}
-.unit{border:2px solid #ffffffb0;box-shadow:0 5px 0 light-dark(#0000000d,#08111C)}
-.unit h3{font-size:21px}
-.unit button{background:#ffffffcc;color:#1E2A3A}
-.node{border:3px solid #fff;box-shadow:0 0 0 2px #EFE3C2,0 7px 0 light-dark(rgba(30,42,58,.18),#08111C)}
-.node.cur{background:linear-gradient(150deg,#4A8BEE,#1B4AA0)!important;border-color:#fff;box-shadow:0 0 0 2px #EFE3C2,0 7px 0 light-dark(#1B4AA0,#08111C)}
-.node.cur::before{border-color:var(--gold)}
-.node.lock{border-color:light-dark(#fff,#172638);box-shadow:0 0 0 2px light-dark(#E0D4BC,#263A52),0 7px 0 light-dark(#EFE6CF,#08111C)}
-.bubble{color:light-dark(#1B4AA0,#8DB8FF);font-family:Nunito,system-ui,sans-serif;box-shadow:0 0 0 1.5px #EFE3C2,0 4px 0 light-dark(#EFE6CF,#08111C)}
-.card{box-shadow:0 0 0 1px var(--line),var(--sh)}
-.btn{background:linear-gradient(#3C7EE6,#2E6FD8);box-shadow:0 6px 0 #1B4AA0}
-.btn:active{box-shadow:0 2px 0 #1B4AA0}
-.btn.soft{background:var(--card);color:var(--lav2);box-shadow:0 0 0 1.5px var(--line),var(--sh)}
-.trainHero{position:relative;padding-bottom:34px;box-shadow:0 0 0 2px #ffffff90 inset}
-.trainHero::after,.qcard::after,.room::after{content:"";position:absolute;left:16px;right:16px;bottom:10px;height:9px;background:var(--meander) repeat-x center/14px 9px;opacity:.6}
-.trainHero .btn,.room .btn{background:#1E2A3A;box-shadow:0 6px 0 #0B141F}
-.qcard,.room{position:relative;padding-bottom:30px;border:3px solid #ffffffc0}
-.qcard .a,.rcard .a{border:2px solid #ffffff;box-shadow:0 0 0 1px #DCCFB2}
-.pad button{box-shadow:0 0 0 1.5px var(--line),var(--sh)}
-.pad .ok{background:linear-gradient(#3C7EE6,#2E6FD8);box-shadow:0 6px 0 #1B4AA0}
-.res h1{font-size:38px}
-.streak{box-shadow:0 0 0 1.5px #EFE3C2,var(--sh)}
-.sheet .in{border-top:3px solid #EFE3C2}
-.sec{font-size:19px}
-/* ---- Quiz et course : l'écran entier, sans jamais défiler ---- */
-body.fit .wrap{padding-bottom:0}
-body.fit{overflow:hidden}
-.screen.fit.on{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:calc(env(safe-area-inset-bottom) + 10px);overflow:hidden}
-.fit>*{flex:none}
-.fit .qtop{margin-bottom:min(10px,1.2vh);padding-top:calc(var(--safe) + min(14px,1.6vh))}
-.fit .phase{margin-bottom:min(12px,1.4vh)}
-.fit .qcard{padding:min(22px,2.6vh) 16px min(30px,3.4vh);margin-bottom:min(16px,1.8vh)}
-.fit .qcard .q{font-size:min(clamp(48px,15vw,64px),8.5vh)}
-.fit .qcard .a{height:min(76px,9.5vh);font-size:min(46px,6vh);margin-top:min(12px,1.4vh)}
-.fit .fix{font-size:min(20px,2.6vh);margin-top:min(10px,1vh);min-height:min(28px,3.4vh)}
-.fit .how{font-size:min(15px,2vh)}
-.fit .hintBtn{min-height:min(44px,5.4vh);margin:0 auto min(12px,1.4vh)}
-.fit .pad{flex:1 1 0;min-height:min(150px,20vh);max-height:320px;margin-top:auto;grid-auto-rows:1fr;gap:min(10px,1.2vh) 10px}
-.fit .pad button{min-height:0}
-.fit #nextBtn{margin-top:auto}
-.fit .track{padding:min(16px,1.8vh) 10px min(18px,2vh);margin-bottom:min(12px,1.4vh)}
-.fit .lane{height:min(44px,calc(28vh / var(--n,4)))}
-/* course : chiffres plus discrets, pavé plus grand */
-#race .rcard{padding:min(10px,1.2vh) 14px min(22px,2.6vh)}
-#race .rcard .q{font-size:min(clamp(34px,10vw,44px),5.4vh)}
-#race .rcard .a{height:min(50px,6vh);font-size:min(30px,4.2vh);width:min(170px,60%)}
-#race .rcard .fixr{font-size:min(16px,2.2vh)}
-#race .pad{min-height:min(200px,30vh);max-height:460px}
-#race .pad button{font-size:min(34px,4.8vh);border-radius:22px}
-@media (max-height:620px){.fit .lane{height:calc(24vh / var(--n,4))}.fit .qtop{padding-top:calc(var(--safe) + 6px)}}
-.fit .lane .h{top:1px;height:calc(100% - 2px);width:auto;aspect-ratio:64/44}
-.fit .rstat{margin-bottom:min(8px,1vh)}
-.fit .rcard{padding:min(14px,1.6vh) 16px min(26px,3vh);margin-bottom:min(12px,1.4vh)}
-.fit .rcard .q{font-size:min(clamp(44px,14vw,58px),7vh)}
-.fit .rcard .a{height:min(64px,7.4vh);font-size:min(40px,5.4vh);margin-top:min(8px,1vh)}
-.fit .rcard .fixr{font-size:min(18px,2.4vh);min-height:min(24px,2.2vh);margin-top:min(6px,.8vh)}
-/* sons */
-.sndrow{margin:0 0 14px;width:100%;background:var(--card);border-radius:20px;padding:0 16px;box-shadow:0 0 0 1px var(--line),var(--sh);color:var(--ink)}
-/* niveaux des chevaux */
-.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}
-.lvls button{background:var(--card);border-radius:16px;padding:9px 8px;text-align:center;box-shadow:0 0 0 1.5px var(--line),0 4px 0 light-dark(#EFE6CF,#08111C);min-height:56px}
-.lvls button:first-child{grid-column:span 2}
-.lvls b{display:block;font-size:16px}.lvls span{display:block;font-size:12.5px;color:var(--mute);font-weight:600}
-.tsel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-bottom:18px}
-.tsel button{min-height:44px;border-radius:14px;font-size:17px;font-weight:900;background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),0 3px 0 var(--line)}
-.tsel button.on{background:var(--lav2);color:#fff;box-shadow:0 3px 0 light-dark(#1B4AA0,#5B8FE0)}
-.tsel button[disabled]{opacity:1}
-.tsel button.new{background:none;color:var(--mute);box-shadow:none;border:1.5px dashed var(--line)}
-.tsel .all{font-size:13px}
-.lvls button.on{background:var(--lav2);color:#fff;box-shadow:0 4px 0 #1B4AA0}.lvls button.on span{color:#DCE8FF}
-</style>
-</div>
-<nav class="tabs" id="tabs">
-  <button class="on" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 21c0-5 10-4 10-9S7 8 7 3"/><circle cx="7" cy="3" r="1"/><circle cx="7" cy="21" r="1"/></svg>Parcours</button>
-  <button data-go="train"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11"/></svg>Entraînement</button>
-  <button data-go="games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>Jeux</button>
-  <button data-go="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>Progrès</button>
-</nav>
-
-<style id="duck">
-/* Thème canard : boutons jaunes, cartes blanches simples, l'eau en bleu clair */
-.hduck{width:44px;height:44px;flex:none;margin-right:-4px}
-.resduck{display:block;width:120px;height:120px;margin:0 auto 4px}
-.btn{background:#FFC933;color:#1F2430;box-shadow:0 6px 0 #E0A800}
-.btn:active{box-shadow:0 2px 0 #E0A800}
-.btn.soft{background:var(--card);color:var(--ink);box-shadow:0 0 0 1.5px var(--line),var(--sh)}
-.trainHero .btn{background:#1F2430;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.25)}
-.chap{background:light-dark(#E6F1FF,#1C2E48);color:var(--ink)}
-.chap.lock{background:none;border:2px dashed var(--line);color:var(--mute)}
-.node{box-shadow:0 6px 0 rgba(31,36,48,.14)}
-.node.cur{background:#FFC933!important;color:#1F2430;box-shadow:0 6px 0 #E0A800}
-.node.cur::before{border-color:#FFC93399}
-.game{background:var(--card)!important;color:var(--ink);border:0;box-shadow:0 0 0 1.5px var(--line),var(--sh);padding-bottom:16px}
-.game::after,.rhero::after{display:none}
-.game .tg span{background:light-dark(#FFF4D6,#2A2A22)}
-.game .lg{filter:none}
-.rhero{background:light-dark(#E6F1FF,#1C2E48);border:0;box-shadow:none;padding-bottom:20px}
-.tsel button.on{background:#FFC933;color:#1F2430;box-shadow:0 3px 0 #E0A800}
-.track{background:linear-gradient(#CDEBFB,#9ED0F2);border:0;box-shadow:0 0 0 1.5px #9CCBEE,var(--sh)}
-.lane{border-bottom:0;background:none}
-.lane::after{content:"";position:absolute;left:24px;right:30px;bottom:-2px;height:4px;background:radial-gradient(circle,#FFFFFF 0 1.6px,#E8504A 1.8px 2px,transparent 2.2px) repeat-x 0 0/9px 4px;opacity:.9}
-.lane:last-of-type::after{display:none}
-.lane.me{background:linear-gradient(90deg,#ffffff00,#ffffff70)}
-.lane .nm{color:#1F4F7A}.lane .nm b{color:#1F2430}
-.lane.run .h svg{animation:paddle .38s ease-in-out infinite alternate}
-@keyframes paddle{from{transform:translateY(1px) rotate(2deg)}to{transform:translateY(-2px) rotate(-4deg)}}
-.gate{background:#fff;box-shadow:0 0 0 1px #9CCBEE}
-.finish{width:10px;background:repeating-linear-gradient(#1F2430 0 6px,#fff 6px 12px);box-shadow:0 0 0 1.5px #fff}
-.finish::before{display:none}
-.rcard{border:0;box-shadow:0 0 0 1.5px var(--line),var(--sh)}
-.podium div:first-child{background:#FFF1CC;color:#1F2430}
-.podium .p{border:0}
-.podium .p.m1{background:#FFC933;color:#1F2430}
-.laurel{width:120px;height:110px}
-.rhero{color:var(--ink)}
-.game.g-soon{background:none!important;box-shadow:none;border:2px dashed var(--line);color:var(--mute)}
-.lvls button.on{background:#FFC933;color:#1F2430;box-shadow:0 4px 0 #E0A800}.lvls button.on span{color:#5A4A12}
-.pad .ok{background:#FFC933;color:#1F2430;box-shadow:0 6px 0 #E0A800}
-.tabs button.on{color:var(--ink);background:light-dark(#FFF1CC,#3A3320)}
-.bubble{color:var(--ink)}
-</style>
-<script src="duck.js"></script>
-<script>
-{
-// ================= Données de base =================
-const KEY='tables-du-jour-v1';
-const COLORS=['','#EDE5D3','#F6C9D2','#F8D2B4','#F5E1A4','#D5E5B4','#BFE6D9','#C3E1F4','#CCD3F5','#DCCBF0','#F3D2BE','#D2E6EE','#E6E0C4','#F4D3C4','#D3E8CC','#DAD6F2']; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
-const LEVEL=['#F2B8AA','#F6D2A8','#F3E19C','#D6E6AE','#B5D58C','#86BE6A']; // couleur par niveau 0..5 : de la terre cuite à la couronne de laurier
-const IV=[0,1,2,4,7,14]; // jours avant de revoir un calcul selon son niveau
-const TIPS={
- 1:["Tout nombre × 1 reste lui-même : 1 × 8 = 8.","C'est la plus facile : le résultat, c'est juste l'autre nombre."],
- 2:["C'est le double : 2 × 7 = 7 + 7 = 14.","Le résultat est toujours pair : il finit par 0, 2, 4, 6 ou 8.","Pense à l'argent : 2 billets de 8 € = 16 €."],
- 3:["Double + une fois : 3 × 8 = 16 + 8 = 24.","Additionne les chiffres du résultat : tu tombes toujours sur 3, 6 ou 9 (24 → 2 + 4 = 6). Sinon, c'est faux.","Compte de 3 en 3 : 3, 6, 9, 12, 15, 18, 21, 24, 27, 30."],
- 4:["Double du double : 4 × 7 → 14 → 28.","C'est 2 fois la table de 2 : 4 × 6 = 2 × 12 = 24.","Le résultat est toujours pair. Repères : 4 × 4 = 16, 4 × 8 = 32."],
- 5:["La moitié de ×10 : 5 × 8 = 80, la moitié = 40.","Ça finit par 0 avec un nombre pair, par 5 avec un impair.","Pense à l'horloge : l'aiguille sur le 7 = 35 minutes, donc 5 × 7 = 35."],
- 6:["×5 puis + une fois : 6 × 7 = 35 + 7 = 42.","Avec un nombre pair, le résultat finit par le même chiffre : 6 × 4 = 24, 6 × 8 = 48.","C'est le double de la table de 3 : 6 × 7 = 2 × 21 = 42."],
- 7:["×5 + ×2 : 7 × 8 = 40 + 16 = 56.","Retiens la suite 5, 6, 7, 8 : 56 = 7 × 8.","Pars de 7 × 7 = 49, puis +7 : 7 × 8 = 56, 7 × 9 = 63.","Les deux pièges : 7 × 6 = 42 et 7 × 8 = 56."],
- 8:["Double trois fois : 8 × 7 → 14 → 28 → 56.","×10 moins ×2 : 8 × 7 = 70 − 14 = 56.","Les unités descendent de 2 en 2 : 8, 16, 24, 32, 40, puis 48, 56, 64, 72, 80."],
- 9:["×10 moins une fois : 9 × 7 = 70 − 7 = 63.","Jusqu'à 9 × 10, les chiffres du résultat font toujours 9 : 63 → 6 + 3 = 9.","Le chiffre des dizaines = le nombre moins 1 (9 × 7 → 6), puis complète jusqu'à 9 (6 + 3) : 63.","Avec les doigts : baisse le 7e doigt, il en reste 6 à gauche et 3 à droite = 63."],
- 10:["On ajoute un 0 : 10 × 7 = 70.","Elle sert de base pour 9, 11 et 12 : on part de ×10 et on ajuste."],
- 11:["Jusqu'à 9, on répète le chiffre : 11 × 7 = 77.","Après : ×10 + une fois, 11 × 12 = 120 + 12 = 132.","Les trois à retenir : 11 × 10 = 110, 11 × 11 = 121, 11 × 12 = 132."],
- 12:["×10 + ×2 : 12 × 7 = 70 + 14 = 84.","C'est le double de la table de 6 : 12 × 7 = 2 × 42 = 84.","Repère célèbre : 12 × 12 = 144 (une « grosse »)."],
- 13:["×10 + ×3 : 13 × 7 = 70 + 21 = 91.","Repères : 13 × 2 = 26, 13 × 5 = 65, 13 × 10 = 130.","Pour finir : 13 × 12 = 120 + 36 = 156."],
- 14:["C'est le double de la table de 7 : 14 × 6 = 2 × 42 = 84.","Ou ×10 + ×4 : 14 × 7 = 70 + 28 = 98.","Repères : 14 × 5 = 70, 14 × 10 = 140."],
- 15:["×10 + la moitié : 15 × 6 = 60 + 30 = 90.","Avec un nombre pair, le résultat finit par 0 ; avec un impair, par 5.","Pense aux quarts d'heure : 15 × 4 = 60 minutes."]
-};
-// Astuce pour UN calcul : on passe par la table la plus facile des deux nombres
-const EASY=[1,10,2,5,11,15,13,14,3,4,9,6,12,8,7];
-function tipFor(a,b){
-  let t=a,n=b;if(EASY.indexOf(b)<EASY.indexOf(a)){t=b;n=a}
-  const r=t*n,H={
-   1:`${n} × 1 : le nombre ne change pas`,10:`${n} × 10 : on ajoute un 0 à ${n}`,2:`le double : ${n} + ${n}`,
-   5:`${n} × 10 = ${10*n}, puis la moitié`,11:n<=9?`11 × ${n} : on répète le chiffre ${n}`:`10 × ${n} + ${n} = ${10*n} + ${n}`,
-   3:`double + une fois : ${2*n} + ${n}`,4:`double ${n} → ${2*n}, puis encore le double`,9:`10 × ${n} − ${n} = ${10*n} − ${n}`,
-   6:`5 × ${n} + ${n} = ${5*n} + ${n}`,12:`10 × ${n} + 2 × ${n} = ${10*n} + ${2*n}`,8:`double 3 fois : ${n} → ${2*n} → ${4*n} → ?`,
-   7:`5 × ${n} + 2 × ${n} = ${5*n} + ${2*n}`,13:`10 × ${n} + 3 × ${n} = ${10*n} + ${3*n}`,
-   14:`10 × ${n} + 4 × ${n} = ${10*n} + ${4*n}`,15:`10 × ${n} + 5 × ${n} = ${10*n} + ${5*n}`};
-  const hint=H[t],full=hint.endsWith('?')?hint.replace('?',r):hint+(/[0-9]$/.test(hint)?' = ':' → ')+r;
-  return{hint,full};
-}
-
-// ================= Le parcours =================
-// 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15
-const CP={3:[1,3],6:[1,6],10:[1,10],12:[1,12],15:[1,15]},TMAX=15;
-const L=[];
-for(let t=1;t<=TMAX;t++){
-  L.push({id:`t${t}-d`,type:'d',t},{id:`t${t}-p`,type:'p',t},{id:`t${t}-c`,type:'c',t});
-  if(CP[t])L.push({id:`cp${t}`,type:'cp',from:CP[t][0],to:CP[t][1]});
-}
-const KIND={
-  d:{name:'Découverte',desc:t=>`Lis la table de ${t} avec ses astuces, puis 12 calculs dans l'ordre. Les indices sont autorisés.`},
-  p:{name:'Pratique',desc:t=>`Les 12 calculs de la table de ${t} dans le désordre, sans indice, avec quelques révisions de tes calculs fragiles.`},
-  c:{name:'Défi',desc:t=>`Chronométré, sans indice et sans seconde chance : 11 bonnes réponses sur 12 du premier coup pour débloquer la suite.`},
-  cp:{name:'Révision',desc:l=>`20 calculs des tables ${l.from} à ${l.to}, choisis parmi tes points faibles. 16 sur 20 pour valider.`}
-};
-
-// ================= Utilitaires =================
-const $=id=>document.getElementById(id);
-const pad2=n=>String(n).padStart(2,'0');
-const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); // date locale
-const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
-const TODAY=()=>dkey(new Date()),YEST=()=>dkey(addDays(new Date(),-1));
-const ck=(a,b)=>a<=b?a+'x'+b:b+'x'+a; // 7×3 et 3×7 = le même calcul
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const ICON={
- d:'<path d="M5 4h10a4 4 0 0 1 4 4v12H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>',
- p:'<path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/>',
- c:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
- cp:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
- ok:'<path d="M5 12l5 5 9-10"/>',
- lock:'<path d="M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z"/>'};
-const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
-const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5-4.9-4.6 6.6-.8z" fill="${on?'#F2B53A':'#E6DCC8'}" stroke="${on?'#C48619':'#D3C5A8'}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const starsOf=s=>s>=1?3:s>=.8?2:1;
-const flameSVG=()=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c3 10 16 16 16 32a16 16 0 0 1-32 0c0-8 4-13 8-17 0 6 3 9 6 10-2-9 0-17 2-25z" fill="#E8823F"/><path d="M32 30c2 6 9 8 9 16a9 9 0 0 1-18 0c0-5 3-8 5-10 0 3 2 5 3 5-1-4 0-8 1-11z" fill="#F2B53A"/></svg>`;
-
-// ================= Sauvegarde =================
-let S;
-function blank(){return{v:2,streak:0,best:0,lastDay:null,days:[],facts:{},path:{}}}
-function load(){
-  let raw=null;try{raw=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-  S=Object.assign(blank(),raw||{});if(!S.path)S.path={};
-  // migration v1 → v2 : clés « table x n » fusionnées en clés uniques, et niveau de départ
-  if(raw&&raw.v!==2){const nf={};for(const[k,f]of Object.entries(S.facts||{})){const[a,b]=k.split('x').map(Number),c=ck(a,b),g=nf[c]||(nf[c]={ok:0,err:0,w:0,box:null,next:null});g.ok+=f.ok||0;g.err+=f.err||0;g.w=Math.max(g.w,f.w||0)}
-    for(const g of Object.values(nf)){g.box=g.w>0?0:g.ok>0?1:null;g.next=TODAY()}S.facts=nf;S.v=2;save()}
-}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-
-// ================= Sons (synthétisés, aucun fichier à télécharger) =================
-// Sur iPhone, le son ne peut démarrer qu'après un premier toucher : on l'allume au premier doigt posé.
-let AC=null;
-function audioOn(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume()}
-// iPhone : seul un vrai toucher (fin du toucher, clic) a le droit d'allumer le son
-for(const ev of['pointerdown','touchend','click','keydown'])addEventListener(ev,audioOn,{passive:true,capture:true});
-// mêmes sons que Clash des Tables
-function tone(f,d,type='triangle',v=.1,f2=0,at=0){
-  const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
-  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-  o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02);return o}
-function noise(d,v=.1,fq=1200,at=0){ // petit bruit filtré : sabots
-  const t=AC.currentTime+at,n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),x=b.getChannelData(0);
-  for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
-  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=fq;f.Q.value=1.4;g.gain.value=v;
-  s.connect(f).connect(g).connect(AC.destination);s.start(t)}
-const SFX={
-  tap:()=>tone(700,.05,'triangle',.06),
-  del:()=>tone(500,.06,'triangle',.05),
-  ok:()=>{tone(660,.1,'triangle',.12);tone(990,.16,'triangle',.12,0,.07)},
-  bad:()=>tone(180,.28,'sawtooth',.07,110),
-  series:()=>{tone(880,.12,'triangle',.1);tone(1175,.2,'triangle',.1,0,.09)},
-  open:()=>tone(300,.14,'sine',.12,620),
-  hint:()=>tone(1320,.12,'sine',.06,1760),
-  win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12)),
-  perfect:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.12,0,i*.12));[784,988,1319].forEach((f,i)=>tone(f,.2,'triangle',.11,0,.5+i*.07))},
-  fail:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.1,0,i*.16)),
-  flame:()=>{tone(300,.5,'sine',.08,900);noise(.4,.05,2400,.05)},
-  beep:()=>tone(660,.14,'square',.05),
-  go:()=>{tone(990,.35,'square',.06);tone(1320,.35,'triangle',.06,0,.02)},
-  hoof:()=>{noise(.12,.2,1700);tone(260,.09,'sine',.07,620,.02)}, // plouf : le canard avance
-  neigh:()=>{tone(560,.11,'sawtooth',.06,420);tone(520,.13,'sawtooth',.06,380,.15)}, // coin-coin : le canard est bloqué
-  line:()=>tone(1568,.3,'sine',.05,0),
-  lose:()=>[392,330,262].forEach((f,i)=>tone(f,.3,'triangle',.1,0,i*.16)),
-};
-function sfx(n){if(S.muted||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});try{SFX[n]?.()}catch(e){}}
-function buzz(ms){if(!S.noVibe&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
-function renderSnd(){document.querySelectorAll('[data-snd] .sw').forEach(w=>w.classList.toggle('on',!S.muted));document.querySelectorAll('[data-vib] .sw').forEach(w=>w.classList.toggle('on',!S.noVibe));document.querySelectorAll('[data-beyond] .sw').forEach(w=>w.classList.toggle('on',!!S.beyond))}
-document.addEventListener('click',e=>{if(e.target.closest('[data-beyond]')){S.beyond=!S.beyond;save();renderSnd();sfx('tap');if($('raceHome').classList.contains('on'))renderRaceHome()}
-  if(e.target.closest('[data-snd]')){S.muted=!S.muted;save();renderSnd();audioOn();setTimeout(()=>sfx('ok'),30)}
-  if(e.target.closest('[data-vib]')){S.noVibe=!S.noVibe;save();renderSnd();buzz(60)}});
-load();
-Duck.use(()=>S,save); // ton canard et tes pièces sont rangés dans la même sauvegarde
-
-const liveStreak=()=>(S.lastDay===TODAY()||S.lastDay===YEST())?S.streak:0;
-const doneToday=()=>S.lastDay===TODAY();
-const isDone=id=>!!(S.path[id]&&S.path[id].done);
-const unlocked=i=>i===0||isDone(L[i-1].id);
-const curIdx=()=>{const i=L.findIndex(l=>!isDone(l.id));return i<0?L.length:i};
-// Jeux : les tables de base (1 à 10) toujours, celles d'après seulement une fois vues dans le parcours,
-// sauf si on choisit d'aller plus loin (réglage « Tables pas encore vues »)
-const seenMax=()=>{let m=10;for(let t=11;t<=TMAX;t++)if(isDone(`t${t}-d`))m=t;return m};
-const gameMax=()=>S.beyond?TMAX:seenMax();
-const known=()=>{const s=new Set();for(let t=1;t<=TMAX;t++)if(isDone(`t${t}-d`))for(let n=1;n<=12;n++)s.add(ck(t,n));return[...s]};
-
-// Priorité d'un calcul : niveau bas, « à revoir aujourd'hui », erreurs passées → passe devant
-function prio(k){
-  const f=S.facts[k];
-  if(!f||f.box==null)return 4+Math.random()*1.5;
-  const due=!f.next||f.next<=TODAY();
-  return (5-f.box)*2+(due?3:-4)+Math.min(f.w||0,6)*.5+Math.random()*1.5;
-}
-const pickWeak=(keys,n)=>keys.map(k=>[k,prio(k)]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0]);
-const item=(k,label)=>{const[a,b]=k.split('x').map(Number);return Math.random()<.5?{a,b,label}:{a:b,b:a,label}};
-// Pool de l'entraînement : les tables vues dans le parcours + tous les calculs déjà joués (jeux compris)
-function trainPool(){const s=new Set(known());for(const[k,f]of Object.entries(S.facts))if(f.box!=null){const[a,b]=k.split('x').map(Number);if(a>=1&&b>=1&&a<=TMAX&&b<=TMAX)s.add(k)}return[...s]}
-const toTrain=()=>trainPool().filter(k=>{const f=S.facts[k];return !f||f.box==null||!f.next||f.next<=TODAY()});
-
-// ================= Navigation =================
-function go(id){
-  clearInterval(clockT);
-  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));
-  $('tabs').classList.toggle('hide',!['home','train','games','stats'].includes(id));
-  if(id==='settings')$('setName').textContent=S.name||'?';
-  document.body.classList.toggle('fit',['quiz','race'].includes(id));renderSnd();
-  if(id==='home')renderHome();if(id==='duck')renderWard();if(id==='settings')$('setDuck').innerHTML=Duck.icon(Duck.skin(),{cls:'sd'});if(id==='train')renderTrain();if(id==='stats')renderStats();if(id==='raceHome')renderRaceHome();
-  if(id!=='home')window.scrollTo(0,0);
-}
-let setFrom='home';
-document.addEventListener('click',e=>{
-  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
-  if(e.target.closest('[data-set]')){setFrom=document.querySelector('.screen.on')?.id||'home';sfx('tap');go('settings');return}
-  if(e.target.closest('[data-close]')||e.target.classList.contains('sheet'))document.querySelectorAll('.sheet').forEach(s=>{if(!(s.id==='nameSheet'&&!S.name))s.classList.remove('on')});
-});
-function confirmBox(t,x,ok){$('cfTitle').textContent=t;$('cfText').textContent=x;$('cfOk').onclick=()=>{$('confirmSheet').classList.remove('on');ok()};$('confirmSheet').classList.add('on')}
-
-// ================= Parcours (accueil) =================
-const ZIG=[0,56,84,56,0,-56,-84,-56]; // décalage en zigzag des pastilles
-function renderHome(){
-  $('myDuck').innerHTML=Duck.icon(Duck.skin());const mg=Duck.mastery();renderCoins();if(mg)setTimeout(()=>coinToast(mg,'Calculs maîtrisés'),500);
-  $('hello').textContent=(new Date().getHours()<18?'Salut':'Bonsoir')+(S.name?' '+S.name:'')+' !';
-  const p=$('streakPill');p.className='streak'+(doneToday()?'':' off');p.innerHTML=flameSVG()+liveStreak();
-  const cur=curIdx();let html='',lastT=0,z=0,nodes='';
-  const flush=()=>{if(nodes){html+=`<div class="path">${nodes}</div>`;nodes=''}};
-  L.forEach((l,i)=>{
-    if(l.type!=='cp'&&l.t!==lastT){
-      flush();
-      if(l.t===1)html+=`<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p></div>`;
-      if(l.t===11)html+=`<div class="chap ${unlocked(i)?'':'lock'}"><h2>Chapitre 2</h2><p>${unlocked(i)?'Les tables de 11 à 15':'Termine la révision des tables 1 à 10 pour débloquer les tables de 11 à 15'}</p></div>`;
-      const open=unlocked(i);
-      html+=`<div class="unit ${open?'':'lock'}" style="background:${COLORS[l.t]}"><div><h3>Table de ${l.t}</h3><p>${open?TIPS[l.t][0]:'Trop facile ? Passe un test pour sauter jusqu\'ici.'}</p></div>${open?`<button data-tips="${l.t}">Astuces</button>`:`<button data-jump="${l.t}">Sauter ici</button>`}</div>`;
-      lastT=l.t;
-    }
-    const st=isDone(l.id)?'done':i===cur?'cur':unlocked(i)?'done':'lock';
-    const col=l.type==='cp'?'#F2D27A':COLORS[l.t];
-    const best=S.path[l.id]?S.path[l.id].best:null;
-    nodes+=`<button class="node ${l.type==='cp'?'cp':''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${ZIG[z++%8]}px)" aria-label="${KIND[l.type].name}">
-      ${i===cur?`<span class="bubble">${i===0&&!isDone(l.id)?'Commencer':'Continuer'}</span>`:''}
-      ${svg(st==='lock'?'lock':l.type)}
-      ${best!=null?`<span class="stars">${[1,2,3].map(n=>star(n<=starsOf(best))).join('')}</span>`:''}
-    </button>${l.type==='cp'?`<div class="cplabel">Révision ${l.from} à ${l.to}</div>`:''}`;
-  });
-  flush();
-  if(cur>=L.length)html+=`<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec l'entraînement pour garder tout ça en tête.</p></div>`;
-  $('pathBox').innerHTML=html;
-  const c=$('pathBox').querySelector('.node.cur');
-  if(c)requestAnimationFrame(()=>c.scrollIntoView({block:'center'}));
-}
-$('pathBox').onclick=e=>{
-  const tb=e.target.closest('[data-tips]');if(tb){openLearn(+tb.dataset.tips,null);return}
-  const jb=e.target.closest('[data-jump]');if(jb){openJump(+jb.dataset.jump);return}
-  const n=e.target.closest('.node');if(n)openLesson(+n.dataset.i);
-};
-function openLesson(i){
-  const l=L[i],k=KIND[l.type],r=S.path[l.id];
-  $('lsTag').textContent=k.name;$('lsTag').style.background=l.type==='cp'?'#F2D27A':COLORS[l.t];
-  $('lsTitle').textContent=l.type==='cp'?`Tables ${l.from} à ${l.to}`:`Table de ${l.t}`;
-  $('lsText').textContent=l.type==='cp'?k.desc(l):k.desc(l.t);
-  $('lsBest').textContent=r?`Meilleur score : ${Math.round(r.best*100)} %${r.bestTime?' en '+fmt(r.bestTime):''}`:'';
-  const go_=$('lsGo');
-  if(!unlocked(i)){go_.textContent='Termine la leçon précédente';go_.disabled=true}
-  else{go_.disabled=false;go_.textContent=isDone(l.id)?'Refaire la leçon':'Commencer';go_.onclick=()=>{$('lessonSheet').classList.remove('on');startLesson(i)}}
-  $('lessonSheet').classList.add('on');sfx('open');
-}
-function startLesson(i){
-  const l=L[i];
-  if(l.type==='d'){openLearn(l.t,i);return}
-  if(l.type==='p'){
-    const own=new Set(Array.from({length:12},(_,n)=>ck(l.t,n+1)));
-    const rev=pickWeak(trainPool().filter(k=>!own.has(k)),3).map(k=>item(k,'Révision'));
-    startQuiz({lesson:i,title:'Pratique',items:[...shuffle(Array.from({length:12},(_,n)=>({a:l.t,b:n+1,label:'Table de '+l.t,flip:Math.random()<.5}))),...rev],hints:false,retry:true});
-  }
-  if(l.type==='c')startQuiz({lesson:i,title:'Défi',items:shuffle(Array.from({length:12},(_,n)=>({a:l.t,b:n+1,label:'Défi · table de '+l.t,flip:Math.random()<.5}))),hints:false,retry:false,timer:true,need:11});
-  if(l.type==='cp'){
-    const keys=[];for(let t=l.from;t<=l.to;t++)for(let n=1;n<=12;n++)keys.push(ck(t,n));
-    startQuiz({lesson:i,title:'Révision',items:shuffle(pickWeak([...new Set(keys)],20).map(k=>item(k,`Révision des tables ${l.from} à ${l.to}`))),hints:false,retry:true,need:16});
-  }
-}
-
-// ================= Sauter des tables (test de passage, comme Duolingo) =================
-// Sauter jusqu'à la table T = réussir un test sur les tables pas encore faites avant T
-function jumpFrom(){const i=curIdx();if(i>=L.length)return TMAX+1;const l=L[i];return l.type==='cp'?Math.max(l.from,l.to-2):l.t}
-function jumpPlan(t0,t1){const n=t1-t0+1,total=n===1?10:Math.min(24,8+4*n);return{total,need:total-Math.max(1,Math.round(total/10))}}
-function openJump(T){
-  const t0=Math.min(jumpFrom(),T-1),t1=T-1,{total,need}=jumpPlan(t0,t1);
-  $('lsTag').textContent='Test de passage';$('lsTag').style.background='#F2D27A';
-  $('lsTitle').textContent=`Sauter à la table de ${T}`;
-  $('lsText').textContent=`${total} calculs ${t0===t1?'de la table de '+t0:'des tables '+t0+' à '+t1}, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant la table de ${T} est validé.`;
-  $('lsBest').textContent='';
-  const g=$('lsGo');g.disabled=false;g.textContent='Passer le test';g.onclick=()=>{$('lessonSheet').classList.remove('on');startJump(t0,t1)};
-  $('lessonSheet').classList.add('on');
-}
-function startJump(t0,t1){
-  const{total,need}=jumpPlan(t0,t1),n=t1-t0+1,pool={},items=[];
-  for(let t=t0;t<=t1;t++)pool[t]=shuffle([2,3,4,5,6,7,8,9,11,12]);
-  for(let i=0;i<total;i++){const t=t0+i%n,b=pool[t].pop()??2+(Math.random()*10|0);items.push({a:t,b,label:'Test de passage'})}
-  startQuiz({title:'Test de passage',items:shuffle(items),hints:false,retry:false,timer:true,need,jump:[t0,t1]});
-}
-
-// ================= Entraînement personnalisé =================
-// Calculs difficiles : ratés au moins une fois et pas encore remontés à 3 étoiles
-const DAYTXT=d=>d===TODAY()?"aujourd'hui":d===YEST()?'hier':d?'le '+d.slice(8,10)+'/'+d.slice(5,7):'';
-function hardFacts(){return Object.entries(S.facts).filter(([k,f])=>f.err>0&&(f.box??0)<3&&!/^(1x|10x)|x(1|10)$/.test(k)||f.err>0&&(f.box??0)===0)
-  .sort((a,b)=>(a[1].box??0)-(b[1].box??0)||(b[1].eday||'').localeCompare(a[1].eday||'')||b[1].err-a[1].err).map(x=>x[0])}
-let hardAll=false;
-function renderTrain(){
-  const pool=trainPool(),due=toTrain(),hard=hardFacts(),go_=$('trainGo');
-  $('trainTables').innerHTML=Array.from({length:TMAX},(_,i)=>`<button data-t="${i+1}" style="background:${COLORS[i+1]}">${i+1}</button>`).join('');
-  if(!pool.length){$('trainN').textContent='0';$('trainTxt').textContent="Rien à réviser pour l'instant. Fais ta première leçon du parcours ou joue à un jeu : tes erreurs arriveront ici.";go_.disabled=true}
-  else{go_.disabled=false;const n=hard.length;
-    $('trainN').textContent=n;
-    $('trainTxt').textContent=n?`calcul${n>1?'s':''} difficile${n>1?'s':''} à retravailler. Une séance : 15 calculs, les plus fragiles d'abord (environ 3 minutes).`
-      :due.length?"Aucune erreur à corriger ! Une séance garde en tête les calculs que tu as appris.":"Tout est à jour. Tu peux quand même t'entraîner pour consolider.";
-    go_.textContent=n?'Réviser mes erreurs':'Entraînement mélangé'}
-  $('hardTitle').textContent=hard.length?`Tes calculs difficiles (${hard.length})`:'Tes calculs difficiles';
-  if(!hard.length){$('hardList').innerHTML='<div class="hempty">Aucun pour le moment. Bravo ! Dès que tu rates un calcul, il apparaît ici avec l\'endroit où tu l\'as raté.</div>';return}
-  const show=hardAll?hard:hard.slice(0,6);
-  $('hardList').innerHTML=show.map(k=>{const f=S.facts[k],[a,b]=k.split('x').map(Number),lv=f.box??0;
-    return `<button class="hrow" data-k="${k}"><b>${a} × ${b}</b><small>raté ${f.err} fois${f.src?'<br>dernière fois : '+f.src+(f.eday?', '+DAYTXT(f.eday):''):''}</small><span class="st" aria-label="${lv} étoile${lv>1?'s':''} sur 5">${[1,2,3,4,5].map(n=>star(n<=lv)).join('')}</span><span class="tip2"><b>${a} × ${b} = ${a*b}</b> · ${esc(tipFor(a,b).full)}</span></button>`}).join('')
-    +(hard.length>6?`<button class="btn soft" id="hardMore">${hardAll?'Voir moins':'Voir les '+hard.length}</button>`:'');
-}
-$('hardList').onclick=e=>{if(e.target.closest('#hardMore')){hardAll=!hardAll;renderTrain();return}const r=e.target.closest('.hrow');if(r){r.classList.toggle('open');sfx('tap')}};
-$('trainTables').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=+b.dataset.t;
-  startQuiz({title:'Entraînement',src:'Entraînement',items:shuffle(Array.from({length:12},(_,n)=>({a:t,b:n+1,label:'Révision · table de '+t}))),hints:true,retry:true})};
-$('trainGo').onclick=()=>{const hard=hardFacts(),rest=pickWeak(trainPool().filter(k=>!hard.includes(k)),15);const keys=[...hard.slice(0,15),...rest].slice(0,15);
-  if(keys.length)startQuiz({title:'Entraînement',src:'Entraînement',items:shuffle(keys.map(k=>item(k,hard.includes(k)?'Calcul difficile':'Entraînement'))),hints:true,retry:true})};
-
-// ================= Progrès =================
-function renderStats(){
-  const N=isDone('cp10')||isDone('t11-d')?Math.max(12,seenMax()):10,C=Math.min(N,12);
-  const h=$('heat');h.style.gridTemplateColumns=`repeat(${C+1},minmax(0,1fr))`;
-  let html='<b>×</b>';for(let c=1;c<=C;c++)html+=`<b>${c}</b>`;
-  for(let r=1;r<=N;r++){html+=`<b>${r}</b>`;for(let c=1;c<=C;c++){const f=S.facts[ck(r,c)],lv=f&&f.box!=null?f.box:null;
-    html+=`<button data-k="${r}x${c}" style="${lv==null?'':'background:'+LEVEL[lv]}" aria-label="${r} × ${c}">${r*c}</button>`}}
-  h.innerHTML=html;
-  $('legend').innerHTML=`<span><i style="background:var(--line)"></i>pas encore vu</span><span><i style="background:${LEVEL[0]}"></i>à revoir</span><span><i style="background:${LEVEL[1]}"></i>en cours</span><span><i style="background:${LEVEL[4]}"></i>bien</span><span><i style="background:${LEVEL[5]}"></i>maîtrisé</span>`;
-  const now=new Date(),mon=addDays(now,-((now.getDay()+6)%7));
-  $('week').innerHTML=['L','M','M','J','V','S','D'].map((l,i)=>{const k=dkey(addDays(mon,i)),ok=S.days.includes(k);return `<div>${l}<i class="${ok?'ok':''} ${k===TODAY()?'now':''}">${ok?flameSVG():''}</i></div>`}).join('');
-  $('bestStreak').textContent=S.best;
-  $('masterCount').textContent=Object.values(S.facts).filter(f=>f.box>=4).length;
-}
-$('heat').onclick=e=>{
-  const b=e.target.closest('button');if(!b)return;
-  $('heat').querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
-  const[a,c]=b.dataset.k.split('x').map(Number),f=S.facts[ck(a,c)];
-  const lv=f&&f.box!=null?`niveau ${f.box}/5`:'pas encore vu';
-  $('cellInfo').innerHTML=`<b>${a} × ${c} = ${a*c}</b><br><span class="mute">${lv}${f?` · ${f.ok} juste${f.ok>1?'s':''}, ${f.err} erreur${f.err>1?'s':''}`:''}</span><br>`;
-  $('cellInfo').append(tipFor(a,c).full);
-};
-$('resetBtn').onclick=()=>confirmBox('Tout effacer ?','Ton parcours, ton streak et tes stats seront supprimés (ton pseudo est gardé). Impossible d\'annuler.',()=>{S=Object.assign(blank(),{name:S.name,muted:S.muted,noVibe:S.noVibe});save();go('home')});
-$('nameBtn').onclick=()=>askName(true);
-$('setBack').onclick=()=>go(setFrom==='settings'?'home':setFrom);
-
-// ================= Apprendre =================
-let curTable=7,hide=false,learnLesson=null;
-function openLearn(t,lessonIdx){
-  curTable=t;learnLesson=lessonIdx;hide=false;$('hideSw').classList.remove('on');
-  $('learnTitle').textContent='Table de '+t;
-  const tip=$('learnTip');tip.style.background=COLORS[t];
-  tip.innerHTML=`<b>Astuces pour la table de ${t}</b><ul>${TIPS[t].map(s=>`<li>${s}</li>`).join('')}</ul>`;
-  $('learnGo').textContent=lessonIdx==null?"M'entraîner sur cette table":'Je suis prêt, au quiz !';
-  renderRows();go('learn');
-}
-function renderRows(){
-  $('learnRows').innerHTML=Array.from({length:12},(_,i)=>`<button class="row ${hide?'hid':''}"><span class="l"><span>${curTable} × ${i+1}</span><span class="r">${curTable*(i+1)}</span></span><small class="ft">${tipFor(curTable,i+1).full}</small></button>`).join('');
-}
-$('learnRows').onclick=e=>{const r=e.target.closest('.row');if(!r)return;hide&&r.classList.contains('hid')?r.classList.remove('hid'):r.classList.toggle('open')};
-$('hideToggle').onclick=()=>{hide=!hide;$('hideSw').classList.toggle('on',hide);renderRows()};
-$('learnGo').onclick=()=>{
-  const t=curTable;
-  if(learnLesson!=null)startQuiz({lesson:learnLesson,title:'Découverte',items:Array.from({length:12},(_,n)=>({a:t,b:n+1,label:'Découverte · table de '+t,flip:false})),hints:true,retry:true,discover:true});
-  else startQuiz({title:'Table de '+t,items:shuffle(Array.from({length:12},(_,n)=>({a:t,b:n+1,label:'Table de '+t}))),hints:true,retry:true});
-};
-
-// ================= Quiz =================
-let Q=null,clockT=null;
-const fmt=s=>s>=60?Math.floor(s/60)+'m'+pad2(s%60):s+'s';
-function startQuiz(cfg){
-  Q=Object.assign({hints:false,retry:true,timer:false,need:0},cfg,{i:0,first:0,total:cfg.items.length,missed:new Set(),start:Date.now(),input:'',lock:false});
-  go('quiz');
-  $('hintBtn').style.display=Q.hints?'block':'none';
-  $('clock').textContent='';
-  if(Q.timer){const tick=()=>$('clock').textContent=fmt(Math.round((Date.now()-Q.start)/1000));tick();clockT=setInterval(tick,500)}
-  showQ();
-}
-function showQ(){
-  const it=Q.queue?Q.queue[Q.i]:Q.items[Q.i];
-  it.flip=it.flip??Math.random()<.5; // une fois sur deux, 8 × 7 au lieu de 7 × 8
-  $('qText').textContent=it.flip?`${it.b} × ${it.a}`:`${it.a} × ${it.b}`;
-  Q.input='';$('aText').textContent='';$('fix').textContent='';$('how').textContent='';
-  $('hintBtn').disabled=false;$('hintBtn').style.visibility='visible';
-  const c=$('qcard');c.className='qcard';c.style.background=COLORS[Math.max(it.a,it.b)];
-  $('phase').textContent=it.retry?'On retente celle-ci':it.label;
-  $('progBar').style.width=(Q.i/Q.items.length*100)+'%';
-  $('pad').style.display='grid';$('nextBtn').style.display='none';Q.lock=false;it.t0=Date.now();
-}
-$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
-$('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-document.addEventListener('keydown',e=>{
-  if($('race').classList.contains('on')){if(/^[0-9]$/.test(e.key))rkey(e.key);else if(e.key==='Backspace')rkey('del');else if(e.key==='Enter')rkey('ok');return}
-  if(!$('quiz').classList.contains('on'))return;
-  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('del');else if(e.key==='Enter')$('nextBtn').style.display==='block'?next():key('ok')});
-function key(k){
-  if(Q.lock)return;
-  if(k==='del'){Q.input=Q.input.slice(0,-1);sfx('del')}else if(k==='ok'){if(Q.input)check();return}else if(Q.input.length<3){Q.input+=k;sfx('tap')}
-  $('aText').textContent=Q.input;
-}
-// Met à jour le niveau (0 à 5) d'un calcul : c'est ce qui pilote l'entraînement personnalisé
-function record(it,good,discover=false,src='Parcours'){
-  const k=ck(it.a,it.b),f=S.facts[k]||(S.facts[k]={ok:0,err:0,w:0,box:null,next:null});
-  if(good){
-    if(it.hinted)return;                        // juste avec indice : ni réussite, ni erreur
-    f.ok++;f.w=Math.max(0,f.w-1);
-    const slow=Date.now()-it.t0>6000;let lv=f.box??0;
-    if(f.up===TODAY())return;                   // le niveau ne monte qu'une fois par jour (révision espacée)
-    if(discover||slow)lv=Math.max(lv,1);     // découverte guidée, ou juste mais lent : pas encore par cœur
-    else lv=Math.min(5,lv+1);                   // juste et rapide : +1 niveau
-    f.box=lv;f.up=TODAY();f.next=dkey(addDays(new Date(),IV[lv]));
-  }else{f.err++;f.w=Math.min(6,f.w+2);f.box=0;f.up=null;f.next=TODAY();f.src=src;f.eday=TODAY()} // erreur : retour à 0, et une réussite plus tard dans la journée le remonte à 1
-}
-function check(){
-  Q.lock=true;const it=Q.items[Q.i],good=+Q.input===it.a*it.b,c=$('qcard');
-  if(!it.retry){record(it,good,Q.discover,Q.src||'Parcours');if(good&&!it.hinted)Q.first++;if(!good)Q.missed.add(it.a+' × '+it.b)}
-  save();$('hintBtn').style.visibility='hidden';
-  Q.run=good?(Q.run||0)+1:0;
-  if(good){c.classList.add('good');sfx(Q.run%5===0?'series':'ok');setTimeout(next,it.hinted?1100:450)}
-  else{
-    c.classList.add('bad');sfx('bad');buzz(120);$('fix').textContent=`${it.a} × ${it.b} = ${it.a*it.b}`;$('how').textContent=tipFor(it.a,it.b).full;
-    if(Q.retry)Q.items.push({a:it.a,b:it.b,label:it.label,retry:true,flip:it.flip}); // revient à la fin jusqu'à être juste
-    $('pad').style.display='none';$('nextBtn').style.display='block';
-  }
-}
-$('hintBtn').onclick=()=>{if(Q.lock)return;const it=Q.items[Q.i];it.hinted=true;sfx('hint');$('how').textContent=tipFor(it.a,it.b).hint;$('hintBtn').disabled=true};
-function next(){Q.i++;Q.i>=Q.items.length?finish():showQ()}
-$('nextBtn').onclick=next;
-$('quitQuiz').onclick=()=>confirmBox('Quitter ?','Cette séance ne comptera pas pour ton streak ni pour le parcours.',()=>go('home'));
-
-// ================= Fin de séance =================
-function dayDone(){
-  if(doneToday())return;
-  S.streak=S.lastDay===YEST()?S.streak+1:1;S.lastDay=TODAY();S.best=Math.max(S.best,S.streak);
-  if(!S.days.includes(TODAY()))S.days.push(TODAY());S.days=S.days.slice(-120);save();
-}
-function finish(){
-  clearInterval(clockT);
-  const secs=Math.round((Date.now()-Q.start)/1000),score=Q.first/Q.total,pass=!Q.need||Q.first>=Q.need,wasDone=doneToday();
-  dayDone(); // streak : toute séance terminée valide la journée
-  let newly=false;
-  if(Q.jump&&pass){const t1=Q.jump[1];newly=true;
-    for(const l of L)if(l.type==='cp'?l.to<=t1:l.t<=t1){const r=S.path[l.id]||{done:false,best:0,bestTime:null};r.done=true;r.best=Math.max(r.best,score);S.path[l.id]=r}}
-  if(Q.lesson!=null&&pass){const id=L[Q.lesson].id,r=S.path[id]||{done:false,best:0,bestTime:null};newly=!r.done;r.done=true;r.best=Math.max(r.best,score);
-    if(Q.timer&&(!r.bestTime||secs<r.bestTime))r.bestTime=secs;S.path[id]=r}
-  // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
-  let coins=Q.first+(newly?5:0)+(pass&&score===1&&Q.total>=5?3:0)+(!wasDone?5:0);Duck.earn(coins);coins+=Duck.mastery();
-  save();
-  $('resCoins').innerHTML=coins?`${Duck.coinSVG()} +${coins} pièce${coins>1?'s':''} pour ton canard`:'';
-  $('resFlame').innerHTML=pass?flameSVG():'';$('resFlame').style.display=pass?'block':'none';
-  $('resStars').innerHTML=(Q.lesson!=null||Q.jump)&&pass?[1,2,3].map(n=>star(n<=starsOf(score))).join(''):'';
-  $('resTitle').textContent=!pass?'Presque !':score===1?'Parfait !':score>=.8?'Bien joué !':'Bel effort !';
-  const streakTxt=wasDone?'':S.streak===1?' Premier jour de ton streak.':` ${S.streak} jours d'affilée.`;
-  $('resSub').textContent=!pass?`Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump?'Continue le parcours normalement, ou retente plus tard.':'Relis les astuces et retente.'}`
-    :Q.jump?(Q.jump[1]>=TMAX?'Test réussi : tout le parcours est validé !':`Test réussi : tu passes directement à la table de ${Q.jump[1]+1} !`)+streakTxt
-    :(newly&&Q.lesson+1<L.length?'Leçon terminée, la suivante est débloquée.':newly?'Tu as terminé tout le parcours !':'Séance terminée.')+streakTxt;
-  $('kScore').textContent=Q.first+'/'+Q.total;$('kTime').textContent=fmt(secs);$('kStreak').textContent=S.streak;
-  $('resMiss').textContent=Q.missed.size?'À retravailler : '+[...Q.missed].join(', ')+'. Ils reviendront dans ton entraînement.':'Aucune erreur. Chapeau.';
-  const main=$('resMain'),alt=$('resAlt'),retry=(Q.lesson!=null||Q.jump)&&!pass,li=Q.lesson,jp=Q.jump;
-  main.textContent=retry?'Réessayer':'Continuer';alt.style.display=retry?'block':'none';
-  main.onclick=()=>retry?(jp?startJump(jp[0],jp[1]):startLesson(li)):go(Q.title==='Entraînement'?'train':'home');alt.onclick=()=>go('home');
-  $('conf').innerHTML=pass?Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;background:${['#2E6FD8','#F2B53A','#D2463A','#4F8A3A','#FFFFFF','#8A57C8'][Math.random()*6|0]};animation-delay:${Math.random()*.8}s"></i>`).join(''):'';
-  go('result');
-  sfx(!pass?'fail':score===1?'perfect':'win');if(pass&&!wasDone)setTimeout(()=>sfx('flame'),900);
-}
-
-// =====================================================================
-//  PSEUDO, JEUX ET HIPPODROME
-//  - Le pseudo est demandé au premier lancement et gardé dans le téléphone.
-//  - En ligne (serveur perso) : le compte est créé avec ce pseudo au premier besoin ;
-//    API HTTP en JSON + flux SSE pour le salon (présence, départ, avancée des chevaux).
-//  - Solo : trois chevaux bots qui galopent à ton rythme.
-// =====================================================================
-const API_URL='https://table.devanoux.fr';   // adresse publique du serveur (Cloudflare Tunnel)
-const GOAL=20,PENALTY=2000,HORSES=['#FFC933','#E8504A','#4FB06A','#2F6FD0','#9B6BD6','#2EB5A8','#FF8A3D','#6B7280'];
-const BOTS=[{name:'Coin-Coin',f:.85,err:.08},{name:'Plume',f:1.05,err:.12},{name:'Bulle',f:1.3,err:.16}]; // f : multiple de ton temps de réponse
-// Niveaux des bots : « à ton rythme » s'adapte à ta vitesse ; les autres ont une vitesse fixe (secondes par calcul)
-const RLVL=[
-  {id:'chrono',name:'Contre la montre',desc:'seul contre ton record'},
-  {id:'poney',name:'Canetons',desc:'≈ 4,5 s par calcul',s:4.5,err:.18,bots:['Caramel','Noisette','Pompon']},
-  {id:'trot',name:'Colverts',desc:'≈ 3 s par calcul',s:3,err:.11,bots:['Éclair','Tornade','Plouf']},
-  {id:'pursang',name:'Canards de course',desc:'≈ 2 s par calcul',s:2,err:.06,bots:['Coin-Coin','Plume','Torpille']},
-  {id:'pegase',name:'Canard d\'or',desc:'≈ 1,4 s : bonne chance',s:1.4,err:.03,bots:['Zéphyr','Ouragan','Fusée']}];
-const rlvl=()=>RLVL.find(l=>l.id===S.raceLvl)||RLVL[0];
-// Tables choisies : [] = toutes
-const TSEL=[2,3,4,5,6,7,8,9,10,11,12,13,14,15];
-const okTabs=t=>(t||[]).filter(n=>n<=gameMax()); // tables choisies encore permises
-const tabKey=t=>t&&t.length?[...t].sort((a,b)=>a-b).join('-'):'all';
-const tabTxt=t=>!t||!t.length?'toutes les tables':t.length===1?'table de '+t[0]:'tables '+[...t].sort((a,b)=>a-b).join(', ');
-const recKey=(lvl,t)=>lvl+':'+tabKey(t);
-const getRec=(lvl,t)=>(S.raceBests||{})[recKey(lvl,t)];
-function tselHTML(t,ro,max=TMAX){const on=new Set(t||[]);return TSEL.map(n=>n>max?`<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`:`<button data-tb="${n}" class="${on.has(n)?'on':''}" ${ro?'disabled':''}>${n}</button>`).join('')+`<button class="all ${on.size?'':'on'}" data-tb="all" ${ro?'disabled':''}>Toutes</button>`}
-function toggleTab(t,v){if(v==='all')return[];const n=+v,s=new Set(t||[]);s.has(n)?s.delete(n):s.add(n);return[...s].sort((a,b)=>a-b)}
-function soloBots(){const l=rlvl();if(l.s)return l.bots.map((name,i)=>({name,s:l.s,f:[.9,1,1.14][i],err:l.err}));
-  const rec=getRec('chrono',S.raceTables);return rec?[{name:'Ton record',ghost:true,s:rec/GOAL/1000,f:1,err:0}]:[]}
-function renderLvls(){
-  $('lvls').innerHTML=RLVL.map(l=>{const b=getRec(l.id,S.raceTables);return `<button data-l="${l.id}" class="${l.id===rlvl().id?'on':''}"><b>${l.name}</b><span>${b?'Record '+(b/1000).toFixed(1).replace('.',',')+' s':l.desc}</span></button>`}).join('')}
-$('lvls').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;S.raceLvl=b.dataset.l;save();sfx('tap');renderLvls();renderRaceHome()};
-const TOKEN_KEY='tables-token';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let token=null,me=null,R=null,es=null;
-try{token=localStorage.getItem(TOKEN_KEY)}catch(e){}
-
-// ---------- Logos et chevaux (SVG) ----------
-const shade=(hex,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(hex.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
-// un canard en plastique de la couleur du joueur, qui nage vers la droite
-// le canard d'un coureur : son skin (envoyé par le salon), sinon un canard de sa couleur
-function racerDuck(p){const k=p.id===R.me?Duck.skin():p.skin||(R.skins&&R.skins[p.id])||null;return k?Duck.icon(k,{flip:false,cls:'rd',vb:'-17 -41 36 43'}):horseSVG(p.color)}
-function horseSVG(c){const d=shade(c,.82);
-  return `<svg viewBox="0 0 64 44" aria-hidden="true"><path d="M7 25q-5-8 3-11 2 5 5 8z" fill="${c}"/><ellipse cx="26" cy="29" rx="19" ry="10.5" fill="${c}"/><circle cx="39" cy="15" r="10" fill="${c}"/>
-  <path d="M48 15q8-2 9 2-4 4-10 1z" fill="#FF8A3D"/><circle cx="41.5" cy="12.5" r="2.4" fill="#fff"/><circle cx="42" cy="12.6" r="1.4" fill="#1F2430"/>
-  <path d="M15 28q9-6 16 1-7 7-16-1z" fill="${d}"/><ellipse cx="35" cy="9.5" rx="2.4" ry="1.4" fill="#fff" opacity=".6"/>
-  <path d="M3 40q5-3 10 0t10 0 10 0 10 0 10 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg>`}
-const laurelPath=(flip)=>{let s=`<g ${flip?'transform="translate(150 0) scale(-1 1)"':''}><path d="M70 64C38 60 18 42 14 10" fill="none" stroke="#B08A2E" stroke-width="2.2" stroke-linecap="round"/>`;
-  for(let i=0;i<7;i++){const t=i/7,x=70-56*t-10*Math.sin(t*3),y=62-52*t;s+=`<ellipse cx="${x-5}" cy="${y}" rx="3.4" ry="7" fill="#C9A24A" transform="rotate(-55 ${x-5} ${y})"/><ellipse cx="${x+3}" cy="${y-5}" rx="3" ry="6.4" fill="#E2BE62" transform="rotate(30 ${x+3} ${y-5})"/>`}return s+'</g>'};
-const DUCK=(c='#FFC933',d='#F2B200')=>`<path d="M8 41q-3-11 6-13 2 7 5 11z" fill="${c}"/><ellipse cx="31" cy="44" rx="23" ry="13" fill="${c}"/><circle cx="40" cy="25" r="13" fill="${c}"/><path d="M51 25q9-2 10 2-4 5-11 2z" fill="#FF8A3D"/><circle cx="43" cy="22" r="2.3" fill="#1F2430"/><path d="M20 43q10-7 18 1-8 8-18-1z" fill="${d}"/><ellipse cx="35" cy="18" rx="3" ry="2" fill="#fff" opacity=".7"/>`;
-const LOGO={
-  duck:`<g transform="translate(8 6)">${DUCK()}</g>`,
-  happy:`<path d="M4 64q9-5 18 0t18 0 18 0 18 0" fill="none" stroke="#7FB2F0" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="14" r="4" fill="none" stroke="#7FB2F0" stroke-width="1.8"/><circle cx="24" cy="6" r="2.6" fill="none" stroke="#7FB2F0" stroke-width="1.6"/><g transform="translate(8 8)">${DUCK().replace('<circle cx="43" cy="22" r="2.3" fill="#1F2430"/>','<path d="M40.5 22q2.5-3 5 0" fill="none" stroke="#1F2430" stroke-width="1.8" stroke-linecap="round"/>')}</g>`,
-  bulles:`<circle cx="40" cy="40" r="36" fill="#4FA3E3"/>
-    <path d="M4 46q9-5 18 0t18 0 18 0 18-1v2a36 36 0 0 1-72 0z" fill="#2F6FD0"/>
-    <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-    <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
-    <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
-    <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`,
-  radeau:`<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
-    <g transform="translate(10 22) scale(.5)"><g transform="translate(60 0) scale(-1 1)">${DUCK()}</g></g><g transform="translate(37 22) scale(.5)">${DUCK('#8EE3C0','#3FB58A')}</g>
-    <g fill="#C98F52" stroke="#7A5228" stroke-width="1.2">${[14,24,34,44,54,64].map(x=>`<circle cx="${x}" cy="53" r="5.2"/>`).join('')}</g><path d="M12 48h56" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>`,
-  clash:`<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
-    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
-    <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,
-  race:`<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
-    <path d="M58 14v24" stroke="#1F2430" stroke-width="2" stroke-linecap="round"/><path d="M58 14h12v9H58z" fill="#fff" stroke="#1F2430" stroke-width="1.4"/><path d="M58 14h4v3h-4zM66 14h4v3h-4zM62 17h4v3h-4zM58 20h4v3h-4zM66 20h4v3h-4z" fill="#1F2430"/>
-    <g transform="translate(8 14) scale(.78)">${DUCK()}</g>`
-};
-function paintLogos(){document.querySelectorAll('[data-logo]').forEach(s=>s.innerHTML=LOGO[s.dataset.logo]);$('podLaurel').innerHTML=LOGO.happy}
-paintLogos();
-
-// ---------- Mon canard : essayer, acheter, porter ----------
-let WD={cat:'c',sel:null};
-function renderCoins(){$('coinPill').innerHTML=Duck.coinSVG()+Duck.coins()}
-let ctT=0;function coinToast(n,why){const t=$('ctoast');t.innerHTML=`${Duck.coinSVG()}<span>${why} : +${n} pièce${n>1?'s':''}</span>`;t.classList.add('on');sfx('ok');clearTimeout(ctT);ctT=setTimeout(()=>t.classList.remove('on'),2600);renderCoins()}
-function renderWard(){const sk=Duck.skin(),cat=WD.cat,list=Duck.CAT.find(x=>x[0]===cat)[2],sel=WD.sel,coins=Duck.coins();
-  const tryOn=sel!=null?{...sk,[cat]:sel}:sk;
-  $('dkBig').innerHTML=Duck.DEFS+Duck.body(tryOn);$('dkBank').innerHTML=Duck.coinSVG()+coins;
-  $('dkTabs').innerHTML=Duck.CAT.map(([k,n])=>`<button data-dc="${k}" class="${k===cat?'on':''}">${n}</button>`).join('');
-  const items=(cat==='c'?[]:[['',{n:'Rien',p:0}]]).concat(Object.entries(list));
-  $('dkGrid').innerHTML=items.map(([id,it])=>{const own=Duck.owns(cat,id),worn=sk[cat]===id,on=sel===id;
-    return`<button class="dkit${worn?' worn':''}${on?' sel':''}${own?'':' lockd'}" data-di="${id}">${Duck.icon({...sk,[cat]:id},{cls:'p'})}${esc(it.n)}<span class="pr${own?' ok':''}">${own?(worn?'porté':'à toi'):it.x?'à gagner':Duck.coinSVG(14)+' '+it.p}</span></button>`}).join('');
-  const b=$('dkBtn'),it=sel!=null?(sel===''?{n:'Rien',p:0}:list[sel]):null;
-  if(sel==null||sel===sk[cat]){b.textContent=sel==null?'Touche un habit pour l’essayer':'Tu le portes déjà';b.disabled=true;b.dataset.a=''}
-  else if(Duck.owns(cat,sel)){b.textContent=sel===''?'Enlever':'Porter';b.disabled=false;b.dataset.a='wear'}
-  else if(it.x){b.textContent=`Bats ${it.x} dans Clash pour le gagner`;b.disabled=true;b.dataset.a=''}
-  else{b.innerHTML=coins>=it.p?`Acheter pour ${it.p} pièces`:`Il te manque ${it.p-coins} pièces`;b.disabled=coins<it.p;b.dataset.a='buy'}}
-$('dkTabs').onclick=e=>{const b=e.target.closest('[data-dc]');if(!b)return;sfx('tap');WD={cat:b.dataset.dc,sel:null};renderWard()};
-$('dkGrid').onclick=e=>{const b=e.target.closest('[data-di]');if(!b)return;sfx('tap');const id=b.dataset.di;
-  // un habit déjà à toi : on le porte tout de suite ; sinon on l'essaie
-  if(Duck.owns(WD.cat,id)){Duck.wear(WD.cat,id);WD.sel=null}else WD.sel=id;renderWard()};
-$('dkBtn').onclick=()=>{const a=$('dkBtn').dataset.a,{cat,sel}=WD;if(!a||sel==null)return;
-  if(a==='buy'){if(!Duck.buy(cat,sel))return;sfx('win')}else sfx('tap');
-  Duck.wear(cat,sel);WD.sel=null;renderWard();renderCoins()};
-
-// ---------- Pseudo ----------
-function askName(change){
-  $('nsTitle').textContent=change?'Ton pseudo':'Bienvenue !';
-  $('nsText').textContent=change?"C'est le nom que tes amis voient en ligne.":"Comment tu t'appelles ? Ce sera ton pseudo si tu joues en ligne avec tes amis.";
-  $('nameIn').value=S.name||'';$('nameErr').textContent='';$('nameGo').textContent=change?'Enregistrer':"C'est parti";
-  $('nameSheet').classList.add('on');setTimeout(()=>$('nameIn').focus(),250);
-}
-$('nameGo').onclick=()=>{
-  const n=$('nameIn').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,16);
-  if(n.length<2){$('nameErr').textContent='2 caractères minimum.';return}
-  const changed=n!==S.name;S.name=n;save();$('nameSheet').classList.remove('on');
-  if(changed&&me&&me.pseudo!==n){me=null;token=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}if(es){es.close();es=null}}
-  renderHome();$('setName').textContent=S.name;if(navigator.onLine)ensureAccount(false).catch(()=>{}); // le compte en ligne est prêt pour plus tard
-};
-$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('nameGo').click()});
-
-// ---------- Serveur ----------
-async function api(p,method='GET',body){
-  let r;
-  try{r=await fetch(API_URL+p,{method,headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:body?JSON.stringify(body):undefined})}
-  catch(e){throw new Error('Serveur injoignable. Vérifie ta connexion.')}
-  const j=await r.json().catch(()=>({}));
-  if(r.status===401&&token){token=null;me=null;try{localStorage.removeItem(TOKEN_KEY)}catch(e){}} // jeton inconnu : on recrée le compte
-  if(!r.ok)throw new Error(j.error||'Erreur '+r.status);
-  return j;
-}
-// Compte en ligne créé avec le pseudo local ; un pseudo changé = un nouveau compte
-async function ensureAccount(live=true){
-  if(!S.name)throw new Error("Choisis d'abord ton pseudo.");
-  if(token&&!me){try{me=await api('/api/me')}catch(e){if(token)throw e}}
-  if(me&&me.pseudo!==S.name){me=null;token=null;if(es){es.close();es=null}}
-  if(!token){const j=await api('/api/register','POST',{pseudo:S.name});token=j.token;me=j.me;try{localStorage.setItem(TOKEN_KEY,token)}catch(e){}}
-  if(live)openEvents();return me;
-}
-function openEvents(){
-  if(es||!token)return;
-  es=new EventSource(API_URL+'/api/events?token='+encodeURIComponent(token));
-  es.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onEvent(m)};
-  // reconnexion automatique du navigateur : on se réinscrit dans le salon en cours
-  es.onopen=()=>{if(R&&!R.solo&&R.joined)api(`/api/rooms/${R.code}/join`,'POST',{color:R.color,host:R.host,status:R.status==='run'?'run':R.status==='lobby'?'lobby':'done'}).then(j=>{if(R){R.players=j.players;renderLobby();renderTrack()}}).catch(()=>{})};
-}
-function onEvent(m){
-  if(!R||R.solo||m.room!==R.code)return;
-  if(m.type==='presence'){const nw=(m.players||[]).some(p=>p.id!==R.me&&!R.skins[p.id]);R.players=m.players;if(nw)sendSkin();if(R.host&&R.status==='lobby')sendRoom('tables',{tables:R.tables});renderLobby();renderTrack();checkDone();return}
-  if(m.type!=='bc')return;
-  const p=m.payload||{};
-  if(m.event==='start'&&R.status==='lobby')countdown(p.seed,p.ids,p.tables,p.max);
-  if(m.event==='tables'&&!R.host){R.tables=p.tables||[];renderLobby()}
-  if(m.event==='skin'&&typeof p.k==='string'){const had=R.skins[m.from];R.skins[m.from]=Duck.unpack(p.k);renderLobby();renderTrack();if(!had&&p.ask)sendSkin(true)}
-  if(m.event==='prog'){R.prog[m.from]=p.n;renderTrack();checkDone()}
-  if(m.event==='fin'){if(R.status==='run')sfx('line');R.fins[m.from]=p.ms;R.prog[m.from]=GOAL;renderTrack();checkDone()}
-  if(m.event==='lobby'&&R.status!=='lobby')backToLobby();
-}
-// ton canard est envoyé aux autres du salon (et renvoyé quand quelqu'un arrive)
-let skinT=0;function sendSkin(now){clearTimeout(skinT);skinT=setTimeout(()=>sendRoom('skin',{k:Duck.pack(Duck.skin()),ask:1}),now?50:400)}
-const sendRoom=(event,payload)=>R&&!R.solo&&api(`/api/rooms/${R.code}/send`,'POST',{event,payload}).catch(()=>{});
-const track=status=>R&&!R.solo&&api(`/api/rooms/${R.code}/status`,'POST',{status}).catch(()=>{});
-async function shareText(text,btn){
-  try{if(navigator.share){await navigator.share({text});return}}catch(e){return}
-  try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='Copié !';setTimeout(()=>btn.textContent=o,1500)}catch(e){}
-}
-
-// ---------- Menu de Canard Race ----------
-function renderRaceHome(){
-  const l=rlvl(),b=getRec(l.id,S.raceTables);
-  S.raceTables=okTabs(S.raceTables);$('raceTables').innerHTML=tselHTML(S.raceTables,false,gameMax());
-  const sm=seenMax();$('beyondRow').hidden=sm>=TMAX;$('beyondTxt').textContent=sm+1===TMAX?`Ajouter la table de ${TMAX} (pas encore vue)`:`Ajouter les tables ${sm+1} à ${TMAX} (pas encore vues)`;
-  $('raceRule').textContent=l.s?"Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.":"Fais 20 bonnes réponses le plus vite possible. Ton record court à côté de toi !";
-  $('soloRace').textContent=l.s?'Course contre les '+(l.id==='pegase'?'canards d\'or':l.name.toLowerCase()):'Lancer le chrono';
-  $('raceRec').textContent=(b?`Record ${l.name.toLowerCase()} : ${(b/1000).toFixed(1).replace('.',',')} s`:'Pas encore de record')+' · '+tabTxt(S.raceTables);renderLvls();
-  $('raceMe').textContent=S.name||'?';$('netErr').textContent='';
-}
-$('soloRace').onclick=()=>startSolo();
-$('raceTables').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b)return;S.raceTables=toggleTab(S.raceTables,b.dataset.tb);save();sfx('tap');renderRaceHome()};
-$('lobbyTables').onclick=e=>{const b=e.target.closest('[data-tb]');if(!b||!R||!R.host)return;R.tables=S.raceTables=toggleTab(R.tables,b.dataset.tb);save();sfx('tap');sendRoom('tables',{tables:R.tables});renderLobby()};
-$('newRace').onclick=async()=>{const b=$('newRace');b.disabled=true;$('netErr').textContent='';
-  try{await ensureAccount();await createRace()}catch(e){$('netErr').textContent=e.message}b.disabled=false};
-$('joinBtn').onclick=()=>{$('joinField').hidden=false;$('joinIn').focus()};
-$('joinGo').onclick=async()=>{const c=$('joinIn').value.trim().toUpperCase();
-  if(!/^[A-Z]{4}$/.test(c)){$('netErr').textContent='Le code fait 4 lettres.';return}
-  if(c[0]==='Z'){location.href='clash.html?join='+c;return} // code d'un salon Clash des Tables
-  if(c[0]==='Y'){location.href='radeau.html?join='+c;return} // code d'un salon du Radeau
-  try{await ensureAccount();joinRace(c,false)}catch(e){$('netErr').textContent=e.message}};
-$('joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinGo').click()});
-
-// ---------- Salon en ligne ----------
-const newCode=()=>'ABCDEFGHJKLMNPQRSTUVWX'[Math.random()*22|0]+Array.from({length:3},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.random()*24|0]).join(''); // les codes en Z sont ceux de Clash des Tables, en Y ceux du Radeau
-async function createRace(){const c=newCode();await joinRace(c,true);return c}
-async function joinRace(code,host){
-  if(R)await leaveRace(true);
-  const color=Duck.flat(Duck.skin());
-  R={code,host,color,skins:{},me:me.id,joined:false,tables:host?(S.raceTables||[]):[],players:[],status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false};
-  $('roomCode').textContent=code;$('lobbyNote').textContent='Connexion…';
-  go('lobby');renderLobby();
-  try{const j=await api(`/api/rooms/${code}/join`,'POST',{color,host,status:'lobby'});if(!R||R.code!==code)return;R.joined=true;R.players=j.players;renderLobby();sendSkin()}
-  catch(e){$('lobbyNote').textContent=e.message}
-}
-function renderLobby(){
-  if(!R||R.solo)return;
-  const ps=R.players.length?R.players:[{id:R.me,pseudo:S.name,color:R.color,host:R.host}];
-  $('lobbyTables').innerHTML=tselHTML(R.tables,!R.host,R.host?gameMax():TMAX);
-  $('lobbyTabT').textContent=R.host?'Tables de la course':'Tables choisies par l\'hôte';
-  $('who').innerHTML=ps.map(p=>`<div>${racerDuck(p)}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}<small>${p.host?'hôte':''}</small></div>`).join('');
-  const running=R.players.some(p=>p.status==='run'),hostHere=R.players.some(p=>p.host);
-  $('startRace').style.display=R.host?'block':'none';
-  $('startRace').disabled=ps.length<2;
-  $('lobbyNote').textContent=!R.joined?'Connexion…':running&&R.status==='lobby'?'Une course est en cours : tu pourras jouer la revanche.'
-    :R.host?(ps.length<2?'En attente d\'au moins un autre joueur…':`${ps.length} chevaux prêts. C'est toi qui lances !`)
-    :hostHere?"En attente du départ donné par l'hôte…":"Personne n'a encore créé ce salon. Vérifie le code.";
-}
-$('shareCode').onclick=()=>shareText(`Course de multiplications ! Ouvre l'app Tables → Jeux → Canard Race → Rejoindre, code : ${R.code}`,$('shareCode'));
-$('startRace').onclick=async()=>{
-  if(!R||R.players.length<2)return;
-  const seed=Math.random()*2**31|0,ids=R.players.map(p=>p.id);
-  const max=gameMax();R.tables=okTabs(R.tables);sendRoom('start',{seed,ids,tables:R.tables,max});
-  countdown(seed,ids,R.tables,max);
-};
-async function leaveRace(silent){
-  clearInterval(rclockT);clearInterval(rbotT);
-  if(R&&!R.solo&&R.joined)api(`/api/rooms/${R.code}/leave`,'POST',{}).catch(()=>{});
-  if(R&&!R.solo&&es){es.close();es=null}
-  R=null;$('count').hidden=true;
-  if(!silent)go('raceHome');
-}
-$('lobbyQuit').onclick=()=>leaveRace();
-$('podQuit').onclick=()=>leaveRace();
-$('raceQuit').onclick=()=>confirmBox('Abandonner la course ?','Ton canard s\'arrêtera là où il est.',()=>leaveRace());
-
-// ---------- Course solo contre les bots ----------
-let rbotT=null;
-function startSolo(){
-  if(R)leaveRace(true);
-  const color=Duck.flat(Duck.skin());
-  R={solo:true,code:'',host:true,color,skins:{},me:'me',joined:true,status:'lobby',prog:{},fins:{},racers:[],n:0,i:0,qs:[],start:0,lock:false,input:'',recorded:false,bt:{},
-    lvl:rlvl().id,tables:okTabs(S.raceTables),players:[{id:'me',pseudo:S.name||'Toi',color,host:true},...soloBots().map((b,i)=>({id:'b'+i,pseudo:b.name,color:b.ghost?'#A7ADB5':HORSES[i+1],bot:b,skin:b.ghost?Duck.skin():Duck.random()}))]};
-  countdown(Math.random()*2**31|0,R.players.map(p=>p.id),R.tables,gameMax());
-}
-// un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
-const botDelay=b=>b.ghost?b.s*1000:(b.s||Math.min(6,Math.max(1.2,S.rh||3)))*1000*b.f*(.7+Math.random()*.6)+(Math.random()<b.err?PENALTY:0);
-function botTick(){
-  if(!R||!R.solo||!R.start)return;const now=Date.now();let ch=false;
-  for(const p of R.racers)if(p.bot&&R.fins[p.id]==null&&now>=R.bt[p.id]){
-    R.prog[p.id]=(R.prog[p.id]||0)+1;ch=true;
-    if(R.prog[p.id]>=GOAL){R.fins[p.id]=now-R.start;sfx('line')}else R.bt[p.id]=now+botDelay(p.bot);
-  }
-  if(ch){renderTrack();checkDone()}
-  if(R.racers.every(p=>R.fins[p.id]!=null))clearInterval(rbotT);
-}
-
-// ---------- Course ----------
-// Générateur pseudo-aléatoire « à graine » : même graine = mêmes calculs sur tous les téléphones
-function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-// En solo, un calcul sur deux vient de tes points faibles
-// Calculs variés : peu de ×2 et de ×11, pas de ×1 ni de ×10 (sauf si tu choisis ces tables),
-// et jamais le même calcul deux fois de suite à moins de 8 questions d'écart
-// max : la plus grande table permise (10 tant que les tables d'après ne sont pas vues)
-function makeQs(seed,weak,tables,max=12){const r=rng(seed),q=[],recent=[],T=tables&&tables.length?tables:null;
-  const B=[2,3,4,5,6,7,8,9,11,12,13,14,15].filter(v=>v<=max),BT=B.filter(v=>v<=12),W={2:.5,3:1,4:1,5:.8,6:1.2,7:1.3,8:1.3,9:1.2,11:.4,12:.9,13:.7,14:.7,15:.6},SW=B.reduce((s,v)=>s+W[v],0);
-  const pick=()=>{let x=r()*SW;for(const v of B){x-=W[v];if(x<0)return v}return 9};
-  let bag=[],tries=0;
-  while(q.length<80){let a,b;
-    if(weak&&weak.length>=4&&q.length%3===2)[a,b]=weak[(q.length/3|0)%weak.length].split('x').map(Number);
-    else if(T){if(!bag.length){for(const t of T)for(const n of BT)bag.push([t,n]);for(let i=bag.length-1;i>0;i--){const j=r()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}}[a,b]=bag.pop()}
-    else{a=pick();b=pick();if(a>12&&b>12)continue} // 13 × 14 n'est dans aucune table (elles vont jusqu'à ×12)
-    const k=ck(a,b);if(recent.includes(k)&&tries++<30)continue;tries=0;
-    if(r()<.5)[a,b]=[b,a];q.push({a,b});recent.push(k);if(recent.length>8)recent.shift()}
-  return q}
-let rclockT=null;
-function countdown(seed,ids,tables,max){
-  R.tables=tables||[];R.max=max||12;
-  // en solo, un calcul sur trois vient de tes erreurs (dans les tables choisies)
-  const weak=R.solo?hardFacts().filter(k=>{const[a,b]=k.split('x').map(Number);return b<=R.max&&(a<=12||b<=12)&&(!R.tables.length||R.tables.includes(a)||R.tables.includes(b))}).slice(0,12):null;
-  R.status='count';R.qs=makeQs(seed,weak,R.tables,R.max);R.n=0;R.i=0;R.prog={};R.fins={};R.recorded=false;R.start=0;
-  R.racers=R.players.filter(p=>ids.includes(p.id));
-  track('run');go('race');$('track').style.setProperty('--n',R.racers.length);renderTrack();
-  $('rq').textContent='';$('ra').textContent='';$('rfix').textContent='';$('rprog').textContent=`0 / ${GOAL}`;$('rinfo').textContent='';$('rclock').textContent='0s';$('rcard').className='rcard';
-  const c=$('count');c.hidden=false;let k=3;c.textContent=k;sfx('beep');
-  const t=setInterval(()=>{if(!R){clearInterval(t);return}k--;if(k>0){c.textContent=k;sfx('beep')}else if(k===0){c.textContent='Partez !';sfx('go')}else{clearInterval(t);c.hidden=true;go_race()}},800);
-}
-function go_race(){
-  if(!R)return;R.status='run';R.start=Date.now();showRQ();renderTrack();
-  rclockT=setInterval(()=>{if(R&&R.status==='run')$('rclock').textContent=fmt(Math.round((Date.now()-R.start)/1000))},500);
-  if(R.solo){for(const p of R.racers)if(p.bot)R.bt[p.id]=R.start+botDelay(p.bot);clearInterval(rbotT);rbotT=setInterval(botTick,100)}
-}
-function showRQ(){
-  const q=R.qs[R.i%R.qs.length];q.t0=Date.now();
-  $('rq').textContent=`${q.a} × ${q.b}`;R.input='';$('ra').textContent='';$('rfix').textContent='';
-  $('rcard').className='rcard';$('rpen').style.transition='none';$('rpen').style.width='0';R.lock=false;
-}
-$('rpad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')+'<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
-$('rpad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)rkey(b.dataset.k)};
-function rkey(k){
-  if(!R||R.status!=='run'||R.lock)return;
-  if(k==='del'){R.input=R.input.slice(0,-1);sfx('del')}else if(k==='ok'){if(R.input)rcheck();return}else if(R.input.length<3){R.input+=k;sfx('tap')}
-  $('ra').textContent=R.input;
-}
-function rcheck(){
-  R.lock=true;const q=R.qs[R.i%R.qs.length],good=+R.input===q.a*q.b;
-  record(q,good,false,'Canard Race'); // la course compte aussi pour ton entraînement
-  if(good)S.rh=(S.rh||3)*.9+Math.min(8,Math.max(.6,(Date.now()-q.t0)/1000))*.1; // ton rythme, pour régler les bots
-  save();
-  if(good){
-    R.n++;R.prog[R.me]=R.n;$('rcard').classList.add('good');sfx('hoof');$('rprog').textContent=`${R.n} / ${GOAL}`;renderTrack();
-    sendRoom('prog',{n:R.n});
-    if(R.n>=GOAL){finishRace();return}
-    setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},250);
-  }else{
-    // erreur : la bonne réponse s'affiche et le canard est bloqué 2 secondes
-    $('rcard').classList.add('bad');sfx('neigh');buzz(150);$('rfix').textContent=`${q.a} × ${q.b} = ${q.a*q.b}`;
-    const p=$('rpen');p.style.transition='none';p.style.width='100%';requestAnimationFrame(()=>{p.style.transition=`width ${PENALTY}ms linear`;p.style.width='0'});
-    setTimeout(()=>{if(R&&R.status==='run'){R.i++;showRQ()}},PENALTY);
-  }
-}
-function finishRace(){
-  const ms=Date.now()-R.start;R.status='done';R.fins[R.me]=ms;clearInterval(rclockT);
-  sendRoom('fin',{ms});
-  track('done');dayDone();
-  $('rfix').textContent='';$('rq').textContent='Arrivé !';$('ra').textContent='';
-  const won=Object.keys(R.fins).length===1; // premier arrivé = aucun autre temps reçu avant le mien
-  if(R.solo){const B=S.raceBests||(S.raceBests={}),k=recKey(R.lvl,R.tables);R.prev=B[k];R.newRec=!B[k]||ms<B[k];if(R.newRec)B[k]=ms;save()}
-  else if(!R.recorded){R.recorded=true;api('/api/race-result','POST',{won,ms}).catch(()=>{})}
-  // pièces : arriver, gagner, battre son record
-  R.coins=Duck.earn((R.solo?3:5)+(won&&R.racers.length>1?(R.solo?5:10):0)+(R.newRec?3:0));
-  $('rinfo').textContent=won?'1er !':'Arrivé !';sfx(won||R.newRec?'win':'line');
-  renderTrack();setTimeout(showPodium,900); // petit temps pour voir son canard franchir la ligne
-}
-function renderTrack(){
-  if(!R||!R.racers.length)return;
-  const order=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
-  $('track').innerHTML='<i class="gate"></i><i class="finish"></i>'+R.racers.map(p=>{const n=R.prog[p.id]||0,rk=order.indexOf(p.id),run=R.status==='run'&&rk<0;
-    return `<div class="lane${p.id===R.me?' me':''}${run?' run':''}${p.bot&&p.bot.ghost?' ghost':''}"><span class="nm">${rk>=0?`<b>${rk+1}${rk?'e':'er'}</b>`:''}${esc(p.pseudo)}${p.id===R.me?' (toi)':''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n/GOAL})">${racerDuck(p)}</span></div>`}).join('');
-}
-function checkDone(){if(R&&R.status==='podium')renderPodium()}
-function showPodium(){if(!R||R.status!=='done')return;R.status='podium';renderPodium();go('podium')}
-// Podium en direct : il se met à jour à chaque arrivée, jusqu'à ce que tout le monde ait fini
-function renderPodium(){
-  $('podCoins').innerHTML=R.coins?`${Duck.coinSVG()} +${R.coins} pièces pour ton canard`:'';
-  const here=new Set(R.solo?R.racers.map(p=>p.id):R.players.map(p=>p.id));
-  const rows=R.racers.map(p=>({p,ms:R.fins[p.id],n:R.prog[p.id]||0,gone:!here.has(p.id)})).sort((a,b)=>(a.ms??1e12)-(b.ms??1e12)||b.n-a.n);
-  const myRank=Object.entries(R.fins).sort((a,b)=>a[1]-b[1]).findIndex(x=>x[0]===R.me)+1;
-  const left=rows.filter(r=>r.ms==null&&!r.gone).length;
-  $('podLaurel').style.visibility=myRank===1?'visible':'hidden';
-  $('podTitle').textContent=myRank===1?'Victoire !':`${myRank}e place`;
-  if(R.solo&&R.lvl==='chrono'){const t=x=>(x/1000).toFixed(1).replace('.',',')+' s',ms=R.fins[R.me];
-    $('podLaurel').style.visibility=R.newRec?'visible':'hidden';
-    $('podTitle').textContent=R.newRec?(R.prev?'Nouveau record !':'Premier record !'):t(ms);
-    $('podSub').textContent=R.newRec?(R.prev?`${t(ms)}, soit ${t(R.prev-ms)} de mieux qu'avant.`:`${t(ms)} pour 20 calculs. Ton record courra contre toi la prochaine fois.`):`Ton record : ${t(R.prev)}. Encore ${t(ms-R.prev)} à gagner !`}
-  else $('podSub').textContent=left?`Encore ${left} canard${left>1?'s':''} en course…`:myRank===1?'Ton canard a été le plus rapide.':"Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
-  $('podList').innerHTML=rows.map((r,i)=>`<div class="${r.p.id===R.me?'me':''}"><span class="p ${r.ms!=null&&i<3?'m'+(i+1):''}">${r.ms!=null?i+1:'…'}</span>${racerDuck(r.p)}${esc(r.p.pseudo)}${r.p.id===R.me?' (toi)':''}<span class="t">${r.ms!=null?(r.ms/1000).toFixed(1).replace('.',',')+' s':r.gone?'abandon':r.n+' / '+GOAL}</span></div>`).join('');
-  $('podMain').textContent=R.solo?'Rejouer':!R.host?"L'hôte peut lancer une revanche":left?'Revanche (attends les autres)':'Revanche';
-  $('podMain').disabled=!R.solo&&(!R.host||left>0);
-}
-$('podMain').onclick=()=>{if(!R)return;if(R.solo){startSolo();return}if(!R.host)return;sendRoom('lobby',{});backToLobby()};
-function backToLobby(){if(!R)return;clearInterval(rclockT);R.status='lobby';R.racers=[];track('lobby');go('lobby');renderLobby()}
-
-// ---------- Retour depuis Clash des Tables ----------
-// Clash écrit tes calculs dans la même sauvegarde : on la relit quand on revient sur l'app
-function refresh(){load();const on=document.querySelector('.screen.on');if(on&&['home','train','stats'].includes(on.id))go(on.id)}
-addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-addEventListener('storage',e=>{if(e.key===KEY)refresh()});
-
-// ================= Démarrage =================
-if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('home').classList.contains('on'))renderHome()});
-renderHome();
-if(location.hash==='#jeux'){history.replaceState(null,'',location.pathname+location.search);go('games')}
-if(!S.name){askName(false);if(token)api('/api/me').then(m=>{me=m;if(!$('nameIn').value)$('nameIn').value=m.pseudo}).catch(()=>{})} // ancien compte : on propose son pseudo
-}
-</script>
-</body>
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/app/01-donnees.js"></script>
+    <script src="js/app/02-outils.js"></script>
+    <script src="js/app/03-sauvegarde.js"></script>
+    <script src="js/app/04-sons.js"></script>
+    <script src="js/app/05-calculs.js"></script>
+    <script src="js/app/06-navigation.js"></script>
+    <script src="js/app/07-parcours.js"></script>
+    <script src="js/app/08-entrainement.js"></script>
+    <script src="js/app/09-progres.js"></script>
+    <script src="js/app/10-apprendre.js"></script>
+    <script src="js/app/11-quiz.js"></script>
+    <script src="js/app/12-course-reglages.js"></script>
+    <script src="js/app/13-canards.js"></script>
+    <script src="js/app/14-pseudo-serveur.js"></script>
+    <script src="js/app/15-course-menu.js"></script>
+    <script src="js/app/16-course.js"></script>
+    <script src="js/app/17-demarrage.js"></script>
+  </body>
 </html>

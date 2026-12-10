@@ -1,0 +1,653 @@
+// Bulles : éclate la bulle qui porte la bonne réponse avant la fin du chrono.
+
+const DUR = 60,
+  BONUS = 2,
+  FREEZE = 1.1,
+  START_N = 9,
+  MAX_N = 12;
+const B = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
+  W = {
+    2: 0.5,
+    3: 1,
+    4: 1,
+    5: 0.8,
+    6: 1.2,
+    7: 1.3,
+    8: 1.3,
+    9: 1.2,
+    11: 0.4,
+    12: 0.9,
+    13: 0.7,
+    14: 0.7,
+    15: 0.6
+  },
+  TSEL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+  TMAX = 15;
+
+// ---------- lien avec l'app Tables : mêmes niveaux de calculs, même streak, erreurs dans l'entraînement ----------
+
+function appRecord(a, b, ok, ms) {
+  if (!(a >= 1 && b >= 1 && a <= TMAX && b <= TMAX)) return;
+  const S = appLoad(),
+    T = dkey();
+  S.facts = S.facts || {};
+  const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
+  if (ok) {
+    f.ok++;
+    f.w = Math.max(0, f.w - 1);
+    if (f.up !== T) {
+      const lv = ms > 6000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
+      f.box = lv;
+      f.up = T;
+      f.next = dkey(IV[lv]);
+    }
+  } else {
+    f.err++;
+    f.w = Math.min(6, f.w + 2);
+    f.box = 0;
+    f.up = null;
+    f.next = T;
+    f.src = 'Bulles';
+    f.eday = T;
+  }
+  appSave(S);
+}
+
+// ---------- réglages du jeu ----------
+const SK = 'bulles-v1';
+let ST = { tables: [], best: {} };
+try {
+  Object.assign(ST, JSON.parse(localStorage.getItem(SK)) || {});
+} catch (e) {}
+const saveST = () => {
+  try {
+    localStorage.setItem(SK, JSON.stringify(ST));
+  } catch (e) {}
+};
+// tables 1 à 10 toujours ; après 10, seulement celles vues dans le parcours, sauf si « Tables pas encore vues » est activé
+function seenMax() {
+  const S = appLoad();
+  let m = 10;
+  for (let t = 11; t <= TMAX; t++) if (S.path && S.path[`t${t}-d`] && S.path[`t${t}-d`].done) m = t;
+  return m;
+}
+const gameMax = () => (appLoad().beyond ? TMAX : seenMax());
+const okTabs = () => {
+  const mx = gameMax();
+  return ST.tables.filter(n => n <= mx);
+};
+const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all');
+
+// ---------- sons (les mêmes que dans l'app) ----------
+let AC = null,
+  PREF = { muted: false, noVibe: false };
+function audioOn() {
+  if (!AC) {
+    try {
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) {}
+  }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+for (const ev of ['pointerdown', 'touchend', 'click', 'keydown'])
+  addEventListener(ev, audioOn, { passive: true, capture: true });
+function tone(f, d, type = 'triangle', v = 0.1, f2 = 0, at = 0) {
+  const t = AC.currentTime + at,
+    o = AC.createOscillator(),
+    g = AC.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(AC.destination);
+  o.start(t);
+  o.stop(t + d + 0.02);
+  return o;
+}
+const SFX = {
+  pop: k => {
+    const f = 520 * Math.pow(2, Math.min(k, 12) / 12);
+    tone(f, 0.07, 'sine', 0.16, f * 2.3);
+    tone(f * 1.5, 0.12, 'triangle', 0.07, 0, 0.04);
+  },
+  soft: () => tone(420, 0.08, 'sine', 0.07, 900),
+  bad: () => tone(180, 0.28, 'sawtooth', 0.07, 110),
+  series: () => {
+    tone(880, 0.12, 'triangle', 0.1);
+    tone(1175, 0.2, 'triangle', 0.1, 0, 0.09);
+  },
+  beep: () => tone(660, 0.14, 'square', 0.05),
+  go: () => {
+    tone(990, 0.35, 'square', 0.06);
+    tone(1320, 0.35, 'triangle', 0.06, 0, 0.02);
+  },
+  tick: () => tone(1200, 0.04, 'square', 0.035),
+  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12)),
+  perfect: () => {
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12));
+    [784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', 0.11, 0, 0.5 + i * 0.07));
+  }
+};
+function sfx(n, ...a) {
+  if (PREF.muted || !AC) return;
+  if (AC.state !== 'running') AC.resume().catch(() => {});
+  try {
+    SFX[n]?.(...a);
+  } catch (e) {}
+}
+function buzz(ms) {
+  if (!PREF.noVibe && navigator.vibrate)
+    try {
+      navigator.vibrate(ms);
+    } catch (e) {}
+}
+
+// ---------- logo et décor ----------
+$('logo').innerHTML = `<circle cx="40" cy="40" r="36" fill="#4FA3E3" stroke="#fff" stroke-width="3"/>
+  <path d="M5 46q9-5 18 0t18 0 18 0 17-1v2a35 35 0 0 1-70 0z" fill="#2F6FD0"/>
+  <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
+  <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`;
+if (!reduce)
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('i'),
+      d = rand(6, 18);
+    s.className = 'amb';
+    s.style.cssText = `left:${rand(2, 96)}%;width:${d}px;height:${d}px;--dx:${rand(-30, 30)}px;animation-duration:${rand(9, 18)}s;animation-delay:${-rand(0, 18)}s`;
+    $('sea').append(s);
+  }
+
+// ---------- menu ----------
+function renderMenu() {
+  ST.tables = okTabs();
+  const on = new Set(ST.tables),
+    mx = gameMax(),
+    sm = seenMax(),
+    S = appLoad();
+  $('tsel').innerHTML =
+    TSEL.map(n =>
+      n > mx
+        ? `<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`
+        : `<button data-tb="${n}" class="${on.has(n) ? 'on' : ''}" aria-pressed="${on.has(n)}">${n}</button>`
+    ).join('') +
+    `<button data-tb="all" class="${on.size ? '' : 'on'}" aria-pressed="${!on.size}">Toutes</button>`;
+  const bt = $('beyond');
+  bt.hidden = sm >= TMAX;
+  bt.setAttribute('aria-pressed', !!S.beyond);
+  bt.classList.toggle('on', !!S.beyond);
+  $('beyondTxt').textContent =
+    sm + 1 === TMAX
+      ? `Ajouter la table de ${TMAX} (pas encore vue)`
+      : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
+  const r = ST.best[recKey()];
+  $('rec').innerHTML = r
+    ? `Ton record ici : <b>${r} bulle${r > 1 ? 's' : ''}</b>`
+    : 'Pas encore de record avec ces tables.';
+}
+$('tsel').addEventListener('click', e => {
+  const b = e.target.closest('[data-tb]');
+  if (!b) return;
+  const v = b.dataset.tb;
+  if (v === 'all') ST.tables = [];
+  else {
+    const n = +v;
+    ST.tables = ST.tables.includes(n) ? ST.tables.filter(x => x !== n) : [...ST.tables, n];
+  }
+  saveST();
+  renderMenu();
+});
+$('beyond').addEventListener('click', () => {
+  const S = appLoad();
+  S.beyond = !S.beyond;
+  appSave(S);
+  renderMenu();
+});
+const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+
+// ---------- calculs ----------
+// tables choisies : t × (2 à 9, 11, 12) ; « Toutes » : chiffres pondérés comme à l'Hippodrome.
+// Rien au-delà de la plus grande table permise, et jamais 13 × 14 (les tables vont jusqu'à ×12).
+let FACTS = [],
+  ASK = new Map(); // ASK : produit → calculs qui y mènent
+let VMAX = 144;
+function buildFacts() {
+  const mx = gameMax(),
+    T = okTabs(),
+    BB = B.filter(v => v <= mx),
+    BT = BB.filter(v => v <= 12),
+    app = appLoad().facts || {},
+    m = new Map();
+  const add = (a, b, base) => {
+    const k = ck(a, b);
+    if (m.has(k)) return;
+    const f = app[k];
+    const weak = f
+      ? (f.box == null ? 0.3 : Math.max(0, 3 - f.box) * 0.25) + Math.min(f.w || 0, 6) * 0.15
+      : 0.3;
+    m.set(k, { a, b, v: a * b, k, w: base * (1 + weak) });
+  };
+  if (T.length) {
+    for (const t of T) for (const b of BT) add(t, b, 1);
+  } else for (const a of BB) for (const b of BB) if (a <= b && a <= 12) add(a, b, W[a] * W[b]);
+  FACTS = [...m.values()];
+  VMAX = Math.max(...FACTS.map(f => f.v)) + 12;
+  ASK = new Map();
+  for (const f of FACTS) {
+    if (!ASK.has(f.v)) ASK.set(f.v, []);
+    ASK.get(f.v).push(f);
+  }
+}
+
+// les pièges : les réponses qu'on confond vraiment (table voisine, chiffres inversés, à 10 près)
+const rev = v =>
+  v >= 10 && v < 100 && v % 10 && Math.floor(v / 10) !== v % 10 ? (v % 10) * 10 + Math.floor(v / 10) : 0;
+const near = f =>
+  [(f.a + 1) * f.b, (f.a - 1) * f.b, f.a * (f.b + 1), f.a * (f.b - 1), rev(f.v), f.v + 10, f.v - 10].filter(
+    x => x >= 4 && x <= VMAX && x !== f.v
+  );
+
+// ---------- partie ----------
+let G = null,
+  raf = 0,
+  last = 0;
+const field = $('field');
+let SLOTS = [],
+  DIAM = 80;
+function layout() {
+  const w = field.clientWidth,
+    h = field.clientHeight,
+    cw = w / 3,
+    chh = h / 4;
+  DIAM = Math.min(124, Math.min(cw, chh) * 0.9);
+  if (!SLOTS.length)
+    for (let r = 0; r < 4; r++)
+      for (let c = 0; c < 3; c++) SLOTS.push({ c, r, jx: rand(-1, 1), jy: rand(-1, 1) });
+  for (const s of SLOTS) {
+    s.x = cw * (s.c + 0.5) + s.jx * (cw - DIAM) * 0.4;
+    s.y = chh * (s.r + 0.5) + s.jy * (chh - DIAM) * 0.4;
+  }
+  field.style.setProperty('--d', DIAM + 'px');
+  if (G) for (const b of G.bubs) place(b);
+}
+function place(b) {
+  const s = SLOTS[b.slot];
+  Object.assign(b.el.style, {
+    left: s.x - DIAM / 2 + 'px',
+    top: s.y - DIAM / 2 + 'px',
+    width: DIAM + 'px',
+    height: DIAM + 'px'
+  });
+}
+addEventListener('resize', layout);
+const has = v => G.bubs.some(b => b.v === v);
+const askOnField = () => G.bubs.filter(b => ASK.has(b.v)).length;
+function newValue() {
+  for (const m of G.miss) if (!has(m.f.v) && m.due - G.n <= 2) return m.f.v; // une erreur revient 3 calculs plus tard
+  const pTrap = 0.2 + 0.45 * G.L;
+  if (askOnField() >= 4 && Math.random() < pTrap) {
+    const base = G.bubs.filter(b => ASK.has(b.v));
+    for (let i = 0; i < 6 && base.length; i++) {
+      const f = pickOne(ASK.get(pickOne(base).v));
+      const c = (G.L < 0.3 ? [f.v + ri(-18, 18)] : near(f)).filter(
+        x => x >= 4 && x <= VMAX && !has(x) && x !== f.v
+      );
+      if (c.length) return pickOne(c);
+    }
+  }
+  for (let i = 0; i < 25; i++) {
+    const f = wpick(FACTS, x => x.w);
+    if (!has(f.v)) return f.v;
+  }
+  const free = [...ASK.keys()].filter(v => !has(v));
+  if (free.length) return pickOne(free);
+  let v;
+  do v = ri(4, VMAX);
+  while (has(v));
+  return v;
+}
+let uid = 0;
+function spawn(slot, v, fresh, delay = 0) {
+  const el = document.createElement('button');
+  el.className = 'bub' + (v > 99 ? ' big' : '');
+  el.setAttribute('aria-label', String(v));
+  el.innerHTML = `<span class="in" style="--bd:${rand(2.4, 3.8).toFixed(2)}s;--bdl:${-rand(0, 3).toFixed(2)}s;--bx:${rand(-4, 4).toFixed(1)}px">${v}</span>`;
+  const b = { id: ++uid, v, slot, el, ready: false, fresh };
+  G.bubs.push(b);
+  place(b);
+  const s = SLOTS[slot];
+  el.style.transform = `translateY(${field.clientHeight - s.y + DIAM}px)`;
+  el.style.opacity = '0';
+  field.append(el);
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    tap(b);
+  });
+  setTimeout(() => {
+    if (!el.isConnected) return;
+    el.getBoundingClientRect();
+    el.style.transition = 'transform .55s cubic-bezier(.2,.8,.3,1.08),opacity .3s';
+    el.style.transform = '';
+    el.style.opacity = '1';
+    setTimeout(() => {
+      b.ready = true;
+      el.style.transition = '';
+      el.style.transform = '';
+    }, 560);
+  }, delay);
+  return b;
+}
+function freeSlots() {
+  const used = new Set(G.bubs.map(b => b.slot));
+  return SLOTS.map((_, i) => i).filter(i => !used.has(i));
+}
+function pop(b, loud) {
+  G.bubs = G.bubs.filter(x => x !== b);
+  const el = b.el,
+    s = SLOTS[b.slot];
+  if (reduce) {
+    el.remove();
+  } else {
+    el.style.pointerEvents = 'none';
+    el.animate(
+      [
+        { transform: 'scale(1)', opacity: 1 },
+        { transform: 'scale(1.3)', opacity: 0 }
+      ],
+      { duration: 170, easing: 'ease-out' }
+    ).onfinish = () => el.remove();
+    for (let i = 0; i < (loud ? 9 : 5); i++) {
+      const d = document.createElement('i'),
+        a = (i / (loud ? 9 : 5)) * Math.PI * 2 + rand(-0.3, 0.3),
+        r = DIAM * rand(0.55, 0.85);
+      d.className = 'drop';
+      d.style.left = s.x + 'px';
+      d.style.top = s.y + 'px';
+      if (!loud) d.style.background = '#ffffffa0';
+      field.append(d);
+      d.animate(
+        [
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.3)`, opacity: 0 }
+        ],
+        { duration: 420, easing: 'cubic-bezier(.2,.7,.4,1)' }
+      ).onfinish = () => d.remove();
+    }
+  }
+  return b.slot;
+}
+function floatText(x, y, txt) {
+  if (reduce) return;
+  const f = document.createElement('div');
+  f.className = 'float';
+  f.textContent = txt;
+  f.style.left = x + 'px';
+  f.style.top = y + 'px';
+  field.append(f);
+  f.animate(
+    [
+      { transform: 'translate(-50%,-50%)', opacity: 1 },
+      { transform: 'translate(-50%,-160%)', opacity: 0 }
+    ],
+    { duration: 900, easing: 'ease-out' }
+  ).onfinish = () => f.remove();
+}
+
+function ask() {
+  // une bulle qui vient d'arriver ne porte jamais la réponse : il faut chercher parmi les autres
+  const avail = new Set(G.bubs.filter(b => !b.fresh).map(b => b.v));
+  for (const b of G.bubs) b.fresh = false;
+  let f = null;
+  const mi = G.miss.findIndex(m => m.due <= G.n && avail.has(m.f.v));
+  if (mi >= 0) {
+    f = G.miss[mi].f;
+    G.miss.splice(mi, 1);
+  } else {
+    let c = FACTS.filter(x => avail.has(x.v) && !G.recent.includes(x.k));
+    if (!c.length) c = FACTS.filter(x => avail.has(x.v));
+    if (c.length) {
+      const vs = [...avail];
+      f = wpick(c, x => x.w * (1 + G.L * near(x).filter(v => vs.includes(v)).length * 0.6));
+    }
+  }
+  if (!f) {
+    f = wpick(FACTS, x => x.w);
+    const rb = G.bubs.filter(b => b.ready),
+      b = rb.length ? pickOne(rb) : null;
+    if (b) {
+      const s = pop(b, false);
+      spawn(s, f.v, false);
+    } else spawn(freeSlots()[0], f.v, false);
+  }
+  G.n++;
+  G.recent.push(f.k);
+  if (G.recent.length > 4) G.recent.shift();
+  const sw = Math.random() < 0.5;
+  G.q = { f, a: sw ? f.b : f.a, b: sw ? f.a : f.b, t0: performance.now() };
+  const op = $('op');
+  op.textContent = `${G.q.a} × ${G.q.b}`;
+  op.classList.remove('in');
+  void op.offsetWidth;
+  op.classList.add('in');
+}
+
+function setStreak() {
+  const k = G.streak % 5,
+    full = G.streak > 0 && k === 0;
+  [...$('streak').children].forEach((d, i) => d.classList.toggle('on', full || i < k));
+}
+function tap(b) {
+  if (!G || !G.playing || G.frozen > 0 || !b.ready || !G.q) return;
+  const q = G.q,
+    ms = performance.now() - q.t0;
+  if (b.v === q.f.v) {
+    G.score++;
+    G.ok++;
+    G.streak++;
+    G.bestS = Math.max(G.bestS, G.streak);
+    appRecord(q.a, q.b, true, ms);
+    sfx('pop', G.streak);
+    buzz(15);
+    const s = pop(b, true);
+    spawn(s, newValue(), true);
+    if (G.score % 4 === 0 && G.bubs.length < MAX_N) {
+      const fs = freeSlots();
+      if (fs.length) spawn(pickOne(fs), newValue(), true, 120);
+    }
+    if (G.streak % 5 === 0) {
+      G.left += BONUS;
+      sfx('series');
+      const sl = SLOTS[s];
+      floatText(sl.x, sl.y, `+${BONUS} s`);
+    }
+    $('pts').textContent = G.score;
+    const sc = $('score');
+    sc.classList.remove('bump');
+    void sc.offsetWidth;
+    sc.classList.add('bump');
+    G.L = Math.min(1, G.score / 24);
+    setStreak();
+    ask();
+  } else {
+    G.bad++;
+    G.streak = 0;
+    setStreak();
+    appRecord(q.a, q.b, false, ms);
+    G.missed.set(q.f.k, q.f);
+    G.miss.push({ f: q.f, due: G.n + 3 });
+    sfx('bad');
+    buzz([60, 40, 60]);
+    b.el.classList.add('no');
+    const good = G.bubs.find(x => x.v === q.f.v);
+    if (good) good.el.classList.add('hint');
+    field.classList.add('frz');
+    G.frozen = FREEZE;
+    G.after = () => {
+      b.el.classList.remove('no');
+      field.classList.remove('frz');
+      if (good && G.bubs.includes(good)) {
+        good.el.classList.remove('hint');
+        sfx('soft');
+        const s = pop(good, false);
+        spawn(s, newValue(), true);
+      }
+      ask();
+    };
+  }
+}
+
+function loop(t) {
+  raf = requestAnimationFrame(loop);
+  const dt = Math.min(0.1, (t - last) / 1000);
+  last = t;
+  if (!G || !G.playing) return;
+  G.left -= dt;
+  if (G.frozen > 0) {
+    G.frozen -= dt;
+    if (G.frozen <= 0) {
+      G.frozen = 0;
+      const f = G.after;
+      G.after = null;
+      f && f();
+    }
+  }
+  const s = Math.max(0, Math.ceil(G.left));
+  if (s !== G.shown) {
+    G.shown = s;
+    $('secs').textContent = s;
+    if (s <= 5 && s > 0) sfx('tick');
+  }
+  $('bar').style.transform = `scaleX(${Math.max(0, Math.min(1, G.left / DUR))})`;
+  $('clock').classList.toggle('low', G.left < 10);
+  if (G.left <= 0) finish();
+}
+
+function start() {
+  buildFacts();
+  PREF = (({ muted, noVibe }) => ({ muted: !!muted, noVibe: !!noVibe }))(appLoad());
+  for (const b of G ? G.bubs : []) b.el.remove();
+  field.querySelectorAll('.drop,.float,.cd').forEach(e => e.remove());
+  field.classList.remove('frz');
+  G = {
+    left: DUR,
+    score: 0,
+    ok: 0,
+    bad: 0,
+    streak: 0,
+    bestS: 0,
+    n: 0,
+    L: 0,
+    bubs: [],
+    miss: [],
+    missed: new Map(),
+    recent: [],
+    q: null,
+    playing: false,
+    frozen: 0,
+    shown: -1
+  };
+  $('over').classList.remove('on');
+  show('game');
+  $('pts').textContent = '0';
+  $('secs').textContent = DUR;
+  $('bar').style.transform = '';
+  $('clock').classList.remove('low');
+  $('op').textContent = 'Prêt ?';
+  setStreak();
+  requestAnimationFrame(() => {
+    layout();
+    const sl = SLOTS.map((_, i) => i)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, START_N);
+    sl.forEach((s, i) => spawn(s, newValue(), false, 250 + i * 90));
+    countdown();
+  });
+}
+function countdown() {
+  const cd = document.createElement('div');
+  cd.className = 'cd';
+  field.append(cd);
+  let n = 3;
+  const gen = G;
+  const tickc = () => {
+    if (G !== gen) {
+      cd.remove();
+      return;
+    }
+    if (n > 0) {
+      cd.className = 'cd';
+      cd.innerHTML = `<b>${n}</b>`;
+      sfx('beep');
+      n--;
+      setTimeout(tickc, 700);
+    } else {
+      cd.className = 'cd small';
+      cd.innerHTML = '<b>Plongez !</b>';
+      sfx('go');
+      for (const b of G.bubs) {
+        b.ready = true;
+        b.fresh = false;
+      }
+      G.playing = true;
+      ask();
+      setTimeout(() => cd.remove(), 650);
+    }
+  };
+  tickc();
+}
+function finish() {
+  G.playing = false;
+  G.left = 0;
+  G.q = null;
+  field.classList.add('frz');
+  $('op').textContent = 'Temps écoulé !';
+  const k = recKey(),
+    old = ST.best[k] || 0,
+    isRec = G.score > old;
+  if (isRec) ST.best[k] = G.score;
+  saveST();
+  if (G.ok) appDay();
+  // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
+  const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
+  sfx(isRec && old ? 'perfect' : 'win');
+  setTimeout(() => {
+    $('resN').textContent = G.score;
+    const r = $('resR');
+    r.className = 'nrec' + (isRec ? ' new' : '');
+    r.textContent = isRec
+      ? old
+        ? `Nouveau record ! L'ancien était ${old}.`
+        : 'Premier record avec ces tables !'
+      : `Ton record : ${old} bulle${old > 1 ? 's' : ''}.`;
+    $('resC').innerHTML = coins ? `${Duck.coinSVG(18)} +${coins} pièces pour ton canard` : '';
+    $('stOk').textContent = G.ok;
+    $('stBad').textContent = G.bad;
+    $('stSer').textContent = G.bestS;
+    const ms = [...G.missed.values()];
+    $('rev').innerHTML = ms.length
+      ? `<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f => `<span>${f.a} × ${f.b} = ${f.v}</span>`).join('')}</div>`
+      : `<h3>Aucune erreur !</h3><p>Tous tes calculs étaient justes. Bravo.</p>`;
+    $('over').classList.add('on');
+  }, 900);
+}
+function toMenu() {
+  if (G) {
+    G.playing = false;
+    for (const b of G.bubs) b.el.remove();
+    G = null;
+  }
+  field.innerHTML = '';
+  $('over').classList.remove('on');
+  renderMenu();
+  show('menu');
+}
+$('play').addEventListener('click', start);
+$('again').addEventListener('click', start);
+$('toMenu').addEventListener('click', toMenu);
+$('quit').addEventListener('click', toMenu);
+renderMenu();
+raf = requestAnimationFrame(t => {
+  last = t;
+  loop(t);
+});
