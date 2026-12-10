@@ -1,47 +1,7 @@
 // Sons synthétisés et vibrations.
 
-let AC = null,
-  PREF = { muted: false, noVibe: false };
-function audioOn() {
-  if (!AC) {
-    try {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {}
-  }
-  if (AC && AC.state === 'suspended') AC.resume();
-}
-for (const ev of ['pointerdown', 'touchend', 'click', 'keydown'])
-  addEventListener(ev, audioOn, { passive: true, capture: true });
-function tone(f, d, type = 'triangle', v = 0.1, f2 = 0, at = 0) {
-  const t = AC.currentTime + at,
-    o = AC.createOscillator(),
-    g = AC.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + d);
-  o.connect(g).connect(AC.destination);
-  o.start(t);
-  o.stop(t + d + 0.02);
-}
-function noise(d, v = 0.1, fq = 1200, at = 0) {
-  const t = AC.currentTime + at,
-    n = (AC.sampleRate * d) | 0,
-    b = AC.createBuffer(1, n, AC.sampleRate),
-    x = b.getChannelData(0);
-  for (let i = 0; i < n; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
-  const s = AC.createBufferSource(),
-    f = AC.createBiquadFilter(),
-    g = AC.createGain();
-  s.buffer = b;
-  f.type = 'bandpass';
-  f.frequency.value = fq;
-  f.Q.value = 1.4;
-  g.gain.value = v;
-  s.connect(f).connect(g).connect(AC.destination);
-  s.start(t);
-}
+// Le moteur (AudioContext, tone, noise) est dans js/commun/son.js ; ici, les sons du Radeau.
+let PREF = { muted: false, noVibe: false };
 const SFX = {
   tap: () => tone(700, 0.05, 'triangle', 0.05),
   ok: () => {
@@ -111,15 +71,11 @@ const SFX = {
   tick: () => tone(1200, 0.04, 'square', 0.03)
 };
 function sfx(n, ...a) {
-  if (PREF.muted || !AC) return;
-  if (AC.state !== 'running') AC.resume().catch(() => {});
+  if (!soundReady(PREF.muted)) return;
   try {
     SFX[n]?.(...a);
   } catch (e) {}
 }
 function buzz(ms) {
-  if (!PREF.noVibe && navigator.vibrate)
-    try {
-      navigator.vibrate(ms);
-    } catch (e) {}
+  vibrate(ms, PREF.noVibe);
 }

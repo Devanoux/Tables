@@ -1,6 +1,8 @@
 // Démarrage de la page.
 
 $('dkDefs').innerHTML = Duck.DEFS;
+prefs(); // son et vibrations : les réglages de l'app, dès le menu
+addEventListener('pageshow', prefs);
 renderMenu();
 requestAnimationFrame(loop);
 if (window.top !== window) $('back').hidden = true;

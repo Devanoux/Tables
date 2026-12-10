@@ -109,6 +109,9 @@ $('diff').onclick = e => {
 $('snd').onclick = () => {
   ST.muted = !ST.muted;
   saveST();
+  const A = appLoad(); // le réglage « Son » est le même que dans l'app
+  A.muted = ST.muted;
+  appSave(A);
   renderDiff();
   audioOn();
   sfx('tap');

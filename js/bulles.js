@@ -79,32 +79,8 @@ const okTabs = () => {
 const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all');
 
 // ---------- sons (les mêmes que dans l'app) ----------
-let AC = null,
-  PREF = { muted: false, noVibe: false };
-function audioOn() {
-  if (!AC) {
-    try {
-      AC = new (window.AudioContext || window.webkitAudioContext)();
-    } catch (e) {}
-  }
-  if (AC && AC.state === 'suspended') AC.resume();
-}
-for (const ev of ['pointerdown', 'touchend', 'click', 'keydown'])
-  addEventListener(ev, audioOn, { passive: true, capture: true });
-function tone(f, d, type = 'triangle', v = 0.1, f2 = 0, at = 0) {
-  const t = AC.currentTime + at,
-    o = AC.createOscillator(),
-    g = AC.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-  g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + d);
-  o.connect(g).connect(AC.destination);
-  o.start(t);
-  o.stop(t + d + 0.02);
-  return o;
-}
+// Le moteur (AudioContext, tone) est dans js/commun/son.js ; ici, les sons de Bulles.
+let PREF = { muted: false, noVibe: false };
 const SFX = {
   pop: k => {
     const f = 520 * Math.pow(2, Math.min(k, 12) / 12);
@@ -130,17 +106,13 @@ const SFX = {
   }
 };
 function sfx(n, ...a) {
-  if (PREF.muted || !AC) return;
-  if (AC.state !== 'running') AC.resume().catch(() => {});
+  if (!soundReady(PREF.muted)) return;
   try {
     SFX[n]?.(...a);
   } catch (e) {}
 }
 function buzz(ms) {
-  if (!PREF.noVibe && navigator.vibrate)
-    try {
-      navigator.vibrate(ms);
-    } catch (e) {}
+  vibrate(ms, PREF.noVibe);
 }
 
 // ---------- logo et décor ----------
@@ -523,9 +495,13 @@ function loop(t) {
   if (G.left <= 0) finish();
 }
 
+function prefs() {
+  const A = appLoad(); // son et vibrations : les réglages de l'app
+  PREF = { muted: !!A.muted, noVibe: !!A.noVibe };
+}
 function start() {
   buildFacts();
-  PREF = (({ muted, noVibe }) => ({ muted: !!muted, noVibe: !!noVibe }))(appLoad());
+  prefs();
   for (const b of G ? G.bubs : []) b.el.remove();
   field.querySelectorAll('.drop,.float,.cd').forEach(e => e.remove());
   field.classList.remove('frz');
@@ -646,6 +622,8 @@ $('play').addEventListener('click', start);
 $('again').addEventListener('click', start);
 $('toMenu').addEventListener('click', toMenu);
 $('quit').addEventListener('click', toMenu);
+prefs();
+addEventListener('pageshow', prefs);
 renderMenu();
 raf = requestAnimationFrame(t => {
   last = t;

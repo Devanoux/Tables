@@ -33,6 +33,11 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 function start() {
+  syncMute();
+  addEventListener('pageshow', () => {
+    syncMute();
+    renderDiff();
+  });
   renderDiff();
   newGame(true);
   ro.observe($('stage'));

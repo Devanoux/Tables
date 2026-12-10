@@ -87,23 +87,11 @@ function banner(t) {
 }
 
 // ---------- son ----------
-let AC = null;
+// Le moteur (AudioContext, tone) est dans js/commun/son.js ; ici, les sons de Clash.
+// ST.muted suit le réglage « Son » de l'app (voir syncMute).
 function sfx(n) {
-  if (ST.muted || !AC || (G && G.demo)) return;
-  const t0 = AC.currentTime;
-  const o = (f, d, type, v, f2, at = 0) => {
-    const g = AC.createGain(),
-      s = AC.createOscillator(),
-      t = t0 + at;
-    s.type = type;
-    s.frequency.setValueAtTime(f, t);
-    if (f2) s.frequency.exponentialRampToValueAtTime(f2, t + d);
-    g.gain.setValueAtTime(v, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + d);
-    s.connect(g).connect(AC.destination);
-    s.start(t);
-    s.stop(t + d + 0.02);
-  };
+  if ((G && G.demo) || !soundReady(ST.muted)) return;
+  const o = tone;
   ({
     tap: () => o(700, 0.05, 'triangle', 0.06),
     ok: () => {
@@ -139,9 +127,6 @@ function sfx(n) {
     lose: () => [392, 330, 262].forEach((f, i) => o(f, 0.3, 'triangle', 0.1, 0, i * 0.16))
   })[n]?.();
 }
-function audioOn() {
-  if (AC) return;
-  try {
-    AC = new (window.AudioContext || window.webkitAudioContext)();
-  } catch (e) {}
+function syncMute() {
+  ST.muted = !!appLoad().muted;
 }
