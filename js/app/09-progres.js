@@ -47,7 +47,7 @@ $('heat').onclick = e => {
 $('resetBtn').onclick = () =>
   confirmBox(
     'Tout effacer ?',
-    "Ton parcours, ton streak et tes stats seront supprimés (ton pseudo est gardé). Impossible d'annuler.",
+    "Ton parcours, ta série de jours et tes stats seront supprimés (ton pseudo est gardé). Impossible d'annuler.",
     () => {
       S = Object.assign(blank(), { name: S.name, muted: S.muted, noVibe: S.noVibe });
       save();

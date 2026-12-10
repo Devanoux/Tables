@@ -1434,20 +1434,6 @@ button.hduck svg {
 .g-race {
   background: linear-gradient(135deg, #f8e8bf, #e9c47a);
 }
-.g-soon {
-  display: block;
-  text-align: center;
-  color: var(--mute);
-  background: none;
-  border: 2px dashed var(--line);
-  box-shadow: none;
-  padding: 18px;
-  font-weight: 800;
-  font-size: 15px;
-}
-.g-soon::after {
-  display: none;
-}
 /* Canard Race : menu */
 .rhero {
   position: relative;
@@ -2489,12 +2475,6 @@ body.fit {
 }
 .rhero {
   color: var(--ink);
-}
-.game.g-soon {
-  background: none !important;
-  box-shadow: none;
-  border: 2px dashed var(--line);
-  color: var(--mute);
 }
 .lvls button.on {
   background: #ffc933;

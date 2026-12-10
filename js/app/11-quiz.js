@@ -145,7 +145,7 @@ function next() {
 }
 $('nextBtn').onclick = next;
 $('quitQuiz').onclick = () =>
-  confirmBox('Quitter ?', 'Cette séance ne comptera pas pour ton streak ni pour le parcours.', () =>
+  confirmBox('Quitter ?', 'Cette séance ne comptera pas pour ta série de jours ni pour le parcours.', () =>
     go('home')
   );
 
@@ -209,7 +209,7 @@ function finish() {
   const streakTxt = wasDone
     ? ''
     : S.streak === 1
-      ? ' Premier jour de ton streak.'
+      ? ' Premier jour de ta série.'
       : ` ${S.streak} jours d'affilée.`;
   $('resSub').textContent = !pass
     ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`

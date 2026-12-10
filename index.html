@@ -8,7 +8,7 @@
     <title>Tables du jour</title>
     <meta
       name="claude:search"
-      content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et un streak compte les jours consécutifs. Style pastel aux formes arrondies." />
+      content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Le Radeau (aventure à deux) et Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
     <meta name="theme-color" content="#FFFBF0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -52,8 +52,8 @@
       <section class="screen" id="train">
         <div class="top"><h1>Entraînement</h1></div>
         <p class="lead">
-          Chaque calcul que tu rates (dans le parcours, à <b>Clash des Tables</b> ou à <b>Canard Race</b>)
-          arrive ici. Révise-les jusqu'à les savoir par cœur.
+          Chaque calcul que tu rates, dans le parcours ou dans n'importe quel jeu, arrive ici. Révise-les
+          jusqu'à les savoir par cœur.
         </p>
         <div class="trainHero">
           <div class="n" id="trainN">0</div>
@@ -124,10 +124,9 @@
         <h2 class="sec">Cette semaine</h2>
         <div class="card week" id="week"></div>
         <div class="rec">
-          <div class="card"><b id="bestStreak">0</b><span class="mute">meilleur streak</span></div>
+          <div class="card"><b id="bestStreak">0</b><span class="mute">jours de suite au mieux</span></div>
           <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
         </div>
-        <button class="btn soft" data-set>Réglages</button>
       </section>
 
       <!-- ================= RÉGLAGES ================= -->
@@ -171,7 +170,7 @@
         <h2 class="sec">Données</h2>
         <div class="slist">
           <button id="resetBtn" class="danger">
-            <span>Réinitialiser mes données<small>Parcours, streak, stats et records</small></span>
+            <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
         <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 24</p>
@@ -305,7 +304,6 @@
             <div class="tg"><span>seul</span><span>60 secondes</span></div>
           </div></a
         >
-        <div class="game g-soon">D'autres jeux arrivent bientôt</div>
       </section>
 
       <section class="screen" id="raceHome">
@@ -331,7 +329,7 @@
         <div class="lvls" id="lvls"></div>
         <button class="btn" id="soloRace" style="margin-bottom: 14px">Partir</button>
         <button class="toggle sndrow" data-snd style="margin-bottom: 22px">
-          Sons de la course <span class="sw"></span>
+          Sons et bruitages <span class="sw"></span>
         </button>
         <h2 class="sec">En ligne</h2>
         <div class="acts">
