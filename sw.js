@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v25';
+const VERSION = 'tables-v26';
 const FILES = ['./', './index.html', './clash.html', './bulles.html', './radeau.html', './duck.js', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './img/clash-1.webp', './img/clash-2.webp', './img/clash-3.webp', './img/clash-4.webp'];
 
 self.addEventListener('install', e => {
