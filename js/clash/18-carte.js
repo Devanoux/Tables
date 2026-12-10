@@ -36,6 +36,11 @@ function sqPos(l) {
     [x, y] = TPL[(l - 1) % 10];
   return [mx(s, x), secTop(s) + y];
 }
+// ton canard se pose juste au-dessus de sa case (le numéro reste lisible)
+function tokPos(l) {
+  const [x, y] = sqPos(l);
+  return [x, y - (l > LMAX ? 22 : lvInfo(l).boss ? 30 : 16)];
+}
 const WS = [
   {
     land: '#F6DDA0',
@@ -351,17 +356,38 @@ function worldSVG() {
       bx = right ? WM.W - 178 : 8,
       lockd = s * 10 + 1 > top;
     if (lockd)
-      o += `<path d="M0 ${t + 20}h${WM.W}v${WM.SH - 6}H0z" fill="#F4F7FB" opacity=".6"/><g transform="translate(200 ${t + WM.SH / 2})"><rect x="-120" y="-22" width="240" height="44" rx="22" fill="#1E2A3Ad9"/><text y="6" text-anchor="middle" class="wl" fill="#fff">Bats ${ISL[s * 2 - 1].boss.n}</text></g>`;
+      o += `<path d="M0 ${t + 20}h${WM.W}v${WM.SH - 6}H0z" fill="#F4F7FB" opacity=".72"/><g transform="translate(200 ${t + WM.SH / 2})"><rect x="-118" y="-30" width="236" height="60" rx="20" fill="#1E2A3Ae6"/><g transform="translate(-92 -1)"><rect x="-9" y="-4" width="18" height="15" rx="3.5" fill="#FFC933"/><path d="M-5.5 -4v-4a5.5 5.5 0 0 1 11 0v4" stroke="#FFC933" stroke-width="3" fill="none"/></g><text x="12" y="-5" text-anchor="middle" class="ws" fill="#ffffffb0">SECTEUR FERMÉ</text><text x="12" y="14" text-anchor="middle" class="wl" fill="#fff">Bats ${ISL[s * 2 - 1].boss.n}</text></g>`;
     o += `<g transform="translate(${bx} ${t + 30})"><rect width="170" height="40" rx="14" fill="#fff" opacity=".92"/><text x="12" y="16" class="ws">Secteur ${s + 1}</text><text x="12" y="33" class="wt">${SECT[s].n}</text><text x="160" y="16" text-anchor="end" class="ws">${n}/30 ★</text></g>`;
   }
   // ton canard
-  const [tx, ty] = sqPos(Math.min(top, LMAX + 1));
+  const [tx, ty] = tokPos(Math.min(top, LMAX + 1));
   o += `<g id="tok" transform="translate(${tx} ${ty})" pointer-events="none"><ellipse cx="0" cy="-2" rx="11" ry="4" fill="#0003"/><g class="bob"><g transform="translate(0 -6) scale(1.35)">${Duck.body(Duck.skin())}</g></g></g>`;
   return `<svg viewBox="0 0 ${WM.W} ${WMH}" id="wmap" role="img" aria-label="Carte du mode histoire"><defs>${clip}</defs>${o}</svg>`;
 }
+// raccourcis 1 2 3 4 sous le titre : touche un secteur pour y aller
+const SECC = ['#8FD46A', '#9CCBFF', '#FF8FB8', '#B9AFE8'];
+function renderNav() {
+  const S = ST.story,
+    here = Math.min(3, ((Math.min(S.top, LMAX) - 1) / 10) | 0);
+  $('wnav').innerHTML = SECT.map((c, s) => {
+    const n = [...Array(10)].reduce((a, _, j) => a + (S.stars[s * 10 + j + 1] || 0), 0),
+      lk = s * 10 + 1 > S.top;
+    return `<button data-s="${s}" class="${lk ? 'lk' : ''}${s === here ? ' here' : ''}" aria-label="Secteur ${s + 1} : ${c.n}"><i style="background:${SECC[s]}">${s + 1}</i>${lk ? '<svg viewBox="-10 -12 20 24" aria-hidden="true"><rect x="-8" y="-3" width="16" height="13" rx="3" fill="currentColor"/><path d="M-5 -3v-3a5 5 0 0 1 10 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>' : `<span>${n}/30</span>`}</button>`;
+  }).join('');
+}
+$('wnav').addEventListener('click', e => {
+  const b = e.target.closest('[data-s]');
+  if (!b) return;
+  sfx('tap');
+  const s = +b.dataset.s,
+    t = ST.story.top;
+  // le secteur où tu es : on va droit sur ton canard ; sinon le milieu du secteur
+  wScroll(s * 10 < t && t <= s * 10 + 10 ? tokPos(t)[1] : secTop(s) + WM.SH / 2, true);
+});
 function renderStory() {
   $('stTot').innerHTML = starSVG(1) + stTotal();
   $('wbox').innerHTML = worldSVG();
+  renderNav();
   const t = ST.story.top,
     f = lvInfo(t);
   $('wGo').innerHTML = `Jouer · niveau ${t}<small>${f.foe.n}${f.boss ? ' · boss' : ''}</small>`;
@@ -387,8 +413,8 @@ function hop(from, to) {
       saveST();
       return;
     }
-    const a = sqPos(l),
-      b = sqPos(l + 1),
+    const a = tokPos(l),
+      b = tokPos(l + 1),
       t0 = performance.now(),
       D = reduce ? 1 : 430;
     wScroll(b[1], true);
@@ -426,7 +452,7 @@ function openStory() {
   const S = ST.story,
     seen = Math.min(S.seen || S.top, S.top);
   if (seen < S.top) {
-    const [x, y] = sqPos(seen);
+    const [x, y] = tokPos(seen);
     $('tok').setAttribute('transform', `translate(${x} ${y})`);
     requestAnimationFrame(() => {
       wScroll(y, false);
@@ -444,9 +470,11 @@ function openLevel(l) {
     I = f.isl,
     st = ST.story.stars[l] || 0;
   $('lvFoe').innerHTML = Duck.DEFS + Duck.body(f.foe.k, true);
-  $('lvIsl').textContent = f.extra ? `Défi des champions ${l - LMAX}` : `Secteur ${(f.i >> 1) + 1} · ${I.n}`;
+  $('lvIsl').textContent = f.extra
+    ? `Défi des champions ${l - LMAX}`
+    : `Secteur ${(f.i >> 1) + 1} · ${SECT[f.i >> 1].n}`;
   $('lvN').textContent = f.foe.n;
-  $('lvSub').textContent = `Niveau ${l} · ${bossHP(l, true)} PV seul, ${bossHP(l, false)} à deux`;
+  $('lvSub').textContent = `Niveau ${l} · ${bossHP(l, true)} PV (${bossHP(l, false)} à deux)`;
   $('lvSt').innerHTML = [0, 1, 2].map(k => starSVG(k < st)).join('');
   const li = [];
   if (f.pow)
@@ -500,7 +528,7 @@ function renderBoss() {
 }
 $('wGo').onclick = () => {
   sfx('tap');
-  openLevel(Math.min(ST.story.top, ST.story.top));
+  openLevel(ST.story.top);
 };
 $('bossBtn').onclick = () => {
   audioOn();

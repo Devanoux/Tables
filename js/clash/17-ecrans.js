@@ -88,7 +88,7 @@ function showOver() {
       const nx = lvInfo(l + 1);
       why =
         C.inf.boss && !C.inf.extra
-          ? `${nm} est vaincu ! ${nx.extra ? 'Les Défis des champions' : nx.isl.n} t'attend.`
+          ? `${nm} est vaincu ! ${nx.extra ? "Les Défis des champions t'attendent." : l % 10 === 0 ? `Secteur ${l / 10 + 1} : ${SECT[l / 10].n} t'attend.` : `Niveau ${l + 1} : ${nx.foe.n}.`}`
           : `${nm} est vaincu ! Niveau ${l + 1} : ${nx.foe.n}.`;
     } else {
       res = 'lose';
