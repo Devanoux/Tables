@@ -87,6 +87,8 @@ function renderWard() {
     .join('');
   const b = $('dkBtn'),
     it = sel != null ? (sel === '' ? { n: 'Rien', p: 0 } : list[sel]) : null;
+  // tant qu'aucun habit n'est choisi, le conseil reste à sa place sous la grille (il ne flotte plus dessus)
+  b.parentNode.classList.toggle('idle', sel == null);
   if (sel == null || sel === sk[cat]) {
     b.textContent = sel == null ? 'Touche un habit pour l’essayer' : 'Tu le portes déjà';
     b.disabled = true;

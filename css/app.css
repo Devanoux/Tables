@@ -886,6 +886,9 @@ button.hduck svg {
   z-index: 2;
   margin-bottom: 14px;
 }
+.dkact.idle {
+  position: static;
+}
 .dkact .btn[disabled] {
   opacity: 1;
   background: #f4ebd3;
@@ -928,12 +931,14 @@ button.hduck svg {
   width: 22px;
   height: 22px;
 }
+/* Bandeau « +N pièces » : en bas, juste au-dessus des onglets, pour ne jamais cacher un titre */
 .ctoast {
   position: fixed;
   left: 50%;
-  top: calc(env(safe-area-inset-top) + 12px);
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
   z-index: 40;
-  transform: translate(-50%, -140%);
+  transform: translate(-50%, 0) scale(0.6);
+  opacity: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -947,12 +952,15 @@ button.hduck svg {
     0 0 0 2px #f2c55c,
     0 6px 18px #0002;
   white-space: nowrap;
-  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    opacity 0.2s;
   pointer-events: none;
   max-width: 92vw;
 }
 .ctoast.on {
   transform: translate(-50%, 0);
+  opacity: 1;
 }
 .ctoast svg {
   width: 24px;
