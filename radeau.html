@@ -214,6 +214,23 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .ant{animation:ant 1s linear infinite}
 @keyframes ant{to{stroke-dashoffset:-22}}
 @media (prefers-reduced-motion:reduce){.pulse,.ant{animation:none}}
+/* trophées */
+.troh{font:900 18px Nunito;text-align:center;margin:4px 0 8px}
+.tros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:linear-gradient(180deg,#FFF8DC,#FFEDB0);border-radius:18px;padding:8px 8px 10px;box-shadow:0 0 0 2px #F4D27A;animation:troin .55s cubic-bezier(.2,.9,.3,1.35) both}
+.tros .tro:nth-child(2){animation-delay:.25s}
+.tros+.tro{flex-direction:row;text-align:left;gap:10px;margin-bottom:12px;animation-delay:.5s}
+.tro>svg{width:88px;height:108px;flex:none}
+.tros+.tro>svg{width:76px;height:94px}
+.tro small{display:block;font:800 12px Nunito;color:#8A6A2E;text-transform:uppercase;letter-spacing:.05em}
+.tro b{display:block;font:900 17px/1.15 Nunito}
+.tro span{display:block;font:700 13px/1.3 Nunito;color:var(--mute)}
+@keyframes troin{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+.vit .cos{font-size:11.5px}
+.vit .cos>svg{width:54px;height:66px}
+.vit .cos.off{color:#B8AE9A}
+svg.dim{filter:grayscale(1);opacity:.35}
+@media (prefers-reduced-motion:reduce){.tro{animation:none}}
 /* ---------- fin ---------- */
 .over{position:fixed;inset:0;z-index:5;display:none;align-items:flex-end;justify-content:center;background:#0B2A5060}
 .over.on{display:flex}
@@ -320,8 +337,8 @@ const gameMax=()=>appLoad().beyond?TMAX:seenMax();
 
 // ---------- ce qui est gardé sur ton téléphone : niveau, pièces, améliorations, chapeau ----------
 const SK='radeau-v1';
-let ST={lvl:null,gold:0,done:{},riv:0,up:{hull:0,pad:0,buoy:0,eye:0},hat:'',sail:'',own:[]};
-try{const o=JSON.parse(localStorage.getItem(SK))||{};Object.assign(ST,o);ST.up=Object.assign({hull:0,pad:0,buoy:0,eye:0},o.up||{});ST.own=Array.isArray(o.own)?o.own:[]}catch(e){}
+let ST={lvl:null,gold:0,done:{},riv:0,up:{hull:0,pad:0,buoy:0,eye:0},hat:'',sail:'',own:[],tro:{}};
+try{const o=JSON.parse(localStorage.getItem(SK))||{};Object.assign(ST,o);ST.up=Object.assign({hull:0,pad:0,buoy:0,eye:0},o.up||{});ST.own=Array.isArray(o.own)?o.own:[];ST.tro=o.tro&&typeof o.tro==='object'?o.tro:{}}catch(e){}
 const saveST=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 if(!ST.lvl)ST.lvl=seenMax()>10?'cap':'mat';
 const myGear=()=>({up:{...ST.up},hat:ST.hat||'',sail:ST.sail||''});
@@ -498,7 +515,8 @@ const plMax=()=>PL0+(S.gear.h.up.hull|0)+(S.gear.g.up.hull|0);
 function newState(nm,lv,gear,riv){const map=genMap(riv);
   return{v:0,riv,map,at:[0,0],path:['0,0'],ph:'map',kind:'start',nv:null,pl:PL0+(gear.h.up.hull|0)+(gear.g.up.hull|0),gold:0,eid:0,nm,lv,gear,
     vote:{k:'map',opts:map.ed[0][0].slice(),v:{h:-1,g:-1}},ln:{h:lane0(),g:lane0()},ch:null,bs:null,rl:null,fin:{h:0,g:0},fx:[],fxn:0,pre:0,gf:0,hc:0,step:0,
-    st:{h:{ok:0,bad:0,help:0},g:{ok:0,bad:0,help:0}}}}
+    st:{h:st0(),g:st0()},syn:0,dis:0,wk:0,chb:0,tro:null}}
+const st0=()=>({ok:0,bad:0,help:0,hit:0,blk:0,fast:0,cur:0,best:0,fish:0,bail:0,ink:0,vchg:0,vfirst:0,fin1:0});
 function pushFx(r,k,x){S.fx.push({n:++S.fxn,r,k,x});if(S.fx.length>12)S.fx.shift()}
 function mkVote(k){if(k==='map'){const[r,c]=S.at;return{k,opts:S.map.ed[r][c].slice(),v:{h:-1,g:-1}}}
   if(k==='camp')return{k,opts:[0,1,2],v:{h:-1,g:-1}};return{k,opts:[0],v:{h:-1,g:-1}}}
@@ -518,7 +536,7 @@ function startEvent(){const nd=node(...S.at),k=kindOf(nd);S.kind=k;S.nv=nd.v||nu
 let clearT=0;
 function eventCleared(){S.ph='clear';S.step++;const eid=S.eid;clearTimeout(clearT);clearTimeout(hostT);
   clearT=setTimeout(()=>{if(!S||S.eid!==eid||S.ph!=='clear')return;toMap();changed()},2600)}
-function hurt(){S.pl=Math.max(0,S.pl-1);if(S.pl<=0){S.ph='wreck';S.vote=mkVote('wreck');clearTimeout(hostT);pushFx('*','wreck')}}
+function hurt(r){if(r)S.st[r].hit++;S.pl=Math.max(0,S.pl-1);if(S.pl<=0){S.wk++;S.ph='wreck';S.vote=mkVote('wreck');clearTimeout(hostT);pushFx('*','wreck')}}
 function applyVote(){const V=S.vote,i=V.v.h;
   if(V.k==='map'){const c=V.opts[i];S.at=[S.at[0]+1,c];S.path.push(S.at.join(','));startEvent();return}
   if(V.k==='wreck'){S.pl=Math.max(5,Math.ceil(plMax()*.6));S.at=S.at.slice();startEvent();return}
@@ -531,34 +549,37 @@ function act(r,m){if(!S||!m)return;const o=other(r),play=S.ph==='play',k=S.kind,
   case'hi':if(LV[m.lvl])S.lv[r]=m.lvl;if(m.name)S.nm[r]=String(m.name).slice(0,24);
     if(m.gear&&typeof m.gear==='object'){const u=m.gear.up||{};S.gear[r]={up:{hull:Math.min(3,u.hull|0),pad:Math.min(3,u.pad|0),buoy:Math.min(3,u.buoy|0),eye:Math.min(1,u.eye|0)},hat:HATS[m.gear.hat]?m.gear.hat:'',sail:SAILS[m.gear.sail]?m.gear.sail:''};
       if(S.eid===0)S.pl=plMax()}break;
-  case'vote':{const V=S.vote;if(!V||!(m.i>=-1&&m.i<V.opts.length))return;V.v[r]=m.i;if(V.v.h>=0&&V.v.h===V.v.g)applyVote();break}
+  case'vote':{const V=S.vote;if(!V||!(m.i>=-1&&m.i<V.opts.length))return;if(V.v[r]===m.i)return;
+    if(V.v[r]>=0&&V.v[o]>=0&&m.i===V.v[o])S.st[r].vchg++;if(V.v[r]<0&&V.v[o]<0&&V.opts.length>1)S.st[r].vfirst++;V.v[r]=m.i;if(V.v[o]>=0&&m.i>=0&&m.i!==V.v[o])S.dis++;if(V.v.h>=0&&V.v.h===V.v.g)applyVote();break}
   case'thr':if(!play)return;S.ln[r].thr++;S.ln[r].T=+m.T||10;break;
-  case'ink':if(!play||!KK.ink)return;S.ln[r].ink=m.v==null?null:+m.v;break;
+  case'ink':if(!play||!KK.ink)return;if(m.v!=null&&S.ln[r].ink==null)S.st[r].ink++;S.ln[r].ink=m.v==null?null:+m.v;break;
   case'ans':{if(!play)return;const ln=S.ln[r];
     if(m.help){ // tu aides ton coéquipier
       if(KK.mode==='relay'){if(r===S.rl.turn||S.rl.hk>=2)return;S.rl.hk++;S.ln[o].bs+=2+(S.gear[r].up.buoy|0);S.st[r].help++;pushFx(r,'help');break}
       if(KK.help==='buoy'){if(S.ln[o].f||S.ln[o].sh>=2)return;S.ln[o].sh++;S.ln[o].bs+=3+(S.gear[r].up.buoy|0);S.st[r].help++;pushFx(r,'help');break}
       if(KK.help==='coin'){if(S.hc>=6)return;S.hc++;S.gold++;S.st[r].help++;pushFx(r,'coin');break}
       return}
-    if(!m.ok){S.st[r].bad++;break}
+    if(!m.ok){S.st[r].bad++;S.st[r].cur=0;break}
+    {const x=S.st[r];x.cur++;x.best=Math.max(x.best,x.cur);if(m.ms>0&&m.ms<2500)x.fast++}
     if(KK.mode==='relay'){const R=S.rl;if(r!==R.turn)return;S.st[r].ok++;R.n++;
-      if(k==='storm'){S.gold++;pushFx(r,'bail')}else{S.bs.hp.t=Math.max(0,S.bs.hp.t-1);pushFx(r,'bite')}
+      if(k==='storm'){S.gold++;S.st[r].bail++;pushFx(r,'bail')}else{S.bs.hp.t=Math.max(0,S.bs.hp.t-1);pushFx(r,'bite')}
       R.turn=o;R.k++;R.hk=0;
       if(R.n>=R.need){if(KK.boss){S.ph='final';S.fin={h:0,g:0};pushFx('*','final')}else eventCleared()}break}
     if(KK.mode!=='lane'||ln.f)return;S.st[r].ok++;ln.d++;ln.ink=null;
     if(k==='rocks'){S.gold+=S.nv==='rapids'?2:1;pushFx(r,'dodge')}
     else if(KK.boss){S.bs.hp[r]=Math.max(0,S.bs.hp[r]-1);pushFx(r,S.bs.hp[r]?'hit':'claw')}
-    else if(k==='fish'){S.gold++;pushFx(r,'fish')}
+    else if(k==='fish'){S.gold++;S.st[r].fish++;pushFx(r,'fish')}
     else if(k==='beaver')pushFx(r,'log');
     // synchro : deux bonnes réponses presque en même temps
-    if(k==='rocks'||KK.boss||k==='fish'){const t=now();if(t-lastOk[o]<1300){S.gold++;pushFx('*','sync');lastOk[o]=-9e9}else lastOk[r]=t}
+    if(k==='rocks'||KK.boss||k==='fish'){const t=now();if(t-lastOk[o]<1300){S.gold++;S.syn++;pushFx('*','sync');lastOk[o]=-9e9}else lastOk[r]=t}
     if(ln.d>=ln.need)ln.f=1;laneEnd();break}
   case'miss':{if(!play)return;const ln=S.ln[r];
-    if(KK.mode==='relay'){const R=S.rl;if(r!==R.turn)return;if(ln.sh>0){ln.sh--;pushFx(r,'block')}else{pushFx(r,k==='storm'?'wave':'bite2');hurt()}
+    S.st[r].cur=0;
+    if(KK.mode==='relay'){const R=S.rl;if(r!==R.turn)return;if(ln.sh>0){ln.sh--;S.st[r].blk++;pushFx(r,'block')}else{pushFx(r,k==='storm'?'wave':'bite2');hurt(r)}
       if(S.ph==='play'){R.turn=o;R.k++;R.hk=0}break}
     if(KK.mode!=='lane'||ln.f)return;ln.ink=null;
     if(k==='gull'){if(!S.gf){S.gf=1;S.gold=Math.max(0,S.gold-5);pushFx(r,'steal')}ln.d++}
-    else{if(ln.sh>0){ln.sh--;pushFx(r,'block')}else{pushFx(r,'crash');hurt()}if(k==='rocks')ln.d++}
+    else{if(ln.sh>0){ln.sh--;S.st[r].blk++;pushFx(r,'block')}else{pushFx(r,'crash');hurt(r)}if(k==='rocks')ln.d++}
     if(ln.d>=ln.need)ln.f=1;if(S.ph==='play')laneEnd();break}
   case'clue':if(!play||k!=='chest'||!Array.isArray(m.ans))return;SLOTS[r].forEach((s,i)=>S.ch.ans[s]=+m.ans[i]);break;
   case'dial':if(!play||k!=='chest')return;if(!(m.i>=0&&m.i<4))return;
@@ -567,11 +588,11 @@ function act(r,m){if(!S||!m)return;const o=other(r),play=S.ph==='play',k=S.kind,
   case'open':{if(!play||k!=='chest')return;const c=S.ch;if(c.dl.some(v=>v==='')||c.ans.some(v=>v==null))return;
     const ok=c.dl.map((v,i)=>+v===c.ans[i]);c.res={n:(c.res?c.res.n:0)+1,ok,by:r};
     if(ok.every(Boolean)){S.gold+=6;S.pl=Math.min(plMax(),S.pl+2);for(const rr of['h','g'])S.st[rr].ok+=2;pushFx('*','chest');eventCleared()}
-    else{ok.forEach((v,i)=>{if(!v)c.dl[i]=''});pushFx('*','chestbad');hurt()}
+    else{ok.forEach((v,i)=>{if(!v)c.dl[i]=''});S.chb++;pushFx('*','chestbad');hurt()}
     break}
-  case'bad':S.st[r].bad++;break;
-  case'fin':if(S.ph!=='final')return;S.fin[r]=1;S.st[r].ok++;
-    if(S.fin.h&&S.fin.g){S.ph='won';S.gold+=10*(S.riv+1);pushFx('*','won')}break;
+  case'bad':S.st[r].bad++;S.st[r].cur=0;break;
+  case'fin':if(S.ph!=='final'||S.fin[r])return;if(!S.fin[o])S.st[r].fin1=1;S.fin[r]=1;S.st[r].ok++;
+    if(S.fin.h&&S.fin.g){S.ph='won';S.gold+=10*(S.riv+1);S.tro=awardTrophies();pushFx('*','won')}break;
   default:return}
   changed()}
 function laneEnd(){if(S.ph!=='play')return;const k=S.kind;if(!(S.ln.h.f&&S.ln.g.f))return;
@@ -594,7 +615,7 @@ function botThink(){if(MODE!=='solo'||!S)return;
   if(S.ph!=='play')return;const k=S.kind,KK=K[k];
   if(k==='chest'){const qs=[genQ(BOT.lv),genQ(BOT.lv)];BOT.clues=qs;act('g',{t:'clue',ans:qs.map(q=>q.ans),e:eid});return}
   if(KK.mode==='relay'){if(S.rl.turn==='g'){const T=LV[BOT.lv].T,t=rand(3,7.5),ok=Math.random()<.88;act('g',{t:'thr',T,e:eid});
-      BOT.t=setTimeout(()=>{if(botAlive(eid))act('g',ok?{t:'ans',ok:1,e:eid}:{t:'miss',e:eid})},(ok?t:T)*1000)}
+      BOT.t=setTimeout(()=>{if(botAlive(eid))act('g',ok?{t:'ans',ok:1,ms:t*1000,e:eid}:{t:'miss',e:eid})},(ok?t:T)*1000)}
     else{const rk=S.rl.k;const help=()=>{BOT.t=setTimeout(()=>{if(botAlive(eid)&&S.rl.k===rk){act('g',{t:'ans',ok:1,help:1,e:eid});help()}},rand(3500,6000))};help()}return}
   if(KK.mode==='lane')botLane(eid)}
 const botAlive=eid=>MODE==='solo'&&S&&S.eid===eid&&S.ph==='play';
@@ -602,7 +623,7 @@ function botLane(eid){if(!botAlive(eid))return;const k=S.kind,KK=K[k];
   if(S.ln.g.f){if(KK.help&&!S.ln.h.f)BOT.t=setTimeout(()=>{if(!botAlive(eid)||S.ln.h.f)return;act('g',{t:'ans',ok:1,help:1,e:eid});botLane(eid)},rand(4500,7000));return}
   if(KK.free||!KK.thr){BOT.t=setTimeout(()=>{if(!botAlive(eid))return;act('g',{t:'ans',ok:1,e:eid});botLane(eid)},rand(k==='fish'?1800:2500,k==='fish'?3200:4500));return}
   const T=LV[BOT.lv].T+(KK.boss?2:0)-(S.nv==='rapids'||k==='gull'?2:0),t=rand(3,8),ok=Math.random()<.87&&t<T;act('g',{t:'thr',T,e:eid});
-  BOT.t=setTimeout(()=>{if(!botAlive(eid))return;act('g',ok?{t:'ans',ok:1,e:eid}:{t:'miss',e:eid});BOT.t=setTimeout(()=>botLane(eid),650)},(ok?t:T)*1000)}
+  BOT.t=setTimeout(()=>{if(!botAlive(eid))return;act('g',ok?{t:'ans',ok:1,ms:t*1000,e:eid}:{t:'miss',e:eid});BOT.t=setTimeout(()=>botLane(eid),650)},(ok?t:T)*1000)}
 
 // ---------- la scène ----------
 const sv=$('sv');let VW=360,VH=300,RY=230;
@@ -808,13 +829,13 @@ function answer(){if(!L||!L.q||L.lock>0)return;const q=L.q,v=+L.inp,ok=v===q.ans
   if(S.ph==='final'){if(ok){sfx('ok');L.q=null;L.done=true;me({t:'fin'});renderPanel()}else{sfx('bad');buzz(80);L.miss.set(qText(q),q);me({t:'bad'});showFix(q,'Pas tout à fait');L.lock=1.4;L.after=()=>{newQ();renderPanel()}}return}
   if(L.help){if(ok){sfx('help');me({t:'ans',ok:1,help:1});paddle(ME);newQ();renderPanel(true);flashCard('good')}else{sfx('bad');L.miss.set(qText(q),q);showFix(q,'Pas tout à fait');L.lock=1.2;L.after=()=>{newQ();renderPanel()}}return}
   if(KK.mode==='lane'&&!KK.thr){ // poissons, castor : pas de chrono
-    if(ok){sfx(k==='fish'?'coin':'ok');L.d++;me({t:'ans',ok:1});if(k==='fish')jumpFish(ME);else flyLog(true);flashCard('good');
+    if(ok){sfx(k==='fish'?'coin':'ok');L.d++;me({t:'ans',ok:1,ms});if(k==='fish')jumpFish(ME);else flyLog(true);flashCard('good');
       if(L.d>=S.ln[ME].need){if(k==='fish'){L.q=null;renderPanel();return}goHelp();return}newQ();renderPanel(true)}
     else{sfx('bad');L.miss.set(qText(q),q);me({t:'ans',ok:0});showFix(q,'Pas tout à fait');L.lock=1;L.after=()=>{newQ();renderPanel()}}return}
   if(!L.thr)return;
   if(ok){L.thr=false;sfx(k==='rocks'||k==='storm'?'splash':'hit');buzz(15);if(KK.mode==='lane')L.d++;paddle(ME);
     if(k==='rocks'||k==='storm'||k==='gull')rockOut(ME,false);else clawHit(ME);
-    flashCard('good');L.lock=.35;L.after=()=>{if(KK.mode==='lane')newThreat();else syncRelay()};me({t:'ans',ok:1})}
+    flashCard('good');L.lock=.35;L.after=()=>{if(KK.mode==='lane')newThreat();else syncRelay()};me({t:'ans',ok:1,ms})}
   else if(k==='gull'){missLocal('Raté !')}
   else{sfx('bad');buzz(80);L.miss.set(qText(q),q);me({t:'ans',ok:0});L.t=Math.max(.6,L.t-L.T*.25);
     showFix(q,(KK.boss?'Il se rapproche…':k==='storm'?'La vague se rapproche…':'Le rocher se rapproche…'));
@@ -969,13 +990,63 @@ function openChest(){const lid=$('lid'),co=$('coins');if(!lid)return;
   tween(520,k=>{const e=1-Math.pow(1-k,3);lid.setAttribute('transform',`translate(0 ${(-6*e).toFixed(2)}) rotate(${(-32*e).toFixed(2)} 24 -16)`);
     co.setAttribute('opacity',Math.min(1,k*2).toFixed(2));co.setAttribute('transform',`translate(0 ${(-20*e).toFixed(2)})`)})}
 
+// ---------- les trophées de fin : un pour chaque canard selon sa partie, un pour l'équipage ----------
+// s = score (0 : pas mérité) ; le plus haut score l'emporte, et les deux canards n'ont jamais le même
+const PT=[
+  {id:'parfait',n:'Bec d’or',s:x=>x.bad===0&&x.hit===0&&x.ok>=10?40:0,d:()=>'Aucune erreur, aucun choc. Pas une plume de travers.'},
+  {id:'eclair',n:'Canard Éclair',s:x=>x.fast>=6?x.fast*1.3:0,d:x=>`${x.fast} réponses en un clin d’œil. Les rochers n’ont rien vu venir.`},
+  {id:'nageur',n:'Maître-nageur',s:x=>x.help>=4?x.help*1.5:0,d:x=>`${x.help} coups de main à son coéquipier. Le canard le plus serviable de la rivière.`},
+  {id:'serie',n:'Série infernale',s:x=>x.best>=10?x.best*1.2:0,d:x=>`${x.best} bonnes réponses d’affilée sans trembler du bec.`},
+  {id:'machine',n:'Calculatrice à plumes',s:x=>x.ok>=30?x.ok*.3:0,d:x=>`${x.ok} bonnes réponses. Une vraie machine à calculer.`},
+  {id:'friture',n:'Roi de la friture',s:x=>x.fish>=7?x.fish*1.5:0,d:x=>`${x.fish} poissons attrapés à la main. Ça sent la friture.`},
+  {id:'ecope',n:'Écopeur de compétition',s:x=>x.bail>=4?x.bail*2:0,d:x=>`${x.bail} seaux vidés pendant la tempête. Il a fini trempé.`},
+  {id:'encre',n:'Canard à l’encre',s:x=>x.ink>=3?x.ink*2.5:0,d:x=>`Taché d’encre ${x.ink} fois par la pieuvre. Même pas peur.`},
+  {id:'bouees',n:'Ceinture de bouées',s:x=>x.blk>=2?x.blk*3:0,d:x=>`${x.blk} bouées ont éclaté sur lui à la place du radeau. Pop !`},
+  {id:'aimant',n:'Aimant à rochers',s:x=>x.hit>=3?x.hit*1.6:0,d:x=>`A pris ${x.hit} chocs dans le bec… et le radeau flotte encore !`},
+  {id:'diplomate',n:'Grand diplomate',s:x=>x.vchg>=2?x.vchg*3.5:0,d:x=>`A changé d’avis ${x.vchg} fois pour suivre l’autre. La paix avant tout.`},
+  {id:'tetu',n:'Capitaine têtu',s:(x,y)=>x.vfirst>=4&&y.vchg>=1?x.vfirst*1.5+y.vchg*2:0,d:x=>`A choisi la route en premier ${x.vfirst} fois. C’est lui qui tient la carte.`},
+  {id:'grace',n:'Coup de grâce',s:x=>x.fin1?5:0,d:()=>'Le premier à frapper pendant le coup final. Bim !'},
+  {id:'chance',n:'Porte-bonheur',s:()=>1,d:()=>'Le radeau est arrivé grâce à sa bonne étoile. Coin coin.'},
+  {id:'supporter',n:'Supporter officiel',s:()=>.5,d:()=>'A encouragé l’équipage du début à la fin.'}];
+const DT=[
+  {id:'rescapes',n:'Les Rescapés',s:S=>S.wk?20+S.wk:0,d:S=>S.wk>1?`${S.wk} naufrages, ${S.wk} réparations… et la victoire !`:'Naufragés, réparés… et vainqueurs !'},
+  {id:'intact',n:'Radeau de compétition',s:S=>S.pl>=plMax()?16:0,d:()=>'Pas une planche perdue. Le chantier naval est fier de vous.'},
+  {id:'ames',n:'Âmes sœurs',s:S=>S.syn>=3?S.syn*3:0,d:S=>`${S.syn} synchros : vous répondez en même temps, c’est louche.`},
+  {id:'couple',n:'Vieux couple',s:S=>S.dis>=3?S.dis*3:0,d:S=>`${S.dis} disputes sur la route… et toujours sur le même radeau.`},
+  {id:'coffre',n:'Casseurs de coffre',s:S=>S.chb>=2?S.chb*4:0,d:S=>`Il a fallu ${S.chb+1} essais pour ouvrir le coffre. Mais il est ouvert !`},
+  {id:'pirates',n:'Pirates millionnaires',s:S=>S.gold>=100?12:0,d:S=>`${S.gold} pièces dans les poches. Ça brille.`},
+  {id:'equipage',n:'Équipage soudé',s:()=>1,d:()=>'Deux canards, un radeau, zéro abandon.'}];
+function awardTrophies(){const st=S.st,pairs=[];
+  for(const r of['h','g'])for(const t of PT){const v=t.s(st[r],st[other(r)]);if(v>0)pairs.push({r,t,v})}
+  pairs.sort((a,b)=>b.v-a.v);const out={};
+  for(const p of pairs)if(!out[p.r]&&!Object.values(out).some(x=>x.id===p.t.id))out[p.r]={id:p.t.id,d:p.t.d(st[p.r])};
+  const du=DT.map(t=>({t,v:t.s(S)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v)[0].t;
+  out.duo={id:du.id,d:du.d(S)};return out}
+const troName=id=>(PT.find(t=>t.id===id)||DT.find(t=>t.id===id)||{n:''}).n;
+// la coupe en or, avec un ou deux canards dorés qui gardent leur chapeau
+COL.au={c:'#FFD54A',d:'#E0A800',ink:'#9A6A12'};
+function trophySVG(ducks,band,dim){const dk=ducks.length>1?ducks.map((d,i)=>`<g transform="translate(${i?63:37} 58) scale(1.15)">${duckSVG('au',!i,d.hat)}</g>`).join(''):`<g transform="translate(50 58) scale(1.45)">${duckSVG('au',false,ducks[0].hat)}</g>`;
+  return`<svg viewBox="0 0 100 122" aria-hidden="true"${dim?' class="dim"':''}><defs><linearGradient id="tgold" x1="0" x2="1"><stop offset="0" stop-color="#FFE99A"/><stop offset=".45" stop-color="#FFC933"/><stop offset="1" stop-color="#D99A00"/></linearGradient></defs>
+    <path d="M31 64c-13 0-15 16-1 18M69 64c13 0 15 16 1 18" fill="none" stroke="#D99A00" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M26 58h48c0 20-10 31-24 31S26 78 26 58z" fill="url(#tgold)" stroke="#9A6A12" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M33 63c1 9 5 15 11 18" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+    <rect x="44" y="88" width="12" height="9" fill="#E0A800" stroke="#9A6A12" stroke-width="1.2"/><rect x="31" y="96" width="38" height="7" rx="2" fill="url(#tgold)" stroke="#9A6A12" stroke-width="1.2"/>
+    <rect x="23" y="103" width="54" height="16" rx="3" fill="#7A5228" stroke="#4E3418" stroke-width="1.4"/><rect x="32" y="107" width="36" height="8" rx="2" fill="${band}" stroke="#4E3418" stroke-width=".8"/>
+    ${dk}<g fill="#FFF6C8">${[[14,30,3],[86,40,2.4],[80,14,2],[18,74,2]].map(([x,y,r])=>`<path d="M${x} ${y-r*2}l${r*.5} ${r*1.5} ${r*1.5} ${r*.5}-${r*1.5} ${r*.5}-${r*.5} ${r*1.5}-${r*.5}-${r*1.5}-${r*1.5}-${r*.5} ${r*1.5}-${r*.5}z"/>`).join('')}</g></svg>`}
+function troCard(id,d,who,svg){return`<div class="tro">${svg}<div><small>${esc(who)}</small><b>${esc(troName(id))}</b><span>${esc(d)}</span></div></div>`}
+
 // ---------- fin ----------
 function showWin(){if(OVER)return;OVER=true;const o=other(ME),missed=L?[...L.miss.values()]:[],first=!ST.done[S.riv];
+  const T=S.tro||awardTrophies();for(const id of[T[ME].id,T.duo.id])ST.tro[id]=(ST.tro[id]||0)+1;
   ST.gold=(ST.gold||0)+S.gold;ST.done[S.riv]=(ST.done[S.riv]||0)+1;saveST();if(S.st[ME].ok)appDay();
+  const tros=`<h3 class="troh">Les trophées du radeau</h3><div class="tros">${[ME,o].map(r=>troCard(T[r].id,T[r].d,r===ME?'Toi':S.nm[r],trophySVG([{hat:hatOf(r)}],COL[r].c))).join('')}</div>
+    ${troCard(T.duo.id,T.duo.d,'Pour vous deux',trophySVG([{hat:hatOf('h')},{hat:hatOf('g')}],'#fff'))}`;
+  setTimeout(()=>sfx('chest'),900);
   sfx('win');const unlock=first&&S.riv<RIV.length-1;
   $('overBox').innerHTML=`<svg class="ovs" viewBox="0 0 140 96" aria-hidden="true">${heroArt(true)}</svg><h2 class="res" id="resT">Rivière terminée !</h2>
     <p class="resp">${esc(K[RIV[S.riv].boss].t)} est ${RIV[S.riv].boss==='octo'?'vaincue':'vaincu'}. Le radeau arrive avec <b>${S.pl} planche${S.pl>1?'s':''}</b>.<br>Tu gagnes <span class="gold">${coin()} ${S.gold}</span> pièces pour le chantier naval.</p>
     ${unlock?`<p class="note" style="text-align:center">Nouvelle rivière débloquée : <b>${esc(RIV[S.riv+1].n)}</b></p>`:''}
+    ${tros}
     <table class="tbl"><tr><th></th><th>Toi</th><th>${esc(S.nm[o])}</th></tr>
       <tr><td>Bonnes réponses</td><td>${S.st[ME].ok}</td><td>${S.st[o].ok}</td></tr>
       <tr><td>Erreurs</td><td>${S.st[ME].bad}</td><td>${S.st[o].bad}</td></tr>
@@ -1018,7 +1089,9 @@ function renderShop(){const g=ST.gold||0,price=(c)=>`<span class="buy-c">${coin(
     <div class="grid3">${Object.entries(HATS).map(([id,h])=>{const own=!h.c||ST.own.includes('h:'+id),on=ST.hat===id;return`<button class="cos${on?' on':''}" data-hat="${id}" ${!own&&g<h.c?'disabled':''}><svg viewBox="-12 -38 32 40" aria-hidden="true">${duckSVG('h',false,id)}</svg>${h.n}<span class="pr${own?' ok':''}">${own?(on?'porté':'à toi'):coin()+' '+h.c}</span></button>`}).join('')}</div>
     <h2 class="sec">Voiles</h2>
     <div class="grid3">${Object.entries(SAILS).map(([id,s])=>{const own=!s.c||ST.own.includes('s:'+id),on=ST.sail===id;return`<button class="cos${on?' on':''}" data-sail="${id}" ${!own&&g<s.c?'disabled':''}><svg viewBox="-12 -52 40 56" aria-hidden="true">${sailSVG(id,1)}</svg>${s.n}<span class="pr${own?' ok':''}">${own?(on?'hissée':'à toi'):coin()+' '+s.c}</span></button>`}).join('')}</div>
-    <p class="note">Sur le radeau, la voile hissée est celle de celui qui crée le salon. Ton chapeau, lui, se voit toujours.</p>`}
+    <p class="note">Sur le radeau, la voile hissée est celle de celui qui crée le salon. Ton chapeau, lui, se voit toujours.</p>
+    <h2 class="sec" style="margin-top:14px">Ta vitrine de trophées · ${Object.keys(ST.tro).length} / ${PT.length+DT.length}</h2>
+    <div class="grid3 vit">${[...PT.map(t=>[t,0]),...DT.map(t=>[t,1])].map(([t,duo])=>{const n=ST.tro[t.id]|0;return`<div class="cos${n?'':' off'}">${trophySVG(duo?[{hat:ST.hat},{hat:''}]:[{hat:ST.hat}],n?(duo?'#fff':COL.h.c):'#DCD2BE',!n)}${n?esc(t.n):'???'}<span class="pr ok">${n?(n>1?'×'+n:'gagné'):''}</span></div>`}).join('')}</div>`}
 $('shopBox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioOn();
   if(b.dataset.up){const k=b.dataset.up,u=UPG[k],lv=ST.up[k]|0,c=u.cost[lv];if(c==null||ST.gold<c)return;ST.gold-=c;ST.up[k]=lv+1;sfx('buy')}
   else if(b.dataset.hat!=null){const id=b.dataset.hat,h=HATS[id],own=!h.c||ST.own.includes('h:'+id);if(!own){if(ST.gold<h.c)return;ST.gold-=h.c;ST.own.push('h:'+id);sfx('buy')}else sfx('tap');ST.hat=id}
