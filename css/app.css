@@ -1403,6 +1403,9 @@ button.hduck svg {
 .g-bub {
   background: linear-gradient(135deg, #d3f3ec, #86d3c6);
 }
+.g-peche {
+  background: linear-gradient(135deg, #e3f5d8, #9fd6a8);
+}
 .g-race {
   background: linear-gradient(135deg, #f8e8bf, #e9c47a);
 }

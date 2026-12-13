@@ -7,6 +7,7 @@ Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Le Radeau** (`radeau.html`) : descente de rivière à deux (ou avec Plume, le canard équipier).
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
+- **La Pêche** (`peche.html`) : un nombre dans le filet (42), attrape les deux poissons qui le forment (6 puis 7) ; pour réviser les divisions.
 
 Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
 
@@ -18,9 +19,9 @@ Le mode hors ligne (service worker) ne s'active qu'en `https`.
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  radeau.html  bulles.html   ← les pages : seulement le HTML
+index.html  clash.html  radeau.html  bulles.html  peche.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  radeau.css  bulles.css      ← les styles, un fichier par page
+  app.css  clash.css  radeau.css  bulles.css  peche.css      ← les styles, un fichier par page
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
@@ -33,6 +34,7 @@ js/
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
   bulles.js          ← Bulles (un seul fichier)
+  peche.js           ← La Pêche (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 docs/plan-prod.md    ← le plan pour passer en prod

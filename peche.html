@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>La Pêche · Tables du jour</title>
+    <meta name="theme-color" content="#8FD3C8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/peche.css" />
+  </head>
+  <body>
+    <div class="lake" id="lake" aria-hidden="true"></div>
+    <div class="wrap">
+      <section class="screen on" id="menu">
+        <a class="backb" href="./#jeux"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Jeux</a
+        >
+        <div class="hero">
+          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+          <h1>La Pêche</h1>
+          <p>Un nombre dans ton filet : retrouve les deux poissons qui le forment.</p>
+        </div>
+        <div class="sheet">
+          <ul class="rules">
+            <li>
+              <i>1</i
+              ><span
+                >Ton filet affiche un nombre, par exemple <b>42 = ? × ?</b>. Attrape un poisson qui va dedans
+                : le <b>6</b>.</span
+              >
+            </li>
+            <li>
+              <i>2</i
+              ><span
+                >Le filet devient <b>42 = 6 × ?</b> : attrape le <b>7</b> (42 ÷ 6 = 7). Filet plein, un
+                nouveau nombre arrive.</span
+              >
+            </li>
+            <li>
+              <i>3</i
+              ><span
+                ><b>60 secondes.</b> 5 filets d'affilée : 2 secondes en plus. Le poisson doré en donne 3. Un
+                mauvais poisson : <b>tu restes bloqué</b> un instant.</span
+              >
+            </li>
+          </ul>
+          <h2 class="sec">Quelles tables ?</h2>
+          <div class="tsel" id="tsel"></div>
+          <button class="tog" id="beyond" aria-pressed="false">
+            <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
+          </button>
+          <p class="rec" id="rec"></p>
+          <button class="btn" id="play">À l'eau !</button>
+        </div>
+      </section>
+
+      <section class="screen" id="game">
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter la partie">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="clock" id="clock">
+            <div class="bar" id="bar"></div>
+            <span id="secs">60</span>
+          </div>
+          <div class="score" id="score">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M1 10q6-7 13-3l4-3v12l-4-3q-7 4-13-3z"
+                fill="#FF9F43"
+                stroke="#C0631A"
+                stroke-width="1.2"
+                stroke-linejoin="round" />
+              <circle cx="11" cy="9" r="1.3" fill="#1F2430" /></svg
+            ><span id="pts">0</span>
+          </div>
+        </div>
+        <div class="q" id="q">
+          <div class="boat" id="boat" aria-hidden="true"></div>
+          <div class="net">
+            <div class="op" id="op">Prêt ?</div>
+            <div class="eq" id="eq" aria-live="polite"></div>
+            <div class="streak" id="streak" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <div class="field" id="field"></div>
+      </section>
+    </div>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <h2 class="res" id="resT">Temps écoulé !</h2>
+        <div class="big"><span id="resN">0</span> <small id="resU">filets</small></div>
+        <p class="nrec" id="resR"></p>
+        <p class="nrec" id="resC" style="color: #8a5a00"></p>
+        <div class="stats">
+          <div><b id="stOk">0</b>justes</div>
+          <div><b id="stBad">0</b>erreurs</div>
+          <div><b id="stSer">0</b>meilleure série</div>
+        </div>
+        <div class="rev" id="rev"></div>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/peche.js"></script>
+  </body>
+</html>

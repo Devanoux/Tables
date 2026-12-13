@@ -36,6 +36,10 @@ const LOGO = {
   radeau: `<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
     <g transform="translate(10 22) scale(.5)"><g transform="translate(60 0) scale(-1 1)">${DUCK()}</g></g><g transform="translate(37 22) scale(.5)">${DUCK('#8EE3C0', '#3FB58A')}</g>
     <g fill="#C98F52" stroke="#7A5228" stroke-width="1.2">${[14, 24, 34, 44, 54, 64].map(x => `<circle cx="${x}" cy="53" r="5.2"/>`).join('')}</g><path d="M12 48h56" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>`,
+  peche: `<circle cx="40" cy="40" r="36" fill="#BFE9DD"/><path d="M4 44q9-5 18 0t18 0 18 0 18-1v2a36 36 0 0 1-72 0z" fill="#3FA6A8"/>
+    <path d="M50 8Q61 16 61 32" fill="none" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M61 32v12" stroke="#fff" stroke-width="1.6"/>
+    <g transform="translate(13 41) scale(.52)"><path d="M18 31L1 12q5 19 0 38z" fill="#E07B1F"/><path d="M36 11q14-14 30-1z" fill="#E07B1F"/><ellipse cx="51" cy="31" rx="37" ry="23" fill="#FF9F43"/><circle cx="77" cy="24" r="5" fill="#fff"/><circle cx="78.2" cy="24" r="2.8" fill="#1F2430"/></g>
+    <circle cx="38" cy="57" r="8.5" fill="#fff"/><text x="38" y="61.5" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="#1F2430">7</text>`,
   clash: `<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
     <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
     <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,
