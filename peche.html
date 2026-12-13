@@ -34,29 +34,29 @@
         <div class="hero">
           <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
           <h1>La Pêche</h1>
-          <p>Un nombre dans ton filet : retrouve les deux poissons qui le forment.</p>
+          <p>Un nombre : tape vite les deux nombres qui le forment.</p>
         </div>
         <div class="sheet">
           <ul class="rules">
             <li>
               <i>1</i
               ><span
-                >Ton filet affiche un nombre, par exemple <b>42 = ? × ?</b>. Attrape un poisson qui va dedans
-                : le <b>6</b>.</span
+                >Un nombre s'affiche, par exemple <b>24</b>. Tape deux nombres qui le forment :
+                <b>8 × 3</b> (ou 4 × 6).</span
               >
             </li>
             <li>
               <i>2</i
               ><span
-                >Le filet devient <b>42 = 6 × ?</b> : attrape le <b>7</b> (42 ÷ 6 = 7). Filet plein, un
-                nouveau nombre arrive.</span
+                >Le <b>×</b> se met tout seul après ton premier nombre. Pour 10 à 15, touche × toi-même. Juste
+                : le nombre suivant arrive aussitôt.</span
               >
             </li>
             <li>
               <i>3</i
               ><span
-                ><b>60 secondes.</b> 5 filets d'affilée : 2 secondes en plus. Le poisson doré en donne 3. Un
-                mauvais poisson : <b>tu restes bloqué</b> un instant.</span
+                ><b>60 secondes.</b> 5 justes d'affilée : 2 secondes en plus. Une erreur : la bonne réponse
+                s'affiche et <b>tu restes bloqué</b> un instant.</span
               >
             </li>
           </ul>
@@ -104,17 +104,20 @@
           <div class="net">
             <div class="op" id="op">Prêt ?</div>
             <div class="eq" id="eq" aria-live="polite"></div>
+            <div class="fix" id="fix"></div>
             <div class="streak" id="streak" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
           </div>
+          <div class="pen" id="pen"></div>
         </div>
-        <div class="field" id="field"></div>
+        <div class="mid" id="mid"></div>
+        <div class="pad" id="pad"></div>
       </section>
     </div>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">
         <h2 class="res" id="resT">Temps écoulé !</h2>
-        <div class="big"><span id="resN">0</span> <small id="resU">filets</small></div>
+        <div class="big"><span id="resN">0</span> <small id="resU">poissons</small></div>
         <p class="nrec" id="resR"></p>
         <p class="nrec" id="resC" style="color: #8a5a00"></p>
         <div class="stats">

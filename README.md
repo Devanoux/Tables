@@ -7,7 +7,7 @@ Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Le Radeau** (`radeau.html`) : descente de rivière à deux (ou avec Plume, le canard équipier).
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
-- **La Pêche** (`peche.html`) : un nombre dans le filet (42), attrape les deux poissons qui le forment (6 puis 7) ; pour réviser les divisions.
+- **La Pêche** (`peche.html`) : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé ; pour réviser les divisions.
 
 Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
 

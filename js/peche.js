@@ -1,9 +1,8 @@
-// La Pêche : un nombre dans ton filet (42), retrouve les deux poissons qui le forment (6 et 7).
-// On révise les divisions : après le 1er poisson (6), le filet affiche 42 = 6 × ? et il faut trouver 42 ÷ 6 = 7.
+// La Pêche : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé.
+// On révise les divisions : après le 8, il faut trouver 24 ÷ 8 = 3.
 
 const DUR = 60,
-  BONUS = 2, // secondes gagnées toutes les 5 prises d'affilée
-  GOLD = 3, // secondes gagnées avec le poisson doré
+  BONUS = 2, // secondes gagnées toutes les 5 bonnes réponses d'affilée
   FREEZE = 1,
   TSEL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
   TMAX = 15;
@@ -83,19 +82,15 @@ const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).jo
 let PREF = { muted: false, noVibe: false };
 const up = k => Math.pow(2, Math.min(k, 12) / 12);
 const SFX = {
-  // un poisson attrapé : un petit « plouf » et une clochette qui monte avec la série
-  catch: k => {
-    noise(0.12, 0.1, 1500);
-    bell(660 * up(k), 0.25, 0.09, 0.03);
-  },
-  full: k => {
-    noise(0.22, 0.08, 900);
-    arp(
-      [784, 1047, 1319].map(f => f * up(k / 2)),
-      0.06,
-      0.3,
-      0.08
-    );
+  // les touches montent un peu, comme une petite gamme
+  key: k => tone(620 * up(k * 2), 0.05, 'sine', 0.06, 0),
+  del: () => tone(520, 0.06, 'sine', 0.05, 380),
+  x: () => bell(1047, 0.14, 0.06),
+  // bonne réponse : un « plouf » et des clochettes qui montent avec la série
+  ok: k => {
+    noise(0.14, 0.06, 1500);
+    bell(988 * up(k), 0.22, 0.09);
+    bell(1480 * up(k), 0.3, 0.08, 0.06);
   },
   bad: () => {
     tone(220, 0.22, 'sine', 0.13, 120);
@@ -103,7 +98,6 @@ const SFX = {
   },
   soft: () => tone(520, 0.12, 'sine', 0.06, 380),
   series: () => arp([880, 1175, 1760], 0.07, 0.3, 0.08),
-  gold: () => arp([1047, 1319, 1568, 2093, 2637], 0.05, 0.35, 0.08),
   beep: () => bell(784, 0.16, 0.08),
   go: () => {
     noise(0.35, 0.08, 1200);
@@ -130,15 +124,8 @@ function buzz(ms) {
 }
 
 // ---------- dessins ----------
-const FCOL = [
-  ['#FF9F43', '#E07B1F'],
-  ['#4FB3E8', '#2A86C4'],
-  ['#F78FB3', '#D45F8C'],
-  ['#7ED67A', '#43A047'],
-  ['#B58CF0', '#8559D0']
-];
-// un poisson tourné vers la droite (on le retourne en CSS quand il nage vers la gauche)
-function fishSVG(c, d, gold) {
+// un poisson (pour le logo)
+function fishSVG(c, d) {
   return `<svg viewBox="0 0 100 62" aria-hidden="true">
     <path d="M18 31L1 12q5 19 0 38z" fill="${d}"/>
     <path d="M36 11q14-14 30-1z" fill="${d}"/><path d="M46 51q8 11 17 1z" fill="${d}"/>
@@ -147,7 +134,6 @@ function fishSVG(c, d, gold) {
     <path d="M30 18q-4 13 0 26" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
     <circle cx="77" cy="24" r="5" fill="#fff"/><circle cx="78.2" cy="24" r="2.8" fill="#1F2430"/><circle cx="79" cy="23" r=".9" fill="#fff"/>
     <path d="M86 35q-3 3-7 1" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>
-    ${gold ? '<path d="M92 6l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM10 52l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#fff"/>' : ''}
   </svg>`;
 }
 // ta barque, avec ton canard (le même que dans l'app) et sa canne à pêche
@@ -184,7 +170,7 @@ if (!reduce) {
 for (let i = 0; i < 4; i++) {
   const p = document.createElement('div'),
     d = rand(38, 64);
-  p.className = 'pad';
+  p.className = 'lily';
   p.style.cssText = `left:${[3, 78, 10, 84][i]}%;top:${[36, 52, 82, 90][i]}%;width:${d}px;height:${d}px;animation-duration:${rand(5, 9)}s`;
   p.innerHTML = `<svg viewBox="0 0 40 40"><path d="M20 20L36 12A18 18 0 1 1 30 5z" fill="#5DB57A"/><path d="M20 20L28 7" stroke="#3E9160" stroke-width="1.4"/>${i % 2 ? '<circle cx="12" cy="14" r="5" fill="#F7B6D2"/><circle cx="12" cy="14" r="2" fill="#FFE08A"/>' : ''}</svg>`;
   $('lake').append(p);
@@ -271,175 +257,139 @@ const pairsOf = N => DIG.filter(d => isPair(N, d));
 let G = null,
   raf = 0,
   last = 0;
-const field = $('field');
-let FW = 100,
-  LANES = [];
-function layout() {
-  const w = field.clientWidth,
-    h = field.clientHeight,
-    n = Math.max(3, Math.min(5, Math.floor(h / 112)));
-  FW = Math.round(Math.max(82, Math.min(116, w / 3.5)));
-  field.style.setProperty('--fw', FW + 'px');
-  field.querySelectorAll('.lane').forEach(e => e.remove());
-  const old = LANES;
-  LANES = [];
-  for (let i = 0; i < n; i++) {
-    const y = (h * (i + 0.5)) / n,
-      ln = document.createElement('div');
-    ln.className = 'lane';
-    ln.style.top = y + 'px';
-    field.prepend(ln);
-    // une ligne sur deux va dans l'autre sens ; chacune a sa vitesse
-    LANES.push({ y, dir: i % 2 ? -1 : 1, sp: old[i]?.sp || rand(0.85, 1.15), cool: rand(0, 1) });
-  }
-  if (G) for (const f of G.fish) f.lane = Math.min(f.lane, LANES.length - 1);
-}
-addEventListener('resize', layout);
+const game = $('game');
 
-const onField = () => G.fish.filter(f => !f.flee);
-// le poisson qu'il faut absolument voir passer en ce moment (sinon le joueur ne peut pas finir)
-function needed() {
-  if (!G.N) return null;
-  const vs = onField().map(f => f.v);
-  if (G.got != null) {
-    const q = G.N / G.got;
-    return vs.includes(q) ? null : q;
+// le pavé : 1 à 9, puis effacer, 0 et la touche ×
+$('pad').innerHTML =
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
+  '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="x" data-k="x" aria-label="Fois">×</button>';
+// pointerdown plutôt que click : la touche réagit tout de suite, même quand on tape vite
+$('pad').addEventListener('pointerdown', e => {
+  const b = e.target.closest('[data-k]');
+  if (!b) return;
+  e.preventDefault();
+  key(b.dataset.k);
+});
+// sur ordinateur : les chiffres du clavier, « x » ou « * » pour ×, Retour arrière pour effacer
+addEventListener('keydown', e => {
+  if (!G || !G.playing) return;
+  const k = /^[0-9]$/.test(e.key)
+    ? e.key
+    : e.key === 'x' || e.key === 'X' || e.key === '*' || e.key === 'Enter'
+      ? 'x'
+      : e.key === 'Backspace'
+        ? 'del'
+        : null;
+  if (!k) return;
+  e.preventDefault();
+  const b = $('pad').querySelector(`[data-k="${k}"]`);
+  if (b) {
+    b.classList.add('hit');
+    setTimeout(() => b.classList.remove('hit'), 90);
   }
-  const P = pairsOf(G.N);
-  return vs.filter(v => P.includes(v)).length >= 2 ? null : pickOne(P);
-}
-function newValue() {
-  const nd = needed();
-  if (nd != null) return nd;
-  const N = G.N,
-    want = G.got != null ? N / G.got : null,
-    P = N ? pairsOf(N) : [];
-  // un bon poisson de temps en temps, sinon des pièges : les voisins des bonnes réponses (6 → 5, 7)
-  if (N && Math.random() < 0.3) return want ?? pickOne(P);
-  const near = [];
-  for (const d of want != null ? [want] : P) near.push(d - 1, d + 1);
-  const c = near.filter(v => DIG.includes(v) && (want != null ? v !== want : !P.includes(v)));
-  if (c.length && Math.random() < 0.35 + 0.35 * G.L) return pickOne(c);
-  return pickOne(DIG);
-}
-let uid = 0;
-function spawn(li, x, v) {
-  const ln = LANES[li],
-    gold = G.goldDue && G.N && (G.got != null ? v === G.N / G.got : isPair(G.N, v)),
-    [c, d] = gold ? ['#FFD54A', '#E0A800'] : pickOne(FCOL),
-    el = document.createElement('button');
-  if (gold) G.goldDue = false;
-  el.className = 'fish' + (ln.dir < 0 ? ' l' : '') + (gold ? ' gold' : '');
-  el.setAttribute('aria-label', 'Poisson ' + v);
-  el.innerHTML = `<div class="bd" style="--sw:${rand(0.7, 1.1).toFixed(2)}s">${fishSVG(c, d, gold)}<span class="n">${v}</span></div>`;
-  const f = { id: ++uid, v, lane: li, x, el, gold, flee: false };
-  el.addEventListener('pointerdown', e => {
-    e.preventDefault();
-    tap(f);
-  });
-  field.append(el);
-  G.fish.push(f);
-  put(f);
-  return f;
-}
-function put(f) {
-  const ln = LANES[f.lane];
-  f.el.style.transform = `translate(${f.x.toFixed(1)}px,${(ln.y - FW * 0.31).toFixed(1)}px)`;
-}
-// au début : quelques poissons déjà dans l'eau, bien espacés
-function fillLanes() {
-  const w = field.clientWidth;
-  LANES.forEach((ln, i) => {
-    const n = w > FW * 3.4 ? 2 : 1;
-    for (let k = 0; k < n; k++) spawn(i, (w / n) * (k + rand(0.1, 0.5)) - FW / 2, newValue());
-  });
-}
-const speed = () => field.clientWidth * (0.15 + 0.13 * G.L); // de plus en plus vite au fil des prises
+  key(k);
+});
 
-function moveFish(dt) {
-  const w = field.clientWidth,
-    base = speed() * (G.frozen > 0 ? 0.25 : 1);
-  for (const f of [...G.fish]) {
-    const ln = LANES[f.lane];
-    // le poisson qui fuit file ; celui dont on a besoin entre vite puis nage normalement
-    if (f.dash && f.x > 0 && f.x < w - FW) f.dash = false;
-    f.x += ln.dir * base * ln.sp * (f.flee ? 4 : f.dash ? 3 : 1) * dt;
-    if ((ln.dir > 0 && f.x > w + 10) || (ln.dir < 0 && f.x < -FW - 10)) {
-      f.el.remove();
-      G.fish = G.fish.filter(x => x !== f);
-    } else put(f);
+// le premier nombre peut-il encore grandir ? (« 1 » peut devenir 12 ; « 8 » non) : sinon le × se met tout seul
+const canGrow = a => DIG.some(d => String(d).length > a.length && String(d).startsWith(a));
+
+function renderEq() {
+  const s = G.stage;
+  $('eq').innerHTML =
+    s === 0
+      ? `<b class="${G.a ? 'got' : 'want'}">${G.a || '?'}</b> × <b class="want">?</b>`
+      : `<b>${G.a}</b> × <b class="${G.b ? 'got' : 'want'}">${G.b || '?'}</b>`;
+}
+function tip(txt) {
+  $('mid').innerHTML = txt ? `<div class="tip">${txt}</div>` : '';
+}
+function key(k) {
+  if (!G || !G.playing || G.frozen > 0 || G.wait) return;
+  if (k === 'del') {
+    if (G.stage === 1 && G.b) G.b = G.b.slice(0, -1);
+    else if (G.stage === 1) G.stage = 0;
+    else G.a = G.a.slice(0, -1);
+    sfx('del');
+    return renderEq();
   }
-  if (!G.N) return;
-  // de nouveaux poissons entrent par le bord, s'il y a de la place sur leur ligne
-  const entry = ln => (ln.dir > 0 ? -FW : w),
-    room = i => {
-      const e = entry(LANES[i]),
-        inL = G.fish.filter(f => f.lane === i);
-      return inL.length ? Math.min(...inL.map(f => Math.abs(f.x - e))) : 1e9;
-    };
-  // le poisson dont on a besoin n'attend pas : il entre tout de suite, sur la ligne la plus libre
-  const nd = needed();
-  if (nd != null) {
-    const i = LANES.map((_, k) => k).sort((a, b) => room(b) - room(a))[0];
-    if (room(i) >= FW * 1.1) {
-      spawn(i, entry(LANES[i]), nd).dash = true;
-      LANES[i].cool = rand(0.6, 1.4);
-    }
+  if (k === 'x') {
+    if (G.stage === 0 && G.a) closeA();
     return;
   }
-  LANES.forEach((ln, i) => {
-    ln.cool -= dt;
-    if (ln.cool > 0 || room(i) < FW * 1.45 || G.fish.length >= LANES.length * 2 + 1) return;
-    spawn(i, entry(ln), newValue());
-    ln.cool = rand(0.4, 1.8) * (1 - 0.4 * G.L);
-  });
+  if (G.stage === 0) {
+    if (!G.a && k === '0') return;
+    G.a += k;
+    sfx('key', G.a.length);
+    renderEq();
+    if (!canGrow(G.a)) closeA();
+  } else {
+    if (!G.b && k === '0') return;
+    G.b += k;
+    sfx('key', 2 + G.b.length);
+    renderEq();
+    const q = String(G.N / +G.a);
+    if (G.b === q) good();
+    else if (!q.startsWith(G.b)) bad(+G.a, G.N / +G.a);
+  }
+}
+// le premier nombre est fini : il doit aller dans le nombre affiché
+function closeA() {
+  const a = +G.a,
+    N = G.N;
+  if (isPair(N, a)) {
+    G.stage = 1;
+    sfx('x');
+    tip('');
+    return renderEq();
+  }
+  if (N % a === 0) {
+    // c'est bien un diviseur, mais l'autre nombre sort des tables : une explication, pas une erreur
+    sfx('soft');
+    tip(
+      N / a === 1 || a === 1
+        ? `Il faut deux nombres plus grands que 1 !`
+        : !DIG.includes(a)
+          ? `${a} : trop grand pour tes tables. Essaie un autre nombre !`
+          : `${N} ÷ ${a} = ${N / a} : trop grand pour tes tables. Essaie un autre nombre !`
+    );
+    G.a = '';
+    return renderEq();
+  }
+  bad(G.f.a, G.f.b);
 }
 
-// ---------- le filet ----------
-function renderNet(state) {
-  const op = $('op'),
-    eq = $('eq'),
-    q = G.got != null ? G.N / G.got : null;
-  op.textContent = G.N;
-  op.classList.toggle('full', state === 'full');
-  eq.innerHTML =
-    state === 'full'
-      ? `= <b>${G.got}</b> × <b class="got">${q}</b>`
-      : G.got != null
-        ? `= <b class="got">${G.got}</b> × <b class="want">?</b>`
-        : `= <b class="want">?</b> × <b class="want">?</b>`;
-}
 function newTarget() {
   G.n++;
   let f = null;
-  const mi = G.miss.findIndex(m => m.due <= G.n); // un nombre raté revient 3 filets plus tard
+  const mi = G.miss.findIndex(m => m.due <= G.n); // un nombre raté revient 3 nombres plus tard
   if (mi >= 0) {
     f = G.miss[mi].f;
     G.miss.splice(mi, 1);
   } else {
     let c = FACTS.filter(x => !G.recent.includes(x.v));
     if (!c.length) c = FACTS;
-    // on préfère un nombre dont un bon poisson nage déjà à l'écran : on cherche au lieu d'attendre
-    const w = field.clientWidth,
-      vis = new Set(
-        onField()
-          .filter(x => x.x > 0 && x.x < w - FW)
-          .map(x => x.v)
-      );
-    f = wpick(c, x => x.w * (1 + 3 * pairsOf(x.v).filter(d => vis.has(d)).length));
+    f = wpick(c, x => x.w);
   }
   G.recent.push(f.v);
   if (G.recent.length > 4) G.recent.shift();
   G.f = f;
   G.N = f.v;
-  G.got = null;
+  G.a = '';
+  G.b = '';
+  G.stage = 0;
   G.erred = false;
   G.t0 = performance.now();
-  renderNet();
+  $('q').className = 'q';
+  $('fix').textContent = '';
+  $('pen').style.transition = 'none';
+  $('pen').style.width = '0';
+  $('pad').classList.remove('lock');
   const op = $('op');
+  op.textContent = G.N;
   op.classList.remove('in');
   void op.offsetWidth;
   op.classList.add('in');
+  renderEq();
 }
 
 function setStreak() {
@@ -447,22 +397,16 @@ function setStreak() {
     full = G.streak > 0 && k === 0;
   [...$('streak').children].forEach((d, i) => d.classList.toggle('on', full || i < k));
 }
-function tip(txt) {
-  field.querySelector('.tip')?.remove();
-  const t = document.createElement('div');
-  t.className = 'tip';
-  t.innerHTML = txt;
-  field.append(t);
-  setTimeout(() => t.remove(), 2600);
-}
-function floatText(x, y, txt) {
+function floatText(txt) {
   if (reduce) return;
-  const f = document.createElement('div');
+  const f = document.createElement('div'),
+    r = $('q').getBoundingClientRect(),
+    g = game.getBoundingClientRect();
   f.className = 'float';
   f.textContent = txt;
-  f.style.left = x + 'px';
-  f.style.top = y + 'px';
-  field.append(f);
+  f.style.left = r.left - g.left + r.width / 2 + 'px';
+  f.style.top = r.bottom - g.top + 6 + 'px';
+  game.append(f);
   f.animate(
     [
       { transform: 'translate(-50%,-50%)', opacity: 1 },
@@ -471,95 +415,20 @@ function floatText(x, y, txt) {
     { duration: 900, easing: 'ease-out' }
   ).onfinish = () => f.remove();
 }
-// le poisson attrapé saute dans le filet (en haut), avec des éclaboussures
-function catchFish(f) {
-  G.fish = G.fish.filter(x => x !== f);
-  const el = f.el,
-    ln = LANES[f.lane],
-    cx = f.x + FW / 2,
-    cy = ln.y;
-  el.style.pointerEvents = 'none';
-  if (reduce) return el.remove();
-  for (let i = 0; i < 7; i++) {
-    const d = document.createElement('i'),
-      a = Math.PI + (i / 6) * Math.PI + rand(-0.2, 0.2),
-      r = FW * rand(0.35, 0.6);
-    d.className = 'drop';
-    d.style.left = cx + 'px';
-    d.style.top = cy + 'px';
-    field.append(d);
-    d.animate(
-      [
-        { transform: 'translate(0,0) scale(1)', opacity: 1 },
-        { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(.3)`, opacity: 0 }
-      ],
-      { duration: 420, easing: 'cubic-bezier(.2,.7,.4,1)' }
-    ).onfinish = () => d.remove();
-  }
-  const fr = field.getBoundingClientRect(),
-    nr = $('op').getBoundingClientRect(),
-    tx = nr.left + nr.width / 2 - fr.left - FW / 2,
-    ty = nr.top + nr.height / 2 - fr.top - FW * 0.31;
-  el.animate(
-    [
-      { transform: el.style.transform, opacity: 1 },
-      {
-        transform: `translate(${(f.x + tx) / 2}px,${Math.min(ty, ln.y - FW * 0.31) - 60}px) scale(.8) rotate(-20deg)`,
-        opacity: 1,
-        offset: 0.55
-      },
-      { transform: `translate(${tx}px,${ty}px) scale(.25) rotate(-40deg)`, opacity: 0 }
-    ],
-    { duration: 520, easing: 'cubic-bezier(.3,.6,.4,1)' }
-  ).onfinish = () => el.remove();
-}
 
-function tap(f) {
-  if (!G || !G.playing || G.frozen > 0 || G.wait || f.flee) return;
-  const N = G.N,
-    v = f.v;
-  if (G.got == null) {
-    if (isPair(N, v)) {
-      G.got = v;
-      catchFish(f);
-      sfx('catch', G.streak);
-      buzz(12);
-      if (f.gold) gold(f);
-      renderNet();
-    } else if (N % v === 0) {
-      // c'est bien un diviseur, mais l'autre nombre n'est pas un poisson : pas une erreur, juste une explication
-      sfx('soft');
-      tip(
-        N / v === 1
-          ? `${N} ÷ ${v} = 1 : il faut deux poissons plus grands que 1 !`
-          : `${N} ÷ ${v} = ${N / v} : pas de poisson ${N / v} ici. Essaie un autre !`
-      );
-    } else miss(f, G.f.a, G.f.b);
-  } else {
-    const q = N / G.got;
-    if (v === q) {
-      catchFish(f);
-      if (f.gold) gold(f);
-      full();
-    } else miss(f, G.got, q);
-  }
-}
-function gold(f) {
-  G.left += GOLD;
-  sfx('gold');
-  floatText(f.x + FW / 2, LANES[f.lane].y, `+${GOLD} s`);
-}
-function full() {
-  const q = G.N / G.got,
-    ms = performance.now() - G.t0;
+function good() {
+  const a = +G.a,
+    b = +G.b;
   G.score++;
   G.streak++;
   G.bestS = Math.max(G.bestS, G.streak);
   if (!G.erred) G.ok++;
-  appRecord(G.got, q, true, ms * 0.6); // deux poissons à trouver : on compte un peu moins de temps par calcul
-  sfx('full', G.streak);
-  buzz(18);
-  renderNet('full');
+  appRecord(a, b, true, performance.now() - G.t0);
+  sfx('ok', G.streak);
+  buzz(15);
+  $('q').className = 'q good';
+  $('eq').innerHTML = `<b>${a}</b> × <b class="got">${b}</b>`;
+  tip('');
   $('pts').textContent = G.score;
   const sc = $('score');
   sc.classList.remove('bump');
@@ -567,25 +436,23 @@ function full() {
   sc.classList.add('bump');
   if (G.streak % 5 === 0) {
     G.left += BONUS;
-    setTimeout(() => sfx('series'), 200);
-    floatText(field.clientWidth / 2, 40, `+${BONUS} s`);
+    setTimeout(() => sfx('series'), 150);
+    floatText(`+${BONUS} s`);
   }
-  if (G.score % 6 === 0) G.goldDue = true; // un poisson doré de temps en temps
-  G.L = Math.min(1, G.score / 20);
   setStreak();
   G.wait = true;
   setTimeout(() => {
     if (!G || !G.playing) return;
     G.wait = false;
     newTarget();
-  }, 650);
+  }, 260);
 }
-function miss(f, a, b) {
+// erreur : la bonne réponse s'affiche, on est bloqué un instant, puis on passe au nombre suivant
+function bad(a, b) {
   G.bad++;
   G.streak = 0;
   setStreak();
   if (!G.erred) {
-    // une seule erreur comptée par filet, même si on se trompe plusieurs fois
     G.erred = true;
     appRecord(a, b, false, 0);
     G.missed.set(ck(a, b), { a: Math.min(a, b), b: Math.max(a, b), v: a * b });
@@ -593,27 +460,26 @@ function miss(f, a, b) {
   }
   sfx('bad');
   buzz([60, 40, 60]);
-  f.el.classList.add('no');
-  const want = G.got != null ? [G.N / G.got] : pairsOf(G.N),
-    good = onField().filter(x => x !== f && want.includes(x.v));
-  for (const g of good) g.el.classList.add('hint');
-  field.classList.add('frz');
+  $('q').className = 'q bad';
+  $('fix').textContent = `${G.N} = ${a} × ${b}`;
+  tip('');
+  $('pad').classList.add('lock');
+  const p = $('pen');
+  p.style.transition = 'none';
+  p.style.width = '100%';
+  requestAnimationFrame(() => {
+    p.style.transition = `width ${FREEZE}s linear`;
+    p.style.width = '0';
+  });
   G.frozen = FREEZE;
-  G.after = () => {
-    f.flee = true; // le mauvais poisson file
-    f.el.classList.remove('no');
-    field.classList.remove('frz');
-    for (const g of good) g.el.classList.remove('hint');
-  };
+  G.after = newTarget;
 }
 
 function loop(t) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;
-  if (!G) return;
-  moveFish(dt);
-  if (!G.playing) return;
+  if (!G || !G.playing) return;
   G.left -= dt;
   if (G.frozen > 0) {
     G.frozen -= dt;
@@ -639,14 +505,10 @@ function prefs() {
   const A = appLoad(); // son et vibrations : les réglages de l'app
   PREF = { muted: !!A.muted, noVibe: !!A.noVibe };
 }
-function clearField() {
-  field.querySelectorAll('.fish,.drop,.float,.cd,.tip').forEach(e => e.remove());
-  field.classList.remove('frz');
-}
 function start() {
   buildFacts();
   prefs();
-  clearField();
+  game.querySelectorAll('.cd,.float').forEach(e => e.remove());
   G = {
     left: DUR,
     score: 0,
@@ -655,18 +517,17 @@ function start() {
     streak: 0,
     bestS: 0,
     n: 0,
-    L: 0,
-    fish: [],
     miss: [],
     missed: new Map(),
     recent: [],
     N: 0,
-    got: null,
     f: null,
+    a: '',
+    b: '',
+    stage: 0,
     playing: false,
     frozen: 0,
     wait: false,
-    goldDue: false,
     shown: -1
   };
   $('over').classList.remove('on');
@@ -676,20 +537,19 @@ function start() {
   $('secs').textContent = DUR;
   $('bar').style.transform = '';
   $('clock').classList.remove('low');
+  $('q').className = 'q';
   $('op').textContent = 'Prêt ?';
-  $('op').classList.remove('full');
   $('eq').innerHTML = '';
+  $('fix').textContent = '';
+  $('pad').classList.add('lock');
+  tip('');
   setStreak();
-  requestAnimationFrame(() => {
-    layout();
-    fillLanes();
-    countdown();
-  });
+  countdown();
 }
 function countdown() {
   const cd = document.createElement('div');
   cd.className = 'cd';
-  field.append(cd);
+  game.append(cd);
   let n = 3;
   const gen = G;
   const tickc = () => {
@@ -705,7 +565,7 @@ function countdown() {
       setTimeout(tickc, 700);
     } else {
       cd.className = 'cd small';
-      cd.innerHTML = "<b>À l'eau !</b>";
+      cd.innerHTML = "<b>C'est parti !</b>";
       sfx('go');
       G.playing = true;
       newTarget();
@@ -717,29 +577,31 @@ function countdown() {
 function finish() {
   G.playing = false;
   G.left = 0;
-  field.classList.add('frz');
+  $('pad').classList.add('lock');
+  $('q').className = 'q';
   $('op').textContent = 'Fini !';
-  $('op').classList.remove('full');
   $('eq').innerHTML = '';
+  $('fix').textContent = '';
+  tip('');
   const k = recKey(),
     old = ST.best[k] || 0,
     isRec = G.score > old;
   if (isRec) ST.best[k] = G.score;
   saveST();
   if (G.score) appDay();
-  // pièces pour ton canard : 1 par filet juste, +3 pour un record
-  const coins = window.Duck ? Duck.earn(G.ok + (isRec && G.score >= 4 ? 3 : 0)) : 0;
+  // pièces pour ton canard : 1 pour 2 justes, +3 pour un record (comme Bulles)
+  const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
   setTimeout(() => {
     $('resN').textContent = G.score;
-    $('resU').textContent = G.score > 1 ? 'filets' : 'filet';
+    $('resU').textContent = G.score > 1 ? 'poissons' : 'poisson';
     const r = $('resR');
     r.className = 'nrec' + (isRec ? ' new' : '');
     r.textContent = isRec
       ? old
         ? `Nouveau record ! L'ancien était ${old}.`
         : 'Premier record avec ces tables !'
-      : `Ton record : ${old} filet${old > 1 ? 's' : ''}.`;
+      : `Ton record : ${old} poisson${old > 1 ? 's' : ''}.`;
     $('resC').innerHTML = coins
       ? `${Duck.coinSVG(18)} +${coins} pièce${coins > 1 ? 's' : ''} pour ton canard`
       : '';
@@ -749,13 +611,13 @@ function finish() {
     const ms = [...G.missed.values()];
     $('rev').innerHTML = ms.length
       ? `<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f => `<span>${f.v} = ${f.a} × ${f.b}</span>`).join('')}</div>`
-      : `<h3>Aucune erreur !</h3><p>Toutes tes prises étaient justes. Bravo.</p>`;
+      : `<h3>Aucune erreur !</h3><p>Toutes tes réponses étaient justes. Bravo.</p>`;
     $('over').classList.add('on');
   }, 900);
 }
 function toMenu() {
   G = null;
-  clearField();
+  game.querySelectorAll('.cd,.float').forEach(e => e.remove());
   $('over').classList.remove('on');
   renderMenu();
   show('menu');

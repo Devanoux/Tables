@@ -1,7 +1,7 @@
 /* La Pêche : styles. */
 
 /* La Pêche : le même monde que l'app (thème canard), au bord d'un étang.
-   En haut, ton canard dans sa barque avec le filet (le nombre à défaire) ; en dessous, l'eau verte où nagent les poissons. */
+   En haut, ton canard dans sa barque et le nombre à défaire ; en bas, le pavé pour taper les deux nombres. */
 :root {
   color-scheme: light;
   --ink: #1f2430;
@@ -87,12 +87,12 @@ button:focus-visible {
     opacity: 0;
   }
 }
-.pad {
+.lily {
   position: absolute;
   opacity: 0.85;
-  animation: padf ease-in-out infinite alternate;
+  animation: lilyf ease-in-out infinite alternate;
 }
-@keyframes padf {
+@keyframes lilyf {
   to {
     transform: translate(10px, 4px) rotate(8deg);
   }
@@ -498,7 +498,7 @@ button:focus-visible {
   flex: 1;
 }
 .q .op {
-  font-size: 50px;
+  font-size: min(64px, 8vh);
   color: var(--ink);
 }
 .q .op.full {
@@ -536,101 +536,44 @@ button:focus-visible {
   box-shadow: inset 0 0 0 2px #9fd8cd;
 }
 
-/* l'eau et les poissons */
-.field {
-  border-radius: 22px;
+/* la réponse tapée : 8 × 3 */
+.q {
   overflow: hidden;
-  background: linear-gradient(180deg, #2f9a9c30, #0b4a5a50);
-  box-shadow: inset 0 0 0 2px #ffffff30;
 }
-.lane {
+.q.good {
+  background: linear-gradient(#e4f8ea, #cdeed8);
+}
+.q.bad {
+  background: linear-gradient(#ffe6e1, #fbd2ca);
+  animation: shake 0.35s;
+}
+.fix {
+  font: 800 16px/1.3 Nunito;
+  color: #8a2a1e;
+  min-height: 0;
+}
+.fix:empty {
+  display: none;
+}
+.pen {
   position: absolute;
   left: 0;
-  right: 0;
-  height: 2px;
-  background: repeating-linear-gradient(90deg, #ffffff26 0 14px, #ffffff00 14px 34px);
-  pointer-events: none;
+  bottom: 0;
+  height: 6px;
+  width: 0;
+  background: #f0796a;
 }
-.fish {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--fw);
-  height: calc(var(--fw) * 0.62);
-  padding: 0;
-  touch-action: none;
-  will-change: transform;
-}
-.fish .bd {
-  position: absolute;
-  inset: 0;
-  animation: swim var(--sw, 0.9s) ease-in-out infinite alternate;
-}
-.fish svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.fish.l svg {
-  transform: scaleX(-1);
-}
-.fish .n {
-  position: absolute;
-  top: 50%;
-  left: 44%;
-  width: calc(var(--fw) * 0.42);
-  height: calc(var(--fw) * 0.42);
-  margin: calc(var(--fw) * -0.21) 0 0 calc(var(--fw) * -0.21);
-  border-radius: 50%;
+
+/* entre le nombre et le pavé : les petites explications */
+.mid {
+  flex: 1;
+  min-height: 12px;
   display: grid;
   place-items: center;
-  background: #fff;
-  color: var(--ink);
-  font: 900 calc(var(--fw) * 0.25) / 1 Nunito;
-  font-variant-numeric: tabular-nums;
-  box-shadow: 0 2px 0 #0000002a;
-}
-.fish.l .n {
-  left: 56%;
-}
-@keyframes swim {
-  from {
-    transform: translateY(-3px) rotate(-2deg);
-  }
-  to {
-    transform: translateY(3px) rotate(2deg);
-  }
-}
-.fish.gold .n {
-  background: #fff6d6;
-  box-shadow:
-    0 0 0 2px #f2c55c,
-    0 0 14px 4px #ffe08a;
-}
-.field.frz .fish:not(.hint):not(.no) {
-  opacity: 0.35;
-  filter: saturate(0.3);
-}
-.fish.no .bd {
-  animation: shake 0.4s;
-}
-.fish.no .n {
-  background: #ffd2cb;
-  color: #8a2a1e;
-}
-.fish.hint .n {
-  box-shadow:
-    0 0 0 4px #ffd873,
-    0 0 26px 8px #ffd873c0;
+  padding: 4px 8px;
 }
 .tip {
-  position: absolute;
-  left: 50%;
-  bottom: 12px;
-  z-index: 2;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 92%;
+  max-width: 100%;
   padding: 8px 14px;
   border-radius: 16px;
   background: #fffdf6;
@@ -639,14 +582,64 @@ button:focus-visible {
   font-size: 15px;
   text-align: center;
   box-shadow: 0 4px 0 #155e6a60;
-  pointer-events: none;
   animation: tipin 0.25s ease-out;
 }
 @keyframes tipin {
   from {
-    transform: translate(-50%, 12px);
+    transform: translateY(10px);
     opacity: 0;
   }
+}
+
+/* le pavé, comme celui de Canard Race, avec la touche × */
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pad button {
+  min-height: min(80px, 9.5vh);
+  border-radius: 20px;
+  background: #fff;
+  font:
+    900 min(32px, 4.6vh) Nunito,
+    system-ui,
+    sans-serif;
+  box-shadow:
+    0 0 0 1.5px var(--line),
+    0 5px 0 #155e6a50;
+  transition: transform 0.06s;
+}
+.pad button:active,
+.pad button.hit {
+  transform: translateY(4px);
+  box-shadow:
+    0 0 0 1.5px var(--line),
+    0 1px 0 #155e6a50;
+}
+.pad .del {
+  color: var(--mute);
+}
+.pad .x {
+  background: var(--blue);
+  color: #fff;
+  box-shadow: 0 5px 0 #10606a;
+}
+.pad .x:active,
+.pad .x.hit {
+  box-shadow: 0 1px 0 #10606a;
+}
+.pad.lock button {
+  background: #e3efec;
+  color: #8fa6a3;
+}
+.pad.lock .x {
+  background: #8fbcb8;
+  color: #e3efec;
+}
+
+#game {
+  position: relative;
 }
 @keyframes shake {
   20% {
@@ -817,10 +810,9 @@ button:focus-visible {
   gap: 10px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .fish .bd,
   .lake::before,
   .rip,
-  .pad,
+  .lily,
   .boat .rock {
     animation: none;
   }
