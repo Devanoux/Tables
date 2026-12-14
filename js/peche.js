@@ -59,33 +59,33 @@ const up = k => Math.pow(2, Math.min(k, 12) / 12);
 const SFX = {
   // les touches : un petit clic de bois, un peu plus aigu à chaque touche
   key: k => sTick(1500 * up(k), 0.08),
-  del: () => sTick(1150, 0.08),
-  x: () => bell(NT.C6, 0.14, 0.05),
+  del: () => sErase(),
+  x: () => bell(NT.C5, 0.14, 0.05),
   // bonne réponse : un « plouf » et deux lames qui montent avec la série
   ok: k => {
     noise(0.12, 0.045, 1500);
-    bell(NT.G5 * up(k), 0.22, 0.08);
-    bell(NT.C6 * up(k), 0.32, 0.075, 0.07);
+    bell(NT.C5 * up(Math.min(k, 7)), 0.22, 0.085);
+    bell(NT.G5 * up(Math.min(k, 7)), 0.32, 0.075, 0.07);
   },
   bad: () => {
     tone(NT.E4, 0.17, 'triangle', 0.085);
     tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
   soft: () => sDrop(380, 0.05),
-  series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
-  beep: () => bell(NT.G5, 0.18, 0.08),
+  series: () => arp([NT.C5, NT.E5, NT.G5], 0.07, 0.3, 0.07),
+  beep: () => bell(NT.G4, 0.18, 0.08),
   go: () => {
     sWhoosh(0.3, 0.04, 500, 1800);
-    bell(NT.C6, 0.5, 0.1);
+    bell(NT.C5, 0.5, 0.09);
   },
-  tick: () => sTick(2000, 0.07),
+  tick: () => sTick(1000, 0.05),
   win: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
-    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.075);
+    sChord([NT.C5, NT.E5, NT.G5], 0.9, 0.04, 0.42);
   },
   perfect: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
-    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.075);
+    arp([NT.E6, NT.G6], 0.07, 0.4, 0.035, 0.42);
   }
 };
 function sfx(n, ...a) {
@@ -282,10 +282,10 @@ function tip(txt) {
 function key(k) {
   if (!G || !G.playing || G.frozen > 0 || G.wait) return;
   if (k === 'del') {
+    if (G.a || G.b) sfx('del');
     if (G.stage === 1 && G.b) G.b = G.b.slice(0, -1);
     else if (G.stage === 1) G.stage = 0;
     else G.a = G.a.slice(0, -1);
-    sfx('del');
     return renderEq();
   }
   if (k === 'x') {
@@ -295,13 +295,11 @@ function key(k) {
   if (G.stage === 0) {
     if (!G.a && k === '0') return;
     G.a += k;
-    sfx('key', G.a.length);
     renderEq();
     if (!canGrow(G.a)) closeA();
   } else {
     if (!G.b && k === '0') return;
     G.b += k;
-    sfx('key', 2 + G.b.length);
     renderEq();
     const q = String(G.N / +G.a);
     if (G.b === q) good();

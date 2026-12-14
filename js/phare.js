@@ -120,11 +120,12 @@ function stepTip(s) {
 // les touches cliquent comme du bois ; chaque étape juste monte d'une note ; le canard grimpe en gamme ;
 // le phare s'allume sur un accord tenu
 const SFX = {
-  tap: () => sTick(1800, 0.08),
+  tap: () => sTick(800, 0.06),
+  del: () => sErase(),
   ok: k => {
-    const f = [NT.E5, NT.G5, NT.A5, NT.C6, NT.D6][Math.min(k || 0, 4)];
-    bell(f, 0.22, 0.08);
-    bell(f * 1.5, 0.32, 0.06, 0.06);
+    const f = [NT.C5, NT.D5, NT.E5, NT.G5, NT.A5][Math.min(k || 0, 4)];
+    bell(f, 0.22, 0.085);
+    bell(f * 1.5, 0.32, 0.065, 0.06);
   },
   bad: () => {
     tone(NT.E4, 0.17, 'triangle', 0.085);
@@ -132,9 +133,9 @@ const SFX = {
   },
   climb: () => arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.07, 0.3, 0.07),
   light: () => {
-    sWhoosh(0.7, 0.03, 400, 3000);
-    arp([NT.C5, NT.E5, NT.G5, NT.C6, NT.E6], 0.09, 0.4, 0.075);
-    sChord([NT.C6, NT.E6, NT.G6], 1.3, 0.04, 0.5);
+    sWhoosh(0.7, 0.025, 400, 2000);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.07);
+    sChord([NT.C5, NT.E5, NT.G5], 1.3, 0.04, 0.5);
   }
 };
 const sfx = (n, ...a) => {
@@ -286,13 +287,15 @@ function renderSteps() {
 function key(k) {
   if (!G || G.lock) return;
   const s = G.c.steps[G.si];
-  if (k === 'del') G.inp = G.inp.slice(0, -1);
+  if (k === 'del') {
+    if (G.inp) sfx('del');
+    G.inp = G.inp.slice(0, -1);
+  }
   else if (k === 'ok') {
     if (G.inp) check();
     return;
   } else if (G.inp.length < String(s.v).length + 1) G.inp += k;
-  sfx('tap');
-  renderSteps();
+  renderSteps(); // les touches sont muettes : seuls juste / faux font un son
   if (G.inp.length === String(s.v).length && +G.inp === s.v)
     check(); // juste : on avance tout seul
   else if (G.inp.length > String(s.v).length) check();

@@ -270,21 +270,26 @@ function showRQ() {
 $('rpad').innerHTML =
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
   '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
-$('rpad').onclick = e => {
+$('rpad').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-k]');
-  if (b) rkey(b.dataset.k);
-};
+  if (!b || e.button) return;
+  e.preventDefault();
+  rkey(b.dataset.k);
+});
+$('rpad').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (b && e.detail === 0) rkey(b.dataset.k);
+});
 function rkey(k) {
   if (!R || R.status !== 'run' || R.lock) return;
   if (k === 'del') {
+    if (R.input) sfx('del');
     R.input = R.input.slice(0, -1);
-    sfx('del');
   } else if (k === 'ok') {
     if (R.input) rcheck();
     return;
   } else if (R.input.length < Math.min(6, String(opAns(R.qs[R.i % R.qs.length])).length + 1)) {
     R.input += k;
-    sfx('tap');
   }
   $('ra').textContent = R.input;
 }

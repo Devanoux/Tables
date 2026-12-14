@@ -93,11 +93,11 @@ function sfx(n, k) {
   if ((G && G.demo) || !soundReady(ST.muted)) return;
   const o = tone;
   ({
-    tap: () => sTick(1800, 0.08),
+    tap: () => sTick(800, 0.06),
     // bonne réponse : deux clochettes qui montent
     ok: () => {
-      bell(NT.G5, 0.24, 0.085);
-      bell(NT.C6, 0.36, 0.08, 0.075);
+      bell(NT.C5, 0.24, 0.09);
+      bell(NT.G5, 0.36, 0.085, 0.075);
     },
     bad: () => {
       o(NT.E4, 0.17, 'triangle', 0.085);
@@ -120,12 +120,12 @@ function sfx(n, k) {
       o(120, 0.5, 'sine', 0.22, 40);
       noise(0.45, 0.11, 380);
     },
-    perfect: () => arp([NT.G5, NT.C6, NT.E6, NT.G6], 0.06, 0.3, 0.075),
-    series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
+    perfect: () => arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.06, 0.3, 0.07),
+    series: () => arp([NT.C5, NT.E5, NT.G5], 0.07, 0.3, 0.07),
     x2: () => {
       o(520, 0.1, 'triangle', 0.1);
       o(780, 0.18, 'triangle', 0.1, 0, 0.1);
-      bell(1560, 0.3, 0.05, 0.18);
+      bell(NT.G5, 0.3, 0.05, 0.18);
     },
     jav: () => {
       o(500, 0.32, 'triangle', 0.05, 1300);
@@ -136,8 +136,8 @@ function sfx(n, k) {
       noise(0.08, 0.05, 700);
     },
     win: () => {
-      arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
-      sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
+      arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.075);
+      sChord([NT.C5, NT.E5, NT.G5], 0.9, 0.04, 0.42);
     },
     lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => o(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
     // carte : le saut du canard (un « boing » qui monte un peu à chaque case)
@@ -149,13 +149,13 @@ function sfx(n, k) {
     unlock: () => {
       noise(0.7, 0.05, 700);
       o(220, 0.6, 'sine', 0.05, 440);
-      arp([523, 784, 1047, 1319, 1568, 2093], 0.07, 0.45, 0.07, 0.2);
+      arp([NT.C5, NT.E5, NT.G5, NT.C6, NT.E6], 0.07, 0.45, 0.06, 0.2);
     },
     // résultat : une étoile gagnée (k = 0, 1, 2 : de plus en plus aigu)
-    star: (k = 0) => bell([1319, 1568, 2093][k] || 2093, 0.45, 0.09),
+    star: (k = 0) => bell([NT.E5, NT.G5, NT.C6][k] || NT.C6, 0.45, 0.085),
     coin: () => {
-      bell(NT.B5, 0.12, 0.07);
-      bell(NT.E6, 0.42, 0.075, 0.075);
+      bell(NT.G5, 0.12, 0.06);
+      bell(NT.C6, 0.4, 0.06, 0.075);
     }
   })[n]?.(k);
 }

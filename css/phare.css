@@ -736,3 +736,11 @@ button:focus-visible {
 .scene .wv {
   animation: none;
 }
+/* touches plus grandes */
+.pad {
+  gap: 10px;
+}
+.pad button {
+  min-height: clamp(48px, 7.6dvh, 66px);
+  font-size: min(30px, 4dvh);
+}

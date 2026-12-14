@@ -35,55 +35,29 @@ function soundReady(muted) {
   return true;
 }
 
-// La table de mixage : tout passe par un filtre doux (pas d'aigus qui piquent) puis un compresseur
-// (pas de saturation quand les sons se superposent). Un petit écho de pièce, fait de deux retards courts,
-// arrondit les sons : rien à calculer au démarrage (l'ancienne réverbération coûtait ~100 ms au 1er son).
+// La table de mixage : un volume général modéré, un filtre doux (pas d'aigus qui piquent dans un casque)
+// et un limiteur de sécurité qui ne travaille jamais en temps normal (les sons restent bien en dessous).
+// Pas d'écho : les petits échos répétés faisaient « grésiller » les sons courts.
 let BUS = null;
 function bus() {
   if (BUS) return BUS;
-  const comp = AC.createDynamicsCompressor(),
+  const vol = AC.createGain(),
     soft = AC.createBiquadFilter(),
-    dry = AC.createGain(),
-    room = AC.createGain(),
-    wet = AC.createGain();
-  comp.threshold.value = -18;
-  comp.knee.value = 12;
-  comp.ratio.value = 4;
-  comp.attack.value = 0.003;
-  comp.release.value = 0.2;
+    lim = AC.createDynamicsCompressor();
+  vol.gain.value = 0.85;
   soft.type = 'lowpass';
-  soft.frequency.value = 7000;
+  soft.frequency.value = 5000;
   soft.Q.value = 0.5;
-  dry.connect(soft);
-  // deux échos courts qui se nourrissent un peu, de plus en plus sourds
-  for (const [t, fb] of [
-    [0.067, 0.3],
-    [0.113, 0.24]
-  ]) {
-    const d = AC.createDelay(0.5),
-      g = AC.createGain(),
-      lp = AC.createBiquadFilter();
-    d.delayTime.value = t;
-    g.gain.value = fb;
-    lp.type = 'lowpass';
-    lp.frequency.value = 2400;
-    room.connect(d);
-    d.connect(lp).connect(g).connect(d);
-    lp.connect(wet);
-  }
-  wet.gain.value = 0.35;
-  wet.connect(soft);
-  soft.connect(comp).connect(AC.destination);
-  return (BUS = { dry, room });
+  lim.threshold.value = -6;
+  lim.knee.value = 3;
+  lim.ratio.value = 12;
+  lim.attack.value = 0.003;
+  lim.release.value = 0.25;
+  vol.connect(soft).connect(lim).connect(AC.destination);
+  return (BUS = { dry: vol });
 }
-function out(node, w = 0.25) {
-  const B = bus();
-  node.connect(B.dry);
-  if (w) {
-    const g = AC.createGain();
-    g.gain.value = w;
-    node.connect(g).connect(B.room);
-  }
+function out(node) {
+  node.connect(bus().dry);
 }
 
 // Les notes : tout est dans la gamme de do (pentatonique : do ré mi sol la), pour que les sons
@@ -120,8 +94,7 @@ function tone(f, d, type = 'triangle', v = 0.1, f2 = 0, at = 0) {
 // une lame de marimba : la note ronde, une octave légère et un petit tintement qui s'éteint vite
 function bell(f, d = 0.3, v = 0.1, at = 0) {
   tone(f, d, 'sine', v, 0, at);
-  tone(f * 2, d * 0.45, 'sine', v * 0.16, 0, at);
-  tone(f * 4, d * 0.14, 'sine', v * 0.09, 0, at);
+  tone(f * 2, d * 0.4, 'sine', v * 0.12, 0, at);
 }
 // plusieurs lames à la suite (arpège) : notes, écart entre deux notes
 function arp(fs, gap = 0.08, d = 0.3, v = 0.1, at = 0) {
@@ -134,9 +107,26 @@ function sChord(fs, d = 0.8, v = 0.06, at = 0) {
     tone(f * 2, d * 0.5, 'sine', v * 0.12, 0, at);
   });
 }
-// un petit clic de touche, comme du bois : très court, très doux
-function sTick(f = 1800, v = 0.035, at = 0) {
-  tone(f, 0.028, 'sine', v, f * 0.6, at);
+// un petit « toc » de bouton, grave et rond (pas de clic aigu)
+function sTick(f = 800, v = 0.06, at = 0) {
+  const t = AC.currentTime + at,
+    o = AC.createOscillator(),
+    g = AC.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.06);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + 0.07);
+  o.connect(g);
+  out(g);
+  o.start(t);
+  o.stop(t + 0.09);
+}
+
+// effacer : un petit « fff » qui recule, doux et rond (une note qui glisse vers le bas, sans clic)
+function sErase(v = 0.07, at = 0) {
+  tone(560, 0.09, 'sine', v, 380, at);
 }
 
 // le bruit : un seul tampon fabriqué une fois, relu à un endroit au hasard (plus rien à calculer à chaque son)
@@ -161,10 +151,11 @@ function noise(d, v = 0.1, fq = 1200, at = 0) {
   f.type = 'bandpass';
   f.frequency.value = fq;
   f.Q.value = 1.4;
-  g.gain.setValueAtTime(v, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + 0.004);
   g.gain.exponentialRampToValueAtTime(0.0008, t + d);
   s.connect(f).connect(g);
-  out(g, 0.15);
+  out(g);
   s.start(t, Math.random() * Math.max(0, 1 - d), d + 0.05);
 }
 // un souffle qui monte ou descend (un panneau qui s'ouvre, une flamme)
@@ -181,7 +172,7 @@ function sWhoosh(d, v = 0.04, f1 = 500, f2 = 2000, at = 0) {
   g.gain.linearRampToValueAtTime(v, t + d * 0.4);
   g.gain.exponentialRampToValueAtTime(0.0008, t + d);
   s.connect(f).connect(g);
-  out(g, 0.2);
+  out(g);
   s.start(t, Math.random() * Math.max(0, 1 - d), d + 0.05);
 }
 // une goutte d'eau : une note qui monte vite (le « bloup » d'une bulle)

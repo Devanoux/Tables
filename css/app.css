@@ -4599,3 +4599,16 @@ button.unit:active {
   border: 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
+/* pavé du quiz plus grand : des touches larges et hautes, faciles à viser */
+#quiz .pad {
+  flex: 0 0 auto;
+  height: min(46dvh, 400px);
+  min-height: 0;
+  max-height: none;
+  gap: 10px;
+}
+#quiz .pad button,
+#race .pad button {
+  font-size: min(34px, 4.6vh);
+  border-radius: 20px;
+}
