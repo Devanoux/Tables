@@ -4,47 +4,47 @@
 // Tout est dans la gamme de do (NT) : les sons qui se suivent sonnent juste ensemble.
 // Les petits sons (touches, panneaux) restent très discrets ; les récompenses chantent davantage.
 const SFX = {
-  tap: () => sTick(1800, 0.08),
-  del: () => sTick(1150, 0.08),
+  tap: () => sTick(800, 0.06),
+  del: () => sTick(650, 0.06),
   // bonne réponse : deux lames qui montent (sol, do)
   ok: () => {
-    bell(NT.G5, 0.24, 0.085);
-    bell(NT.C6, 0.36, 0.08, 0.075);
+    bell(NT.C5, 0.24, 0.09);
+    bell(NT.G5, 0.36, 0.085, 0.075);
   },
   // erreur : un « oh-oh » doux qui descend, jamais un buzzer
   bad: () => {
     tone(NT.E4, 0.17, 'triangle', 0.085);
     tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
-  series: () => arp([NT.C6, NT.D6, NT.E6, NT.G6], 0.06, 0.3, 0.065),
+  series: () => arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.06, 0.32, 0.07),
   // un panneau qui s'ouvre : un petit souffle, à peine audible
   open: () => sWhoosh(0.16, 0.022, 600, 1800),
   hint: () => {
-    bell(NT.A5, 0.3, 0.06);
-    bell(NT.E6, 0.3, 0.035, 0.06);
+    bell(NT.A4, 0.3, 0.06);
+    bell(NT.E5, 0.3, 0.045, 0.06);
   },
   coin: () => {
-    bell(NT.B5, 0.12, 0.07);
-    bell(NT.E6, 0.42, 0.075, 0.075);
+    bell(NT.G5, 0.12, 0.06);
+    bell(NT.C6, 0.4, 0.06, 0.075);
   },
   win: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
-    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.075);
+    sChord([NT.C5, NT.E5, NT.G5], 0.9, 0.04, 0.42);
   },
   perfect: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
-    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
-    sChord([NT.C6, NT.E6, NT.G6], 1, 0.035, 0.5);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.075);
+    arp([NT.E6, NT.G6], 0.07, 0.4, 0.035, 0.42);
+    sChord([NT.C5, NT.E5, NT.G5], 1, 0.035, 0.5);
   },
   fail: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
   flame: () => {
     sWhoosh(0.45, 0.05, 300, 2400);
-    arp([NT.G5, NT.C6, NT.E6], 0.07, 0.35, 0.055, 0.22);
+    arp([NT.C5, NT.E5, NT.G5], 0.07, 0.35, 0.055, 0.22);
   },
-  beep: () => bell(NT.G5, 0.18, 0.08),
+  beep: () => bell(NT.G4, 0.18, 0.08),
   go: () => {
-    bell(NT.C6, 0.5, 0.1);
-    bell(NT.G5, 0.5, 0.055);
+    bell(NT.C5, 0.5, 0.09);
+    bell(NT.G5, 0.5, 0.05);
   },
   hoof: () => {
     noise(0.09, 0.05, 1500);
@@ -54,17 +54,17 @@ const SFX = {
     sQuack(0);
     sQuack(0.17, 0.94);
   }, // coin-coin : le canard est bloqué
-  line: () => bell(NT.G6, 0.4, 0.055),
+  line: () => bell(NT.C6, 0.4, 0.05),
   lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
   // le bouton du milieu : chaque opération a sa petite mélodie de deux notes (×, +, − montent l'une après l'autre)
   op: o => {
-    const [a, b] = { x: [NT.C5, NT.G5], '+': [NT.D5, NT.A5], '-': [NT.E5, NT.B5] }[o] || [NT.C5, NT.G5];
-    bell(a, 0.2, 0.06);
-    bell(b, 0.34, 0.065, 0.065);
+    const [a, b] = { x: [NT.G4, NT.C5], '+': [NT.A4, NT.D5], '-': [NT.C5, NT.E5] }[o] || [NT.G4, NT.C5];
+    bell(a, 0.18, 0.07);
+    bell(b, 0.3, 0.07, 0.06);
   },
   // le sélecteur s'ouvre (appui long) : une petite bulle ; on glisse : un tic à la hauteur de chaque opération
-  opOpen: () => sDrop(420, 0.08),
-  opHover: o => bell({ x: NT.G5, '+': NT.A5, '-': NT.C6 }[o] || NT.G5, 0.12, 0.06)
+  opOpen: () => sDrop(330, 0.07),
+  opHover: o => bell({ x: NT.C5, '+': NT.D5, '-': NT.E5 }[o] || NT.C5, 0.12, 0.07)
 };
 function sfx(n, ...a) {
   if (!soundReady(S.muted)) return;

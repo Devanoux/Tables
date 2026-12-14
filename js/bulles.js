@@ -62,7 +62,7 @@ let PREF = { muted: false, noVibe: false };
 const SFX = {
   // la bonne bulle éclate : un « bloup » qui monte avec la série (dans la gamme de do)
   pop: k => {
-    const f = [NT.C5, NT.D5, NT.E5, NT.G5, NT.A5, NT.C6, NT.D6, NT.E6][Math.min(k, 7)];
+    const f = [NT.G4, NT.A4, NT.C5, NT.D5, NT.E5, NT.G5, NT.A5, NT.C6][Math.min(k, 7)];
     sDrop(f * 0.6, 0.09);
     bell(f, 0.18, 0.06, 0.03);
   },
@@ -71,20 +71,20 @@ const SFX = {
     tone(NT.E4, 0.17, 'triangle', 0.085);
     tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
-  series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
-  beep: () => bell(NT.G5, 0.18, 0.08),
+  series: () => arp([NT.C5, NT.E5, NT.G5], 0.07, 0.3, 0.07),
+  beep: () => bell(NT.G4, 0.18, 0.08),
   go: () => {
-    bell(NT.C6, 0.5, 0.1);
-    bell(NT.G5, 0.5, 0.055);
+    bell(NT.C5, 0.5, 0.09);
+    bell(NT.G5, 0.5, 0.05);
   },
-  tick: () => sTick(2000, 0.07),
+  tick: () => sTick(1000, 0.05),
   win: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
-    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.075);
+    sChord([NT.C5, NT.E5, NT.G5], 0.9, 0.04, 0.42);
   },
   perfect: () => {
-    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
-    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.075);
+    arp([NT.E6, NT.G6], 0.07, 0.4, 0.035, 0.42);
   }
 };
 function sfx(n, ...a) {

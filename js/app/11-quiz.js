@@ -34,7 +34,7 @@ function showQ() {
   $('fix').textContent = '';
   $('how').textContent = '';
   $('hintBtn').disabled = false;
-  $('hintBtn').style.visibility = 'visible';
+  $('hintBtn').style.visibility = isEasy(it) ? 'hidden' : 'visible'; // pas d'indice pour 7 × 1 ou 4 + 3
   const c = $('qcard');
   c.className = 'qcard';
   c.style.background =
@@ -53,10 +53,17 @@ function showQ() {
 $('pad').innerHTML =
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
   '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';
-$('pad').onclick = e => {
+// le chiffre part dès que le doigt touche (pas d'attente du relâcher) ; au clavier ou au lecteur d'écran : le clic
+$('pad').addEventListener('pointerdown', e => {
   const b = e.target.closest('[data-k]');
-  if (b) key(b.dataset.k);
-};
+  if (!b || e.button) return;
+  e.preventDefault();
+  key(b.dataset.k);
+});
+$('pad').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]');
+  if (b && e.detail === 0) key(b.dataset.k);
+});
 document.addEventListener('keydown', e => {
   if ($('race').classList.contains('on')) {
     if (/^[0-9]$/.test(e.key)) rkey(e.key);
@@ -73,13 +80,11 @@ function key(k) {
   if (Q.lock) return;
   if (k === 'del') {
     Q.input = Q.input.slice(0, -1);
-    sfx('del');
   } else if (k === 'ok') {
     if (Q.input) check();
     return;
   } else if (Q.input.length < Math.min(6, String(opAns(Q.items[Q.i])).length + 1)) {
-    Q.input += k;
-    sfx('tap');
+    Q.input += k; // les touches sont muettes : seuls juste / faux font un son
   }
   $('aText').textContent = Q.input;
 }
@@ -131,6 +136,17 @@ $('hintBtn').onclick = () => {
   $('how').textContent = tipOf(it).hint;
   $('hintBtn').disabled = true;
 };
+// un calcul trop simple pour avoir besoin d'un indice
+function isEasy(it) {
+  const a = it.a,
+    b = it.b,
+    op = it.op || 'x';
+  if (op === 'x') return Math.min(a, b) <= 2 || a === 10 || b === 10;
+  if (op === '+')
+    return a + b <= 10 || Math.min(a, b) <= 2 || (a % 10 === 0 && b < 10) || (b % 10 === 0 && a < 10);
+  if (op === '-') return a <= 10 || b <= 2 || b === a || b % 10 === 0 || (b < 10 && a % 10 === b);
+  return false;
+}
 function next() {
   Q.i++;
   Q.i >= Q.items.length ? finish() : showQ();
