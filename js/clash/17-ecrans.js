@@ -1,7 +1,17 @@
 // Écrans : lancement d'une partie, retour au menu, écran de fin.
 
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+function themeBar() {
+  const m = $('menu').classList.contains('on');
+  document.querySelector('meta[name="theme-color"]').content = m
+    ? DARK.matches
+      ? '#000000'
+      : '#ffffff'
+    : '#F6F2EA';
+}
 function show(id, on) {
   $(id).classList.toggle('on', on);
+  if (id === 'menu') themeBar();
 }
 function paintFoe() {
   const k = G && G.co ? foeK(G.co.inf) : G && G.net && DK.opp ? foeSkin(DK.opp) : foeSkin(DK.bot);

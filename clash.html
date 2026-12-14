@@ -7,7 +7,7 @@
     <meta
       name="claude:search"
       content="Jeu de stratégie en temps réel pour réviser les tables de multiplication : on choisit deux cartes chiffres, on tape leur produit pour invoquer un canard de cette force et on l'envoie sur un des deux couloirs pour faire tomber les châteaux de sable adverses. Quand deux troupes se battent, la plus forte gagne et garde la différence ; un sort de division, qui utilise une carte de la main comme diviseur, réduit les grosses troupes. On peut préparer trois troupes d'avance dans une caserne, trois bonnes réponses d'affilée accélèrent l'élixir (une erreur le ramène à la normale), un calcul raté ne change pas les cartes et un contre de valeur égale rembourse son coût. Arène de plage : sable, canal, pontons en bois, palmiers, parasols et châteaux de sable, avec des canards en plastique pour soldats, contre un bot qui s'adapte à ton rythme ou en 1 contre 1 en ligne avec un ami ; une carte Joker devient le chiffre de ton choix, et une carte Miroir copie un soldat ennemi si tu retrouves deux cartes dont le produit fait sa valeur. Dans l'esprit des jeux de cartes et de tours." />
-    <meta name="theme-color" content="#F6F2EA" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="stylesheet" href="css/police.css" />
     <link rel="stylesheet" href="css/clash.css" />
     <link rel="stylesheet" href="css/menu-jeux.css" />
@@ -96,51 +96,95 @@
         </div>
       </footer>
 
-      <div class="ov on" id="menu">
-        <a class="backb" href="./#jeux" id="back"
-          ><svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M12.5 4l-6 6 6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round" /></svg
-          >Jeux</a
-        >
-        <div class="sheet">
-          <svg class="emb" viewBox="0 0 80 80" aria-hidden="true">
-            <circle cx="40" cy="40" r="36" fill="#FFC933" />
-            <path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A" />
-            <g stroke="#fff" stroke-width="4.4" stroke-linecap="round">
-              <path d="M24 56L54 26" />
-              <path d="M56 56L26 26" />
-            </g>
-            <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4" />
-          </svg>
-          <h1 class="logo cz">
-            <svg viewBox="0 0 28 44" aria-hidden="true" id="lauL"></svg>Clash des Tables<svg
-              viewBox="0 0 28 44"
-              aria-hidden="true"
-              id="lauR"
-              style="transform: scaleX(-1)"></svg>
-          </h1>
-          <p class="tag" id="tagTxt">
+      <div class="ov on ac ac-clash" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux" id="back"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art art-clash" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
+          <h1>Clash des Tables</h1>
+          <p id="tagTxt">
             Multiplie deux cartes pour créer un soldat et fais tomber le château du roi ennemi.
           </p>
-          <button class="play" id="playBtn">Jouer</button>
-          <button class="play boss alt" id="bossBtn">Mode histoire<small id="bossLv"></small></button>
-          <button class="play soft alt" id="netBtn">Jouer en ligne</button>
-          <p class="rec1" id="record"></p>
-          <details class="more">
-            <summary>Adversaire : <span id="diffTxt"></span></summary>
-            <div class="diff" id="diff"></div>
-            <div class="foot">
-              <button class="howb" id="howBtn"><i>?</i>Comment jouer</button
-              ><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button>
-            </div>
-          </details>
         </div>
+
+        <div class="ac-stats">
+          <div><b id="stWin">0</b><span id="stWinT">victoire</span></div>
+          <div><b id="stStars">0</b><span>étoiles en histoire</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">partie cette semaine</span></div>
+        </div>
+
+        <h2 class="ac-sec">Modes</h2>
+        <div class="cl-modes">
+          <button class="cl-mode story" id="bossBtn">
+            <i
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linejoin="round" />
+                <path d="M9 4v13.5M15 6.5V20" stroke="currentColor" stroke-width="2" /></svg></i
+            ><span><b>Mode histoire</b><small id="bossLv"></small></span>
+          </button>
+          <button class="cl-mode net" id="netBtn">
+            <i
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="8" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="2" />
+                <circle cx="16.5" cy="9" r="3.2" fill="none" stroke="currentColor" stroke-width="2" />
+                <path
+                  d="M2.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8M13 14.6c1-.3 2.2-.4 3.5-.4 2.5 0 4.7 1.6 5.5 4.8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round" /></svg></i
+            ><span><b>Jouer en ligne</b><small>1 contre 1 avec un ami</small></span>
+          </button>
+        </div>
+
+        <h2 class="ac-sec">Adversaire</h2>
+        <div class="diff" id="diff"></div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li><i>1</i><span id="how1">Touche deux cartes : 7 et&nbsp;8</span></li>
+          <li><i>2</i><span id="how2">Tape le résultat, 56 : ton canard a cette force</span></li>
+          <li><i>3</i><span>Envoie-le sur un chemin : le plus fort gagne et garde la différence</span></li>
+        </ol>
+        <button class="cl-how" id="howBtn">Voir le tuto en images</button>
+
+        <div class="ac-dock"><button class="play" id="playBtn">Jouer contre le bot</button></div>
       </div>
 
       <div class="ov tu" id="tuto" role="dialog" aria-label="Comment jouer">

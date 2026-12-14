@@ -1,4 +1,4 @@
-/* Menus des jeux (Bulles, La Pêche, Clash) : le style épuré de l'app.
+/* Menus des jeux (Bulles, La Pêche, Le Phare, Clash) : le style épuré de l'app.
    Le jeu garde son décor plein écran ; son menu, lui, ressemble à l'app : fond blanc (noir en mode sombre),
    cartes gris clair sans ombre ni bordure, un seul bouton principal en pilule dans la couleur de l'opération. */
 #menu {
@@ -167,91 +167,6 @@ body:has(#menu.screen.on) :is(.sea, .lake) {
   display: none;
 }
 
-/* ---------- Clash : la feuille du menu glisse sur l'arène ; l'arène reste visible en haut, comme un décor ---------- */
-#menu.ov > .sheet {
-  background: var(--m-bg);
-  box-shadow: none;
-  color: var(--m-ink);
-  padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
-}
-#menu.ov > .sheet::before,
-#menu .logo svg {
-  display: none;
-}
-#menu .emb {
-  filter: none;
-}
-#menu .logo {
-  font-size: 34px;
-  letter-spacing: -0.02em;
-  color: var(--m-ink);
-}
-#menu .tag {
-  color: var(--m-mute);
-  font-weight: 600;
-}
-/* un seul bouton principal : Jouer ; le mode histoire et le jeu en ligne passent en pilules grises */
-#menu .play {
-  min-height: 54px;
-  border-radius: 999px;
-  border: 0;
-  background: var(--op);
-  color: var(--onop);
-  font-size: 19px;
-  box-shadow: none;
-  transform: none;
-  transition:
-    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
-    filter 0.15s;
-}
-#menu .play.alt {
-  background: var(--m-card);
-  color: var(--m-ink);
-  font-size: 17px;
-  margin-top: 10px;
-}
-#menu .play:active {
-  transform: scale(0.97);
-  box-shadow: none;
-  filter: brightness(0.94);
-}
-#menu .play small {
-  color: var(--m-mute);
-  opacity: 1;
-}
-#menu .diff button {
-  background: var(--m-card2);
-  color: var(--m-ink);
-  border: 0;
-  box-shadow: none;
-}
-#menu .diff button span {
-  color: var(--m-mute);
-}
-#menu .diff button.on {
-  background: var(--op);
-  color: var(--onop);
-}
-#menu .diff button.on span {
-  color: var(--onop);
-  opacity: 0.75;
-}
-#menu .howb {
-  background: var(--m-card2);
-  color: var(--m-ink);
-}
-#menu .howb i {
-  background: var(--m-ink);
-  color: var(--m-bg);
-}
-#menu.ov .tog {
-  background: none;
-  color: var(--m-ink);
-}
-#menu .foot {
-  color: var(--m-mute);
-}
-
 /* ---------- Page d'accueil d'un jeu (#menu.ac) : la tuile de l'onglet Jeux devient une bannière ----------
    En haut : retour et son. Puis la bannière dans la couleur du jeu (--ac-tile), trois chiffres en cartes grises,
    « Comment jouer » en étapes numérotées, les réglages en lignes grises, et le bouton Jouer fixé en bas.
@@ -268,7 +183,7 @@ body:has(#menu.screen.on) :is(.sea, .lake) {
 #menu.ac > * {
   flex-shrink: 0;
 }
-body:has(#menu.ac.screen.on) {
+body:has(#menu.ac.on) {
   background: light-dark(#ffffff, #000000);
   color-scheme: light dark;
 }
@@ -436,6 +351,173 @@ body:has(#menu.ac.screen.on) {
 }
 #menu.ac-phare .ac-steps i {
   background: light-dark(#e3ebff, #1c2a40);
+}
+
+/* Clash : la page d'accueil remplace la feuille posée sur l'arène ; une tuile sable, la plage et ses deux châteaux */
+#menu.ov.ac {
+  justify-content: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#menu.ac-clash {
+  --ac-tile: light-dark(#fdf0d4, #3a2e17);
+  --ac-acc: light-dark(#b8741a, #f2b84b);
+}
+#menu .art-clash .cl {
+  fill: light-dark(#ffffff, #ffffff1f);
+}
+#menu .art-clash .du {
+  fill: light-dark(#f7e2b4, #4a3a1d);
+}
+#menu .art-clash .w1 {
+  fill: light-dark(#9ad6f2, #2a5f86);
+}
+#menu .art-clash .w2 {
+  fill: light-dark(#6cbbe6, #1f4a6b);
+}
+#menu .art-clash text {
+  font-family: Nunito, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+/* les modes : une ligne grise par mode, son icône dans une pastille de couleur */
+#menu .cl-modes {
+  display: grid;
+  gap: 10px;
+}
+#menu .cl-mode {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 18px 12px 12px;
+  border-radius: 20px;
+  background: var(--m-card);
+  color: var(--m-ink);
+  text-align: left;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#menu .cl-mode:active {
+  transform: scale(0.98);
+}
+#menu .cl-mode i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
+#menu .cl-mode i svg {
+  width: 24px;
+  height: 24px;
+}
+#menu .cl-mode.story i {
+  background: light-dark(#efe6ff, #2d2342);
+  color: light-dark(#7c4dc4, #c3a2f0);
+}
+#menu .cl-mode.net i {
+  background: light-dark(#e3efff, #1c2a40);
+  color: light-dark(#2f6fd0, #8db8ff);
+}
+#menu .cl-mode > span {
+  flex: 1;
+  display: grid;
+  gap: 1px;
+}
+#menu .cl-mode b {
+  font-size: 17px;
+  font-weight: 800;
+}
+#menu .cl-mode small {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--m-mute);
+}
+#menu .cl-mode::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-right: 2.6px solid var(--m-mute);
+  border-bottom: 2.6px solid var(--m-mute);
+  transform: rotate(-45deg);
+}
+/* l'adversaire : quatre cartes grises, la choisie entourée de la couleur de l'opération */
+#menu.ac .diff {
+  margin: 0;
+  gap: 10px;
+}
+#menu.ac .diff button {
+  min-height: 64px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--m-card);
+  color: var(--m-ink);
+  box-shadow: none;
+  text-align: left;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#menu.ac .diff button:active {
+  transform: scale(0.97);
+}
+#menu.ac .diff button b {
+  font-size: 16px;
+  font-weight: 800;
+}
+#menu.ac .diff button span {
+  font-weight: 700;
+  color: var(--m-mute);
+}
+#menu.ac .diff button.on {
+  box-shadow: inset 0 0 0 3px var(--op);
+}
+#menu.ac .diff button.on span {
+  color: var(--m-mute);
+  opacity: 1;
+}
+/* le bouton du bas : une pilule plate dans la couleur de l'opération */
+#menu.ac .play {
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--op);
+  color: var(--onop);
+  font-size: 19px;
+  box-shadow: none;
+  transform: none;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+#menu.ac .play:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  filter: brightness(0.94);
+}
+#menu .cl-how {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--m-card);
+  color: var(--m-ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+#menu .cl-how:active {
+  filter: brightness(0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu .cl-mode,
+  #menu.ac .play,
+  #menu.ac .diff button {
+    transition: none;
+  }
 }
 
 /* trois chiffres */

@@ -14,9 +14,10 @@ function resize() {
 }
 const ro = new ResizeObserver(resize);
 let lastDraw = 0;
+const MENU = $('menu');
 function frame(now) {
   // hors partie (menu, fin), l'arène ne sert que de décor : on la redessine 15 fois par seconde au lieu de 60
-  if (mode !== 'play' && now - lastDraw < 66) {
+  if (mode !== 'play' && (now - lastDraw < 66 || MENU.classList.contains('on'))) {
     requestAnimationFrame(frame);
     return;
   }
@@ -44,8 +45,11 @@ function start() {
   addEventListener('pageshow', () => {
     syncMute();
     renderDiff();
+    themeBar();
   });
+  DARK.addEventListener('change', themeBar);
   renderDiff();
+  themeBar();
   newGame(true);
   ro.observe($('stage'));
   resize();
