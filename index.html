@@ -26,8 +26,8 @@
         <div class="top hometop">
           <p class="today" id="today"></p>
           <div class="topr">
-            <div class="streak" id="streakPill"></div>
-            <button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button>
+            <div class="streak" data-streak></div>
+            <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
         <div class="nest">
@@ -61,7 +61,13 @@
 
       <!-- ================= ENTRAÎNEMENT ================= -->
       <section class="screen" id="train">
-        <div class="top"><h1>Entraînement</h1></div>
+        <div class="top">
+          <h1>Réviser</h1>
+          <div class="topr">
+            <div class="streak" data-streak></div>
+            <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
+          </div>
+        </div>
         <div class="trainHero">
           <span class="th-dk" id="trainDk" aria-hidden="true"></span>
           <div class="n" id="trainN">0</div>
@@ -93,16 +99,19 @@
       <section class="screen" id="stats">
         <div class="top">
           <h1>Progrès</h1>
-          <button class="gear" data-set aria-label="Réglages">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round" />
-            </svg>
-          </button>
+          <div class="topr">
+            <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
+            <button class="gear" data-set aria-label="Réglages">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
         </div>
         <div class="pg-hero" id="pgHero"></div>
         <div class="pg-stats" id="pgStats"></div>
@@ -149,7 +158,7 @@
         <h2 class="sec">Sons</h2>
         <div class="slist">
           <button data-snd>
-            <span>Sons et bruitages<small>Parcours, entraînement et jeux</small></span
+            <span>Sons et bruitages<small>Parcours, révisions et jeux</small></span
             ><span class="sw"></span>
           </button>
           <button data-vib>
@@ -349,7 +358,13 @@
 
       <!-- ================= JEUX ================= -->
       <section class="screen" id="games">
-        <div class="top"><h1>Jeux</h1></div>
+        <div class="top">
+          <h1>Jeux</h1>
+          <div class="topr">
+            <div class="streak" data-streak></div>
+            <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
+          </div>
+        </div>
         <p class="gnote" id="gamesNote">Ils suivent ton choix : multiplication</p>
         <a class="gtile gbig" href="phare.html" style="--gt: #1b2a5c">
           <svg class="gart" viewBox="0 0 358 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -449,7 +464,7 @@
             <path d="M0 116q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z" fill="#2f6fd0"></path>
             <path d="M0 124q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z" fill="#244f9e"></path>
           </svg>
-          <span class="tag">Nouveau</span>
+          <span class="tag" id="phareNew">Nouveau</span>
           <span class="gtx"><b>Le Phare</b><span>Un gros calcul, étape par étape</span></span>
         </a>
         <div class="gtiles">

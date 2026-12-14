@@ -11,9 +11,9 @@ function openLearn(t, lessonIdx) {
   $('hideSw').classList.remove('on');
   $('learnTitle').textContent = uName(t);
   const tip = $('learnTip');
-  tip.style.background = uColor(t);
+  tip.style.setProperty('--uc', uColor(t));
   tip.innerHTML = `<b>${isX() ? 'Astuces pour la table de ' + t : 'La méthode'}</b><ul>${uTips(t)
-    .map(s => `<li>${s}</li>`)
+    .map(s => `<li>${nbOp(s)}</li>`)
     .join('')}</ul>`;
   $('learnGo').textContent = lessonIdx == null ? "M'entraîner" : 'Je suis prêt, au quiz !';
   // les lignes : la table entière, ou 8 exemples de l'étape (du plus simple au plus dur pour les calculs de base)

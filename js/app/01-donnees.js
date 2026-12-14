@@ -3,7 +3,7 @@
 const KEY = 'tables-du-jour-v1';
 const COLORS = [
   '',
-  '#EDE5D3',
+  '#BEE7F2',
   '#F6C9D2',
   '#F8D2B4',
   '#F5E1A4',
@@ -14,11 +14,11 @@ const COLORS = [
   '#DCCBF0',
   '#F3D2BE',
   '#D2E6EE',
-  '#E6E0C4',
+  '#F2D6E6',
   '#F4D3C4',
   '#D3E8CC',
   '#DAD6F2'
-]; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
+]; // un pastel par table, assez différent de ses voisines (plus de beige : il faisait « ancien style »)
 const LEVEL = ['#F2B8AA', '#F6D2A8', '#F3E19C', '#D6E6AE', '#B5D58C', '#86BE6A']; // couleur par niveau 0..5 : de la terre cuite à la couronne de laurier
 const TIPS = {
   1: [

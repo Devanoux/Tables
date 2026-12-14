@@ -238,7 +238,7 @@ function finish() {
   $('kTime').textContent = fmt(secs);
   $('kStreak').textContent = S.streak;
   $('resMiss').textContent = Q.missed.size
-    ? 'À retravailler : ' + [...Q.missed].join(', ') + '. Ils reviendront dans ton entraînement.'
+    ? 'À retravailler : ' + [...Q.missed].join(', ') + '. Ils reviendront dans tes révisions.'
     : 'Aucune erreur. Chapeau.';
   const main = $('resMain'),
     alt = $('resAlt'),
@@ -248,11 +248,7 @@ function finish() {
   main.textContent = retry ? 'Réessayer' : 'Continuer';
   alt.style.display = retry ? 'block' : 'none';
   main.onclick = () =>
-    retry
-      ? jp
-        ? startJump(jp[0], jp[1])
-        : startLesson(li)
-      : go(Q.title === 'Entraînement' ? 'train' : 'home');
+    retry ? (jp ? startJump(jp[0], jp[1]) : startLesson(li)) : go(Q.title === 'Révision' ? 'train' : 'home');
   alt.onclick = () => go('home');
   $('conf').innerHTML = pass
     ? Array.from(

@@ -20,6 +20,10 @@ function go(id) {
   if (id === 'home') renderHome();
   if (id === 'duck') renderWard();
   if (id === 'settings') $('setDuck').innerHTML = Duck.icon(Duck.skin(), { cls: 'sd' });
+  if (['train', 'games', 'stats'].includes(id)) {
+    renderCoins();
+    renderStreak();
+  }
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
   if (id === 'raceHome') renderRaceHome();
@@ -169,6 +173,8 @@ function renderGames() {
   const x = isX();
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
   $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
+  // « Nouveau » sur Le Phare, jusqu'à la première partie
+  $('phareNew').hidden = localStorage.getItem('phare-v1') != null;
   $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
   raceArt($('raceArt'));
 }

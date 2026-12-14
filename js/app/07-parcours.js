@@ -2,6 +2,13 @@
 
 const ZIG = [0, 56, 84, 56, 0, -56, -84, -56]; // décalage en zigzag des pastilles
 let homeKey = ''; // le parcours n'est reconstruit que s'il a changé (opération, leçons faites)
+// un calcul ne se coupe jamais en fin de ligne : « 1 × 8 = 8 » reste d'un seul morceau
+// (et pas de « : » ou de nombre tout seul en début de ligne)
+const nbOp = s =>
+  String(s)
+    .replace(/ ([×=+−÷]) /g, '\u00a0$1\u00a0')
+    .replace(/ ([:;!?])/g, '\u00a0$1')
+    .replace(/ (\d+)(?=\D*$)/, '\u00a0$1');
 function renderHome(jump = false) {
   const mg = Duck.mastery();
   renderCoins();
@@ -9,9 +16,7 @@ function renderHome(jump = false) {
   const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   renderNest();
-  const p = $('streakPill');
-  p.className = 'streak' + (doneToday() ? '' : ' off');
-  p.innerHTML = flameSVG() + liveStreak();
+  renderStreak();
   const cur = curIdx(),
     key = OP() + '|' + cur + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {
@@ -62,7 +67,7 @@ function renderHome(jump = false) {
       // l'en-tête : teinté de la couleur de la table, son numéro en grand en filigrane, et les leçons faites (une coche quand tout est fait)
       const ls = L.filter(m => m.type !== 'cp' && m.t === l.t),
         nd = ls.filter(m => isDone(m.id)).length;
-      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="--uc:${uColor(l.t)}"><span class="uw" aria-hidden="true">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
+      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="--uc:${uColor(l.t)}"><span class="uw" aria-hidden="true">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? nbOp(x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
       lastT = l.t;
     }
     const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
@@ -77,7 +82,7 @@ function renderHome(jump = false) {
   });
   flush();
   if (cur >= L.length)
-    html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec l'entraînement pour garder tout ça en tête.</p></div>`;
+    html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec les révisions pour garder tout ça en tête.</p></div>`;
   $('pathBox').innerHTML = html;
   drawRoads();
   renderWrapCard();

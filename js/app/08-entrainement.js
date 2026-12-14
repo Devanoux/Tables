@@ -63,7 +63,7 @@ function renderTrain() {
       : due.length
         ? 'Aucune erreur à corriger ! Une séance garde en tête les calculs que tu as appris.'
         : "Tout est à jour. Tu peux quand même t'entraîner pour consolider.";
-    go_.textContent = n ? 'Réviser mes erreurs' : 'Entraînement mélangé';
+    go_.textContent = n ? 'Réviser mes erreurs' : 'Révision mélangée';
   }
   $('hardTitle').textContent = hard.length
     ? `Tes calculs difficiles (${hard.length})`
@@ -104,8 +104,8 @@ $('trainTables').onclick = e => {
   if (!b) return;
   const t = +b.dataset.t;
   startQuiz({
-    title: 'Entraînement',
-    src: 'Entraînement',
+    title: 'Révision',
+    src: 'Révision',
     items: isX()
       ? shuffle(
           Array.from({ length: 12 }, (_, n) => ({
@@ -131,9 +131,9 @@ $('trainGo').onclick = () => {
   while (keys.length && keys.length < 15) keys = keys.concat(keys).slice(0, 15);
   if (keys.length)
     startQuiz({
-      title: 'Entraînement',
-      src: 'Entraînement',
-      items: shuffle(keys.map(k => item(k, hard.includes(k) ? 'Calcul difficile' : 'Entraînement'))),
+      title: 'Révision',
+      src: 'Révision',
+      items: shuffle(keys.map(k => item(k, hard.includes(k) ? 'Calcul difficile' : 'Révision'))),
       hints: true,
       retry: true
     });

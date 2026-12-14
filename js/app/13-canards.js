@@ -62,9 +62,19 @@ paintLogos();
 
 // ---------- Mon canard : essayer, acheter, porter ----------
 let WD = { cat: 'c', sel: null };
+// les pastilles du haut (accueil, Réviser, Jeux, Progrès) : tes pièces et ta série de jours
 function renderCoins() {
-  $('coinPill').innerHTML = Duck.coinSVG() + Duck.coins();
-  $('coinPill').setAttribute('aria-label', `${Duck.coins()} pièces : mon canard`);
+  const n = Duck.coins();
+  document.querySelectorAll('[data-coins]').forEach(b => {
+    b.innerHTML = Duck.coinSVG() + n;
+    b.setAttribute('aria-label', `${n} pièces : mon canard`);
+  });
+}
+function renderStreak() {
+  document.querySelectorAll('[data-streak]').forEach(p => {
+    p.className = 'streak' + (doneToday() ? '' : ' off');
+    p.innerHTML = flameSVG() + liveStreak();
+  });
 }
 let ctT = 0;
 function coinToast(n, why) {

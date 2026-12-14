@@ -14,7 +14,7 @@
     orange: { n: 'Mandarine', c: '#FFB45E', d: '#F07D1A', k: '#6E3500', p: 40 },
     vert: { n: 'Vert pomme', c: '#A8DD6E', d: '#5FA83A', k: '#2E5714', p: 50 },
     violet: { n: 'Lavande', c: '#C9B0FF', d: '#8A63D2', k: '#3E2266', p: 50 },
-    noir: { n: 'Canard noir', c: '#3A3F4C', d: '#1C1F27', k: '#0B0D12', p: 70 },
+    noir: { n: 'Canard noir', c: '#3A3F4C', d: '#1C1F27', k: '#7A8194', p: 70 },
     albinos: { n: 'Albinos', c: '#FFFFFF', d: '#DCDDE6', k: '#8C8FA3', e: '#D7263D', p: 90 },
     arc: { n: 'Arc-en-ciel', c: 'url(#dkRain)', d: '#ffffff', k: '#7A4D9E', p: 150 },
     or: { n: 'Canard en or', c: 'url(#dkGold)', d: '#D99A00', k: '#9A6A12', p: 200 }
@@ -67,12 +67,12 @@
     pirate: {
       n: 'Tricorne de pirate',
       p: 45,
-      s: '<path d="M-6.5-26.8Q4.2-37.5 14.9-26.8Q4.2-30.2-6.5-26.8Z" fill="#2B2F3A"/><path d="M-1.5-28.8Q4.2-36.6 9.9-28.8Z" fill="#2B2F3A"/><circle cx="4.2" cy="-31" r="1.4" fill="#fff"/><path d="M3.2-30l2 2M5.2-30l-2 2" stroke="#2B2F3A" stroke-width=".5"/>'
+      s: '<path d="M-6.5-26.8Q4.2-37.5 14.9-26.8Q4.2-30.2-6.5-26.8Z" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6" stroke-linejoin="round"/><path d="M-1.5-28.8Q4.2-36.6 9.9-28.8Z" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><circle cx="4.2" cy="-31" r="1.4" fill="#fff"/><path d="M3.2-30l2 2M5.2-30l-2 2" stroke="#2B2F3A" stroke-width=".5"/>'
     },
     haut: {
       n: 'Haut-de-forme',
       p: 50,
-      s: '<rect x="-1.2" y="-38.6" width="10.8" height="11" rx="1" fill="#2B2F3A"/><rect x="-1.2" y="-30.6" width="10.8" height="2" fill="#E8504A"/><ellipse cx="4.2" cy="-27.6" rx="9" ry="1.9" fill="#2B2F3A"/><path d="M.4-37.4v6" stroke="#fff" stroke-width=".8" opacity=".35"/>'
+      s: '<rect x="-1.2" y="-38.6" width="10.8" height="11" rx="1" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><rect x="-1.2" y="-30.6" width="10.8" height="2" fill="#E8504A"/><ellipse cx="4.2" cy="-27.6" rx="9" ry="1.9" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><path d="M.4-37.4v6" stroke="#fff" stroke-width=".8" opacity=".35"/>'
     },
     viking: {
       n: 'Casque de viking',

@@ -426,7 +426,7 @@ function renderPodium() {
       ? `Encore ${left} canard${left > 1 ? 's' : ''} en course…`
       : myRank === 1
         ? 'Ton canard a été le plus rapide.'
-        : "Les calculs qui t'ont ralenti reviendront dans ton entraînement.";
+        : "Les calculs qui t'ont ralenti reviendront dans tes révisions.";
   $('podList').innerHTML = rows
     .map(
       (r, i) =>

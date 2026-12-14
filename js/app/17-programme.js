@@ -259,7 +259,7 @@ function renderProgram() {
       </div>
       <div class="ptx">
         <small>Programme du jour</small>
-        <b>${all ? 'Tout est fait !' : f.t}</b>
+        <b>${all ? 'Tout est fait&nbsp;!' : nbOp(f.t)}</b>
         <span>${all ? 'Ton coffre t’attend' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length}` : `${st.length} étapes`} · ${mins} min`}</span>
       </div>
     </div>${gateHTML(P)}
