@@ -61,7 +61,7 @@ function renderStatsX() {
     for (let c = 1; c <= C; c++) {
       const f = S.facts[ck(r, c)],
         lv = f && f.box != null ? f.box : null;
-      html += `<button data-k="${r}x${c}" style="${lv == null ? '' : 'background:' + LEVEL[lv]}" aria-label="${r} × ${c}">${r * c}</button>`;
+      html += `<button data-k="${r}x${c}" style="${lv == null ? '' : 'background:' + LEVEL[lv]}" aria-label="${r} × ${c} = ${r * c}">${r * c}</button>`;
     }
   }
   h.innerHTML = html;

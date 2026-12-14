@@ -2,13 +2,11 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Tables du jour</title>
     <meta
       name="claude:search"
-      content="Application de calcul mental (multiplication, addition, soustraction) avec un bouton au milieu de la barre d'onglets pour changer d'opération, et un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Le Radeau (aventure à deux), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), Le Phare (un grand calcul découpé en étapes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
+      content="Application de calcul mental (multiplication, addition, soustraction) avec un bouton au milieu de la barre d'onglets pour changer d'opération, et un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), Le Phare (un grand calcul découpé en étapes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
     <meta name="theme-color" content="#FFFBF0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -21,7 +19,7 @@
     <link rel="stylesheet" href="css/app.css" />
   </head>
   <body>
-    <div class="wrap">
+    <main class="wrap">
       <!-- ================= PARCOURS ================= -->
       <section class="screen on" id="home">
         <div class="top">
@@ -142,7 +140,7 @@
             <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
-        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 35</p>
+        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 36</p>
       </section>
 
       <!-- ================= MON CANARD ================= -->
@@ -159,7 +157,7 @@
         <div class="dkgrid" id="dkGrid"></div>
         <div class="dkact"><button class="btn" id="dkBtn"></button></div>
         <div class="earn">
-          <h3>Gagner des pièces</h3>
+          <h2>Gagner des pièces</h2>
           <ul>
             <li>
               <b>Parcours et entraînement</b> : 1 pièce par bonne réponse du premier coup, et des bonus pour
@@ -170,8 +168,8 @@
           </ul>
         </div>
         <p class="mute" style="font-size: 14px; text-align: center; margin: 0 8px 20px">
-          Ton canard te suit partout : dans les courses, au Radeau et dans Clash. Tes amis le voient quand
-          vous jouez en ligne.
+          Ton canard te suit partout : dans les courses et dans Clash. Tes amis le voient quand vous jouez en
+          ligne.
         </p>
       </section>
       <div class="ctoast" id="ctoast" role="status" aria-live="polite"></div>
@@ -208,17 +206,20 @@
 
       <!-- ================= QUIZ ================= -->
       <section class="screen fit" id="quiz">
+        <h1 class="sr">Calculs</h1>
         <div class="qtop">
           <button class="back" id="quitQuiz" aria-label="Quitter">×</button>
-          <div class="prog"><i id="progBar"></i></div>
+          <div class="prog" role="progressbar" aria-label="Avancement" id="progWrap">
+            <i id="progBar"></i>
+          </div>
           <span class="clock" id="clock"></span>
         </div>
         <div class="phase" id="phase"></div>
         <div class="qcard" id="qcard">
-          <div class="q" id="qText"></div>
+          <div class="q" id="qText" aria-live="polite"></div>
           <div class="a" id="aText"></div>
-          <div class="fix" id="fix"></div>
-          <div class="how" id="how"></div>
+          <div class="fix" id="fix" role="status"></div>
+          <div class="how" id="how" aria-live="polite"></div>
         </div>
         <button class="hintBtn" id="hintBtn">Besoin d'un indice ?</button>
         <div class="pad" id="pad"></div>
@@ -280,25 +281,11 @@
             <p>Touche la bulle qui porte la réponse. 60 secondes.</p>
           </div>
         </a>
-        <a class="game g-radeau" href="radeau.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg>
-          <div>
-            <h2>Le Radeau</h2>
-            <p>Une aventure à deux sur la rivière, chacun ses calculs.</p>
-          </div>
-        </a>
         <a class="game g-peche xonly" href="peche.html">
           <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="peche"></svg>
           <div>
             <h2>La Pêche</h2>
             <p>Un nombre (24) : tape vite les deux qui le forment (8 × 3).</p>
-          </div>
-        </a>
-        <a class="game g-mos xonly" href="mosaique.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="mosaique"></svg>
-          <div>
-            <h2>La Mosaïque</h2>
-            <p>Chaque calcul juste dévoile un morceau d’image.</p>
           </div>
         </a>
       </section>
@@ -438,8 +425,8 @@
       </div>
 
       <!-- ================= ONGLETS ================= -->
-    </div>
-    <nav class="tabs" id="tabs">
+    </main>
+    <nav class="tabs" id="tabs" aria-label="Navigation principale">
       <button class="on" data-go="home">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M7 21c0-5 10-4 10-9S7 8 7 3" />

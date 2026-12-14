@@ -43,6 +43,8 @@ function showQ() {
       : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c;
   $('phase').textContent = it.retry ? 'On retente celle-ci' : it.label;
   $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
+  $('progWrap').setAttribute('aria-valuenow', Math.round((Q.i / Q.items.length) * 100));
+  $('progWrap').setAttribute('aria-valuetext', `Calcul ${Q.i + 1} sur ${Q.items.length}`);
   $('pad').style.display = 'grid';
   $('nextBtn').style.display = 'none';
   Q.lock = false;

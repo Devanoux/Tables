@@ -2,9 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Bulles · Tables du jour</title>
     <meta name="theme-color" content="#7FD0E6" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,7 +16,7 @@
   </head>
   <body>
     <div class="sea" id="sea" aria-hidden="true"></div>
-    <div class="wrap">
+    <main class="wrap">
       <section class="screen on" id="menu">
         <a class="backb" href="./#jeux"
           ><svg viewBox="0 0 20 20" aria-hidden="true">
@@ -51,6 +49,7 @@
       </section>
 
       <section class="screen" id="game">
+        <h1 class="sr">Bulles : partie en cours</h1>
         <div class="hud">
           <button class="quit" id="quit" aria-label="Quitter la partie">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -75,12 +74,12 @@
           </div>
         </div>
         <div class="q">
-          <div class="op" id="op">Prêt ?</div>
+          <div class="op" id="op" aria-live="polite">Prêt ?</div>
           <div class="streak" id="streak" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="field" id="field"></div>
       </section>
-    </div>
+    </main>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">

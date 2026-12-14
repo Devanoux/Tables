@@ -2,9 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Le Phare · Tables du jour</title>
     <meta name="theme-color" content="#15224a" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -17,7 +15,7 @@
     <link rel="stylesheet" href="css/phare.css" />
   </head>
   <body>
-    <div class="wrap">
+    <main class="wrap">
       <!-- ================= MENU : choisir son phare ================= -->
       <section class="screen on" id="menu">
         <a class="backb" href="./#jeux"
@@ -48,6 +46,7 @@
 
       <!-- ================= LE JEU ================= -->
       <section class="screen" id="game">
+        <h1 class="sr">Le Phare : partie en cours</h1>
         <div class="hud">
           <button class="quit" id="quit" aria-label="Quitter le phare">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -75,7 +74,7 @@
         </div>
         <div class="pad" id="pad"></div>
       </section>
-    </div>
+    </main>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">

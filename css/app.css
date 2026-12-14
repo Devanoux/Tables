@@ -10,7 +10,7 @@
   --bg: light-dark(#fffbf0, #14171f);
   --card: light-dark(#ffffff, #1f2430);
   --ink: light-dark(#1f2430, #f4efe3);
-  --mute: light-dark(#6b6f7b, #a7acb8);
+  --mute: light-dark(#5a5f6b, #a7acb8);
   --lav: #ffc933;
   --lav2: light-dark(#2f6fd0, #8db8ff);
   --peach: #fff1cc;
@@ -218,6 +218,9 @@ h3 {
 .unit.lock {
   background: var(--line) !important;
   color: var(--mute);
+}
+.unit.lock p {
+  opacity: 1;
 }
 .path {
   display: flex;
@@ -835,7 +838,7 @@ button.hduck svg {
   height: 14px;
 }
 .dkit .pr.ok {
-  color: #3fa45b;
+  color: #2a7d43;
 }
 .dkit.sel {
   outline: 3px solid var(--lav2);
@@ -882,7 +885,7 @@ button.hduck svg {
   box-shadow: var(--sh);
   font-size: 15px;
 }
-.earn h3 {
+.earn h2 {
   margin: 0 0 6px;
   font-size: 17px;
 }
@@ -3730,4 +3733,14 @@ button.unit::after {
 }
 button.unit:active {
   transform: translateY(2px);
+}
+
+/* texte lu par les lecteurs d'écran, invisible à l'œil */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

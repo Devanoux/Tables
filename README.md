@@ -4,17 +4,17 @@ Une application web pour s'entraîner au calcul mental (multiplications, additio
 habiller et des jeux. Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 
 Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−**. Le parcours, l'entraînement, le
-programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choix (La Pêche et La Mosaïque restent en
-multiplication).
+programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choix (La Pêche reste en multiplication).
 
 - **L'app** (`index.html`) : le parcours de leçons, l'entraînement personnalisé, les progrès, « Mon canard » et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
-- **Le Radeau** (`radeau.html`) : descente de rivière à deux (ou avec Plume, le canard équipier).
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé ; pour réviser les divisions.
 - **Le Phare** (`phare.html`) : un gros calcul (4370 × 43, 2486 + 739…) découpé en étapes ; chaque étape juste fait
   monter le canard, et 5 calculs allument le phare. 6 niveaux par opération.
-- **La Mosaïque** (`mosaique.html`) : une grille de la table de multiplication (choisie là où tes calculs sont fragiles) cache une image ; chaque calcul juste dévoile une case, les voisins aident (7 × 8 = 7 × 7 + 7). 12 images à collectionner dans l'album.
+
+Le Radeau (`radeau.html`) et La Mosaïque (`mosaique.html`) sont mis de côté pour l'instant : leurs fichiers restent
+dans le dépôt, mais l'app n'y mène plus et ils ne sont plus gardés hors ligne.
 
 Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
 

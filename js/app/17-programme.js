@@ -13,8 +13,8 @@
 //    Pas de leçon (parcours fini, pause, rattrapage) : on renforce la table la plus fragile à la place.
 // 5. Calculs difficiles : ceux que tu as ratés récemment, avec les astuces (jusqu'à 10).
 // 6. Défi éclair : 30 calculs au chrono, pour gagner en vitesse ; ton record est gardé.
-// 7. Un jeu : 2 parties (Bulles, Canard Race, La Pêche pour les divisions), 1 tableau de La Mosaïque (les liens
-//    entre calculs), ou une partie de Clash le week-end.
+// 7. Un jeu : 2 parties (Bulles, Canard Race, La Pêche pour les divisions), 1 phare (gros calculs en étapes),
+//    ou une partie de Clash le week-end.
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
 // Un programme par opération : S.prog (×), S.proga (+), S.progs (−). Pour l'addition et la soustraction,
@@ -33,11 +33,6 @@ const GAMES = {
     n: 'La Pêche',
     why: n => `${n} parties de 60 secondes pour réviser les divisions.`,
     href: 'peche.html'
-  },
-  mosaique: {
-    n: 'La Mosaïque',
-    why: () => "1 tableau : remplis la grille pour dévoiler l'image (et sers-toi des voisins).",
-    href: 'mosaique.html'
   },
   clash: {
     n: 'Clash des Tables',
@@ -62,9 +57,9 @@ function pickGame() {
   const day = new Date().getDay(); // 0 = dimanche
   if (tablesSeen() < (isX() ? 3 : 2)) return 'race'; // la course n'utilise que les tables choisies : parfait pour débuter
   if (day === 0 || day === 6) return 'clash';
-  if (!isX()) return ['bulles', 'phare', 'race', 'bulles', 'phare'][day - 1]; // La Pêche et La Mosaïque : multiplication seulement
-  if (tablesSeen() >= 10) return ['peche', 'mosaique', 'bulles', 'phare', 'mosaique'][day - 1];
-  return ['peche', 'mosaique', 'bulles', 'peche', 'mosaique'][day - 1]; // divisions et liens entre calculs, deux fois chacun
+  if (!isX()) return ['bulles', 'phare', 'race', 'bulles', 'phare'][day - 1]; // La Pêche : multiplication seulement
+  if (tablesSeen() >= 10) return ['peche', 'bulles', 'phare', 'race', 'phare'][day - 1];
+  return ['peche', 'bulles', 'race', 'peche', 'bulles'][day - 1]; // les divisions deux fois par semaine
 }
 // la table la plus fragile parmi celles vues (niveau moyen le plus bas)
 function weakTable() {
@@ -139,7 +134,7 @@ function buildProgram() {
     steps.push({ k: 'hard', n: Math.min(10, hard.length) });
   if (pool.length >= 10 && !newTable) steps.push({ k: 'flash', n: 30 });
   const g = pickGame();
-  steps.push({ k: 'game', g, n: g === 'clash' || g === 'mosaique' || g === 'phare' ? 1 : 2 });
+  steps.push({ k: 'game', g, n: g === 'clash' || g === 'phare' ? 1 : 2 });
   return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { T: gate.T, ok: !!newTable } };
 }
 function prog() {
@@ -148,6 +143,8 @@ function prog() {
     S[k] = buildProgram();
     save();
   }
+  // jeux retirés (La Mosaïque, Le Radeau) : un programme déjà fixé aujourd'hui passe à Bulles
+  for (const s of S[k].steps) if (s.k === 'game' && !GAMES[s.g]) Object.assign(s, { g: 'bulles', n: 2 });
   return S[k];
 }
 // une étape est faite quand on a fini sa séance ; une leçon aussi si on l'a réussie ailleurs ; un jeu si on y a assez joué aujourd'hui
@@ -222,7 +219,7 @@ function stepInfo(s) {
   return {
     t: 'Jeu : ' + g.n + (s.n > 1 && !stepDone(s) && played ? ` (${played}/${s.n})` : ''),
     x: g.why(s.n || 1),
-    min: s.g === 'clash' ? 4 : s.g === 'mosaique' || s.g === 'phare' ? 3 : Math.ceil(1.5 * (s.n || 1))
+    min: s.g === 'clash' ? 4 : s.g === 'phare' ? 3 : Math.ceil(1.5 * (s.n || 1))
   };
 }
 const PICO = {

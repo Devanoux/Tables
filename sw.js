@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v41';
+const VERSION = 'tables-v42';
 // Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
 // À compléter si on ajoute un fichier.
 const FILES = [
@@ -9,9 +9,7 @@ const FILES = [
   './clash.html',
   './bulles.html',
   './peche.html',
-  './mosaique.html',
   './phare.html',
-  './radeau.html',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -27,9 +25,7 @@ const FILES = [
   './css/clash.css',
   './css/bulles.css',
   './css/peche.css',
-  './css/mosaique.css',
   './css/phare.css',
-  './css/radeau.css',
   './js/duck.js',
   './js/commun/outils.js',
   './js/commun/operations.js',
@@ -76,24 +72,8 @@ const FILES = [
   './js/clash/19-tuto.js',
   './js/clash/20-en-ligne.js',
   './js/clash/21-boucle.js',
-  './js/radeau/01-sauvegarde.js',
-  './js/radeau/02-calculs.js',
-  './js/radeau/03-sons.js',
-  './js/radeau/04-dessins.js',
-  './js/radeau/05-rivieres.js',
-  './js/radeau/06-etat.js',
-  './js/radeau/07-bot.js',
-  './js/radeau/08-scene.js',
-  './js/radeau/09-boucle.js',
-  './js/radeau/10-reponses.js',
-  './js/radeau/11-panneau.js',
-  './js/radeau/12-trophees.js',
-  './js/radeau/13-ecrans.js',
-  './js/radeau/14-en-ligne.js',
-  './js/radeau/15-depart.js',
   './js/bulles.js',
   './js/peche.js',
-  './js/mosaique.js',
   './js/phare.js'
 ];
 

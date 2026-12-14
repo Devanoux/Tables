@@ -77,9 +77,9 @@ function renderHand() {
       if (d === MIR)
         return `<button class="card mr${mirMode === i ? ' sel' : ''}" data-i="${i}" aria-label="Carte miroir : copie un soldat ennemi">${MIRSVG}<i>MIROIR</i></button>`;
       if (d === 0)
-        return `<button class="card jk" data-i="${i}" aria-label="Joker : choisis son chiffre">${dropSVG('?')}<b>J</b><i>JOKER</i></button>`;
+        return `<button class="card jk" data-i="${i}" aria-label="Joker : choisis son chiffre">${dropSVG('?')}<b aria-hidden="true">J</b><i>JOKER</i></button>`;
       const ice = S.ice && S.ice.i === i;
-      return `<button class="card${o >= 0 ? ' sel' : ''}${ice ? ' ice' : ''}${d > 9 ? ' big' : ''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}${ice ? ', gelée' : ''}">${dropSVG(d)}<b>${d}</b>${o >= 0 ? `<em>${o + 1}</em>` : ''}${ice ? '<i class="frz"></i>' : ''}</button>`;
+      return `<button class="card${o >= 0 ? ' sel' : ''}${ice ? ' ice' : ''}${d > 9 ? ' big' : ''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}${ice ? ', gelée' : ''}">${dropSVG(d)}<b>${d}</b>${o >= 0 ? `<em aria-hidden="true">${o + 1}</em>` : ''}${ice ? '<i class="frz"></i>' : ''}</button>`;
     })
     .join('');
 }

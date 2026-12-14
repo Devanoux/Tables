@@ -64,6 +64,7 @@ paintLogos();
 let WD = { cat: 'c', sel: null };
 function renderCoins() {
   $('coinPill').innerHTML = Duck.coinSVG() + Duck.coins();
+  $('coinPill').setAttribute('aria-label', `${Duck.coins()} pièces : mon canard`);
 }
 let ctT = 0;
 function coinToast(n, why) {

@@ -2,9 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Clash des Tables</title>
     <meta
       name="claude:search"
@@ -14,7 +12,8 @@
     <link rel="stylesheet" href="css/clash.css" />
   </head>
   <body>
-    <div id="app" class="menu">
+    <main id="app" class="menu">
+      <h1 class="sr">Clash des Tables : partie</h1>
       <header id="hud">
         <div class="side">
           <svg class="av" id="avE" viewBox="0 0 40 40" aria-hidden="true"></svg>
@@ -79,7 +78,7 @@
                 <path d="M5 5l10 10M15 5L5 15" stroke="#1E2A3A" stroke-width="2.6" stroke-linecap="round" />
               </svg>
             </button>
-            <div id="qt"><span id="qtxt"></span></div>
+            <div id="qt"><span id="qtxt" aria-live="polite"></span></div>
             <button class="ib" id="padB" aria-label="Effacer">
               <svg viewBox="0 0 20 20">
                 <path
@@ -317,7 +316,7 @@
           </div>
         </div>
       </div>
-    </div>
+    </main>
 
     <script src="js/duck.js"></script>
     <script src="js/commun/outils.js"></script>

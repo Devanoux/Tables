@@ -1,7 +1,7 @@
 // Le parcours (écran d'accueil) et le test pour sauter des tables.
 
 const ZIG = [0, 56, 84, 56, 0, -56, -84, -56]; // décalage en zigzag des pastilles
-function renderHome() {
+function renderHome(jump = false) {
   $('myDuck').innerHTML = Duck.icon(Duck.skin());
   const mg = Duck.mastery();
   renderCoins();
@@ -42,7 +42,7 @@ function renderHome() {
     const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
     const col = l.type === 'cp' ? '#F2D27A' : uColor(l.t);
     const best = S.path[l.id] ? S.path[l.id].best : null;
-    nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${ZIG[z++ % 8]}px)" aria-label="${KIND[l.type].name}">
+    nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${ZIG[z++ % 8]}px)" aria-label="${i === cur ? (i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer') + ' : ' : ''}${KIND[l.type].name}${st === 'lock' ? ' (verrouillée)' : st === 'done' && isDone(l.id) ? ' (faite)' : ''}">
       ${i === cur ? `<span class="bubble">${i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer'}</span>` : ''}
       ${svg(st === 'lock' ? 'lock' : l.type)}
       ${best != null ? `<span class="stars">${[1, 2, 3].map(n => star(n <= starsOf(best))).join('')}</span>` : ''}
@@ -54,10 +54,10 @@ function renderHome() {
   $('pathBox').innerHTML = html;
   renderWrapCard();
   renderProgram();
-  // programme du jour pas fini : on reste en haut, sur le programme ; sinon on va à la leçon en cours
+  // à l'ouverture seulement : programme fini → on va à la leçon en cours ; sinon l'écran ne bouge pas tout seul
   const c = $('pathBox').querySelector('.node.cur');
-  if (c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
-  else window.scrollTo(0, 0);
+  if (jump && c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
+  else if (jump) window.scrollTo(0, 0);
 }
 $('pathBox').onclick = e => {
   const tb = e.target.closest('[data-tips]');

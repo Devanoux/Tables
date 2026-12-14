@@ -865,3 +865,13 @@ details.more[open] summary::after {
 details.more[open] summary {
   margin-bottom: 10px;
 }
+
+/* texte lu par les lecteurs d'écran, invisible à l'œil */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

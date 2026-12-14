@@ -2,9 +2,7 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>La Pêche · Tables du jour</title>
     <meta name="theme-color" content="#8FD3C8" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,7 +16,7 @@
   </head>
   <body>
     <div class="lake" id="lake" aria-hidden="true"></div>
-    <div class="wrap">
+    <main class="wrap">
       <section class="screen on" id="menu">
         <a class="backb" href="./#jeux"
           ><svg viewBox="0 0 20 20" aria-hidden="true">
@@ -50,6 +48,7 @@
       </section>
 
       <section class="screen" id="game">
+        <h1 class="sr">La Pêche : partie en cours</h1>
         <div class="hud">
           <button class="quit" id="quit" aria-label="Quitter la partie">
             <svg viewBox="0 0 20 20" aria-hidden="true">
@@ -91,7 +90,7 @@
         <div class="mid" id="mid"></div>
         <div class="pad" id="pad"></div>
       </section>
-    </div>
+    </main>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">

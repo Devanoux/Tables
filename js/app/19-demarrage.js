@@ -22,7 +22,7 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden && $('home').classList.contains('on')) renderHome();
 });
 renderOpSw();
-renderHome();
+renderHome(true);
 if (location.hash === '#jeux') {
   history.replaceState(null, '', location.pathname + location.search);
   go('games');

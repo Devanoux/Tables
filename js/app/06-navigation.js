@@ -3,7 +3,11 @@
 function go(id) {
   clearInterval(clockT);
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  document.querySelectorAll('.tabs button[data-go]').forEach(b => {
+    b.classList.toggle('on', b.dataset.go === id);
+    if (b.dataset.go === id) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   $('tabs').classList.toggle('hide', !['home', 'train', 'games', 'stats'].includes(id));
   if (id === 'settings') showName();
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
@@ -15,7 +19,7 @@ function go(id) {
   if (id === 'stats') renderStats();
   if (id === 'raceHome') renderRaceHome();
   if (id === 'games') renderGames();
-  if (id !== 'home') window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 let setFrom = 'home';
 document.addEventListener('click', e => {
@@ -52,7 +56,10 @@ function renderOpSw() {
   $('opSym').textContent = OPSYM[op];
   $('opName').textContent = OPSHORT[op];
   $('opSw').dataset.op = op;
-  $('opSw').setAttribute('aria-label', `${OPNAME[op]} : touche pour changer d'opération`);
+  $('opSw').setAttribute(
+    'aria-label',
+    `${OPSYM[op]} ${OPSHORT[op]} : ${OPNAME[op].toLowerCase()}. Touche pour changer d'opération`
+  );
   document.body.dataset.op = op;
 }
 function setOp(op) {
@@ -76,7 +83,7 @@ $('opSw').onclick = () => {
   b.classList.add('spin');
   setOp(opNext(OP()));
 };
-// l'onglet Jeux : La Pêche et La Mosaïque ne servent que pour la multiplication
+// l'onglet Jeux : La Pêche ne sert que pour la multiplication
 function renderGames() {
   const x = isX();
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));

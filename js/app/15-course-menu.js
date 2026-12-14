@@ -73,10 +73,6 @@ $('joinGo').onclick = async () => {
     location.href = 'clash.html?join=' + c;
     return;
   } // code d'un salon Clash des Tables
-  if (c[0] === 'Y') {
-    location.href = 'radeau.html?join=' + c;
-    return;
-  } // code d'un salon du Radeau
   try {
     await ensureAccount();
     joinRace(c, false);

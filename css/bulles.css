@@ -744,3 +744,13 @@ details.more[open] summary {
   font-size: min(9vw, 40px);
   white-space: nowrap;
 }
+
+/* texte lu par les lecteurs d'écran, invisible à l'œil */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

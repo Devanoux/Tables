@@ -20,6 +20,7 @@
 html,
 body {
   height: 100%;
+  height: 100dvh;
 }
 body {
   margin: 0;
@@ -217,7 +218,7 @@ button:focus-visible {
 #game {
   position: relative;
   padding: calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px);
-  gap: min(8px, 1vh);
+  gap: min(8px, 1dvh);
 }
 .hud {
   display: flex;
@@ -256,9 +257,11 @@ button:focus-visible {
   opacity: 0.85;
 }
 .scene {
+  /* le phare prend la place qui reste : le pavé, lui, est toujours entier à l'écran */
   width: 100%;
-  height: min(28vh, 220px);
-  flex: none;
+  flex: 1 1 0;
+  min-height: 64px;
+  max-height: 220px;
   border-radius: 22px;
   box-shadow: 0 0 0 3px #ffffff40;
 }
@@ -306,20 +309,21 @@ button:focus-visible {
 
 /* le grand calcul et ses étapes */
 .card {
+  flex: none;
   background: var(--card);
   border-radius: 24px;
-  padding: min(14px, 1.8vh) 14px;
+  padding: min(14px, 1.8dvh) 14px;
   box-shadow: 0 6px 0 #0a123080;
   display: grid;
-  gap: min(8px, 1vh);
+  gap: min(8px, 1dvh);
 }
 .big {
   text-align: center;
-  font: 900 min(36px, 5vh) / 1.1 Nunito;
+  font: 900 min(36px, 5dvh) / 1.1 Nunito;
   white-space: nowrap;
 }
 .big.long {
-  font-size: min(8vw, 30px, 4.4vh);
+  font-size: min(8vw, 30px, 4.4dvh);
 }
 .big i {
   font-style: normal;
@@ -333,17 +337,17 @@ button:focus-visible {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: min(6px, 0.8vh);
+  gap: min(6px, 0.8dvh);
 }
 .steps li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(84px, auto);
   align-items: center;
   gap: 8px;
-  padding: min(8px, 1vh) 12px;
+  padding: min(8px, 1dvh) 12px;
   border-radius: 16px;
   background: #f4f1ea;
-  font: 900 min(20px, 2.8vh) Nunito;
+  font: 900 min(20px, 2.8dvh) Nunito;
   font-variant-numeric: tabular-nums;
 }
 .steps .t {
@@ -361,7 +365,7 @@ button:focus-visible {
   text-align: right;
 }
 .steps li.wait {
-  opacity: 0.45;
+  color: var(--mute);
 }
 .steps li.wait .t {
   font-weight: 800;
@@ -418,7 +422,7 @@ button:focus-visible {
 .tip {
   min-height: 1.3em;
   text-align: center;
-  font-size: min(15px, 2vh);
+  font-size: min(15px, 2dvh);
   font-weight: 700;
   line-height: 1.35;
   color: var(--mute);
@@ -427,17 +431,17 @@ button:focus-visible {
   color: var(--red);
 }
 .pad {
+  flex: none;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin-top: auto;
 }
 .pad button {
-  min-height: min(60px, 6.8vh);
+  min-height: clamp(44px, 6.8dvh, 60px);
   border-radius: 20px;
   background: #fff;
   font:
-    900 min(30px, 4vh) Nunito,
+    900 min(30px, 4dvh) Nunito,
     system-ui,
     sans-serif;
   box-shadow: 0 5px 0 #0a123080;
@@ -536,4 +540,24 @@ button:focus-visible {
     animation: none;
     transition: none;
   }
+}
+
+/* très petits écrans : le pavé passe avant le dessin du phare */
+@media (max-height: 540px) {
+  .scene {
+    display: none;
+  }
+  .pad button {
+    min-height: 42px;
+  }
+}
+
+/* texte lu par les lecteurs d'écran, invisible à l'œil */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
