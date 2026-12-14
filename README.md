@@ -64,6 +64,7 @@ Chaque fichier JavaScript commence par une ligne qui dit ce qu'il contient.
 | `08-effets-son`, `09-dessin-outils`    | effets, sons, outils de dessin et palettes des thèmes                                     |
 | `10-decor`                             | le décor de l'arène (sol, rivière, ponts) et le point d'entrée des arènes à thème (`ART`) |
 | `11-arene-pirates` → `14-arene-nuages` | une arène par fichier : ses objets dessinés et ses animations                             |
+| `14b-plage-plate`                      | la plage à plat des parties contre le bot : sol, canal, pontons, châteaux vus de face     |
 | `15-rendu`                             | le dessin de chaque image (`render()`)                                                    |
 | `16-interface` → `19-tuto`             | cartes en main, pavé de calcul, écrans, grande carte, présentation                        |
 | `20-en-ligne`, `21-boucle`             | jeu en ligne à deux, boucle d'animation et démarrage                                      |

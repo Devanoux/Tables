@@ -26,6 +26,7 @@ function turret(c, x, b0, R, h) {
   }
 }
 function drawTower(c, o, T) {
+  if (FLAT()) return flatTower(c, o, T);
   const C = TEAM[o.side],
     { x, y, r, h } = o,
     R = r * 0.9,
@@ -200,6 +201,7 @@ function drawTower(c, o, T) {
   c.restore();
 }
 function drawPlate(c, o) {
+  if (FLAT()) return flatPlate(c, o);
   if (!o.alive) return;
   const C = TEAM[o.side],
     y = o.y + o.r * 0.52 + 13,
@@ -372,7 +374,7 @@ function drawTroop(c, t, T) {
     c.arc(hx, hy, 7.2, Math.PI * 1.14, Math.PI * 1.86);
     c.stroke();
   }
-  // le nombre sur une étiquette ronde, posée sur le ventre
+  // le nombre du canard (sa force)
   // brouillard : nombre caché avant la rivière ; ninja : on montre le calcul tant que le canard n'a pas combattu
   const inf = G.co && G.co.inf,
     full = Math.round(t.hp) === t.max,
@@ -382,23 +384,22 @@ function drawTroop(c, t, T) {
         : t.side === 'e' && !t.boss && inf && inf.pow === 'ninja' && full
           ? `${t.a}×${t.b}`
           : String(Math.max(0, Math.round(t.hp))),
-    bw = N.length > 3 ? N.length * 4.6 + 4 : N.length > 2 ? 18 : N.length > 1 ? 14.5 : 11.5,
-    bx = -fx * 1,
-    by = -7;
-  c.fillStyle = 'rgba(0,0,0,.18)';
-  rr(c, bx - bw / 2, by - 5.2, bw, 11.6, 5.8);
+    bw = N.length > 3 ? N.length * 5 + 6 : N.length > 2 ? 20 : N.length > 1 ? 16 : 13,
+    bx = fx * 1.5,
+    by = hat ? -49 : huge ? -42 : -37,
+    fill = t.mirror ? '#E4EEF4' : t.boss ? '#7C4DC4' : t.side === 'e' ? TEAM.e.c : TEAM.p.c;
+  // le nombre sur une pastille posée au-dessus de la tête : jaune pour toi, noire pour le bot
+  c.fillStyle = fill;
+  rr(c, bx - bw / 2, by - 6.4, bw, 12.8, 6.4);
   c.fill();
-  c.fillStyle = t.mirror ? '#E4EEF4' : huge ? '#FFE7A0' : '#FFFFFF';
-  rr(c, bx - bw / 2, by - 6, bw, 11.6, 5.8);
-  c.fill();
-  c.strokeStyle = t.mirror ? '#AFC0CC' : C.ink;
-  c.lineWidth = 1;
+  c.strokeStyle = t.mirror ? '#AFC0CC' : '#fff';
+  c.lineWidth = 1.4;
   c.stroke();
-  c.font = `900 ${N.length > 3 ? 7.6 : N.length > 2 ? 8.6 : 10}px Nunito`;
+  c.font = `900 ${N.length > 3 ? 7.8 : N.length > 2 ? 8.8 : 10}px Nunito`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.fillStyle = t.boss ? '#3E2266' : t.side === 'e' ? '#14171F' : '#7A4D00';
-  c.fillText(N, bx, by + 0.2);
+  c.fillStyle = t.mirror ? '#35536B' : t.side === 'p' && !t.boss ? TEAM.p.ink : '#fff';
+  c.fillText(N, bx, by + 0.4);
   if (t.flash > 0) {
     c.globalAlpha = t.flash * 0.75;
     c.fillStyle = '#FFF6C8';
@@ -409,9 +410,9 @@ function drawTroop(c, t, T) {
   c.restore();
 }
 function bubble(c, x, y, txt, gold) {
-  c.font = '700 14px Nunito';
+  c.font = '800 14px Nunito';
   const w = c.measureText(txt).width + 18;
-  c.fillStyle = 'rgba(20,30,40,.2)';
+  c.fillStyle = 'rgba(20,30,40,.12)';
   rr(c, x - w / 2 + 1, y - 11, w, 24, 12);
   c.fill();
   c.fillStyle = gold ? '#FFE7A6' : '#fff';
@@ -422,11 +423,13 @@ function bubble(c, x, y, txt, gold) {
   c.lineTo(x, y + 16);
   c.lineTo(x + 5, y + 10);
   c.fill();
-  c.strokeStyle = gold ? '#D99A1F' : '#CFC4AE';
-  c.lineWidth = 1.2;
-  rr(c, x - w / 2, y - 13, w, 24, 12);
-  c.stroke();
-  c.fillStyle = '#1E2A3A';
+  if (gold) {
+    c.strokeStyle = '#D99A1F';
+    c.lineWidth = 1.2;
+    rr(c, x - w / 2, y - 13, w, 24, 12);
+    c.stroke();
+  }
+  c.fillStyle = '#1c1c1e';
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(txt, x, y);

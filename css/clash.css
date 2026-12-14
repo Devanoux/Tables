@@ -2027,3 +2027,379 @@ button:focus-visible {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- La partie dans le style de l'app : blanc (noir en mode sombre), cartes grises, tout à plat ----------
+   L'arène garde sa plage ; autour, le bandeau, le tiroir des cartes, le pavé et les fenêtres de fin et de pause
+   ressemblent au reste de l'app. */
+body {
+  color-scheme: light dark;
+  background: light-dark(#ffffff, #000000);
+}
+#app {
+  --g-bg: light-dark(#ffffff, #000000);
+  --g-card: light-dark(#f5f5f7, #1c1c1e);
+  --g-card2: light-dark(#ebebf0, #2c2c2e);
+  --g-ink: light-dark(#1c1c1e, #f5f5f7);
+  --g-mute: light-dark(#636366, #a1a1a8);
+  background: var(--g-bg);
+  box-shadow: none;
+}
+#hud,
+#tray,
+#pad,
+#jk,
+#over,
+#pause {
+  color-scheme: light dark;
+}
+#stage {
+  background: #9ad6f2;
+}
+#hud {
+  background: var(--g-bg);
+  color: var(--g-ink);
+  box-shadow: none;
+  padding-bottom: 10px;
+}
+.nm {
+  font-weight: 800;
+}
+.crw svg path[fill='#EDE6D8'],
+.bigc svg path[fill='#EDE6D8'] {
+  fill: var(--g-card2);
+  stroke: light-dark(#d1d1d6, #48484a);
+}
+#clock {
+  background: var(--g-card);
+  color: var(--g-ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 14px 8px;
+  font-weight: 900;
+}
+#clock.x2 {
+  background: #ffc933;
+  color: #1c1c1e;
+}
+#hud .ib,
+#pad .ib {
+  background: var(--g-card);
+  color: var(--g-ink);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.spd i {
+  background: var(--g-card2);
+}
+.spd b {
+  background: var(--g-card2);
+  color: var(--g-mute);
+}
+#tray,
+#pad {
+  background: var(--g-bg);
+  color: var(--g-ink);
+  box-shadow: none;
+  padding-top: 14px;
+}
+#tray::before,
+#pad::before {
+  display: none;
+}
+#pre {
+  color: var(--g-mute);
+  font-weight: 700;
+}
+#pre b {
+  color: var(--g-ink);
+}
+#next {
+  color: var(--g-mute);
+}
+.card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--c);
+  box-shadow: none;
+}
+.card b {
+  text-shadow: none;
+  font-weight: 900;
+}
+.card.sel {
+  transform: translateY(-8px);
+  box-shadow:
+    0 0 0 3px var(--g-bg),
+    0 0 0 6px var(--g-ink);
+}
+.card.mini {
+  border: 0;
+  border-radius: 10px;
+  box-shadow: none;
+  background: var(--c);
+}
+.card em {
+  background: var(--g-ink);
+  color: var(--g-bg);
+  box-shadow: 0 0 0 2px var(--g-bg);
+}
+.card .frz {
+  inset: 0;
+  border-radius: 16px;
+}
+#ebar {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--g-card2);
+  box-shadow: none;
+}
+#efill {
+  background: #f2a72e;
+  border-radius: 6px;
+  box-shadow: none;
+}
+#efill.x2,
+#efill.boost {
+  background: linear-gradient(90deg, #f29a1a, #ffc933);
+  box-shadow: 0 0 8px #f2b53a88;
+}
+#ebar::after {
+  background: repeating-linear-gradient(90deg, #0000 0 calc(5% - 1.5px), var(--g-bg) calc(5% - 1.5px) 5%);
+}
+.slot {
+  border: 0;
+  background: var(--g-card);
+  color: var(--g-mute);
+}
+.slot.open {
+  background: light-dark(#fff4d1, #3a3220);
+  color: light-dark(#c48a00, #ffc933);
+  box-shadow: inset 0 0 0 2.5px #ffc933;
+}
+.slot.full {
+  background: #2f6fd0;
+  box-shadow: none;
+  text-shadow: none;
+}
+.slot.sel {
+  box-shadow:
+    0 0 0 3px var(--g-bg),
+    0 0 0 6px #ffc933;
+}
+.slot.full small {
+  border-color: var(--g-bg);
+}
+#qt {
+  background: var(--g-card);
+  color: var(--g-ink);
+  border: 0;
+  border-radius: 20px;
+}
+#qt i {
+  color: var(--g-ink);
+  border-bottom-color: #ffc933;
+}
+#qt small {
+  color: var(--g-mute);
+}
+#qt.ok {
+  background: light-dark(#e3f6ea, #123d24);
+}
+#qt.ok i {
+  color: light-dark(#167a47, #7fe0a6);
+}
+#qt.bad {
+  background: light-dark(#ffe5e3, #4a1f1c);
+}
+#qt.bad i,
+#qt.bad small {
+  color: light-dark(#a3271d, #ff9b92);
+}
+.keys button {
+  background: var(--g-card);
+  color: var(--g-ink);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  font-weight: 900;
+}
+.keys button:active,
+#pad .qrow .ib:active {
+  transform: scale(0.94);
+  box-shadow: none;
+  background: var(--g-card2);
+}
+#jk {
+  background: var(--g-bg);
+  box-shadow: 0 8px 24px #0000002e;
+}
+#jk span {
+  color: var(--g-ink);
+}
+#jk button {
+  box-shadow: none;
+  text-shadow: none;
+}
+/* fin de partie et pause : la feuille de Bulles (poignée, cartes grises, boutons en pilule) */
+#over,
+#pause {
+  background: #00000059;
+}
+#over .sheet,
+#pause .sheet {
+  background: var(--g-bg);
+  color: var(--g-ink);
+  box-shadow: none;
+}
+#over .sheet {
+  padding-top: 26px;
+}
+#over .sheet::before {
+  left: 50%;
+  right: auto;
+  top: 9px;
+  width: 40px;
+  height: 5px;
+  border-radius: 3px;
+  transform: translateX(-50%);
+  background: light-dark(#d1d1d6, #48484a);
+  opacity: 1;
+}
+#pause .sheet::before {
+  display: none;
+}
+#over .res,
+#over .res.lose,
+#pause h2 {
+  color: var(--g-ink);
+  letter-spacing: -0.02em;
+}
+#over .res {
+  font-size: 34px;
+  margin-top: 8px;
+}
+#over .why {
+  color: var(--g-mute);
+  font-weight: 700;
+  margin: 6px 0 12px;
+}
+#over .earn {
+  color: var(--g-mute);
+}
+#over .bigc svg {
+  width: 48px;
+  height: 40px;
+}
+#over .nums {
+  gap: 10px;
+}
+#over .nums div {
+  background: var(--g-card);
+  border-radius: 20px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--g-mute);
+  font-weight: 700;
+}
+#over .nums b {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--g-ink);
+}
+#over .rev {
+  font-size: 18px;
+  font-weight: 900;
+}
+#over .chips span {
+  border-radius: 999px;
+  background: light-dark(#ffe5e3, #4a1f1c);
+  color: light-dark(#b3261e, #ff9b92);
+}
+#over .chips p {
+  color: var(--g-mute);
+  font-weight: 700;
+}
+#over .play,
+#pause .play {
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffc933;
+  color: #1c1c1e;
+  font-size: 19px;
+  box-shadow: none;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#over .play.soft,
+#pause .play.soft {
+  background: var(--g-card);
+  color: var(--g-ink);
+}
+#over .play:active,
+#pause .play:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #over .play,
+  #pause .play {
+    transition: none;
+  }
+}
+/* la présentation « Comment jouer » : la page blanche de l'app */
+#tuto {
+  color-scheme: light dark;
+  background: var(--g-bg);
+  color: var(--g-ink);
+}
+#tuto .thd .ib {
+  background: var(--g-card);
+  color: var(--g-ink);
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+}
+#tuto .thd span,
+#tuto .thd .skip {
+  color: var(--g-mute);
+}
+#tuto .tsl h2,
+#tuto .tsl p b {
+  color: var(--g-ink);
+}
+#tuto .tsl p {
+  color: var(--g-mute);
+  font-weight: 600;
+}
+#tuto .tsl p b.r {
+  background: #3a3f4c;
+  color: #fff;
+}
+#tuto .tsl p b.b {
+  background: #ffc933;
+  color: #1c1c1e;
+}
+#tuto .tdots i {
+  background: var(--g-card2);
+}
+#tuto .tdots i.on {
+  background: #ffc933;
+}
+#tuto .play {
+  min-height: 54px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffc933;
+  color: #1c1c1e;
+  font-size: 19px;
+  box-shadow: none;
+}
+#tuto .play.soft {
+  background: var(--g-card);
+  color: var(--g-ink);
+}
+#tuto .play:active {
+  transform: scale(0.97);
+  box-shadow: none;
+}

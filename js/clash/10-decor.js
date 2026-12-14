@@ -48,6 +48,16 @@ function buildBG() {
   bg.height = br.height = cv.height;
   const c = bg.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (FLAT()) {
+    // les parties contre le bot : la plage à plat (plage-plate.js)
+    flatBG(c);
+    const b = br.getContext('2d');
+    b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    b.translate(ox, oy);
+    b.scale(k, k);
+    for (const x of LANES) flatBridge(b, x);
+    return;
+  }
   const D = TH.deco,
     A = ART[D] || {};
   c.fillStyle = lin(c, 0, 0, 0, ch, TH.sea);
