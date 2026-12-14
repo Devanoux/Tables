@@ -831,14 +831,14 @@ button.hduck svg {
   gap: 3px;
   font-weight: 900;
   font-size: 13px;
-  color: #8a5a00;
+  color: light-dark(#8a5a00, #ffc933);
 }
 .dkit .pr svg {
   width: 14px;
   height: 14px;
 }
 .dkit .pr.ok {
-  color: #2a7d43;
+  color: light-dark(#2a7d43, #7fd6a0);
 }
 .dkit.sel {
   outline: 3px solid var(--lav2);
@@ -873,9 +873,9 @@ button.hduck svg {
 }
 .dkact .btn[disabled] {
   opacity: 1;
-  background: #f4ebd3;
-  color: #8a7a5a;
-  box-shadow: 0 6px 0 #e2d6b4;
+  background: var(--card2, var(--card));
+  color: var(--mute);
+  box-shadow: none;
 }
 .earn {
   border-radius: 22px;
@@ -902,7 +902,7 @@ button.hduck svg {
   gap: 6px;
   font-weight: 900;
   font-size: 18px;
-  color: #8a5a00;
+  color: light-dark(#8a5a00, #ffc933);
   margin: 6px 0 0;
   min-height: 0;
 }
