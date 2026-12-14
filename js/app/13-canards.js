@@ -76,6 +76,11 @@ function coinToast(n, why) {
   ctT = setTimeout(() => t.classList.remove('on'), 2600);
   renderCoins();
 }
+// le rayon ouvert, l'habit essayé (null : rien), l'écran d'où l'on vient (pour la flèche retour)
+let duckFrom = 'home';
+$('duckBack').onclick = () => go(duckFrom);
+const lockSVG =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
 function renderWard() {
   const sk = Duck.skin(),
     cat = WD.cat,
@@ -83,38 +88,54 @@ function renderWard() {
     sel = WD.sel,
     coins = Duck.coins();
   const tryOn = sel != null ? { ...sk, [cat]: sel } : sk;
-  $('dkBig').innerHTML = Duck.DEFS + Duck.body(tryOn);
-  $('dkBank').innerHTML = Duck.coinSVG() + coins;
+  $('dkBig').innerHTML = Duck.body(tryOn);
+  // les chiffres : pièces, habits à toi sur le total, pièces gagnées depuis le début
+  let all = 0,
+    mine = 0;
+  for (const [k, , o] of Duck.CAT)
+    for (const id of Object.keys(o)) {
+      all++;
+      if (Duck.owns(k, id)) mine++;
+    }
+  $('dkBank').innerHTML = Duck.coinSVG(22) + coins;
+  $('dkOwn').innerHTML = `${mine}<small>/${all}</small>`;
+  $('dkEarn').textContent = Math.max(Duck.earned(), coins);
   $('dkTabs').innerHTML = Duck.CAT.map(
-    ([k, n]) => `<button data-dc="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`
+    ([k, n]) =>
+      `<button role="tab" aria-selected="${k === cat}" data-dc="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`
   ).join('');
   const items = (cat === 'c' ? [] : [['', { n: 'Rien', p: 0 }]]).concat(Object.entries(list));
   $('dkGrid').innerHTML = items
     .map(([id, it]) => {
       const own = Duck.owns(cat, id),
         worn = sk[cat] === id,
-        on = sel === id;
-      return `<button class="dkit${worn ? ' worn' : ''}${on ? ' sel' : ''}${own ? '' : ' lockd'}" data-di="${id}">${Duck.icon({ ...sk, [cat]: id }, { cls: 'p' })}${esc(it.n)}<span class="pr${own ? ' ok' : ''}">${own ? (worn ? 'porté' : 'à toi') : it.x ? 'à gagner' : Duck.coinSVG(14) + ' ' + it.p}</span></button>`;
+        on = sel === id,
+        tag = own
+          ? `<span class="pr ok">${worn ? 'Porté' : 'À toi'}</span>`
+          : it.x
+            ? `<span class="pr ex">${lockSVG}Clash</span>`
+            : `<span class="pr${coins < it.p ? ' far' : ''}">${Duck.coinSVG(14)}${it.p}</span>`;
+      return `<button class="dkit${worn ? ' worn' : ''}${on ? ' sel' : ''}${own ? '' : ' lockd'}" data-di="${id}" aria-pressed="${worn || on}">${Duck.icon({ ...sk, [cat]: id }, { cls: 'p' })}<span class="nm">${esc(it.n)}</span>${tag}</button>`;
     })
     .join('');
   const b = $('dkBtn'),
     it = sel != null ? (sel === '' ? { n: 'Rien', p: 0 } : list[sel]) : null;
-  // tant qu'aucun habit n'est choisi, le conseil reste à sa place sous la grille (il ne flotte plus dessus)
-  b.parentNode.classList.toggle('idle', sel == null);
-  if (sel == null || sel === sk[cat]) {
-    b.textContent = sel == null ? 'Touche un habit pour l’essayer' : 'Tu le portes déjà';
-    b.disabled = true;
+  // rien d'essayé : un conseil sous la grille ; un habit essayé : son nom sur la bannière, le bouton en bas
+  $('dkHint').hidden = sel != null;
+  $('dkDock').hidden = sel == null;
+  $('dkTry').hidden = sel == null;
+  if (it) $('dkTry').textContent = 'Essai : ' + it.n;
+  if (sel == null) {
     b.dataset.a = '';
-  } else if (Duck.owns(cat, sel)) {
-    b.textContent = sel === '' ? 'Enlever' : 'Porter';
-    b.disabled = false;
-    b.dataset.a = 'wear';
   } else if (it.x) {
     b.textContent = `Bats ${it.x} dans Clash pour le gagner`;
     b.disabled = true;
     b.dataset.a = '';
   } else {
-    b.innerHTML = coins >= it.p ? `Acheter pour ${it.p} pièces` : `Il te manque ${it.p - coins} pièces`;
+    b.innerHTML =
+      coins >= it.p
+        ? `Acheter pour ${Duck.coinSVG(22)} ${it.p}`
+        : `Il te manque ${it.p - coins} pièce${it.p - coins > 1 ? 's' : ''}`;
     b.disabled = coins < it.p;
     b.dataset.a = 'buy';
   }
@@ -135,7 +156,7 @@ $('dkGrid').onclick = e => {
   if (Duck.owns(WD.cat, id)) {
     Duck.wear(WD.cat, id);
     WD.sel = null;
-  } else WD.sel = id;
+  } else WD.sel = WD.sel === id ? null : id;
   renderWard();
 };
 $('dkBtn').onclick = () => {

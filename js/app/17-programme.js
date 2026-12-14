@@ -248,14 +248,14 @@ function renderProgram() {
     box.innerHTML = `<div class="ph"><b>Programme du jour fait</b>${svg('ok')}</div><p class="mute">Reviens demain : un nouveau programme t'attendra, fait pour toi.</p>${P.gate && !P.gate.ok ? gateHTML(P) : ''}`;
     return;
   }
-  // une carte simple : l'anneau d'avancement autour du canard, la prochaine étape et un seul bouton
+  // une carte simple : l'anneau d'avancement (étapes faites), la prochaine étape et un seul bouton
   box.className = 'daily';
   const f = all ? null : stepInfo(st[next]),
     arc = Math.round((283 * done) / st.length);
   box.innerHTML = `<div class="pmain">
       <div class="pring" role="img" aria-label="${done} étapes faites sur ${st.length}">
         <svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="45"/>${arc ? `<circle class="on" cx="52" cy="52" r="45" stroke-dasharray="${arc} 283"/>` : ''}</svg>
-        <button class="pduck" data-go="duck" aria-label="Mon canard">${Duck.icon(Duck.skin())}</button>
+        <span class="pnum" aria-hidden="true"><span><b>${done}</b>/${st.length}</span></span>
       </div>
       <div class="ptx">
         <small>Programme du jour</small>

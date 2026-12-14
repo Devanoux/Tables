@@ -8,6 +8,7 @@ function renderHome(jump = false) {
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
   const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
+  renderNest();
   const p = $('streakPill');
   p.className = 'streak' + (doneToday() ? '' : ' off');
   p.innerHTML = flameSVG() + liveStreak();
@@ -290,3 +291,42 @@ function startJump(t0, t1) {
     jump: [t0, t1]
   });
 }
+
+// ================= Le canard de l'accueil =================
+// Il flotte en haut de l'accueil, habillé comme dans « Mon canard », et dit un mot selon ta journée.
+// Le toucher : il saute, fait coin-coin, puis ouvre « Mon canard ».
+function nestSay() {
+  const st = liveStreak(),
+    coins = Duck.coins(),
+    jours = n => `${n} jour${n > 1 ? 's' : ''}`;
+  if (!doneToday()) {
+    if (!Object.keys(S.path).length) return 'On apprend nos tables ensemble&nbsp;?';
+    if (st) return `Ta série de ${jours(st)} t’attend. Une petite leçon&nbsp;?`;
+    return 'Coin&nbsp;! Une petite leçon aujourd’hui&nbsp;?';
+  }
+  // la journée est faite : une idée pour les pièces, sinon un bravo
+  const buy = Duck.CAT.some(([k, , o]) =>
+    Object.entries(o).some(([id, it]) => !it.x && it.p && it.p <= coins && !Duck.owns(k, id))
+  );
+  if (buy) return `Tu as ${coins} pièces. On me choisit un nouvel habit&nbsp;?`;
+  if (st > 1) return `${jours(st)} de suite&nbsp;! Je suis fier de toi.`;
+  return 'Bravo pour aujourd’hui&nbsp;! À demain&nbsp;?';
+}
+function renderNest() {
+  $('nestDk').innerHTML = Duck.body(Duck.skin());
+  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
+  $('nestSay').innerHTML = nestSay();
+}
+$('nestGo').onclick = () => {
+  const b = $('nestGo').closest('.nest');
+  if (b.classList.contains('hop')) return;
+  sfx('neigh'); // coin-coin
+  b.classList.add('hop');
+  setTimeout(
+    () => {
+      b.classList.remove('hop');
+      go('duck');
+    },
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380
+  );
+};

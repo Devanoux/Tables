@@ -601,165 +601,6 @@ details ul {
   height: 22px;
 }
 
-.dkhero {
-  position: relative;
-  text-align: center;
-  border-radius: 32px;
-  padding: 10px 16px 16px;
-  margin-bottom: 14px;
-  background: linear-gradient(170deg, #d6f1f9, #9fd6ee);
-  color: #1e2a3a;
-  border: 3px solid #ffffffc0;
-  box-shadow:
-    0 0 0 1.5px #efe3c2,
-    var(--sh);
-}
-.dkhero .big {
-  display: block;
-  width: 150px;
-  height: 186px;
-  margin: 0 auto -6px;
-  overflow: visible;
-}
-.dkhero .wat {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 46px;
-  border-radius: 0 0 30px 30px;
-  background: #7fc4ea;
-}
-.dkhero .bank {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #fff;
-  border-radius: 99px;
-  padding: 6px 16px 6px 10px;
-  font-weight: 900;
-  font-size: 22px;
-  box-shadow: 0 3px 0 #1b549830;
-}
-.dkhero .bank svg {
-  width: 26px;
-  height: 26px;
-}
-.dktabs {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 12px;
-}
-.dktabs button {
-  min-height: 44px;
-  border-radius: 14px;
-  background: var(--card);
-  font-weight: 900;
-  font-size: 14px;
-  box-shadow: var(--sh);
-}
-.dktabs button.on {
-  background: var(--lav2);
-  color: #fff;
-}
-.dkgrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-  margin-bottom: 14px;
-}
-.dkit {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  border-radius: 18px;
-  padding: 6px 4px 8px;
-  background: var(--card);
-  box-shadow: var(--sh);
-  font-weight: 800;
-  font-size: 13px;
-  line-height: 1.2;
-  text-align: center;
-  color: var(--ink);
-}
-.dkit svg.p {
-  width: 62px;
-  height: 76px;
-}
-.dkit .pr {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  font-weight: 900;
-  font-size: 13px;
-  color: light-dark(#8a5a00, #ffc933);
-}
-.dkit .pr svg {
-  width: 14px;
-  height: 14px;
-}
-.dkit .pr.ok {
-  color: light-dark(#2a7d43, #7fd6a0);
-}
-.dkit.sel {
-  outline: 3px solid var(--lav2);
-  outline-offset: -1px;
-}
-.dkit.worn::after {
-  content: '✓';
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: #3fa45b;
-  color: #fff;
-  font:
-    900 13px/22px Nunito,
-    system-ui,
-    sans-serif;
-}
-.dkit.lockd svg.p {
-  opacity: 0.85;
-}
-.dkact {
-  position: sticky;
-  bottom: calc(env(safe-area-inset-bottom) + 86px);
-  z-index: 2;
-  margin-bottom: 14px;
-}
-.dkact.idle {
-  position: static;
-}
-.dkact .btn[disabled] {
-  opacity: 1;
-  background: var(--card2, var(--card));
-  color: var(--mute);
-  box-shadow: none;
-}
-.earn {
-  border-radius: 22px;
-  padding: 14px 16px;
-  margin-bottom: 18px;
-  background: var(--card);
-  box-shadow: var(--sh);
-  font-size: 15px;
-}
-.earn h2 {
-  margin: 0 0 6px;
-  font-size: 17px;
-}
-.earn ul {
-  margin: 0;
-  padding: 0 0 0 18px;
-  display: grid;
-  gap: 5px;
-}
 .coinwin {
   display: flex;
   align-items: center;
@@ -2258,7 +2099,7 @@ body.fit {
 
 /* ---------- fluidité : les blocs d'un écran arrivent l'un après l'autre ---------- */
 /* fill-mode « backwards » : l'animation ne laisse aucune trace une fois finie (pas de transform qui reste) */
-.screen.on:not(.fit):not(#home) > :not(.top):not(.head):not(.conf):not(.dkact) {
+.screen.on:not(.fit):not(#home) > :not(.top):not(.head):not(.conf):not(.dkdock) {
   /* propriétés séparées (pas « animation: ») pour garder les délais ci-dessous */
   animation-name: rise;
   animation-duration: 0.38s;
@@ -3954,24 +3795,6 @@ button.unit:active {
 .node.cur::before {
   display: none;
 }
-.dktabs button {
-  box-shadow: none;
-}
-.dktabs button.on {
-  background: var(--ink);
-  color: var(--bg);
-}
-.dkhero {
-  border: 0;
-  box-shadow: none;
-  border-radius: 28px;
-}
-.dkhero .bank {
-  box-shadow: none;
-}
-.dkit.sel {
-  outline-color: var(--ink);
-}
 .back {
   width: 40px;
   height: 40px;
@@ -3979,7 +3802,12 @@ button.unit:active {
   box-shadow: none;
   font-size: 26px;
   line-height: 1;
-  padding-bottom: 3px;
+}
+/* la flèche retour : la même que dans les jeux */
+.back svg {
+  width: 19px;
+  height: 19px;
+  margin-left: -2px;
 }
 
 /* ================= Écrans de la maquette ================= */
@@ -4030,18 +3858,6 @@ button.unit:active {
   stroke: var(--op);
   stroke-linecap: round;
   transition: stroke-dasharray 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-}
-.daily .pduck {
-  position: absolute;
-  inset: 14px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-}
-.daily .pduck svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
 }
 .daily .ptx {
   display: grid;
@@ -4899,4 +4715,362 @@ body[data-op='-'] {
 }
 .row .r {
   color: var(--pg-acc);
+}
+
+/* ================= Mon canard : la boutique au style des pages de jeux ================= */
+/* une bannière dessinée (le canard flotte sur l'eau), trois chiffres, les rayons, les habits en cartes grises,
+   un seul bouton en bas dans la couleur de l'opération */
+#duck,
+#home {
+  --dk-tile: light-dark(#dff1fb, #10283a);
+  --dk-acc: light-dark(#2f86c4, #7cc4f2);
+}
+.dkban {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--dk-tile);
+}
+.dkart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 358 / 168;
+  overflow: hidden;
+}
+.dkart .bb,
+.nest-art .bb {
+  fill: none;
+  stroke: var(--dk-acc);
+  stroke-width: 2.4;
+  opacity: 0.45;
+}
+.dkart .w1,
+.nest-art .w1 {
+  fill: light-dark(#b5def5, #1b4766);
+}
+.dkart .w2,
+.nest-art .w2 {
+  fill: light-dark(#8ccbef, #24618a);
+}
+.dkbob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dkbob 2.6s ease-in-out infinite;
+}
+@keyframes dkbob {
+  50% {
+    transform: translateY(-4px) rotate(-1deg);
+  }
+}
+.dktry {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  max-width: calc(100% - 28px);
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--bg);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dkstats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 18px;
+}
+.dkstats div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: var(--card);
+}
+.dkstats b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.dkstats b small {
+  margin-left: -3px;
+  font-size: 15px;
+  color: var(--mute);
+  letter-spacing: 0;
+}
+.dkstats b svg {
+  flex: none;
+}
+.dkstats span {
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--mute);
+}
+/* les rayons : une barre grise, le rayon ouvert en pilule de la couleur de l'opération */
+.dktabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.dktabs button {
+  min-height: 40px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--mute);
+  transition: background 0.15s;
+}
+.dktabs button.on {
+  background: var(--op);
+  color: var(--onop);
+  font-weight: 900;
+}
+.dkgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.dkit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px 10px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.dkit:active {
+  transform: scale(0.96);
+}
+.dkit svg.p {
+  width: 62px;
+  height: 76px;
+}
+.dkit .nm {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.dkit .pr {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--bg);
+  font-size: 12.5px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.dkit .pr svg {
+  width: 13px;
+  height: 13px;
+}
+.dkit .pr.far {
+  color: var(--mute);
+}
+.dkit .pr.ok {
+  background: none;
+  color: var(--mute);
+}
+.dkit .pr.ex {
+  color: var(--mute);
+}
+.dkit.worn .pr.ok {
+  background: var(--op);
+  color: var(--onop);
+}
+.dkit.sel {
+  box-shadow: inset 0 0 0 3px var(--op);
+}
+.dkhint {
+  margin: 12px 4px 0;
+  font-size: 14px;
+  text-align: center;
+  color: var(--mute);
+}
+.dkhint[hidden] {
+  display: none;
+}
+#duck .sec {
+  margin-top: 26px;
+}
+.dksteps {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: var(--card);
+}
+.dksteps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.dksteps li + li {
+  box-shadow: inset 0 1px 0 var(--card2);
+}
+.dksteps i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dk-tile);
+  color: var(--dk-acc);
+}
+.dksteps i svg {
+  width: 18px;
+  height: 18px;
+}
+.dknote {
+  margin: 16px 8px 8px;
+  font-size: 14px;
+  text-align: center;
+}
+/* le bouton reste en bas de l'écran, sur un fondu (seulement quand un habit est essayé) */
+.dkdock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  margin: 0 -18px;
+  padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px);
+  background: linear-gradient(to bottom, transparent, var(--bg) 24px);
+}
+.dkdock[hidden] {
+  display: none;
+}
+.dkdock .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--op);
+  color: var(--onop);
+}
+.dkdock .btn[disabled] {
+  opacity: 1;
+  background: var(--card2);
+  color: var(--mute);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dkbob {
+    animation: none;
+  }
+}
+
+/* ================= Accueil : ton canard flotte en haut de l'écran ================= */
+/* la même mare que dans « Mon canard » : le salut à gauche, le canard habillé à droite */
+.nest {
+  position: relative;
+  overflow: hidden;
+  min-height: 124px;
+  margin: 4px 0 16px;
+  border-radius: 28px;
+  background: var(--dk-tile);
+}
+.nest-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nest-tx {
+  position: relative;
+  max-width: 64%;
+  padding: 16px 0 18px 18px;
+}
+.nest #hello {
+  margin: 0;
+  font-size: 28px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nest-say {
+  position: relative;
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--bg);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.nest-dk {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 36%;
+  border-radius: 0 28px 28px 0;
+}
+/* la petite pastille « habiller » posée près du canard */
+.nest-dk i {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--dk-acc);
+}
+.nest-dk i svg {
+  width: 19px;
+  height: 19px;
+}
+/* toucher le canard : il saute avant d'ouvrir « Mon canard » */
+.nest.hop .dkbob {
+  animation: dkhop 0.38s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes dkhop {
+  40% {
+    transform: translateY(-16px) rotate(-6deg);
+  }
+}
+/* l'anneau du programme du jour compte les étapes faites */
+.daily .pnum {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.daily .pnum b {
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nest.hop .dkbob {
+    animation: none;
+  }
 }

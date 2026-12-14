@@ -2,6 +2,8 @@
 
 function go(id) {
   clearInterval(clockT);
+  const from = document.querySelector('.screen.on')?.id;
+  if (id === 'duck' && from && from !== 'duck') duckFrom = from;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   document.querySelectorAll('.tabs button[data-go]').forEach(b => {
     b.classList.toggle('on', b.dataset.go === id);

@@ -452,6 +452,23 @@
   const coinSVG = (s = 18) =>
     `<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#FFC933" stroke="#E0A800" stroke-width="2"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4" fill="none" stroke="#9A6A12" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 
+  // Les dégradés Arc-en-ciel et Or sont posés une fois en haut de la page, dans un <svg> toujours affiché.
+  // Chaque canard répète DEFS (mêmes id) : le navigateur prend le premier de la page ; s'il était dans un écran
+  // caché (display: none), le dégradé ne se peignait pas et le canard restait blanc.
+  function globalDefs() {
+    if (document.getElementById('dkDefsG')) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    g.id = 'dkDefsG';
+    g.setAttribute('width', '0');
+    g.setAttribute('height', '0');
+    g.setAttribute('aria-hidden', 'true');
+    g.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    g.innerHTML = DEFS;
+    document.body.prepend(g);
+  }
+  if (document.body) globalDefs();
+  else document.addEventListener('DOMContentLoaded', globalDefs);
+
   window.Duck = {
     COLORS,
     HATS,
@@ -481,6 +498,7 @@
     },
     skin: () => ({ ...view().duck }),
     coins: () => view().coins,
+    earned: () => view().earned || 0,
     color: k => COLORS[clean(k).c],
     // une couleur « simple » (pour les endroits qui ne prennent qu'une teinte : contours, barres, canvas)
     flat: k => {
