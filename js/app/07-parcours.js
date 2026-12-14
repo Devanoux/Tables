@@ -45,8 +45,11 @@ function renderHome() {
   if (cur >= L.length)
     html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec l'entraînement pour garder tout ça en tête.</p></div>`;
   $('pathBox').innerHTML = html;
+  renderProgram();
+  // programme du jour pas fini : on reste en haut, sur le programme ; sinon on va à la leçon en cours
   const c = $('pathBox').querySelector('.node.cur');
-  if (c) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
+  if (c && S.prog.chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
+  else window.scrollTo(0, 0);
 }
 $('pathBox').onclick = e => {
   const tb = e.target.closest('[data-tips]');

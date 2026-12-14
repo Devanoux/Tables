@@ -187,6 +187,7 @@ function finish() {
     if (Q.timer && (!r.bestTime || secs < r.bestTime)) r.bestTime = secs;
     S.path[id] = r;
   }
+  progAfterQuiz(Q); // coche l'étape du programme du jour
   // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
   let coins = Q.first + (newly ? 5 : 0) + (pass && score === 1 && Q.total >= 5 ? 3 : 0) + (!wasDone ? 5 : 0);
   Duck.earn(coins);

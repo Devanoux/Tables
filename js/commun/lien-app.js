@@ -29,10 +29,15 @@ const appSave = S => {
   } catch (e) {}
 };
 
-function appDay() {
+// une partie jouée : la journée compte pour ta série, et le jeu est noté pour le programme du jour (S.gd)
+function appDay(game) {
   const S = appLoad(),
     T = dkey();
-  if (S.lastDay === T) return;
+  if (game) {
+    if (!S.gd || S.gd.d !== T) S.gd = { d: T, g: {} };
+    S.gd.g[game] = (S.gd.g[game] || 0) + 1;
+  }
+  if (S.lastDay === T) return appSave(S);
   S.streak = S.lastDay === dkey(-1) ? (S.streak || 0) + 1 : 1;
   S.lastDay = T;
   S.best = Math.max(S.best || 0, S.streak);

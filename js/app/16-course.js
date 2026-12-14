@@ -309,6 +309,7 @@ function finishRace() {
   sendRoom('fin', { ms });
   track('done');
   dayDone();
+  playedGame('race'); // compte pour le programme du jour
   $('rfix').textContent = '';
   $('rq').textContent = 'Arrivé !';
   $('ra').textContent = '';

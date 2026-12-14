@@ -200,7 +200,7 @@ function showWin() {
   Duck.earn(S.gold);
   ST.done[S.riv] = (ST.done[S.riv] || 0) + 1;
   saveST();
-  if (S.st[ME].ok) appDay();
+  if (S.st[ME].ok) appDay('radeau');
   const tros = `<h3 class="troh">Les trophées du radeau</h3><div class="tros">${[ME, o].map(r => troCard(T[r].id, T[r].d, r === ME ? 'Toi' : S.nm[r], trophySVG([skinOf(r)], COL[r].c))).join('')}</div>
     ${troCard(T.duo.id, T.duo.d, 'Pour vous deux', trophySVG([skinOf('h'), skinOf('g')], '#fff'))}`;
   setTimeout(() => sfx('chest'), 900);

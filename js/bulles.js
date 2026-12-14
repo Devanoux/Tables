@@ -583,7 +583,7 @@ function finish() {
     isRec = G.score > old;
   if (isRec) ST.best[k] = G.score;
   saveST();
-  if (G.ok) appDay();
+  if (G.ok) appDay('bulles');
   // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');

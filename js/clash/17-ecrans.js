@@ -171,7 +171,7 @@ function showOver() {
   if (k) setTimeout(() => sfx('coin'), G.co ? 1200 + stars * 300 : 900);
   const L = G.log,
     good = L.filter(x => x.ok);
-  if (L.length >= 3) appDay(); // une vraie partie compte pour ton streak
+  if (L.length >= 3) appDay('clash'); // une vraie partie compte pour ta série et pour le programme du jour
   $('resN').innerHTML =
     `<div><b>${good.length}/${L.length}</b>calculs justes</div><div><b>${fmtB(G.maxBoost)}</b>vitesse max</div><div><b>${G.perfect}</b>contre${G.perfect > 1 ? 's' : ''} parfait${G.perfect > 1 ? 's' : ''}</div>`;
   const bad = [...new Set(L.filter(x => !x.ok).map(x => x.txt))];

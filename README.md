@@ -30,7 +30,7 @@ js/
     outils.js        ← petits outils partagés ($, rand, ck…)
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
-  app/               ← l'app (index.html), de 01-donnees.js à 17-demarrage.js
+  app/               ← l'app (index.html), de 01-donnees.js à 18-demarrage.js (17-programme.js : le programme du jour)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
   bulles.js          ← Bulles (un seul fichier)
