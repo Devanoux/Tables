@@ -1,17 +1,33 @@
 /* La Pêche : styles. */
 
-/* La Pêche : le même monde que l'app (thème canard), au bord d'un étang.
-   En haut, ton canard dans sa barque et le nombre à défaire ; en bas, le pavé pour taper les deux nombres. */
+/* La Pêche, dans le même style que Bulles : une eau couleur pêche très claire (brun nuit en mode sombre), le nombre
+   à former sur une carte blanche plate, et des poissons qui nagent d'un bord à l'autre avec un numéro sur une
+   pastille blanche. On touche les deux poissons qui forment le nombre. Pas d'ombres ni de relief, comme dans l'app. */
 :root {
-  color-scheme: light;
-  --ink: #1f2430;
-  --mute: #5f6878;
+  color-scheme: light dark;
+  --ink: light-dark(#1c1c1e, #f5f5f7);
+  --mute: light-dark(#636366, #a1a1a8);
+  --card: light-dark(#ffffff, #1c1c1e);
+  --card2: light-dark(#f5f5f7, #2c2c2e);
+  --dot: light-dark(#e5e5ea, #3a3a3c);
+  --acc: light-dark(#e8743d, #ff9f63); /* l'accent de la Pêche : barre de temps, poisson touché, série */
+  --on-acc: light-dark(#ffffff, #2b1408);
+  --tile: light-dark(#ffe9dc, #3d2519); /* la couleur de la tuile du jeu */
+  --halo: light-dark(#e8743d55, #ff9f6366);
+  --water1: light-dark(#fff3ea, #2b1810);
+  --water2: light-dark(#ffd8c0, #170c07);
+  --red: light-dark(#d2463a, #ff8a80);
+  --redbg: light-dark(#ffe1df, #4a1f1f);
   --gold: #ffc933;
   --gold2: #e0a800;
-  --blue: #1f8a8a;
-  --line: #efe6cf;
-  --card: #ffffff;
-  --red: #d2463a;
+  --line: light-dark(#efe6cf, #3a3a3c);
+  --op: #ffc933;
+}
+:root[data-op='+'] {
+  --op: #7fd6a0;
+}
+:root[data-op='-'] {
+  --op: #9cc2ff;
 }
 * {
   box-sizing: border-box;
@@ -33,7 +49,7 @@ body {
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
-  background: linear-gradient(180deg, #c8efe3 0%, #8fd3c8 26%, #3fa6a8 62%, #1d6f86 100%) fixed;
+  background: linear-gradient(180deg, var(--water1), var(--water2)) fixed;
 }
 button {
   font: inherit;
@@ -44,10 +60,10 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid light-dark(#0a64d8, #8db8ff);
   outline-offset: 3px;
 }
-/* reflets de lumière, nénuphars et ronds dans l'eau, dans le décor */
+/* des ronds dans l'eau, qui grandissent et s'effacent */
 .lake {
   position: fixed;
   inset: 0;
@@ -55,46 +71,21 @@ button:focus-visible {
   overflow: hidden;
   z-index: 0;
 }
-.lake::before {
-  content: '';
-  position: absolute;
-  inset: -20% -40% 30%;
-  background: repeating-linear-gradient(100deg, #ffffff00 0 38px, #ffffff1a 38px 70px, #ffffff00 70px 130px);
-  transform: skewX(-12deg);
-  mask: linear-gradient(#000, #0000);
-  -webkit-mask: linear-gradient(#000, #0000);
-  animation: rays 16s ease-in-out infinite alternate;
-}
-@keyframes rays {
-  to {
-    transform: skewX(-12deg) translateX(60px);
-  }
-}
 .rip {
   position: absolute;
   border-radius: 50%;
-  border: 2px solid #ffffff70;
-  transform: scale(0.2);
+  border: 2px solid var(--acc);
   opacity: 0;
   animation: rip ease-out infinite;
 }
 @keyframes rip {
-  15% {
-    opacity: 1;
+  0% {
+    transform: scale(0.3);
+    opacity: 0.35;
   }
-  to {
-    transform: scale(1);
+  100% {
+    transform: scale(1.3);
     opacity: 0;
-  }
-}
-.lily {
-  position: absolute;
-  opacity: 0.85;
-  animation: lilyf ease-in-out infinite alternate;
-}
-@keyframes lilyf {
-  to {
-    transform: translate(10px, 4px) rotate(8deg);
   }
 }
 .wrap {
@@ -136,7 +127,7 @@ button:focus-visible {
   text-decoration: none;
   box-shadow:
     0 0 0 1.5px var(--line),
-    0 4px 0 #155e6a60;
+    0 4px 0 #1b549860;
 }
 .backb svg {
   width: 22px;
@@ -146,7 +137,7 @@ button:focus-visible {
   transform: translateY(3px);
   box-shadow:
     0 0 0 1.5px var(--line),
-    0 1px 0 #155e6a60;
+    0 1px 0 #1b549860;
 }
 #menu {
   overflow-y: auto;
@@ -170,13 +161,13 @@ button:focus-visible {
     system-ui,
     sans-serif;
   margin: 0;
-  text-shadow: 0 3px 0 #155e6a;
+  text-shadow: 0 3px 0 #1b5498;
 }
 .hero p {
   margin: 4px 0 0;
   font-weight: 700;
   font-size: 16px;
-  text-shadow: 0 1px 2px #155e6a80;
+  text-shadow: 0 1px 2px #1b549880;
 }
 .sheet {
   background: var(--card);
@@ -184,7 +175,7 @@ button:focus-visible {
   padding: 18px 16px 18px;
   box-shadow:
     0 0 0 3px #ffffffa0,
-    0 8px 0 #155e6a60;
+    0 8px 0 #1b549860;
 }
 .rules {
   list-style: none;
@@ -210,7 +201,7 @@ button:focus-visible {
   font: 900 14px/1 Nunito;
   font-style: normal;
   color: #fff;
-  background: var(--blue);
+  background: var(--acc);
 }
 .sec {
   font: 900 13px/1 Nunito;
@@ -240,9 +231,9 @@ button:focus-visible {
   padding: 0;
 }
 .tsel button.on {
-  background: var(--blue);
+  background: var(--acc);
   color: #fff;
-  box-shadow: 0 3px 0 #10606a;
+  box-shadow: 0 3px 0 #1b4aa0;
 }
 .tsel button.new {
   background: none;
@@ -291,7 +282,7 @@ button:focus-visible {
   transition: transform 0.2s;
 }
 .tog.on i {
-  background: var(--blue);
+  background: var(--acc);
 }
 .tog.on i::after {
   transform: translateX(18px);
@@ -333,313 +324,326 @@ button:focus-visible {
 
 /* ---------- jeu ---------- */
 #game {
-  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
 }
+/* en haut : retour, le temps (une barre fine et les secondes), les poissons pêchés */
 .hud {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .quit {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 0 #155e6a60;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.quit:active {
+  transform: scale(0.92);
 }
 .quit svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 .clock {
   flex: 1;
-  position: relative;
-  height: 44px;
-  border-radius: 22px;
-  background: #ffffffd8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.clock .track {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: light-dark(#ffffffb0, #ffffff22);
   overflow: hidden;
-  box-shadow: 0 3px 0 #155e6a60;
 }
 .clock .bar {
-  position: absolute;
-  inset: 0;
-  right: auto;
-  width: 100%;
-  background: linear-gradient(#8fd6ea, #4fb2da);
+  height: 100%;
+  border-radius: 5px;
+  background: var(--acc);
   transform-origin: left;
   transition: background 0.3s;
 }
 .clock.low .bar {
-  background: linear-gradient(#ffb4a8, #f0796a);
+  background: var(--red);
 }
 .clock span {
-  position: relative;
-  display: block;
-  text-align: center;
-  font: 900 20px/44px Nunito;
+  min-width: 26px;
+  font: 900 17px/1 Nunito;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.clock.low span {
+  color: var(--red);
 }
 .score {
   flex: none;
-  min-width: 72px;
-  height: 44px;
-  padding: 0 14px 0 10px;
-  border-radius: 22px;
-  background: #fff;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border-radius: 20px;
+  background: var(--card);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font: 900 22px Nunito;
+  font: 900 18px Nunito;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 3px 0 #155e6a60;
 }
 .score svg {
   width: 20px;
   height: 20px;
+  color: var(--acc);
 }
 .score.bump {
   animation: bump 0.25s;
 }
 @keyframes bump {
   50% {
-    transform: scale(1.18);
+    transform: scale(1.15);
   }
 }
+
+/* le nombre à former : « ? × ? = 36 » sur une carte blanche plate ; les ? se remplissent avec les poissons touchés */
 .q {
   position: relative;
+  z-index: 2;
   text-align: center;
-  background: linear-gradient(#fff, #f6f2ea);
-  border-radius: 24px;
-  padding: 10px 12px 12px;
-  margin-bottom: 8px;
-  box-shadow:
-    0 0 0 3px #ffffffc0,
-    0 6px 0 3px #155e6a50;
+  background: var(--card);
+  border-radius: 28px;
+  padding: 16px 12px 14px;
 }
-.q .op {
+.eq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   font:
-    900 46px/1.1 Nunito,
+    900 44px/1.05 Nunito,
     system-ui,
     sans-serif;
-  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.q .op.in {
+.eq.in {
   animation: qin 0.22s ease-out;
 }
 @keyframes qin {
   from {
-    transform: scale(0.8);
+    transform: scale(0.85);
     opacity: 0.2;
   }
 }
+.eq .s {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  height: 58px;
+  padding: 0 8px;
+  border-radius: 16px;
+  background: var(--card2);
+  color: var(--mute);
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.eq .s.got {
+  background: var(--tile);
+  color: var(--acc);
+}
+.eq .x {
+  color: var(--mute);
+  font-size: 34px;
+}
+.q.good .eq .s {
+  background: var(--acc);
+  color: var(--on-acc);
+}
+.q.bad .eq .s.got {
+  background: var(--redbg);
+  color: var(--red);
+}
+.eq .msg {
+  font-size: 40px;
+}
+/* un nombre à 3 chiffres (jusqu'à 15 × 15 = 225) : un peu plus petit pour tenir sur la ligne */
+.eq.long {
+  gap: 8px;
+  font-size: 38px;
+}
+.eq.long .s {
+  min-width: 54px;
+  height: 52px;
+}
+/* la correction après une erreur : une pilule rouge posée sous la carte */
+.fix {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--redbg);
+  color: var(--red);
+  font-size: 17px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.fix:empty {
+  display: none;
+}
+/* la série : 5 points, orange quand les bonnes réponses s'enchaînent */
 .streak {
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin-top: 4px;
-  height: 10px;
+  margin-top: 10px;
+  height: 8px;
 }
 .streak i {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #e6dcc8;
+  background: var(--dot);
   transition:
     background 0.15s,
     transform 0.15s;
 }
 .streak i.on {
-  background: var(--gold);
-  transform: scale(1.15);
+  background: var(--acc);
+  transform: scale(1.2);
 }
-.field {
+
+/* l'étang : les poissons nagent d'un bord à l'autre de l'écran, chacun sur sa ligne */
+.pond {
   position: relative;
   flex: 1;
   min-height: 0;
+  margin: 0 -16px;
+  overflow: hidden;
 }
-/* en haut : la barque (ton canard) et le filet avec le nombre */
-.q {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-  padding: 6px 12px 10px 4px;
+.fish {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--fw, 108px);
+  height: calc(var(--fw, 108px) * 0.62);
+  padding: 0;
+  touch-action: none;
+  will-change: transform;
 }
-.boat {
-  flex: none;
-  width: 92px;
-  height: 80px;
+.fish .bob {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: bob var(--bd, 3s) ease-in-out var(--bdl, 0s) infinite alternate;
 }
-.boat svg {
+@keyframes bob {
+  from {
+    transform: translateY(-4px);
+  }
+  to {
+    transform: translateY(4px);
+  }
+}
+.fish .in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.fish svg {
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-.boat .rock {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: rock 2.6s ease-in-out infinite alternate;
+/* un poisson qui nage vers la gauche est retourné ; son numéro, lui, reste à l'endroit */
+.fish.l svg {
+  transform: scaleX(-1);
 }
-@keyframes rock {
-  from {
-    transform: rotate(-3deg) translateY(1px);
-  }
-  to {
-    transform: rotate(3deg) translateY(-1px);
-  }
+.fish .f1 {
+  fill: var(--fc);
 }
-.net {
-  flex: 1;
+.fish .f2 {
+  fill: var(--fd);
 }
-.q .op {
-  font-size: min(64px, 8vh);
-  color: var(--ink);
+.fish.c0 {
+  --fc: #ff9f43;
+  --fd: #e07b1f;
 }
-.q .op.full {
-  color: #1f8a5a;
+.fish.c1 {
+  --fc: #ff7a6b;
+  --fd: #d9534a;
 }
-.eq {
-  font: 900 24px/1.25 Nunito;
-  color: var(--mute);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+.fish.c2 {
+  --fc: #ffc933;
+  --fd: #e0a800;
 }
-.eq:empty {
-  display: none;
-}
-.eq b {
-  display: inline-block;
-  min-width: 1.3em;
-  padding: 0 5px;
-  margin: 0 1px;
-  border-radius: 9px;
-  background: #eaf6f3;
-  color: var(--ink);
-}
-.eq b.got {
-  background: #ffe7a6;
-  animation: got 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-@keyframes got {
-  from {
-    transform: scale(0.3);
-  }
-}
-.eq b.want {
-  background: #fff;
-  box-shadow: inset 0 0 0 2px #9fd8cd;
-}
-
-/* la réponse tapée : 8 × 3 */
-.q {
-  overflow: hidden;
-}
-.q.good {
-  background: linear-gradient(#e4f8ea, #cdeed8);
-}
-.q.bad {
-  background: linear-gradient(#ffe6e1, #fbd2ca);
-  animation: shake 0.35s;
-}
-.fix {
-  font: 800 16px/1.3 Nunito;
-  color: #8a2a1e;
-  min-height: 0;
-}
-.fix:empty {
-  display: none;
-}
-.pen {
+/* le numéro : une pastille blanche au milieu du poisson */
+.fish .n {
   position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 6px;
-  width: 0;
-  background: #f0796a;
-}
-
-/* entre le nombre et le pavé : les petites explications */
-.mid {
-  flex: 1;
-  min-height: 12px;
+  left: 50%;
+  top: 50%;
   display: grid;
   place-items: center;
-  padding: 4px 8px;
+  width: calc(var(--fw, 108px) * 0.4);
+  height: calc(var(--fw, 108px) * 0.4);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  color: #1c1c1e;
+  font: 900 calc(var(--fw, 108px) * 0.2) / 1 Nunito;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
-.tip {
-  max-width: 100%;
-  padding: 8px 14px;
-  border-radius: 16px;
-  background: #fffdf6;
-  color: var(--ink);
-  font-weight: 800;
-  font-size: 15px;
-  text-align: center;
-  box-shadow: 0 4px 0 #155e6a60;
-  animation: tipin 0.25s ease-out;
+.fish.r .n {
+  left: 51%;
 }
-@keyframes tipin {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
+.fish.l .n {
+  left: 49%;
+}
+/* touché : la pastille passe en orange, cerclée de blanc (lisible sur un poisson orange) et d'un halo */
+.fish.sel .in {
+  transform: scale(1.12);
+}
+.fish.sel .n,
+.fish.hint .n {
+  background: var(--acc);
+  color: var(--on-acc);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 8px var(--halo);
+}
+.fish.hint .in {
+  animation: pulse 0.6s ease-in-out infinite alternate;
+}
+@keyframes pulse {
+  to {
+    transform: scale(1.12);
   }
 }
-
-/* le pavé, comme celui de Canard Race, avec la touche × */
-.pad {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-.pad button {
-  min-height: min(80px, 9.5vh);
-  border-radius: 20px;
-  background: #fff;
-  font:
-    900 min(32px, 4.6vh) Nunito,
-    system-ui,
-    sans-serif;
+/* une erreur : les poissons touchés passent en rouge et tremblent */
+.fish.no .n {
+  background: var(--redbg);
+  color: var(--red);
   box-shadow:
-    0 0 0 1.5px var(--line),
-    0 5px 0 #155e6a50;
-  transition: transform 0.06s;
+    0 0 0 3px #ffffff,
+    0 0 0 6px var(--red);
 }
-.pad button:active,
-.pad button.hit {
-  transform: translateY(4px);
-  box-shadow:
-    0 0 0 1.5px var(--line),
-    0 1px 0 #155e6a50;
-}
-.pad .del {
-  color: var(--mute);
-}
-.pad .x {
-  background: var(--blue);
-  color: #fff;
-  box-shadow: 0 5px 0 #10606a;
-}
-.pad .x:active,
-.pad .x.hit {
-  box-shadow: 0 1px 0 #10606a;
-}
-.pad.lock button {
-  background: #e3efec;
-  color: #8fa6a3;
-}
-.pad.lock .x {
-  background: #8fbcb8;
-  color: #e3efec;
-}
-
-#game {
-  position: relative;
+.fish.no .in {
+  animation: shake 0.4s;
 }
 @keyframes shake {
   20% {
@@ -655,27 +659,46 @@ button:focus-visible {
     transform: translateX(4px);
   }
 }
-.drop {
+/* un nouveau poisson saute dans l'eau */
+.fish.new .in {
+  animation: fin 0.4s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes fin {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+.pond.frz .fish:not(.hint):not(.no) {
+  opacity: 0.4;
+}
+.splash {
   position: absolute;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px;
+  width: 70px;
+  height: 26px;
+  margin: -13px -35px;
   border-radius: 50%;
-  background: #fff;
+  border: 3px solid var(--acc);
   pointer-events: none;
 }
 .float {
   position: absolute;
+  z-index: 3;
   pointer-events: none;
-  font: 900 22px Nunito;
-  color: #ffe08a;
-  text-shadow: 0 2px 0 #155e6a;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--on-acc);
+  font: 900 18px Nunito;
   white-space: nowrap;
   transform: translate(-50%, -50%);
 }
+/* le compte à rebours : 3, 2, 1 dans une pastille blanche, sur un voile sombre et flou qui couvre l'écran ;
+   le voile s'efface sur « C'est parti ! » pour qu'on voie les poissons au moment de jouer */
 .cd {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 4;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -683,14 +706,36 @@ button:focus-visible {
     900 min(110px, 25vw)/1 Nunito,
     system-ui,
     sans-serif;
-  color: #fff;
-  text-shadow: 0 5px 0 #155e6a;
+  color: var(--acc);
   white-space: nowrap;
+  background: light-dark(#3a1a0852, #0000008c);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    background 0.35s,
+    -webkit-backdrop-filter 0.35s,
+    backdrop-filter 0.35s;
+  animation: cdbg 0.3s ease-out;
+}
+@keyframes cdbg {
+  from {
+    background: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
 }
 .cd.small {
   font-size: min(64px, 15vw);
+  background: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
 }
 .cd b {
+  min-width: 1.4em;
+  padding: 0.12em 0.4em;
+  border-radius: 999px;
+  background: var(--card);
+  text-align: center;
   animation: cdin 0.5s ease-out;
 }
 @keyframes cdin {
@@ -700,7 +745,7 @@ button:focus-visible {
   }
 }
 
-/* ---------- fin de partie ---------- */
+/* ---------- fin de partie : une feuille comme dans l'app ---------- */
 #over {
   position: fixed;
   inset: 0;
@@ -708,7 +753,7 @@ button:focus-visible {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  background: #0a303860;
+  background: #00000059;
 }
 #over.on {
   display: flex;
@@ -717,103 +762,150 @@ button:focus-visible {
   width: 100%;
   max-width: 480px;
   border-radius: 28px 28px 0 0;
-  padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px);
+  padding: 12px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: light-dark(#ffffff, #000000);
+  color: var(--ink);
   animation: up 0.3s ease-out;
   max-height: 92%;
   overflow-y: auto;
+  text-align: center;
+}
+#over .sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: light-dark(#d1d1d6, #3a3a3c);
 }
 @keyframes up {
   from {
     transform: translateY(60%);
   }
 }
-.res {
-  font:
-    900 30px/1.1 Nunito,
-    system-ui,
-    sans-serif;
-  text-align: center;
-  margin: 0;
+.rtag {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #1c1c1e;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .big {
-  text-align: center;
-  margin: 6px 0 2px;
-  font: 900 64px/1 Nunito;
-  color: var(--blue);
-}
-.big small {
-  font-size: 20px;
-  color: var(--mute);
-  font-weight: 800;
+  font: 900 72px/1 Nunito;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 .nrec {
-  text-align: center;
-  font-weight: 800;
-  margin: 0 0 14px;
+  margin: 4px 0 18px;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--mute);
-}
-.nrec:empty {
-  display: none;
-}
-.nrec svg {
-  vertical-align: -3px;
-}
-.nrec.new {
-  color: var(--gold2);
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 10px;
+  text-align: left;
 }
 .stats div {
-  background: #f6f2ea;
-  border-radius: 16px;
-  padding: 9px 4px;
-  text-align: center;
-  font-size: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--card2);
+}
+.stats b {
+  font: 900 24px/1.1 Nunito;
+  font-variant-numeric: tabular-nums;
+}
+.stats span {
+  font-size: 13px;
+  line-height: 1.2;
   font-weight: 700;
   color: var(--mute);
 }
-.stats b {
-  display: block;
-  font: 900 22px Nunito;
-  color: var(--ink);
+.rev {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card2);
+  text-align: left;
 }
 .rev h3 {
   font: 900 16px Nunito;
-  margin: 0 0 6px;
+  margin: 0 0 2px;
 }
 .rev p {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 14px;
+  font-weight: 700;
   color: var(--mute);
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-top: 10px;
 }
 .chips span {
-  background: #fce3de;
-  color: #8a2a1e;
-  border-radius: 99px;
-  padding: 4px 11px;
-  font-weight: 800;
+  background: var(--redbg);
+  color: var(--red);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 900;
+  font-size: 14px;
+}
+.coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
   font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.coins:empty {
+  display: none;
 }
 .row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: 1fr 1.6fr;
   gap: 10px;
+  margin-top: 16px;
 }
+#over .btn {
+  min-height: 56px;
+  border-radius: 999px;
+  background: var(--op);
+  color: #1c1c1e;
+  font-size: 19px;
+  box-shadow: none;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+#over .btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  filter: brightness(0.94);
+}
+#over .btn2 {
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 18px;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .lake::before,
-  .rip,
-  .lily,
-  .boat .rock {
+  .fish .bob,
+  .fish.hint .in,
+  .rip {
     animation: none;
   }
 }

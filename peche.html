@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>La Pêche · Tables du jour</title>
-    <meta name="theme-color" content="#8FD3C8" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tables" />
@@ -18,34 +18,68 @@
   <body>
     <div class="lake" id="lake" aria-hidden="true"></div>
     <main class="wrap">
-      <section class="screen on" id="menu">
-        <a class="backb" href="./#jeux"
-          ><svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M12.5 4l-6 6 6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round" /></svg
-          >Jeux</a
-        >
-        <div class="hero">
-          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+      <section class="screen on ac ac-peche" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art art-peche" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
           <h1>La Pêche</h1>
-          <p>Tape vite deux nombres qui forment le nombre affiché. 60 secondes.</p>
+          <p>Attrape les deux poissons qui forment le nombre.</p>
         </div>
-        <div class="sheet">
-          <p class="rec" id="rec"></p>
-          <button class="btn" id="play">À l'eau !</button>
-          <details class="more">
-            <summary>Tables : <span id="tabsTxt">toutes</span></summary>
-            <div class="tsel" id="tsel"></div>
-            <button class="tog" id="beyond" aria-pressed="false">
-              <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
-            </button>
-          </details>
+
+        <div class="ac-stats">
+          <div><b id="stRec">–</b><span id="stRecT">record</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">parties cette semaine</span></div>
+          <div><b id="stBest">–</b><span>meilleure série</span></div>
         </div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li><i>1</i><span>Un nombre s'affiche en haut : ?&nbsp;×&nbsp;?&nbsp;=&nbsp;36</span></li>
+          <li><i>2</i><span>Touche les deux poissons qui le forment : 4 et 9</span></li>
+          <li><i>3</i><span>60 secondes, et 2 de plus toutes les 5 bonnes d'affilée</span></li>
+        </ol>
+
+        <details class="ac-row" id="tabsBox">
+          <summary>Tables<span id="tabsTxt">toutes</span></summary>
+          <div class="tsel" id="tsel"></div>
+          <button class="tog" id="beyond" aria-pressed="false">
+            <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
+          </button>
+        </details>
+
+        <div class="ac-dock"><button class="btn" id="play">À l'eau !</button></div>
       </section>
 
       <section class="screen" id="game">
@@ -63,48 +97,38 @@
             </svg>
           </button>
           <div class="clock" id="clock">
-            <div class="bar" id="bar"></div>
+            <div class="track"><div class="bar" id="bar"></div></div>
             <span id="secs">60</span>
           </div>
           <div class="score" id="score">
             <svg viewBox="0 0 20 20" aria-hidden="true">
-              <path
-                d="M1 10q6-7 13-3l4-3v12l-4-3q-7 4-13-3z"
-                fill="#FF9F43"
-                stroke="#C0631A"
-                stroke-width="1.2"
-                stroke-linejoin="round" />
-              <circle cx="11" cy="9" r="1.3" fill="#1F2430" /></svg
+              <path d="M1 10q6-7 13-3l4-3v12l-4-3q-7 4-13-3z" fill="currentColor" />
+              <circle cx="11" cy="9" r="1.3" fill="#fff" /></svg
             ><span id="pts">0</span>
           </div>
         </div>
         <div class="q" id="q">
-          <div class="boat" id="boat" aria-hidden="true"></div>
-          <div class="net">
-            <div class="op" id="op">Prêt ?</div>
-            <div class="eq" id="eq" aria-live="polite"></div>
-            <div class="fix" id="fix"></div>
-            <div class="streak" id="streak" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="pen" id="pen"></div>
+          <div class="eq" id="eq" aria-live="polite"></div>
+          <div class="streak" id="streak" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="fix" id="fix" role="status"></div>
         </div>
-        <div class="mid" id="mid"></div>
-        <div class="pad" id="pad"></div>
+        <div class="pond" id="pond"></div>
       </section>
     </main>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">
-        <h2 class="res" id="resT">Temps écoulé !</h2>
-        <div class="big"><span id="resN">0</span> <small id="resU">poissons</small></div>
+        <h2 class="sr" id="resT">Temps écoulé !</h2>
+        <p class="rtag" id="resTag" hidden>Nouveau record</p>
+        <div class="big" id="resN">0</div>
         <p class="nrec" id="resR"></p>
-        <p class="nrec" id="resC" style="color: #8a5a00"></p>
         <div class="stats">
-          <div><b id="stOk">0</b>justes</div>
-          <div><b id="stBad">0</b>erreurs</div>
-          <div><b id="stSer">0</b>meilleure série</div>
+          <div><b id="stOk">0</b><span id="stOkT">justes</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs</span></div>
+          <div><b id="stSer">0</b><span>meilleure série</span></div>
         </div>
         <div class="rev" id="rev"></div>
+        <p class="coins" id="resC"></p>
         <div class="row">
           <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
         </div>

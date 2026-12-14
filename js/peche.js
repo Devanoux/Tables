@@ -1,9 +1,9 @@
-// La Pêche : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé.
-// On révise les divisions : après le 8, il faut trouver 24 ÷ 8 = 3.
+// La Pêche : un nombre s'affiche (? × ? = 36) ; des poissons nagent avec un numéro, touche les deux qui le forment
+// (4 et 9, ou 6 et 6). On révise les divisions : 36, c'est 4 fois combien ?
 
 const DUR = 60,
   BONUS = 2, // secondes gagnées toutes les 5 bonnes réponses d'affilée
-  FREEZE = 1,
+  FREEZE = 1.2, // secondes bloquées après une erreur, le temps de voir la bonne paire
   TSEL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
   TMAX = 15;
 // « Toutes » : les nombres faciles (2, 10, 11) reviennent moins souvent, comme dans Bulles
@@ -28,8 +28,10 @@ const W = {
 const appRecord = (a, b, ok, ms) => appRec('x', a, b, ok, ms, 'La Pêche'); // js/commun/lien-app.js
 
 // ---------- réglages du jeu ----------
+// tables = tables choisies ; rec = records avec les poissons, par tables (best : les records de l'ancien jeu au pavé,
+// gardés mais plus affichés) ; serie = meilleure série de bonnes réponses d'affilée
 const SK = 'peche-v1';
-let ST = { tables: [], best: {} };
+let ST = { tables: [], best: {}, rec: {} };
 try {
   Object.assign(ST, JSON.parse(localStorage.getItem(SK)) || {});
 } catch (e) {}
@@ -57,10 +59,9 @@ const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).jo
 let PREF = { muted: false, noVibe: false };
 const up = k => Math.pow(2, Math.min(k, 12) / 12);
 const SFX = {
-  // les touches : un petit clic de bois, un peu plus aigu à chaque touche
-  key: k => sTick(1500 * up(k), 0.08),
-  del: () => sErase(),
-  x: () => bell(NT.C5, 0.14, 0.05),
+  // un poisson touché : une petite cloche ; relâché : un petit glissé
+  pick: () => bell(NT.C5, 0.14, 0.05),
+  drop: () => sDrop(520, 0.04),
   // bonne réponse : un « plouf » et deux lames qui montent avec la série
   ok: k => {
     noise(0.12, 0.045, 1500);
@@ -99,57 +100,55 @@ function buzz(ms) {
 }
 
 // ---------- dessins ----------
-// un poisson (pour le logo)
-function fishSVG(c, d) {
-  return `<svg viewBox="0 0 100 62" aria-hidden="true">
-    <path d="M18 31L1 12q5 19 0 38z" fill="${d}"/>
-    <path d="M36 11q14-14 30-1z" fill="${d}"/><path d="M46 51q8 11 17 1z" fill="${d}"/>
-    <ellipse cx="51" cy="31" rx="37" ry="23" fill="${c}"/>
-    <ellipse cx="55" cy="41" rx="22" ry="7" fill="#fff" opacity=".2"/>
-    <path d="M30 18q-4 13 0 26" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
-    <circle cx="77" cy="24" r="5" fill="#fff"/><circle cx="78.2" cy="24" r="2.8" fill="#1F2430"/><circle cx="79" cy="23" r=".9" fill="#fff"/>
-    <path d="M86 35q-3 3-7 1" fill="none" stroke="${d}" stroke-width="2" stroke-linecap="round"/>
-  </svg>`;
-}
-// ta barque, avec ton canard (le même que dans l'app) et sa canne à pêche
-function boatSVG() {
-  const k = window.Duck ? Duck.skin() : null;
-  return `<svg viewBox="0 0 100 86" aria-hidden="true">${window.Duck ? Duck.DEFS : ''}
-    <path d="M2 74q12-5 24 0t24 0 24 0 24 0" fill="none" stroke="#9FD8CD" stroke-width="3" stroke-linecap="round"/>
-    <g class="rock">
-      <path d="M62 42Q80 14 97 8" fill="none" stroke="#8A5A2B" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M97 8v58" stroke="#5F6878" stroke-width="1" opacity=".7"/>
-      ${k ? `<g transform="translate(46 60) scale(1.3)">${Duck.body(k)}</g>` : ''}
-      <path d="M8 56h80l-9 18H18z" fill="#C98F52" stroke="#7A5228" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M12 62h72" stroke="#7A5228" stroke-width="1.6" opacity=".6"/>
-    </g>
-  </svg>`;
-}
-const LOGO = `<circle cx="40" cy="40" r="36" fill="#8FD3C8" stroke="#fff" stroke-width="3"/>
-  <path d="M5 44q9-5 18 0t18 0 18 0 17-1v2a35 35 0 0 1-70 0z" fill="#3FA6A8"/>
-  <path d="M50 10Q60 18 60 34" fill="none" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M60 34v10" stroke="#fff" stroke-width="1.6"/>
-  <g transform="translate(14 40) scale(.5)">${fishSVG('#FF9F43', '#E07B1F').replace(/<\/?svg[^>]*>/g, '')}</g>
-  <circle cx="38" cy="55.5" r="8.5" fill="#fff"/><text x="38" y="60" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="#1F2430">7</text>`;
-$('logo').innerHTML = LOGO;
+// un poisson qui regarde à droite (viewBox 0 0 100 62) : f1 = le corps, f2 = la queue et les nageoires
+const FISH = `<svg viewBox="0 0 100 62" aria-hidden="true">
+  <path class="f2" d="M18 31L1 12q5 19 0 38z"/><path class="f2" d="M36 11q14-14 30-1z"/><path class="f2" d="M46 51q8 11 17 1z"/>
+  <ellipse class="f1" cx="51" cy="31" rx="37" ry="23"/>
+  <circle cx="80" cy="24" r="4.6" fill="#fff"/><circle cx="81" cy="24" r="2.6" fill="#1F2430"/></svg>`;
+const FCOL = [
+  ['#ff9f43', '#e07b1f'],
+  ['#ff7a6b', '#d9534a'],
+  ['#ffc933', '#e0a800']
+];
 
-// décor : ronds dans l'eau et nénuphars
-if (!reduce) {
+// la bannière du menu : le nombre à former en haut, des poissons avec leur numéro ; 4 et 9, touchés, le forment
+function drawArt() {
+  const fish = (x, y, k, dir, c, n, on) => {
+    const [f1, f2] = FCOL[c],
+      body = FISH.replace(/<\/?svg[^>]*>/g, '')
+        .replace(/class="f1"/g, `fill="${f1}"`)
+        .replace(/class="f2"/g, `fill="${f2}"`),
+      cx = x + 51 * k,
+      cy = y + 31 * k,
+      r = 20 * k;
+    return (
+      `<g transform="translate(${dir > 0 ? x : x + 100 * k} ${y}) scale(${dir * k} ${k})">${body}</g>` +
+      (on ? `<circle class="halo" cx="${cx}" cy="${cy}" r="${r + 5}"/>` : '') +
+      `<circle class="${on ? 'on' : 'nb'}" cx="${cx}" cy="${cy}" r="${r}"/>` +
+      `<text x="${cx}" y="${cy + r * 0.36}" font-size="${r}">${n}</text>`
+    );
+  };
+  $('art').innerHTML =
+    `<path class="w1" d="M0 64q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"/>` +
+    `<path class="w2" d="M0 92q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"/>` +
+    `<path class="line" d="M318 0V36q0 8-7 7"/>` +
+    `<circle class="tgt" cx="179" cy="32" r="25"/><text x="179" y="41" font-size="24">36</text>` +
+    fish(14, 54, 0.78, 1, 0, 4, 1) +
+    fish(214, 70, 0.72, -1, 1, 9, 1) +
+    fish(270, 4, 0.5, -1, 2, 7) +
+    fish(104, 96, 0.42, 1, 2, 6);
+}
+drawArt();
+
+// décor : des ronds dans l'eau
+if (!reduce)
   for (let i = 0; i < 7; i++) {
     const r = document.createElement('i'),
-      d = rand(40, 110);
+      d = rand(60, 140);
     r.className = 'rip';
-    r.style.cssText = `left:${rand(0, 92)}%;top:${rand(30, 95)}%;width:${d}px;height:${d * 0.4}px;animation-duration:${rand(3, 6)}s;animation-delay:${-rand(0, 6)}s`;
+    r.style.cssText = `left:${rand(0, 90)}%;top:${rand(25, 95)}%;width:${d}px;height:${d * 0.4}px;animation-duration:${rand(4, 7)}s;animation-delay:${-rand(0, 7)}s`;
     $('lake').append(r);
   }
-}
-for (let i = 0; i < 4; i++) {
-  const p = document.createElement('div'),
-    d = rand(38, 64);
-  p.className = 'lily';
-  p.style.cssText = `left:${[3, 78, 10, 84][i]}%;top:${[36, 52, 82, 90][i]}%;width:${d}px;height:${d}px;animation-duration:${rand(5, 9)}s`;
-  p.innerHTML = `<svg viewBox="0 0 40 40"><path d="M20 20L36 12A18 18 0 1 1 30 5z" fill="#5DB57A"/><path d="M20 20L28 7" stroke="#3E9160" stroke-width="1.4"/>${i % 2 ? '<circle cx="12" cy="14" r="5" fill="#F7B6D2"/><circle cx="12" cy="14" r="2" fill="#FFE08A"/>' : ''}</svg>`;
-  $('lake').append(p);
-}
 
 // ---------- menu ----------
 function renderMenu() {
@@ -174,10 +173,16 @@ function renderMenu() {
       ? `Ajouter la table de ${TMAX} (pas encore vue)`
       : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
   $('tabsTxt').textContent = on.size ? [...on].sort((a, b) => a - b).join(', ') : 'toutes';
-  const r = ST.best[recKey()];
-  $('rec').innerHTML = r
-    ? `Ton record ici : <b>${r} filet${r > 1 ? 's' : ''}</b>`
-    : 'Pas encore de record avec ces tables.';
+  // les chiffres : record avec ces tables, parties de la semaine (bilan de l'app), meilleure série
+  const r = ST.rec[recKey()] || 0,
+    Wk = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
+    wk = Wk.peche || 0;
+  $('stRec').textContent = r || '–';
+  $('stRecT').textContent = on.size ? 'record avec ces tables' : 'record';
+  $('stWk').textContent = wk;
+  $('stWkT').textContent = `partie${wk > 1 ? 's' : ''} cette semaine`;
+  $('stBest').textContent = ST.serie || '–';
+  sndBtn();
 }
 $('tsel').addEventListener('click', e => {
   const b = e.target.closest('[data-tb]');
@@ -197,10 +202,39 @@ $('beyond').addEventListener('click', () => {
   appSave(S);
   renderMenu();
 });
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+// le son : le même réglage que dans l'app
+function sndBtn() {
+  const on = !appLoad().muted;
+  $('snd').setAttribute('aria-pressed', on);
+  $('snd').setAttribute('aria-label', on ? 'Son activé' : 'Son coupé');
+}
+$('snd').addEventListener('click', () => {
+  const S = appLoad();
+  S.muted = !S.muted;
+  appSave(S);
+  prefs();
+  sndBtn();
+});
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  themeBar();
+};
+// la barre du navigateur : blanche (ou noire) sur le menu, couleur de l'eau pendant la partie
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+function themeBar() {
+  const m = $('menu').classList.contains('on');
+  document.querySelector('meta[name="theme-color"]').content = DARK.matches
+    ? m
+      ? '#000000'
+      : '#2b1810'
+    : m
+      ? '#ffffff'
+      : '#fff3ea';
+}
+DARK.addEventListener?.('change', themeBar);
 
 // ---------- les nombres ----------
-// FACTS : les calculs a × b qui peuvent remplir le filet ; DIG : les numéros des poissons (2 à la plus grande table permise).
+// FACTS : les calculs a × b dont le résultat peut être demandé ; DIG : les numéros des poissons (2 à la plus grande table permise).
 let FACTS = [],
   DIG = [];
 function buildFacts() {
@@ -225,115 +259,142 @@ function buildFacts() {
   } else for (const a of DIG) for (const b of DIG) if (a <= b) add(a, b, W[a] * W[b]);
   FACTS = [...m.values()];
 }
-// d est un bon premier poisson pour N si N ÷ d tombe juste ET que le résultat est aussi un poisson
-const isPair = (N, d) => N % d === 0 && DIG.includes(d) && DIG.includes(N / d);
-const pairsOf = N => DIG.filter(d => isPair(N, d));
+// les paires de poissons qui forment N : [4, 9], [6, 6]… (les deux numéros sont des poissons possibles)
+const pairsOf = N => DIG.filter(d => N % d === 0 && d * d <= N && DIG.includes(N / d)).map(d => [d, N / d]);
+// les numéros qui manquent dans l'étang (vals) pour avoir la paire [a, b]
+function missing(vals, [a, b]) {
+  const left = [...vals],
+    need = [];
+  for (const v of [a, b]) {
+    const i = left.indexOf(v);
+    if (i >= 0) left.splice(i, 1);
+    else need.push(v);
+  }
+  return need;
+}
+// deux poissons (parmi ceux de la liste) qui forment N, ou null
+function pairIn(list, N) {
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) if (list[i].v * list[j].v === N) return [list[i], list[j]];
+  return null;
+}
 
-// ---------- partie ----------
+// ---------- l'étang : des lignes d'eau, deux poissons par ligne, qui nagent d'un bord à l'autre ----------
 let G = null,
   raf = 0,
-  last = 0;
-const game = $('game');
-
-// le pavé : 1 à 9, puis effacer, 0 et la touche ×
-$('pad').innerHTML =
-  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
-  '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="x" data-k="x" aria-label="Fois">×</button>';
-// pointerdown plutôt que click : la touche réagit tout de suite, même quand on tape vite
-$('pad').addEventListener('pointerdown', e => {
-  const b = e.target.closest('[data-k]');
-  if (!b) return;
-  e.preventDefault();
-  key(b.dataset.k);
+  last = 0,
+  uid = 0;
+const game = $('game'),
+  pond = $('pond');
+let FS = [], // les poissons : { el, lane, x, v }
+  LANES = [], // les lignes : { y, dir, sp }
+  FW = 108; // largeur d'un poisson
+function layoutPond() {
+  const w = pond.clientWidth,
+    h = pond.clientHeight;
+  FW = Math.round(Math.min(116, Math.max(84, w * 0.27)));
+  const fh = FW * 0.62,
+    n = Math.max(3, Math.min(5, Math.floor(h / (fh + 26)))),
+    gap = (h - n * fh) / (n + 1);
+  for (let i = 0; i < n; i++) {
+    const L = LANES[i] || (LANES[i] = { dir: i % 2 ? -1 : 1, sp: rand(0.85, 1.15) });
+    L.y = gap + i * (fh + gap);
+  }
+  LANES.length = n;
+  pond.style.setProperty('--fw', FW + 'px');
+}
+addEventListener('resize', () => {
+  if (!G) return;
+  layoutPond();
+  for (const f of FS) if (f.lane >= LANES.length) f.lane = f.lane % LANES.length;
 });
-// sur ordinateur : les chiffres du clavier, « x » ou « * » pour ×, Retour arrière pour effacer
-addEventListener('keydown', e => {
-  if (!G || !G.playing) return;
-  const k = /^[0-9]$/.test(e.key)
-    ? e.key
-    : e.key === 'x' || e.key === 'X' || e.key === '*' || e.key === 'Enter'
-      ? 'x'
-      : e.key === 'Backspace'
-        ? 'del'
-        : null;
-  if (!k) return;
-  e.preventDefault();
-  const b = $('pad').querySelector(`[data-k="${k}"]`);
-  if (b) {
-    b.classList.add('hit');
-    setTimeout(() => b.classList.remove('hit'), 90);
-  }
-  key(k);
-});
-
-// le premier nombre peut-il encore grandir ? (« 1 » peut devenir 12 ; « 8 » non) : sinon le × se met tout seul
-const canGrow = a => DIG.some(d => String(d).length > a.length && String(d).startsWith(a));
-
-function renderEq() {
-  const s = G.stage;
-  $('eq').innerHTML =
-    s === 0
-      ? `<b class="${G.a ? 'got' : 'want'}">${G.a || '?'}</b> × <b class="want">?</b>`
-      : `<b>${G.a}</b> × <b class="${G.b ? 'got' : 'want'}">${G.b || '?'}</b>`;
+// la boucle d'une ligne : un poisson sort d'un côté et revient de l'autre
+const loopLen = () => pond.clientWidth + FW * 1.5;
+function place(f) {
+  f.el.style.transform = `translate(${f.x.toFixed(1)}px,${LANES[f.lane].y.toFixed(1)}px)`;
 }
-function tip(txt) {
-  $('mid').innerHTML = txt ? `<div class="tip">${txt}</div>` : '';
+function makeFish(lane, x) {
+  const el = document.createElement('button'),
+    L = LANES[lane];
+  el.className = `fish ${L.dir > 0 ? 'r' : 'l'} c${ri(0, 2)}`;
+  el.innerHTML = `<span class="bob" style="--bd:${rand(2.2, 3.6).toFixed(2)}s;--bdl:${-rand(0, 3).toFixed(2)}s"><span class="in">${FISH}<span class="n"></span></span></span>`;
+  const f = { id: ++uid, el, lane, x, v: 0 };
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    tap(f);
+  });
+  pond.append(el);
+  place(f);
+  return f;
 }
-function key(k) {
-  if (!G || !G.playing || G.frozen > 0 || G.wait) return;
-  if (k === 'del') {
-    if (G.a || G.b) sfx('del');
-    if (G.stage === 1 && G.b) G.b = G.b.slice(0, -1);
-    else if (G.stage === 1) G.stage = 0;
-    else G.a = G.a.slice(0, -1);
-    return renderEq();
-  }
-  if (k === 'x') {
-    if (G.stage === 0 && G.a) closeA();
-    return;
-  }
-  if (G.stage === 0) {
-    if (!G.a && k === '0') return;
-    G.a += k;
-    renderEq();
-    if (!canGrow(G.a)) closeA();
-  } else {
-    if (!G.b && k === '0') return;
-    G.b += k;
-    renderEq();
-    const q = String(G.N / +G.a);
-    if (G.b === q) good();
-    else if (!q.startsWith(G.b)) bad(+G.a, G.N / +G.a);
+function buildPond() {
+  pond.innerHTML = '';
+  layoutPond();
+  const Lp = loopLen();
+  FS = [];
+  LANES.forEach((L, i) => {
+    const x0 = rand(-FW, pond.clientWidth);
+    for (let k = 0; k < 2; k++) FS.push(makeFish(i, x0 - k * (Lp / 2) * L.dir));
+  });
+  // les poissons placés hors de la boucle y reviennent
+  for (const f of FS) wrap(f);
+}
+function wrap(f) {
+  const Lp = loopLen(),
+    lo = -FW * 1.25,
+    hi = lo + Lp;
+  while (f.x > hi) f.x -= Lp;
+  while (f.x < lo) f.x += Lp;
+}
+function swim(dt) {
+  const v = (26 + 36 * (G ? G.L : 0)) * (reduce ? 0.6 : 1);
+  for (const f of FS) {
+    const L = LANES[f.lane];
+    f.x += L.dir * L.sp * v * dt;
+    wrap(f);
+    place(f);
   }
 }
-// le premier nombre est fini : il doit aller dans le nombre affiché
-function closeA() {
-  const a = +G.a,
-    N = G.N;
-  if (isPair(N, a)) {
-    G.stage = 1;
-    sfx('x');
-    tip('');
-    return renderEq();
+// un poisson reçoit un numéro ; fresh : il saute dans l'eau (un rond dans l'eau, il grandit)
+function setV(f, v, fresh) {
+  f.v = v;
+  f.el.querySelector('.n').textContent = v;
+  f.el.setAttribute('aria-label', `Poisson ${v}`);
+  f.el.style.visibility = '';
+  f.el.classList.remove('sel', 'no', 'hint', 'new');
+  if (!fresh || reduce) return;
+  void f.el.offsetWidth;
+  f.el.classList.add('new');
+  const sp = document.createElement('i');
+  sp.className = 'splash';
+  sp.style.left = f.x + FW / 2 + 'px';
+  sp.style.top = LANES[f.lane].y + FW * 0.31 + 'px';
+  pond.append(sp);
+  sp.animate(
+    [
+      { transform: 'scale(.3)', opacity: 0.8 },
+      { transform: 'scale(1.4)', opacity: 0 }
+    ],
+    { duration: 500, easing: 'ease-out' }
+  ).onfinish = () => sp.remove();
+}
+// un numéro pour remplir : un nombre des tables, souvent un piège (un voisin d'un bon numéro)
+function filler(N) {
+  const pr = pairsOf(N).flat();
+  if (pr.length && Math.random() < 0.4) {
+    const c = pr.flatMap(d => [d - 1, d + 1]).filter(d => DIG.includes(d) && !pr.includes(d));
+    if (c.length) return pickOne(c);
   }
-  if (N % a === 0) {
-    // c'est bien un diviseur, mais l'autre nombre sort des tables : une explication, pas une erreur
-    sfx('soft');
-    tip(
-      N / a === 1 || a === 1
-        ? `Il faut deux nombres plus grands que 1 !`
-        : !DIG.includes(a)
-          ? `${a} : trop grand pour tes tables. Essaie un autre nombre !`
-          : `${N} ÷ ${a} = ${N / a} : trop grand pour tes tables. Essaie un autre nombre !`
-    );
-    G.a = '';
-    return renderEq();
-  }
-  bad(G.f.a, G.f.b);
+  return wpick(DIG, d => W[d] || 0.5);
 }
 
-function newTarget() {
+// ---------- un nouveau nombre à former ----------
+// free : les poissons qui peuvent changer de numéro (ceux qu'on vient d'attraper, ou les deux d'une erreur).
+// Le nombre choisi a toujours une paire dans l'étang : si elle manque, les poissons libres la portent.
+function newTarget(free, quiet) {
   G.n++;
+  const fixed = FS.filter(f => !free.includes(f)),
+    vals = fixed.map(f => f.v);
   let f = null;
   const mi = G.miss.findIndex(m => m.due <= G.n); // un nombre raté revient 3 nombres plus tard
   if (mi >= 0) {
@@ -346,26 +407,40 @@ function newTarget() {
   }
   G.recent.push(f.v);
   if (G.recent.length > 4) G.recent.shift();
+  const N = f.v;
+  // la paire la plus facile à compléter avec les poissons déjà là
+  let need = [];
+  if (!pairIn(fixed, N)) {
+    const opts = pairsOf(N)
+      .map(p => missing(vals, p))
+      .sort((a, b) => a.length - b.length);
+    need = opts.filter(o => o.length === opts[0].length);
+    need = pickOne(need);
+  }
+  const fr = [...free].sort(() => Math.random() - 0.5);
+  fr.forEach((x, i) => setV(x, i < need.length ? need[i] : filler(N), !quiet));
   G.f = f;
-  G.N = f.v;
-  G.a = '';
-  G.b = '';
-  G.stage = 0;
+  G.N = N;
+  G.pick = null;
   G.erred = false;
   G.t0 = performance.now();
   $('q').className = 'q';
   $('fix').textContent = '';
-  $('pen').style.transition = 'none';
-  $('pen').style.width = '0';
-  $('pad').classList.remove('lock');
-  const op = $('op');
-  op.textContent = G.N;
-  op.classList.remove('in');
-  void op.offsetWidth;
-  op.classList.add('in');
-  renderEq();
+  if (!quiet) renderEq(true);
 }
-
+function renderEq(fresh) {
+  const a = G.pick;
+  $('eq').classList.toggle('long', G.N > 99);
+  $('eq').innerHTML =
+    `<b class="s ${a ? 'got' : ''}">${a ? a.v : '?'}</b><span class="x">×</span><b class="s">?</b>` +
+    `<span class="x">=</span><b>${G.N}</b>`;
+  if (fresh) {
+    const e = $('eq');
+    e.classList.remove('in');
+    void e.offsetWidth;
+    e.classList.add('in');
+  }
+}
 function setStreak() {
   const k = G.streak % 5,
     full = G.streak > 0 && k === 0;
@@ -389,20 +464,61 @@ function floatText(txt) {
     { duration: 900, easing: 'ease-out' }
   ).onfinish = () => f.remove();
 }
+// un poisson attrapé file vers la carte du nombre (une copie s'envole, le vrai poisson attend son nouveau numéro)
+function fly(f) {
+  const r = f.el.getBoundingClientRect(),
+    q = $('q').getBoundingClientRect();
+  f.el.style.visibility = 'hidden';
+  if (reduce) return;
+  const g = f.el.cloneNode(true);
+  g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;transform:none;z-index:3;pointer-events:none`;
+  document.body.append(g);
+  const dx = q.left + q.width / 2 - (r.left + r.width / 2),
+    dy = q.top + q.height / 2 - (r.top + r.height / 2);
+  g.animate(
+    [
+      { transform: 'translate(0,0) scale(1.1)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) scale(.3)`, opacity: 0 }
+    ],
+    { duration: 380, easing: 'cubic-bezier(.4,0,.6,1)' }
+  ).onfinish = () => g.remove();
+}
 
-function good() {
-  const a = +G.a,
-    b = +G.b;
+// ---------- toucher un poisson ----------
+function tap(f) {
+  if (!G || !G.playing || G.frozen > 0 || G.wait || f.el.style.visibility === 'hidden') return;
+  // le même poisson une deuxième fois : on le relâche
+  if (G.pick === f) {
+    f.el.classList.remove('sel');
+    G.pick = null;
+    sfx('drop');
+    return renderEq();
+  }
+  if (!G.pick) {
+    G.pick = f;
+    f.el.classList.add('sel');
+    sfx('pick');
+    return renderEq();
+  }
+  const a = G.pick;
+  f.el.classList.add('sel');
+  $('eq').innerHTML =
+    `<b class="s got">${a.v}</b><span class="x">×</span><b class="s got">${f.v}</b>` +
+    `<span class="x">=</span><b>${G.N}</b>`;
+  if (a.v * f.v === G.N) good(a, f);
+  else bad(a, f);
+}
+function good(a, b) {
   G.score++;
   G.streak++;
   G.bestS = Math.max(G.bestS, G.streak);
   if (!G.erred) G.ok++;
-  appRecord(a, b, true, performance.now() - G.t0);
+  appRecord(a.v, b.v, true, performance.now() - G.t0);
   sfx('ok', G.streak);
   buzz(15);
   $('q').className = 'q good';
-  $('eq').innerHTML = `<b>${a}</b> × <b class="got">${b}</b>`;
-  tip('');
+  fly(a);
+  fly(b);
   $('pts').textContent = G.score;
   const sc = $('score');
   sc.classList.remove('bump');
@@ -413,47 +529,59 @@ function good() {
     setTimeout(() => sfx('series'), 150);
     floatText(`+${BONUS} s`);
   }
+  G.L = Math.min(1, G.score / 24); // les poissons nagent un peu plus vite
   setStreak();
   G.wait = true;
   setTimeout(() => {
     if (!G || !G.playing) return;
     G.wait = false;
-    newTarget();
-  }, 260);
+    newTarget([a, b]);
+  }, 300);
 }
-// erreur : la bonne réponse s'affiche, on est bloqué un instant, puis on passe au nombre suivant
+// erreur : les deux poissons passent en rouge, une bonne paire s'allume, la correction s'affiche ; puis on continue
 function bad(a, b) {
   G.bad++;
   G.streak = 0;
   setStreak();
+  const N = G.N,
+    hp =
+      pairIn(
+        FS.filter(x => x !== a && x !== b),
+        N
+      ) || pairIn(FS, N),
+    [x, y] = hp ? [hp[0].v, hp[1].v].sort((m, n) => m - n) : [G.f.a, G.f.b];
   if (!G.erred) {
     G.erred = true;
-    appRecord(a, b, false, 0);
-    G.missed.set(ck(a, b), { a: Math.min(a, b), b: Math.max(a, b), v: a * b });
+    appRecord(x, y, false, 0);
+    G.missed.set(ck(x, y), { a: x, b: y, v: N });
     G.miss.push({ f: G.f, due: G.n + 3 });
   }
   sfx('bad');
   buzz([60, 40, 60]);
   $('q').className = 'q bad';
-  $('fix').textContent = `${G.N} = ${a} × ${b}`;
-  tip('');
-  $('pad').classList.add('lock');
-  const p = $('pen');
-  p.style.transition = 'none';
-  p.style.width = '100%';
-  requestAnimationFrame(() => {
-    p.style.transition = `width ${FREEZE}s linear`;
-    p.style.width = '0';
-  });
+  $('fix').textContent = `${N} = ${x} × ${y}`;
+  for (const f of [a, b]) {
+    f.el.classList.remove('sel');
+    f.el.classList.add('no');
+  }
+  if (hp) for (const f of hp) f.el.classList.replace('no', 'hint') || f.el.classList.add('hint');
+  pond.classList.add('frz');
   G.frozen = FREEZE;
-  G.after = newTarget;
+  G.after = () => {
+    pond.classList.remove('frz');
+    for (const f of FS) f.el.classList.remove('no', 'hint', 'sel');
+    newTarget([a, b]);
+  };
 }
 
+// ---------- la partie ----------
 function loop(t) {
   raf = requestAnimationFrame(loop);
   const dt = Math.min(0.1, (t - last) / 1000);
   last = t;
-  if (!G || !G.playing) return;
+  if (!G || G.over) return;
+  swim(dt); // les poissons nagent déjà pendant le compte à rebours
+  if (!G.playing) return;
   G.left -= dt;
   if (G.frozen > 0) {
     G.frozen -= dt;
@@ -491,32 +619,31 @@ function start() {
     streak: 0,
     bestS: 0,
     n: 0,
+    L: 0,
     miss: [],
     missed: new Map(),
     recent: [],
     N: 0,
     f: null,
-    a: '',
-    b: '',
-    stage: 0,
+    pick: null,
     playing: false,
+    over: false,
     frozen: 0,
     wait: false,
     shown: -1
   };
   $('over').classList.remove('on');
   show('game');
-  $('boat').innerHTML = boatSVG();
   $('pts').textContent = '0';
   $('secs').textContent = DUR;
   $('bar').style.transform = '';
   $('clock').classList.remove('low');
   $('q').className = 'q';
-  $('op').textContent = 'Prêt ?';
-  $('eq').innerHTML = '';
   $('fix').textContent = '';
-  $('pad').classList.add('lock');
-  tip('');
+  $('eq').innerHTML = '<span class="msg">Prêt ?</span>';
+  pond.classList.remove('frz');
+  buildPond();
+  newTarget(FS, true); // les numéros sont là dès le départ ; le nombre s'affiche au top départ
   setStreak();
   countdown();
 }
@@ -542,7 +669,8 @@ function countdown() {
       cd.innerHTML = "<b>C'est parti !</b>";
       sfx('go');
       G.playing = true;
-      newTarget();
+      G.t0 = performance.now();
+      renderEq(true);
       setTimeout(() => cd.remove(), 650);
     }
   };
@@ -550,37 +678,42 @@ function countdown() {
 }
 function finish() {
   G.playing = false;
+  G.over = true;
   G.left = 0;
-  $('pad').classList.add('lock');
   $('q').className = 'q';
-  $('op').textContent = 'Fini !';
-  $('eq').innerHTML = '';
+  $('eq').innerHTML = '<span class="msg">Temps écoulé !</span>';
   $('fix').textContent = '';
-  tip('');
+  pond.classList.add('frz');
+  for (const f of FS) f.el.classList.remove('sel', 'no', 'hint');
   const k = recKey(),
-    old = ST.best[k] || 0,
+    old = ST.rec[k] || 0,
     isRec = G.score > old;
-  if (isRec) ST.best[k] = G.score;
+  if (isRec) ST.rec[k] = G.score;
+  ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.score) appDay('peche');
   // pièces pour ton canard : 1 pour 2 justes, +3 pour un record (comme Bulles)
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
   setTimeout(() => {
+    if (!G || !G.over) return;
     $('resN').textContent = G.score;
-    $('resU').textContent = G.score > 1 ? 'poissons' : 'poisson';
-    const r = $('resR');
-    r.className = 'nrec' + (isRec ? ' new' : '');
-    r.textContent = isRec
+    $('resTag').hidden = !isRec;
+    const nb = `nombre${G.score > 1 ? 's' : ''} trouvé${G.score > 1 ? 's' : ''}`;
+    $('resR').textContent = isRec
       ? old
-        ? `Nouveau record ! L'ancien était ${old}.`
-        : 'Premier record avec ces tables !'
-      : `Ton record : ${old} poisson${old > 1 ? 's' : ''}.`;
+        ? `${nb} · ancien record ${old}`
+        : `${nb} · premier record avec ces tables`
+      : old
+        ? `${nb} · ton record : ${old}`
+        : `${nb} · pas encore de record ici`;
     $('resC').innerHTML = coins
       ? `${Duck.coinSVG(18)} +${coins} pièce${coins > 1 ? 's' : ''} pour ton canard`
       : '';
     $('stOk').textContent = G.ok;
     $('stBad').textContent = G.bad;
+    $('stOkT').textContent = G.ok > 1 ? 'justes' : 'juste';
+    $('stBadT').textContent = G.bad > 1 ? 'erreurs' : 'erreur';
     $('stSer').textContent = G.bestS;
     const ms = [...G.missed.values()];
     $('rev').innerHTML = ms.length
@@ -592,6 +725,8 @@ function finish() {
 function toMenu() {
   G = null;
   game.querySelectorAll('.cd,.float').forEach(e => e.remove());
+  pond.innerHTML = '';
+  FS = [];
   $('over').classList.remove('on');
   renderMenu();
   show('menu');
@@ -601,8 +736,13 @@ $('again').addEventListener('click', start);
 $('toMenu').addEventListener('click', toMenu);
 $('quit').addEventListener('click', toMenu);
 prefs();
-addEventListener('pageshow', prefs);
+addEventListener('pageshow', () => {
+  prefs();
+  themeBar();
+  if ($('menu').classList.contains('on')) renderMenu(); // retour depuis l'app : son, parties
+});
 renderMenu();
+themeBar();
 raf = requestAnimationFrame(t => {
   last = t;
   loop(t);

@@ -338,39 +338,85 @@ body:has(#menu.ac.screen.on) {
 }
 
 /* Bulles : les bulles de la bannière (b1 = la bonne réponse, pleine) */
-#menu .ac-art circle {
+#menu .art-bulles circle {
   stroke: var(--ac-acc);
   stroke-width: 3;
 }
-#menu .ac-art .b0 {
+#menu .art-bulles .b0 {
   fill: var(--ac-fill);
   fill-opacity: 0.75;
 }
-#menu .ac-art .b1 {
+#menu .art-bulles .b1 {
   fill: var(--ac-acc);
 }
-#menu .ac-art path {
+#menu .art-bulles path {
   fill: none;
   stroke-width: 2.4;
   stroke-linecap: round;
   opacity: 0.6;
 }
-#menu .ac-art .h0 {
+#menu .art-bulles .h0 {
   stroke: var(--ac-acc);
 }
-#menu .ac-art .h1 {
+#menu .art-bulles .h1 {
   stroke: #fff;
 }
-#menu .ac-art text {
+#menu .art-bulles text {
   font-family: Nunito, system-ui, sans-serif;
   font-weight: 900;
   text-anchor: middle;
 }
-#menu .ac-art .t0 {
+#menu .art-bulles .t0 {
   fill: var(--ac-acc);
 }
-#menu .ac-art .t1 {
+#menu .art-bulles .t1 {
   fill: light-dark(#ffffff, #0b2b25);
+}
+
+/* La Pêche : la tuile pêche ; dans la bannière, des poissons qui portent des numéros, le nombre à former en haut */
+#menu.ac-peche {
+  --ac-tile: light-dark(#ffe9dc, #3d2519);
+  --ac-acc: light-dark(#e8743d, #ff9f63);
+  --ac-fill: light-dark(#ffffff, #1c1c1e);
+}
+#menu .art-peche .w1 {
+  fill: light-dark(#ffd3b8, #5a3424);
+}
+#menu .art-peche .w2 {
+  fill: light-dark(#ffc29c, #6b3e2b);
+}
+#menu .art-peche .line {
+  fill: none;
+  stroke: light-dark(#8a5a2b, #c9a27e);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#menu .art-peche .tgt {
+  fill: var(--ac-fill);
+}
+#menu .art-peche text {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
+  text-anchor: middle;
+  fill: var(--m-ink);
+}
+#menu .art-peche .nb {
+  fill: #ffffff;
+}
+#menu .art-peche .nb + text {
+  fill: #1c1c1e;
+}
+#menu .art-peche .on {
+  fill: var(--ac-acc);
+}
+#menu .art-peche .on + text {
+  fill: light-dark(#ffffff, #2b1408);
+}
+#menu .art-peche .halo {
+  fill: none;
+  stroke: var(--ac-acc);
+  stroke-width: 4;
+  opacity: 0.3;
 }
 
 /* trois chiffres */
