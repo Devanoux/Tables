@@ -1,17 +1,33 @@
 /* Bulles : styles. */
 
-/* Bulles : le même monde que l'app (thème canard), vu sous l'eau.
-   Un calcul sur une carte blanche en haut, des bulles qui flottent dans l'eau bleue en dessous. */
+/* Bulles « Eau claire » : le monde de la bannière du menu. Une eau menthe très claire, une carte blanche plate
+   pour le calcul, des bulles blanches cerclées de vert qui portent les réponses. Pas d'ombres ni de relief,
+   comme dans l'app ; mode sombre : une eau vert nuit. */
 :root {
-  color-scheme: light;
-  --ink: #1f2430;
-  --mute: #5f6878;
+  color-scheme: light dark;
+  --ink: light-dark(#1c1c1e, #f5f5f7);
+  --mute: light-dark(#636366, #a1a1a8);
+  --card: light-dark(#ffffff, #1c1c1e);
+  --card2: light-dark(#f5f5f7, #2c2c2e);
+  --dot: light-dark(#e5e5ea, #3a3a3c);
+  --acc: light-dark(#2fa08c, #5fd0b8); /* l'accent de Bulles : contours, chiffres, barre de temps */
+  --on-acc: light-dark(#ffffff, #0b2b25);
+  --fill: light-dark(#ffffffcc, #163a34cc); /* l'intérieur d'une bulle */
+  --water1: light-dark(#e6f8f4, #10302b);
+  --water2: light-dark(#bfe9e0, #0a1f1c);
+  --red: light-dark(#d2463a, #ff8a80);
+  --redbg: light-dark(#ffe1df, #4a1f1f);
   --gold: #ffc933;
   --gold2: #e0a800;
   --blue: #2f6fd0;
-  --line: #efe6cf;
-  --card: #ffffff;
-  --red: #d2463a;
+  --line: light-dark(#efe6cf, #3a3a3c);
+  --op: #ffc933;
+}
+:root[data-op='+'] {
+  --op: #7fd6a0;
+}
+:root[data-op='-'] {
+  --op: #9cc2ff;
 }
 * {
   box-sizing: border-box;
@@ -33,7 +49,7 @@ body {
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
-  background: linear-gradient(180deg, #a6e4f0 0%, #5db9dd 38%, #2b7dc0 75%, #1b5498 100%) fixed;
+  background: linear-gradient(180deg, var(--water1), var(--water2)) fixed;
 }
 button {
   font: inherit;
@@ -44,10 +60,10 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid light-dark(#0a64d8, #8db8ff);
   outline-offset: 3px;
 }
-/* rayons de lumière et petites bulles qui montent dans le décor */
+/* reflets de lumière et petites bulles cerclées qui montent dans le décor */
 .sea {
   position: fixed;
   inset: 0;
@@ -59,7 +75,12 @@ button:focus-visible {
   content: '';
   position: absolute;
   inset: -20% -40% 30%;
-  background: repeating-linear-gradient(100deg, #ffffff00 0 38px, #ffffff1f 38px 70px, #ffffff00 70px 130px);
+  background: repeating-linear-gradient(
+    100deg,
+    #ffffff00 0 38px,
+    light-dark(#ffffff66, #ffffff08) 38px 70px,
+    #ffffff00 70px 130px
+  );
   transform: skewX(-12deg);
   mask: linear-gradient(#000, #0000);
   -webkit-mask: linear-gradient(#000, #0000);
@@ -74,8 +95,8 @@ button:focus-visible {
   position: absolute;
   bottom: -20px;
   border-radius: 50%;
-  border: 1.5px solid #ffffff90;
-  background: radial-gradient(circle at 35% 30%, #ffffffd0 0 14%, #ffffff20 40%, #ffffff10 70%);
+  border: 2px solid var(--acc);
+  opacity: 0.35;
   animation: amb linear infinite;
 }
 @keyframes amb {
@@ -319,100 +340,107 @@ button:focus-visible {
 
 /* ---------- jeu ---------- */
 #game {
-  padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px);
+  padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 10px);
 }
+/* en haut : retour, le temps (une barre fine et les secondes), le score */
 .hud {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 12px;
+  margin-bottom: 14px;
 }
 .quit {
   flex: none;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--card);
+  color: var(--ink);
   display: grid;
   place-items: center;
-  box-shadow: 0 3px 0 #1b549860;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.quit:active {
+  transform: scale(0.92);
 }
 .quit svg {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
 }
 .clock {
   flex: 1;
-  position: relative;
-  height: 44px;
-  border-radius: 22px;
-  background: #ffffffd8;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.clock .track {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: light-dark(#ffffffb0, #ffffff22);
   overflow: hidden;
-  box-shadow: 0 3px 0 #1b549860;
 }
 .clock .bar {
-  position: absolute;
-  inset: 0;
-  right: auto;
-  width: 100%;
-  background: linear-gradient(#8fd6ea, #4fb2da);
+  height: 100%;
+  border-radius: 5px;
+  background: var(--acc);
   transform-origin: left;
   transition: background 0.3s;
 }
 .clock.low .bar {
-  background: linear-gradient(#ffb4a8, #f0796a);
+  background: var(--red);
 }
 .clock span {
-  position: relative;
-  display: block;
-  text-align: center;
-  font: 900 20px/44px Nunito;
+  min-width: 26px;
+  font: 900 17px/1 Nunito;
   font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.clock.low span {
+  color: var(--red);
 }
 .score {
   flex: none;
-  min-width: 72px;
-  height: 44px;
-  padding: 0 14px 0 10px;
-  border-radius: 22px;
-  background: #fff;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border-radius: 20px;
+  background: var(--card);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font: 900 22px Nunito;
+  font: 900 18px Nunito;
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 3px 0 #1b549860;
 }
 .score svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
+  color: var(--acc);
 }
 .score.bump {
   animation: bump 0.25s;
 }
 @keyframes bump {
   50% {
-    transform: scale(1.18);
+    transform: scale(1.15);
   }
 }
+/* le calcul : une carte blanche plate */
 .q {
   position: relative;
   text-align: center;
-  background: linear-gradient(#fff, #f6f2ea);
-  border-radius: 24px;
-  padding: 10px 12px 12px;
+  background: var(--card);
+  border-radius: 28px;
+  padding: 16px 12px 14px;
   margin-bottom: 8px;
-  box-shadow:
-    0 0 0 3px #ffffffc0,
-    0 6px 0 3px #1b549850;
 }
 .q .op {
   font:
-    900 46px/1.1 Nunito,
+    900 52px/1.05 Nunito,
     system-ui,
     sans-serif;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .q .op.in {
@@ -424,31 +452,33 @@ button:focus-visible {
     opacity: 0.2;
   }
 }
+/* la série : 5 points, verts quand les bonnes réponses s'enchaînent */
 .streak {
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin-top: 4px;
-  height: 10px;
+  margin-top: 8px;
+  height: 8px;
 }
 .streak i {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #e6dcc8;
+  background: var(--dot);
   transition:
     background 0.15s,
     transform 0.15s;
 }
 .streak i.on {
-  background: var(--gold);
-  transform: scale(1.15);
+  background: var(--acc);
+  transform: scale(1.2);
 }
 .field {
   position: relative;
   flex: 1;
   min-height: 0;
 }
+/* une bulle : blanche, cerclée de vert, le chiffre en vert, un petit reflet en arc */
 .bub {
   position: absolute;
   padding: 0;
@@ -456,32 +486,35 @@ button:focus-visible {
   touch-action: none;
 }
 .bub .in {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  color: #fff;
-  font: 800 calc(var(--d) * 0.34)/1 Nunito;
+  color: var(--acc);
+  font: 900 calc(var(--d) * 0.33)/1 Nunito;
   font-variant-numeric: tabular-nums;
-  text-shadow:
-    0 2px 0 #1b549890,
-    0 0 8px #1b549860;
-  background: radial-gradient(
-    circle at 30% 26%,
-    #ffffff 0 7%,
-    #ffffffa0 10%,
-    #ffffff30 30%,
-    #ffffff12 55%,
-    #c9f2ff30 78%,
-    #ffffff70 100%
-  );
-  box-shadow:
-    inset 0 0 0 2px #ffffffb0,
-    inset -7px -9px 18px #7fe0ff50,
-    inset 6px 8px 16px #ffc8f040,
-    0 6px 14px #0b3a7030;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 3px var(--acc);
+  transition:
+    background 0.15s,
+    color 0.15s,
+    box-shadow 0.15s,
+    opacity 0.2s;
   animation: bob var(--bd, 3s) ease-in-out var(--bdl, 0s) infinite alternate;
+}
+.bub .in::before {
+  content: '';
+  position: absolute;
+  left: 20%;
+  top: 19%;
+  width: 20%;
+  height: 12%;
+  border-top: 3px solid currentColor;
+  border-radius: 50% / 100% 100% 0 0;
+  transform: rotate(-35deg);
+  opacity: 0.55;
 }
 .bub.big .in {
   font-size: calc(var(--d) * 0.28);
@@ -494,24 +527,23 @@ button:focus-visible {
     transform: translate(var(--bx, 3px), 4px);
   }
 }
-.field.frz .bub:not(.hint):not(.no) {
+.field.frz .bub:not(.hint):not(.no) .in {
   opacity: 0.35;
-  filter: saturate(0.3);
 }
+/* une erreur : la bulle touchée passe en rouge et tremble */
 .bub.no {
   animation: shake 0.4s;
 }
 .bub.no .in {
-  background-color: #f0796a90;
-  box-shadow:
-    inset 0 0 0 3px #ffc2ba,
-    0 6px 14px #0b3a7030;
+  background: var(--redbg);
+  color: var(--red);
+  box-shadow: inset 0 0 0 3px var(--red);
 }
+/* la bonne réponse montrée : pleine, avec un halo */
 .bub.hint .in {
-  box-shadow:
-    inset 0 0 0 2px #fff,
-    0 0 0 5px #ffd873,
-    0 0 30px 8px #ffd873b0;
+  background: var(--acc);
+  color: var(--on-acc);
+  box-shadow: 0 0 0 7px light-dark(#2fa08c40, #5fd0b840);
   animation: none;
 }
 @keyframes shake {
@@ -528,24 +560,31 @@ button:focus-visible {
     transform: translateX(4px);
   }
 }
+/* les gouttes quand une bulle éclate */
 .drop {
   position: absolute;
   width: 9px;
   height: 9px;
   margin: -4.5px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--acc);
   pointer-events: none;
+}
+.drop.soft {
+  opacity: 0.45;
 }
 .float {
   position: absolute;
   pointer-events: none;
-  font: 900 22px Nunito;
-  color: #ffe08a;
-  text-shadow: 0 2px 0 #1b5498;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--on-acc);
+  font: 900 18px Nunito;
   white-space: nowrap;
   transform: translate(-50%, -50%);
 }
+/* le compte à rebours : 3, 2, 1 dans une pastille blanche, par-dessus les bulles */
 .cd {
   position: absolute;
   inset: 0;
@@ -556,14 +595,18 @@ button:focus-visible {
     900 min(110px, 25vw)/1 Nunito,
     system-ui,
     sans-serif;
-  color: #fff;
-  text-shadow: 0 5px 0 #1b5498;
+  color: var(--acc);
   white-space: nowrap;
 }
 .cd.small {
   font-size: min(64px, 15vw);
 }
 .cd b {
+  min-width: 1.4em;
+  padding: 0.12em 0.4em;
+  border-radius: 999px;
+  background: var(--card);
+  text-align: center;
   animation: cdin 0.5s ease-out;
 }
 @keyframes cdin {
@@ -573,7 +616,7 @@ button:focus-visible {
   }
 }
 
-/* ---------- fin de partie ---------- */
+/* ---------- fin de partie : une feuille comme dans l'app ---------- */
 #over {
   position: fixed;
   inset: 0;
@@ -581,7 +624,7 @@ button:focus-visible {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  background: #0b2a5060;
+  background: #00000059;
 }
 #over.on {
   display: flex;
@@ -590,98 +633,146 @@ button:focus-visible {
   width: 100%;
   max-width: 480px;
   border-radius: 28px 28px 0 0;
-  padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px);
+  padding: 12px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: light-dark(#ffffff, #000000);
+  color: var(--ink);
   animation: up 0.3s ease-out;
   max-height: 92%;
   overflow-y: auto;
+  text-align: center;
+}
+#over .sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: light-dark(#d1d1d6, #3a3a3c);
 }
 @keyframes up {
   from {
     transform: translateY(60%);
   }
 }
-.res {
-  font:
-    900 30px/1.1 Nunito,
-    system-ui,
-    sans-serif;
-  text-align: center;
-  margin: 0;
+.rtag {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #1c1c1e;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .big {
-  text-align: center;
-  margin: 6px 0 2px;
-  font: 900 64px/1 Nunito;
-  color: var(--blue);
-}
-.big small {
-  font-size: 20px;
-  color: var(--mute);
-  font-weight: 800;
+  font: 900 72px/1 Nunito;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
 .nrec {
-  text-align: center;
-  font-weight: 800;
-  margin: 0 0 14px;
+  margin: 4px 0 18px;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--mute);
-}
-.nrec:empty {
-  display: none;
-}
-.nrec svg {
-  vertical-align: -3px;
-}
-.nrec.new {
-  color: var(--gold2);
 }
 .stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 10px;
+  text-align: left;
 }
 .stats div {
-  background: #f6f2ea;
-  border-radius: 16px;
-  padding: 9px 4px;
-  text-align: center;
-  font-size: 12px;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--card2);
+}
+.stats b {
+  font: 900 24px/1.1 Nunito;
+  font-variant-numeric: tabular-nums;
+}
+.stats span {
+  font-size: 13px;
+  line-height: 1.2;
   font-weight: 700;
   color: var(--mute);
 }
-.stats b {
-  display: block;
-  font: 900 22px Nunito;
-  color: var(--ink);
+.rev {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card2);
+  text-align: left;
 }
 .rev h3 {
   font: 900 16px Nunito;
-  margin: 0 0 6px;
+  margin: 0 0 2px;
 }
 .rev p {
-  margin: 0 0 6px;
+  margin: 0;
   font-size: 14px;
+  font-weight: 700;
   color: var(--mute);
 }
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 16px;
+  gap: 8px;
+  margin-top: 10px;
 }
 .chips span {
-  background: #fce3de;
-  color: #8a2a1e;
-  border-radius: 99px;
-  padding: 4px 11px;
-  font-weight: 800;
+  background: var(--redbg);
+  color: var(--red);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 900;
+  font-size: 14px;
+}
+.coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
   font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.coins:empty {
+  display: none;
 }
 .row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: 1fr 1.6fr;
   gap: 10px;
+  margin-top: 16px;
 }
+#over .btn {
+  min-height: 56px;
+  border-radius: 999px;
+  background: var(--op);
+  color: #1c1c1e;
+  font-size: 19px;
+  box-shadow: none;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+#over .btn:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  filter: brightness(0.94);
+}
+#over .btn2 {
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 18px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bub .in,
   .sea::before,

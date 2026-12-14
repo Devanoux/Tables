@@ -212,7 +212,7 @@ const show = id => {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   themeBar();
 };
-// la barre du navigateur : blanche (ou noire) sur le menu, bleue dans l'eau
+// la barre du navigateur : blanche (ou noire) sur le menu, couleur de l'eau pendant la partie
 const DARK = matchMedia('(prefers-color-scheme: dark)');
 function themeBar() {
   const m = $('menu').classList.contains('on');
@@ -402,7 +402,7 @@ function pop(b, loud) {
       d.className = 'drop';
       d.style.left = s.x + 'px';
       d.style.top = s.y + 'px';
-      if (!loud) d.style.background = '#ffffffa0';
+      if (!loud) d.classList.add('soft');
       field.append(d);
       d.animate(
         [
@@ -598,6 +598,7 @@ function start() {
   $('bar').style.transform = '';
   $('clock').classList.remove('low');
   $('op').textContent = 'Prêt ?';
+  $('op').classList.remove('long');
   setStreak();
   requestAnimationFrame(() => {
     layout();
@@ -646,6 +647,7 @@ function finish() {
   G.q = null;
   field.classList.add('frz');
   $('op').textContent = 'Temps écoulé !';
+  $('op').classList.add('long');
   const k = recKey(),
     old = ST.best[k] || 0,
     isRec = G.score > old;
@@ -658,16 +660,20 @@ function finish() {
   sfx(isRec && old ? 'perfect' : 'win');
   setTimeout(() => {
     $('resN').textContent = G.score;
-    const r = $('resR');
-    r.className = 'nrec' + (isRec ? ' new' : '');
-    r.textContent = isRec
+    $('resTag').hidden = !isRec;
+    const nb = `bulle${G.score > 1 ? 's' : ''}`;
+    $('resR').textContent = isRec
       ? old
-        ? `Nouveau record ! L'ancien était ${old}.`
-        : 'Premier record avec ces tables !'
-      : `Ton record : ${old} bulle${old > 1 ? 's' : ''}.`;
+        ? `${nb} · ancien record ${old}`
+        : `${nb} · premier record avec ces tables`
+      : old
+        ? `${nb} · ton record : ${old}`
+        : `${nb} · pas encore de record ici`;
     $('resC').innerHTML = coins ? `${Duck.coinSVG(18)} +${coins} pièces pour ton canard` : '';
     $('stOk').textContent = G.ok;
     $('stBad').textContent = G.bad;
+    $('stOkT').textContent = G.ok > 1 ? 'justes' : 'juste';
+    $('stBadT').textContent = G.bad > 1 ? 'erreurs' : 'erreur';
     $('stSer').textContent = G.bestS;
     const ms = [...G.missed.values()];
     $('rev').innerHTML = ms.length

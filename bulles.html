@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Bulles · Tables du jour</title>
-    <meta name="theme-color" content="#7FD0E6" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tables" />
@@ -97,13 +97,12 @@
             </svg>
           </button>
           <div class="clock" id="clock">
-            <div class="bar" id="bar"></div>
+            <div class="track"><div class="bar" id="bar"></div></div>
             <span id="secs">60</span>
           </div>
           <div class="score" id="score">
             <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="8" fill="#BFE9F6" stroke="#2E6FD8" stroke-width="1.8" />
-              <circle cx="7" cy="7" r="2" fill="#fff" /></svg
+              <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6" /></svg
             ><span id="pts">0</span>
           </div>
         </div>
@@ -117,16 +116,17 @@
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">
-        <h2 class="res" id="resT">Temps écoulé !</h2>
-        <div class="big"><span id="resN">0</span> <small>bulles</small></div>
+        <h2 class="sr" id="resT">Temps écoulé !</h2>
+        <p class="rtag" id="resTag" hidden>Nouveau record</p>
+        <div class="big" id="resN">0</div>
         <p class="nrec" id="resR"></p>
-        <p class="nrec" id="resC" style="color: #8a5a00"></p>
         <div class="stats">
-          <div><b id="stOk">0</b>justes</div>
-          <div><b id="stBad">0</b>erreurs</div>
-          <div><b id="stSer">0</b>meilleure série</div>
+          <div><b id="stOk">0</b><span id="stOkT">justes</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs</span></div>
+          <div><b id="stSer">0</b><span>meilleure série</span></div>
         </div>
         <div class="rev" id="rev"></div>
+        <p class="coins" id="resC"></p>
         <div class="row">
           <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
         </div>
