@@ -4612,3 +4612,49 @@ button.unit:active {
   font-size: min(34px, 4.6vh);
   border-radius: 20px;
 }
+
+/* ---------- Canard Race : niveaux, salon et podium au style épuré ---------- */
+.lvls button,
+.tsel button,
+.who div,
+.podium div {
+  box-shadow: none;
+}
+.tsel button.new {
+  border: 1.5px dashed var(--dot);
+}
+.lvls button.on span {
+  color: var(--onop);
+  opacity: 0.75;
+}
+.podium div,
+.podium div:first-child {
+  background: var(--card);
+  color: var(--ink);
+}
+.podium div.me {
+  outline: 0;
+  background: var(--card2);
+}
+.podium .p {
+  background: var(--bg);
+  box-shadow: none;
+}
+.podium .p.m1 {
+  background: var(--op);
+  color: var(--onop);
+}
+.podium .p.m2 {
+  background: light-dark(#d1d1d6, #636366);
+  color: var(--ink);
+}
+/* un bouton en attente : gris plat et lisible, plutôt qu'un jaune délavé */
+.btn[disabled] {
+  opacity: 1;
+  background: var(--card2);
+  color: var(--mute);
+}
+.podium .p.m3 {
+  background: light-dark(#f2c29a, #8a5530);
+  color: light-dark(#4a2408, #fff1e6);
+}
