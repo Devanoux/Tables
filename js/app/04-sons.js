@@ -5,7 +5,7 @@
 // Les petits sons (touches, panneaux) restent très discrets ; les récompenses chantent davantage.
 const SFX = {
   tap: () => sTick(800, 0.06),
-  del: () => sTick(650, 0.06),
+  del: () => sErase(),
   // bonne réponse : deux lames qui montent (sol, do)
   ok: () => {
     bell(NT.C5, 0.24, 0.09);

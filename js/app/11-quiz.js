@@ -79,6 +79,7 @@ document.addEventListener('keydown', e => {
 function key(k) {
   if (Q.lock) return;
   if (k === 'del') {
+    if (Q.input) sfx('del');
     Q.input = Q.input.slice(0, -1);
   } else if (k === 'ok') {
     if (Q.input) check();

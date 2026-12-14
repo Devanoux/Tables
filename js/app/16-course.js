@@ -283,6 +283,7 @@ $('rpad').addEventListener('click', e => {
 function rkey(k) {
   if (!R || R.status !== 'run' || R.lock) return;
   if (k === 'del') {
+    if (R.input) sfx('del');
     R.input = R.input.slice(0, -1);
   } else if (k === 'ok') {
     if (R.input) rcheck();

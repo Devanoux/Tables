@@ -121,6 +121,7 @@ function stepTip(s) {
 // le phare s'allume sur un accord tenu
 const SFX = {
   tap: () => sTick(800, 0.06),
+  del: () => sErase(),
   ok: k => {
     const f = [NT.C5, NT.D5, NT.E5, NT.G5, NT.A5][Math.min(k || 0, 4)];
     bell(f, 0.22, 0.085);
@@ -286,7 +287,10 @@ function renderSteps() {
 function key(k) {
   if (!G || G.lock) return;
   const s = G.c.steps[G.si];
-  if (k === 'del') G.inp = G.inp.slice(0, -1);
+  if (k === 'del') {
+    if (G.inp) sfx('del');
+    G.inp = G.inp.slice(0, -1);
+  }
   else if (k === 'ok') {
     if (G.inp) check();
     return;

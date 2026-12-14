@@ -124,6 +124,11 @@ function sTick(f = 800, v = 0.06, at = 0) {
   o.stop(t + 0.09);
 }
 
+// effacer : un petit « fff » qui recule, doux et rond (une note qui glisse vers le bas, sans clic)
+function sErase(v = 0.07, at = 0) {
+  tone(560, 0.09, 'sine', v, 380, at);
+}
+
 // le bruit : un seul tampon fabriqué une fois, relu à un endroit au hasard (plus rien à calculer à chaque son)
 let NOISE = null;
 function noiseSrc() {

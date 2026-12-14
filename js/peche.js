@@ -59,7 +59,7 @@ const up = k => Math.pow(2, Math.min(k, 12) / 12);
 const SFX = {
   // les touches : un petit clic de bois, un peu plus aigu à chaque touche
   key: k => sTick(1500 * up(k), 0.08),
-  del: () => sTick(1150, 0.08),
+  del: () => sErase(),
   x: () => bell(NT.C5, 0.14, 0.05),
   // bonne réponse : un « plouf » et deux lames qui montent avec la série
   ok: k => {
@@ -282,6 +282,7 @@ function tip(txt) {
 function key(k) {
   if (!G || !G.playing || G.frozen > 0 || G.wait) return;
   if (k === 'del') {
+    if (G.a || G.b) sfx('del');
     if (G.stage === 1 && G.b) G.b = G.b.slice(0, -1);
     else if (G.stage === 1) G.stage = 0;
     else G.a = G.a.slice(0, -1);
