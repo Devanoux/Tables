@@ -381,6 +381,9 @@ body:has(#menu.ac.on) {
   font-weight: 900;
   text-anchor: middle;
 }
+#menu [hidden] {
+  display: none !important;
+}
 /* les modes : une ligne grise par mode, son icône dans une pastille de couleur */
 #menu .cl-modes {
   display: grid;

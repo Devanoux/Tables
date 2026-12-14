@@ -66,15 +66,16 @@ function renderDiff() {
         `<button data-d="${id}" class="${ST.diff === id ? 'on' : ''}" aria-pressed="${ST.diff === id}"><b>${d.name}</b><span>${d.desc}</span></button>`
     )
     .join('');
-  // les chiffres : victoires contre le bot, étoiles du mode histoire, parties de la semaine (bilan de l'app)
+  // les chiffres : victoires et parties contre le bot, parties de la semaine (bilan de l'app)
   const A = appLoad(),
     Wk = A.sem && A.sem.w === wkKey() ? A.sem.g || {} : {},
     wk = Wk.clash || 0,
-    w = ST.wins + (ST.ow || 0),
-    st = Object.values(ST.story.stars).reduce((a, b) => a + (b || 0), 0);
+    w = ST.wins,
+    n = ST.played;
   $('stWin').textContent = w;
   $('stWinT').textContent = `victoire${w > 1 ? 's' : ''}`;
-  $('stStars').textContent = st;
+  $('stPlayed').textContent = n;
+  $('stPlayedT').textContent = `partie${n > 1 ? 's' : ''} jouée${n > 1 ? 's' : ''}`;
   $('stWk').textContent = wk;
   $('stWkT').textContent = `partie${wk > 1 ? 's' : ''} cette semaine`;
   const H = HOW[CL_OP] || HOW.x;
