@@ -4978,41 +4978,51 @@ body[data-op='-'] #stats {
   font-weight: 800;
   color: var(--mute);
 }
-/* l'en-tête d'une table : pastille de couleur, nom, leçons faites */
+/* l'en-tête d'une table : teinté de sa couleur, son numéro en très grand en filigrane, les leçons faites */
 .unit,
 button.unit {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
   gap: 12px;
-  padding: 12px 42px 12px 12px;
+  padding: 16px 42px 16px 18px;
   text-align: left;
+  background: light-dark(
+    color-mix(in srgb, var(--uc) 55%, #fff),
+    color-mix(in srgb, var(--uc) 16%, #1c1c1e)
+  ) !important;
 }
 button.unit::after {
   right: 18px;
 }
-.unit .ub {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: #1c1c1e;
-  font-size: 17px;
+.unit .uw {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 96px;
   font-weight: 900;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--uc) 22%, #1c1c1e));
+  pointer-events: none;
 }
 .unit .ut {
+  position: relative;
   flex: 1;
 }
+.unit p {
+  color: light-dark(#3a3a3f, #c7c7cc);
+}
 .unit .up {
+  position: relative;
   flex: none;
   min-width: 40px;
   padding: 5px 9px;
   border-radius: 999px;
-  background: var(--card2);
-  color: var(--mute);
+  background: light-dark(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.1));
+  color: var(--ink);
   font-size: 14px;
   font-weight: 900;
   text-align: center;
@@ -5036,12 +5046,62 @@ button.unit.lock {
   background: var(--card) !important;
   box-shadow: none;
 }
-.unit.lock .ub {
-  background: var(--card2) !important;
+.unit.lock .uw {
+  color: var(--card2);
+}
+.unit.lock h3,
+.unit.lock p {
   color: var(--mute);
 }
-.unit.lock h3 {
-  color: var(--mute);
+/* le chemin : un ruisseau clair sous les pastilles, quelques vaguelettes */
+.road path.river {
+  stroke: light-dark(#eaf3fd, #0f1a28);
+  stroke-width: 64;
+  stroke-linecap: butt;
+  stroke-dasharray: none;
+}
+/* le ruisseau passe sous les en-têtes des tables */
+button.unit {
+  z-index: 1;
+}
+.node.cp .stars {
+  bottom: -26px;
+}
+.node.cp + .cplabel {
+  margin-top: 4px;
+}
+.road path.wave {
+  stroke: light-dark(#b9d6f5, #24426a);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+}
+/* la révision : un losange doré */
+.node.cp,
+.node.cur.cp {
+  width: 84px;
+  height: 84px;
+  background: none !important;
+  box-shadow: none;
+}
+.node.cp::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 20px;
+  background: var(--op);
+  transform: rotate(45deg);
+}
+.node.cp.lock::after {
+  background: var(--card2);
+}
+.node.cur.cp::after {
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 0 9px var(--op);
+}
+.node.cur.cp::before {
+  display: none;
 }
 /* les leçons faites gardent leurs étoiles ; le canard attend à côté de la leçon en cours */
 .node .stars {

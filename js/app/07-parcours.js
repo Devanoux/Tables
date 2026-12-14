@@ -58,10 +58,10 @@ function renderHome(jump = false) {
         html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p>${open ? chBar(c) : ''}</div>`;
       }
       // toucher l'en-tête : les astuces (ou, plus loin dans le parcours, un test pour sauter jusqu'ici)
-      // l'en-tête : une pastille de la couleur de la table, le nom, et les leçons faites (une coche quand tout est fait)
+      // l'en-tête : teinté de la couleur de la table, son numéro en grand en filigrane, et les leçons faites (une coche quand tout est fait)
       const ls = L.filter(m => m.type !== 'cp' && m.t === l.t),
         nd = ls.filter(m => isDone(m.id)).length;
-      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`}><span class="ub" style="background:${uColor(l.t)}">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
+      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="--uc:${uColor(l.t)}"><span class="uw" aria-hidden="true">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
       lastT = l.t;
     }
     const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
@@ -105,14 +105,24 @@ function drawRoads() {
   }));
   for (const { p, h, pts } of groups) {
     let on = '',
-      off = '';
+      off = '',
+      waves = '';
+    // un ruisseau clair passe sous toutes les pastilles, avec quelques vaguelettes entre elles
+    const all = [{ x: pts[0].x, y: -40 }, ...pts, { x: pts[pts.length - 1].x, y: h + 40 }];
+    let river = '';
+    for (let i = 1; i < all.length; i++) river += seg(all[i - 1], all[i]);
     for (let i = 1; i < pts.length; i++) {
       if (pts[i].lock) off += seg(pts[i - 1], pts[i]);
       else on += seg(pts[i - 1], pts[i]);
+      if (i % 2) {
+        const wx = (pts[i - 1].x + pts[i].x) / 2 + (pts[i].x > pts[i - 1].x ? -34 : 34),
+          wy = (pts[i - 1].y + pts[i].y) / 2;
+        waves += `M${wx - 8} ${wy}q4 -4 8 0t8 0`;
+      }
     }
     p.insertAdjacentHTML(
       'afterbegin',
-      `<svg class="road" aria-hidden="true" height="${h}" viewBox="0 0 240 ${h}"><path d="${off}" style="stroke:var(--dot)"/><path d="${on}" style="stroke:var(--op)"/></svg>`
+      `<svg class="road" aria-hidden="true" height="${h}" viewBox="0 0 240 ${h}"><path class="river" d="${river}"/><path class="wave" d="${waves}"/><path d="${off}" style="stroke:var(--dot)"/><path d="${on}" style="stroke:var(--op)"/></svg>`
     );
   }
 }
