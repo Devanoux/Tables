@@ -5,7 +5,10 @@
 // 2. Révisions espacées : les calculs que ta mémoire doit revoir aujourd'hui (1, 2, 4, 7, 14 jours), 15 à 25.
 //    Après une pause de 3 jours ou plus : 25, pour se remettre en route.
 // 3. Leçon du parcours : la prochaine leçon, pour avancer. Débutant : jusqu'à 3 leçons d'affilée.
-//    Pas de nouvelle table après une pause, et pas de nouveauté si trop de calculs sont fragiles (rattrapage de 25).
+//    Une NOUVELLE table passe une porte (gateFor) : tes grosses difficultés réglées (3 au plus) et la table d'avant
+//    bien en tête. Porte fermée : la séance travaille tes difficultés et consolide la table d'avant.
+//    Porte ouverte : découverte + pratique de la nouvelle table le même jour.
+//    Pas de nouvelle table après une pause, et rien de nouveau si trop de calculs sont fragiles (rattrapage de 25).
 // 4. Ancrage : la table du jour mélangée avec les anciennes (mélanger fait mieux retenir que répéter une seule table).
 //    Pas de leçon (parcours fini, pause, rattrapage) : on renforce la table la plus fragile à la place.
 // 5. Calculs difficiles : ceux que tu as ratés récemment, avec les astuces (jusqu'à 10).
@@ -14,7 +17,7 @@
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
 
-const PV = 2, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
+const PV = 3, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
   SEC = 6; // secondes par calcul, en comptant la correction : pour estimer la durée
 const GAMES = {
   race: { n: 'Canard Race', why: n => `${n} courses en solo : 20 calculs le plus vite possible.` },
@@ -60,6 +63,20 @@ function weakTable() {
   }
   return best;
 }
+// La porte avant une nouvelle table : on n'apprend pas du nouveau sur des bases fragiles.
+// Elle s'ouvre quand tes grosses difficultés sont réglées (3 au plus) et que la table d'avant tient en mémoire
+// (75 % de ses calculs au niveau 2 ou plus : revus juste au moins un jour après les avoir appris).
+const GATE_DIFF = 3,
+  GATE_SOLID = 0.75;
+const bigDiffs = () => hardFacts().filter(k => (S.facts[k].box ?? 0) <= 1);
+function gateFor(T) {
+  const diff = bigDiffs().length,
+    prev = T - 1,
+    keys = prev >= 2 ? Array.from({ length: 9 }, (_, n) => ck(prev, n + 2)) : [],
+    solid = keys.filter(k => S.facts[k] && S.facts[k].box >= 2).length,
+    need = Math.ceil(keys.length * GATE_SOLID);
+  return { T, prev, diff, solid, tot: keys.length, need, ok: diff <= GATE_DIFF && solid >= need };
+}
 function buildProgram() {
   const pool = trainPool(),
     due = toTrain(),
@@ -68,30 +85,41 @@ function buildProgram() {
     gap = daysSince(S.lastDay),
     weak = pool.filter(k => S.facts[k] && S.facts[k].box === 0).length,
     known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
-    heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant d'apprendre du nouveau
+    heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant tout, même la table en cours
     back = gap != null && gap >= 3, // retour après une pause
+    next = cur < L.length ? L[cur] : null,
+    gate = next && next.type === 'd' && next.t > 1 ? gateFor(next.t) : null, // la prochaine leçon ouvre une nouvelle table
     steps = [];
+  const newTable = gate && gate.ok && !heavy && !back;
   if (known >= 8) steps.push({ k: 'warm', n: 10 });
   if (pool.length >= 6)
-    steps.push({ k: 'rev', n: back ? 25 : clamp(due.length, 15, 25), due: due.length, back });
+    steps.push({ k: 'rev', n: back ? 25 : newTable ? 15 : clamp(due.length, 15, 25), due: due.length, back });
   if (heavy) steps.push({ k: 'hard', n: 25, heavy: true });
-  else if (cur < L.length && !(back && L[cur].type === 'd')) {
+  else if (gate && !gate.ok) {
+    // porte fermée : toute la séance sert à régler tes difficultés et à fixer la table d'avant
+    const d = bigDiffs().length;
+    steps.push({ k: 'hard', n: clamp(Math.max(d, hard.length), 10, 20), gate: gate.T });
+    if (gate.prev >= 2 && gate.solid < gate.need) steps.push({ k: 'mix', t: gate.prev, n: 20, fix: true });
+  } else if (next && !(back && next.type === 'd')) {
     steps.push({ k: 'lesson', i: cur });
-    if (pool.length < 6)
-      // débutant : on avance vite au début, jusqu'à 3 leçons
-      for (let j = cur + 1; j < Math.min(L.length, cur + 3); j++) steps.push({ k: 'lesson', i: j });
-    else if (L[cur].type !== 'cp') steps.push({ k: 'mix', t: L[cur].t, n: 20 });
+    if (pool.length < 6 || newTable) {
+      // débutant, ou nouvelle table : découverte puis pratique le même jour (sans entamer la table suivante)
+      for (let j = cur + 1; j < Math.min(L.length, cur + (pool.length < 6 ? 3 : 2)) && L[j].type !== 'd'; j++)
+        steps.push({ k: 'lesson', i: j });
+    }
+    if (pool.length >= 6 && next.type !== 'cp') steps.push({ k: 'mix', t: next.t, n: newTable ? 15 : 20 });
   }
-  if (!steps.some(s => s.k === 'lesson') && pool.length >= 10) {
+  if (!steps.some(s => s.k === 'lesson' || s.k === 'mix') && pool.length >= 10) {
     // pas de leçon aujourd'hui (parcours fini, pause, rattrapage) : on renforce la table la plus fragile
     const t = weakTable();
     if (t) steps.push({ k: 'mix', t, n: 20, weak: true });
   }
-  if (!heavy && hard.length >= 3) steps.push({ k: 'hard', n: Math.min(10, hard.length) });
-  if (pool.length >= 10) steps.push({ k: 'flash', n: 30 });
+  if (!heavy && !(gate && !gate.ok) && hard.length >= 3)
+    steps.push({ k: 'hard', n: Math.min(10, hard.length) });
+  if (pool.length >= 10 && !newTable) steps.push({ k: 'flash', n: 30 });
   const g = pickGame();
   steps.push({ k: 'game', g, n: g === 'clash' ? 1 : 2 });
-  return { v: PV, d: TODAY(), steps, chest: false };
+  return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { T: gate.T, ok: !!newTable } };
 }
 function prog() {
   if (!S.prog || S.prog.d !== TODAY() || (S.prog.v !== PV && !S.prog.chest)) {
@@ -139,18 +167,26 @@ function stepInfo(s) {
   }
   if (s.k === 'mix')
     return {
-      t: s.weak ? `Renfort · table de ${s.t}` : `Ancrage · table de ${s.t}`,
-      x: s.weak
-        ? `Ta table la plus fragile, mélangée avec les autres : ${s.n} calculs.`
-        : `La table de ${s.t} mélangée avec les anciennes : c'est ce qui la fait tenir.`,
+      t: s.fix
+        ? `Consolidation · table de ${s.t}`
+        : s.weak
+          ? `Renfort · table de ${s.t}`
+          : `Ancrage · table de ${s.t}`,
+      x: s.fix
+        ? `La table de ${s.t} doit bien tenir avant d'en apprendre une nouvelle : ${s.n} calculs mélangés.`
+        : s.weak
+          ? `Ta table la plus fragile, mélangée avec les autres : ${s.n} calculs.`
+          : `La table de ${s.t} mélangée avec les anciennes : c'est ce qui la fait tenir.`,
       min: qmin(s.n)
     };
   if (s.k === 'hard')
     return {
-      t: s.heavy ? 'Rattrapage' : 'Calculs difficiles',
-      x: s.heavy
-        ? `Beaucoup de calculs sont encore fragiles : ${s.n} calculs pour les consolider avant d'apprendre du nouveau.`
-        : `Tes ${s.n} calculs ratés récemment, avec les astuces.`,
+      t: s.heavy ? 'Rattrapage' : s.gate ? 'Tes difficultés' : 'Calculs difficiles',
+      x: s.gate
+        ? `${s.n} calculs qui te posent problème, avec les astuces. On les règle avant la table de ${s.gate}.`
+        : s.heavy
+          ? `Beaucoup de calculs sont encore fragiles : ${s.n} calculs pour les consolider avant d'apprendre du nouveau.`
+          : `Tes ${s.n} calculs ratés récemment, avec les astuces.`,
       min: qmin(s.n)
     };
   if (s.k === 'flash')
@@ -190,12 +226,12 @@ function renderProgram() {
   if (P.chest) {
     // programme fini et coffre ouvert : une petite carte, pour ne pas prendre la place du parcours
     box.className = 'daily fin';
-    box.innerHTML = `<div class="ph"><b>Programme du jour fait</b>${svg('ok')}</div><p class="mute">Reviens demain : un nouveau programme t'attendra, fait pour toi.</p>`;
+    box.innerHTML = `<div class="ph"><b>Programme du jour fait</b>${svg('ok')}</div><p class="mute">Reviens demain : un nouveau programme t'attendra, fait pour toi.</p>${P.gate && !P.gate.ok ? gateHTML(P) : ''}`;
     return;
   }
   box.className = 'daily';
   box.innerHTML = `<div class="ph"><b>Ton programme du jour</b><span>${all ? 'Terminé !' : `${done}/${st.length} · ${mins} min`}</span></div>
-    <div class="pbar"><i style="width:${(done / st.length) * 100}%"></i></div>
+    <div class="pbar"><i style="width:${(done / st.length) * 100}%"></i></div>${gateHTML(P)}
     <ol>${st
       .map((s, i) => {
         const f = stepInfo(s),
@@ -210,6 +246,28 @@ function renderProgram() {
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'} : ${stepInfo(st[next]).t}</button>`
     }`;
   save();
+}
+// la porte de la nouvelle table : ce qu'il reste à faire pour l'ouvrir, ou « nouvelle table aujourd'hui »
+function gateHTML(P) {
+  if (!P.gate) return '';
+  const T = P.gate.T;
+  if (P.gate.ok)
+    return `<div class="porte on"><span class="gi">${star(true)}</span><span><b>Nouvelle table aujourd'hui : la table de ${T}&nbsp;!</b><small>Tes bases sont solides, on avance.</small></span></div>`;
+  const g = gateFor(T),
+    li = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${svg(ok ? 'ok' : 'lock')}<span>${txt}</span></li>`;
+  return `<div class="porte"><span class="gi">${svg('lock')}</span><span><b>La table de ${T} attend</b><small>D'abord, on règle ce qui coince. Dès que c'est bon, elle arrive dans ton programme.</small><ul>${li(
+    g.diff <= GATE_DIFF,
+    g.diff <= GATE_DIFF
+      ? 'Grosses difficultés réglées'
+      : `Calculs qui coincent : ${g.diff} (il en faut ${GATE_DIFF} au plus)`
+  )}${
+    g.tot
+      ? li(
+          g.solid >= g.need,
+          `Table de ${g.prev} bien en tête : ${g.solid}/${g.tot} calculs solides (il en faut ${g.need})`
+        )
+      : ''
+  }</ul></span></div>`;
 }
 const chestSVG = () =>
   `<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12h26v13H3z" fill="#C98F52" stroke="#7A5228" stroke-width="1.6"/><path d="M3 12a13 8 0 0 1 26 0z" fill="#E0A86A" stroke="#7A5228" stroke-width="1.6"/><path d="M14 11h4v6h-4z" fill="#FFC933" stroke="#7A5228" stroke-width="1.4"/></svg>`;
@@ -279,7 +337,14 @@ function runStep(s, i) {
         )
       ];
     return startQuiz({
-      title: s.k === 'hard' ? (s.heavy ? 'Rattrapage' : 'Calculs difficiles') : 'Défi éclair',
+      title:
+        s.k === 'hard'
+          ? s.heavy
+            ? 'Rattrapage'
+            : s.gate
+              ? 'Tes difficultés'
+              : 'Calculs difficiles'
+          : 'Défi éclair',
       src: 'Programme du jour',
       prog: i,
       items: shuffle(

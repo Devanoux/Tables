@@ -3422,3 +3422,63 @@ body.wrapping {
   font-size: 17px;
   padding: 0 12px;
 }
+/* la porte avant une nouvelle table */
+.daily .porte {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: light-dark(#f4efe3, #262b36);
+}
+.daily .porte.on {
+  background: light-dark(#e6f4d8, #24331f);
+}
+.daily .porte .gi {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--mute);
+}
+.daily .porte .gi svg {
+  width: 24px;
+  height: 24px;
+}
+.daily .porte > span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.daily .porte small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.daily .porte ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.daily .porte li {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.daily .porte li svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--mute);
+}
+.daily .porte li.ok {
+  color: var(--mint2);
+}
+.daily .porte li.ok svg {
+  color: var(--mint2);
+}
