@@ -66,7 +66,7 @@ function renderStatsX() {
   }
   h.innerHTML = html;
   $('legend').innerHTML =
-    `<span><i style="background:var(--line)"></i>pas encore vu</span><span><i style="background:${LEVEL[0]}"></i>à revoir</span><span><i style="background:${LEVEL[1]}"></i>en cours</span><span><i style="background:${LEVEL[4]}"></i>bien</span><span><i style="background:${LEVEL[5]}"></i>maîtrisé</span>`;
+    `<span><i style="background:var(--card)"></i>pas encore vu</span><span><i style="background:${LEVEL[0]}"></i>à revoir</span><span><i style="background:${LEVEL[1]}"></i>en cours</span><span><i style="background:${LEVEL[4]}"></i>bien</span><span><i style="background:${LEVEL[5]}"></i>maîtrisé</span>`;
 }
 function renderWeek() {
   const now = new Date(),

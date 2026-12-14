@@ -4658,3 +4658,28 @@ button.unit:active {
   background: light-dark(#f2c29a, #8a5530);
   color: light-dark(#4a2408, #fff1e6);
 }
+
+/* ---------- Progrès au style épuré ---------- */
+/* carte des calculs : les cases pas encore vues restent discrètes, les couleurs ressortent dès le début */
+.heat button {
+  background: var(--card);
+  color: var(--mute);
+}
+.legend i {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* bilans de la semaine : cartes grises plates ; la semaine en cours porte la couleur de l'opération */
+.wlist button,
+.wlist button:first-child {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+.wlist button:first-child {
+  background: var(--op);
+  color: var(--onop);
+}
+.wlist button:first-child small {
+  color: var(--onop);
+  opacity: 0.75;
+}
