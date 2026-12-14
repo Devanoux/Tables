@@ -1,67 +1,75 @@
 // Sons synthétisés et vibrations.
 
 // Le moteur (AudioContext, tone, noise) est dans js/commun/son.js ; ici, les sons de l'app.
+// Tout est dans la gamme de do (NT) : les sons qui se suivent sonnent juste ensemble.
+// Les petits sons (touches, panneaux) restent très discrets ; les récompenses chantent davantage.
 const SFX = {
-  tap: () => {
-    tone(880, 0.045, 'sine', 0.06, 620);
-    noise(0.02, 0.025, 3000);
-  },
-  del: () => tone(520, 0.06, 'sine', 0.05, 380),
-  // bonne réponse : deux clochettes qui montent
+  tap: () => sTick(1800, 0.08),
+  del: () => sTick(1150, 0.08),
+  // bonne réponse : deux lames qui montent (sol, do)
   ok: () => {
-    bell(1047, 0.22, 0.1);
-    bell(1568, 0.3, 0.09, 0.07);
+    bell(NT.G5, 0.24, 0.085);
+    bell(NT.C6, 0.36, 0.08, 0.075);
   },
-  // erreur : un petit « bonk » doux, pas un buzzer
+  // erreur : un « oh-oh » doux qui descend, jamais un buzzer
   bad: () => {
-    tone(220, 0.22, 'sine', 0.13, 120);
-    tone(165, 0.2, 'triangle', 0.05, 90, 0.04);
+    tone(NT.E4, 0.17, 'triangle', 0.085);
+    tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
-  series: () => arp([1047, 1319, 1568, 2093], 0.06, 0.28, 0.08),
-  open: () => {
-    noise(0.18, 0.03, 900);
-    tone(330, 0.16, 'sine', 0.07, 660);
+  series: () => arp([NT.C6, NT.D6, NT.E6, NT.G6], 0.06, 0.3, 0.065),
+  // un panneau qui s'ouvre : un petit souffle, à peine audible
+  open: () => sWhoosh(0.16, 0.022, 600, 1800),
+  hint: () => {
+    bell(NT.A5, 0.3, 0.06);
+    bell(NT.E6, 0.3, 0.035, 0.06);
   },
-  hint: () => bell(1760, 0.2, 0.06),
   coin: () => {
-    tone(988, 0.07, 'square', 0.045);
-    tone(1319, 0.32, 'square', 0.045, 0, 0.07);
-    bell(2637, 0.25, 0.03, 0.07);
+    bell(NT.B5, 0.12, 0.07);
+    bell(NT.E6, 0.42, 0.075, 0.075);
   },
   win: () => {
-    arp([523, 659, 784, 1047], 0.11, 0.3, 0.1);
-    [1047, 1319, 1568].forEach(f => bell(f, 0.7, 0.06, 0.48));
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
+    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
   },
   perfect: () => {
-    arp([523, 659, 784, 1047], 0.1, 0.3, 0.1);
-    arp([1568, 1976, 2637], 0.06, 0.35, 0.07, 0.46);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
+    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
+    sChord([NT.C6, NT.E6, NT.G6], 1, 0.035, 0.5);
   },
-  fail: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, 0, i * 0.16)),
+  fail: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
   flame: () => {
-    tone(300, 0.5, 'sine', 0.08, 900);
-    noise(0.4, 0.05, 2400, 0.05);
-    arp([1568, 2093], 0.08, 0.3, 0.05, 0.25);
+    sWhoosh(0.45, 0.05, 300, 2400);
+    arp([NT.G5, NT.C6, NT.E6], 0.07, 0.35, 0.055, 0.22);
   },
-  beep: () => bell(784, 0.16, 0.08),
+  beep: () => bell(NT.G5, 0.18, 0.08),
   go: () => {
-    bell(1568, 0.4, 0.1);
-    tone(784, 0.3, 'triangle', 0.05);
+    bell(NT.C6, 0.5, 0.1);
+    bell(NT.G5, 0.5, 0.055);
   },
   hoof: () => {
-    noise(0.12, 0.2, 1700);
-    tone(260, 0.09, 'sine', 0.07, 620, 0.02);
+    noise(0.09, 0.05, 1500);
+    sDrop(380, 0.06, 0.02);
   }, // plouf : le canard avance
   neigh: () => {
-    tone(560, 0.11, 'sawtooth', 0.05, 420);
-    tone(520, 0.13, 'sawtooth', 0.05, 380, 0.15);
+    sQuack(0);
+    sQuack(0.17, 0.94);
   }, // coin-coin : le canard est bloqué
-  line: () => bell(1568, 0.4, 0.06),
-  lose: () => [392, 330, 262].forEach((f, i) => tone(f, 0.3, 'triangle', 0.09, 0, i * 0.16))
+  line: () => bell(NT.G6, 0.4, 0.055),
+  lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
+  // le bouton du milieu : chaque opération a sa petite mélodie de deux notes (×, +, − montent l'une après l'autre)
+  op: o => {
+    const [a, b] = { x: [NT.C5, NT.G5], '+': [NT.D5, NT.A5], '-': [NT.E5, NT.B5] }[o] || [NT.C5, NT.G5];
+    bell(a, 0.2, 0.06);
+    bell(b, 0.34, 0.065, 0.065);
+  },
+  // le sélecteur s'ouvre (appui long) : une petite bulle ; on glisse : un tic à la hauteur de chaque opération
+  opOpen: () => sDrop(420, 0.08),
+  opHover: o => bell({ x: NT.G5, '+': NT.A5, '-': NT.C6 }[o] || NT.G5, 0.12, 0.06)
 };
-function sfx(n) {
+function sfx(n, ...a) {
   if (!soundReady(S.muted)) return;
   try {
-    SFX[n]?.();
+    SFX[n]?.(...a);
   } catch (e) {}
 }
 function buzz(ms) {

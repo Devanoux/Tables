@@ -93,39 +93,35 @@ function sfx(n, k) {
   if ((G && G.demo) || !soundReady(ST.muted)) return;
   const o = tone;
   ({
-    tap: () => {
-      o(880, 0.045, 'sine', 0.06, 620);
-      noise(0.02, 0.025, 3000);
-    },
+    tap: () => sTick(1800, 0.08),
     // bonne réponse : deux clochettes qui montent
     ok: () => {
-      bell(1047, 0.2, 0.1);
-      bell(1568, 0.28, 0.09, 0.06);
+      bell(NT.G5, 0.24, 0.085);
+      bell(NT.C6, 0.36, 0.08, 0.075);
     },
     bad: () => {
-      o(220, 0.22, 'sine', 0.13, 120);
-      o(165, 0.2, 'triangle', 0.05, 90, 0.04);
+      o(NT.E4, 0.17, 'triangle', 0.085);
+      o(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
     },
     spawn: () => {
       o(300, 0.14, 'sine', 0.12, 620);
       noise(0.08, 0.05, 1600);
     },
-    pop: () => o(500, 0.08, 'square', 0.04, 240),
+    pop: () => sDrop(300, 0.06),
     clash: () => {
       o(1400, 0.04, 'triangle', 0.05, 700);
       noise(0.03, 0.03, 4200);
     },
     zap: () => {
-      o(1500, 0.18, 'sawtooth', 0.05, 200);
-      noise(0.15, 0.04, 5000);
+      o(1500, 0.18, 'triangle', 0.05, 300);
+      sWhoosh(0.18, 0.035, 4000, 1200);
     },
     boom: () => {
-      o(120, 0.5, 'sine', 0.25, 40);
-      o(80, 0.4, 'square', 0.05, 30);
-      noise(0.45, 0.12, 380);
+      o(120, 0.5, 'sine', 0.22, 40);
+      noise(0.45, 0.11, 380);
     },
-    perfect: () => arp([784, 988, 1319, 1568], 0.06, 0.28, 0.09),
-    series: () => arp([880, 1175, 1760], 0.07, 0.3, 0.08),
+    perfect: () => arp([NT.G5, NT.C6, NT.E6, NT.G6], 0.06, 0.3, 0.075),
+    series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
     x2: () => {
       o(520, 0.1, 'triangle', 0.1);
       o(780, 0.18, 'triangle', 0.1, 0, 0.1);
@@ -136,14 +132,14 @@ function sfx(n, k) {
       noise(0.25, 0.04, 2600);
     },
     thud: () => {
-      o(150, 0.2, 'square', 0.07, 60);
-      o(900, 0.06, 'triangle', 0.05);
+      o(150, 0.2, 'sine', 0.12, 60);
+      noise(0.08, 0.05, 700);
     },
     win: () => {
-      arp([523, 659, 784, 1047], 0.11, 0.3, 0.1);
-      [1047, 1319, 1568].forEach(f => bell(f, 0.8, 0.06, 0.48));
+      arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
+      sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
     },
-    lose: () => [392, 330, 262].forEach((f, i) => o(f, 0.3, 'triangle', 0.1, 0, i * 0.16)),
+    lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => o(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
     // carte : le saut du canard (un « boing » qui monte un peu à chaque case)
     hop: (k = 0) => {
       o(330 * Math.pow(2, Math.min(k, 12) / 12), 0.16, 'sine', 0.09, 660 * Math.pow(2, Math.min(k, 12) / 12));
@@ -158,8 +154,8 @@ function sfx(n, k) {
     // résultat : une étoile gagnée (k = 0, 1, 2 : de plus en plus aigu)
     star: (k = 0) => bell([1319, 1568, 2093][k] || 2093, 0.45, 0.09),
     coin: () => {
-      o(988, 0.07, 'square', 0.04);
-      o(1319, 0.3, 'square', 0.04, 0, 0.07);
+      bell(NT.B5, 0.12, 0.07);
+      bell(NT.E6, 0.42, 0.075, 0.075);
     }
   })[n]?.(k);
 }

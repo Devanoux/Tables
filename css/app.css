@@ -3979,10 +3979,14 @@ body[data-op] .ctoast .opt {
     opacity 0.18s,
     transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
+.opsl {
+  visibility: hidden;
+}
 .opsl.on {
   opacity: 1;
   transform: translate(-50%, 0) scale(1);
   pointer-events: auto;
+  visibility: visible;
 }
 .opsl p {
   margin: 0;

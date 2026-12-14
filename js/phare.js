@@ -117,23 +117,30 @@ function stepTip(s) {
 }
 
 // ---------- sons ----------
+// les touches cliquent comme du bois ; chaque étape juste monte d'une note ; le canard grimpe en gamme ;
+// le phare s'allume sur un accord tenu
 const SFX = {
-  tap: () => tone(880, 0.04, 'sine', 0.05, 620),
-  ok: () => {
-    bell(1047, 0.2, 0.09);
-    bell(1568, 0.26, 0.08, 0.06);
+  tap: () => sTick(1800, 0.08),
+  ok: k => {
+    const f = [NT.E5, NT.G5, NT.A5, NT.C6, NT.D6][Math.min(k || 0, 4)];
+    bell(f, 0.22, 0.08);
+    bell(f * 1.5, 0.32, 0.06, 0.06);
   },
-  bad: () => tone(200, 0.24, 'sine', 0.12, 120),
-  climb: () => arp([523, 659, 784, 1047], 0.07, 0.25, 0.08),
+  bad: () => {
+    tone(NT.E4, 0.17, 'triangle', 0.085);
+    tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
+  },
+  climb: () => arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.07, 0.3, 0.07),
   light: () => {
-    arp([523, 659, 784, 1047, 1319], 0.09, 0.35, 0.09);
-    [1047, 1319, 1568].forEach(f => bell(f, 0.9, 0.05, 0.5));
+    sWhoosh(0.7, 0.03, 400, 3000);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6, NT.E6], 0.09, 0.4, 0.075);
+    sChord([NT.C6, NT.E6, NT.G6], 1.3, 0.04, 0.5);
   }
 };
-const sfx = n => {
+const sfx = (n, ...a) => {
   if (!soundReady(PREF.muted)) return;
   try {
-    SFX[n]();
+    SFX[n](...a);
   } catch (e) {}
 };
 
@@ -297,7 +304,7 @@ function check() {
   G.lock = true;
   record(s, ok, ms);
   if (ok) {
-    sfx('ok');
+    sfx('ok', G.si);
     vibrate(12, PREF.noVibe);
     stepOn();
   } else {

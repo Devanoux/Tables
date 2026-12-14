@@ -13,7 +13,14 @@ function resize() {
   buildBG();
 }
 const ro = new ResizeObserver(resize);
+let lastDraw = 0;
 function frame(now) {
+  // hors partie (menu, fin), l'arène ne sert que de décor : on la redessine 15 fois par seconde au lieu de 60
+  if (mode !== 'play' && now - lastDraw < 66) {
+    requestAnimationFrame(frame);
+    return;
+  }
+  lastDraw = now;
   const dt = Math.min(0.05, (now - last) / 1000 || 0);
   last = now;
   if (G) {

@@ -60,27 +60,31 @@ const recKey = () =>
 // Le moteur (AudioContext, tone) est dans js/commun/son.js ; ici, les sons de Bulles.
 let PREF = { muted: false, noVibe: false };
 const SFX = {
+  // la bonne bulle éclate : un « bloup » qui monte avec la série (dans la gamme de do)
   pop: k => {
-    const f = 520 * Math.pow(2, Math.min(k, 12) / 12);
-    tone(f, 0.07, 'sine', 0.16, f * 2.3);
-    tone(f * 1.5, 0.12, 'triangle', 0.07, 0, 0.04);
+    const f = [NT.C5, NT.D5, NT.E5, NT.G5, NT.A5, NT.C6, NT.D6, NT.E6][Math.min(k, 7)];
+    sDrop(f * 0.6, 0.09);
+    bell(f, 0.18, 0.06, 0.03);
   },
-  soft: () => tone(420, 0.08, 'sine', 0.07, 900),
-  bad: () => tone(180, 0.28, 'sawtooth', 0.07, 110),
-  series: () => {
-    tone(880, 0.12, 'triangle', 0.1);
-    tone(1175, 0.2, 'triangle', 0.1, 0, 0.09);
+  soft: () => sDrop(380, 0.05),
+  bad: () => {
+    tone(NT.E4, 0.17, 'triangle', 0.085);
+    tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
-  beep: () => tone(660, 0.14, 'square', 0.05),
+  series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
+  beep: () => bell(NT.G5, 0.18, 0.08),
   go: () => {
-    tone(990, 0.35, 'square', 0.06);
-    tone(1320, 0.35, 'triangle', 0.06, 0, 0.02);
+    bell(NT.C6, 0.5, 0.1);
+    bell(NT.G5, 0.5, 0.055);
   },
-  tick: () => tone(1200, 0.04, 'square', 0.035),
-  win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12)),
+  tick: () => sTick(2000, 0.07),
+  win: () => {
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
+    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
+  },
   perfect: () => {
-    [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.12, 0, i * 0.12));
-    [784, 988, 1319].forEach((f, i) => tone(f, 0.2, 'triangle', 0.11, 0, 0.5 + i * 0.07));
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
+    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
   }
 };
 function sfx(n, ...a) {

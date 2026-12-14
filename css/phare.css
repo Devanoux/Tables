@@ -577,8 +577,6 @@ button:focus-visible {
   width: 40px;
   height: 40px;
   background: rgba(255, 255, 255, 0.18);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
   color: #fff;
   box-shadow: none;
 }
@@ -731,4 +729,10 @@ button:focus-visible {
 }
 .steps li {
   grid-template-columns: minmax(0, 1fr) auto minmax(84px, 40%);
+}
+
+/* fluidité : la mer ne bouge plus en continu (sur iPhone, toute l'image du phare se redessinait 60 fois
+   par seconde, ce qui ralentissait les touches) ; le faisceau ne tourne qu'une fois le phare allumé */
+.scene .wv {
+  animation: none;
 }

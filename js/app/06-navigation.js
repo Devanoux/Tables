@@ -79,7 +79,7 @@ function setOp(op) {
 // Au clavier (Entrée, Espace) : opération suivante.
 const opPress = { t: 0, on: false, open: false, hv: null };
 function opChoose(op) {
-  sfx('open');
+  sfx('op', op);
   const b = $('opSw');
   b.classList.remove('spin');
   void b.offsetWidth;
@@ -102,8 +102,8 @@ function opSlShow(on) {
   $('opSw').setAttribute('aria-expanded', on);
   if (on) {
     opSlPaint();
-    sfx('tap');
-    navigator.vibrate?.(10);
+    sfx('opOpen');
+    buzz(10);
   }
 }
 $('opSw').addEventListener('pointerdown', e => {
@@ -122,7 +122,8 @@ $('opSw').addEventListener('pointermove', e => {
   if (el && el.dataset.op !== opPress.hv) {
     opPress.hv = el.dataset.op;
     opSlPaint();
-    sfx('tap');
+    sfx('opHover', opPress.hv);
+    buzz(6);
   }
 });
 $('opSw').addEventListener('pointerup', () => {

@@ -57,35 +57,35 @@ const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).jo
 let PREF = { muted: false, noVibe: false };
 const up = k => Math.pow(2, Math.min(k, 12) / 12);
 const SFX = {
-  // les touches montent un peu, comme une petite gamme
-  key: k => tone(620 * up(k * 2), 0.05, 'sine', 0.06, 0),
-  del: () => tone(520, 0.06, 'sine', 0.05, 380),
-  x: () => bell(1047, 0.14, 0.06),
-  // bonne réponse : un « plouf » et des clochettes qui montent avec la série
+  // les touches : un petit clic de bois, un peu plus aigu à chaque touche
+  key: k => sTick(1500 * up(k), 0.08),
+  del: () => sTick(1150, 0.08),
+  x: () => bell(NT.C6, 0.14, 0.05),
+  // bonne réponse : un « plouf » et deux lames qui montent avec la série
   ok: k => {
-    noise(0.14, 0.06, 1500);
-    bell(988 * up(k), 0.22, 0.09);
-    bell(1480 * up(k), 0.3, 0.08, 0.06);
+    noise(0.12, 0.045, 1500);
+    bell(NT.G5 * up(k), 0.22, 0.08);
+    bell(NT.C6 * up(k), 0.32, 0.075, 0.07);
   },
   bad: () => {
-    tone(220, 0.22, 'sine', 0.13, 120);
-    tone(165, 0.2, 'triangle', 0.05, 90, 0.04);
+    tone(NT.E4, 0.17, 'triangle', 0.085);
+    tone(NT.C4, 0.28, 'triangle', 0.08, 0, 0.12);
   },
-  soft: () => tone(520, 0.12, 'sine', 0.06, 380),
-  series: () => arp([880, 1175, 1760], 0.07, 0.3, 0.08),
-  beep: () => bell(784, 0.16, 0.08),
+  soft: () => sDrop(380, 0.05),
+  series: () => arp([NT.G5, NT.C6, NT.E6], 0.07, 0.3, 0.07),
+  beep: () => bell(NT.G5, 0.18, 0.08),
   go: () => {
-    noise(0.35, 0.08, 1200);
-    bell(1568, 0.4, 0.1);
+    sWhoosh(0.3, 0.04, 500, 1800);
+    bell(NT.C6, 0.5, 0.1);
   },
-  tick: () => tone(1200, 0.04, 'square', 0.035),
+  tick: () => sTick(2000, 0.07),
   win: () => {
-    arp([523, 659, 784, 1047], 0.11, 0.3, 0.1);
-    [1047, 1319, 1568].forEach(f => bell(f, 0.7, 0.06, 0.48));
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.1, 0.4, 0.085);
+    sChord([NT.C6, NT.E6, NT.G6], 0.9, 0.04, 0.42);
   },
   perfect: () => {
-    arp([523, 659, 784, 1047], 0.1, 0.3, 0.1);
-    arp([1568, 1976, 2637], 0.06, 0.35, 0.07, 0.46);
+    arp([NT.C5, NT.E5, NT.G5, NT.C6], 0.09, 0.4, 0.085);
+    arp([NT.G6, NT.A6, NT.C7], 0.06, 0.4, 0.045, 0.42);
   }
 };
 function sfx(n, ...a) {
