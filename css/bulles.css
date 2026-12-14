@@ -584,10 +584,12 @@ button:focus-visible {
   white-space: nowrap;
   transform: translate(-50%, -50%);
 }
-/* le compte à rebours : 3, 2, 1 dans une pastille blanche, par-dessus les bulles */
+/* le compte à rebours : 3, 2, 1 dans une pastille blanche, sur un voile sombre et flou qui couvre l'écran ;
+   le voile s'efface sur « Plongez ! » pour qu'on voie les bulles au moment de jouer */
 .cd {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 4;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -597,9 +599,27 @@ button:focus-visible {
     sans-serif;
   color: var(--acc);
   white-space: nowrap;
+  background: light-dark(#0b2b2552, #0000008c);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition:
+    background 0.35s,
+    -webkit-backdrop-filter 0.35s,
+    backdrop-filter 0.35s;
+  animation: cdbg 0.3s ease-out;
+}
+@keyframes cdbg {
+  from {
+    background: transparent;
+    -webkit-backdrop-filter: blur(0);
+    backdrop-filter: blur(0);
+  }
 }
 .cd.small {
   font-size: min(64px, 15vw);
+  background: transparent;
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
 }
 .cd b {
   min-width: 1.4em;
