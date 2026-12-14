@@ -4955,3 +4955,122 @@ body[data-op='-'] #stats {
   width: 64px;
   height: 64px;
 }
+
+/* ---------- parcours : un peu de charme, sans rien ajouter de lourd ---------- */
+/* le chapitre : une fine barre de progression sous son titre */
+.chap .cbar {
+  height: 6px;
+  margin: 10px 0 0;
+  border-radius: 3px;
+  background: var(--card2);
+  overflow: hidden;
+}
+.chap .cbar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--op);
+}
+.chap .cnum {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mute);
+}
+/* l'en-tête d'une table : pastille de couleur, nom, leçons faites */
+.unit,
+button.unit {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 12px 42px 12px 12px;
+  text-align: left;
+}
+button.unit::after {
+  right: 18px;
+}
+.unit .ub {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #1c1c1e;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.unit .ut {
+  flex: 1;
+}
+.unit .up {
+  flex: none;
+  min-width: 40px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--card2);
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+.unit .up.ok {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: var(--op);
+  color: var(--onop);
+}
+.unit .up svg {
+  width: 18px;
+  height: 18px;
+}
+.unit.lock,
+button.unit.lock {
+  background: var(--card) !important;
+  box-shadow: none;
+}
+.unit.lock .ub {
+  background: var(--card2) !important;
+  color: var(--mute);
+}
+.unit.lock h3 {
+  color: var(--mute);
+}
+/* les leçons faites gardent leurs étoiles ; le canard attend à côté de la leçon en cours */
+.node .stars {
+  bottom: -18px;
+}
+.node.cur svg.ndk {
+  position: absolute;
+  left: calc(100% + 14px);
+  bottom: -6px;
+  width: 58px;
+  height: 58px;
+  pointer-events: none;
+  animation: ndk 2.2s ease-in-out infinite;
+}
+.node.cur svg.ndk.dl {
+  left: auto;
+  right: calc(100% + 14px);
+}
+@keyframes ndk {
+  50% {
+    transform: translateY(-5px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .node.cur svg.ndk {
+    animation: none;
+  }
+}
+/* de la place pour la bulle « Continuer » au-dessus de la leçon en cours */
+.path .node.cur {
+  margin-top: 54px;
+}

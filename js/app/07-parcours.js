@@ -12,7 +12,7 @@ function renderHome(jump = false) {
   p.className = 'streak' + (doneToday() ? '' : ' off');
   p.innerHTML = flameSVG() + liveStreak();
   const cur = curIdx(),
-    key = OP() + '|' + cur + '|' + JSON.stringify(S.path);
+    key = OP() + '|' + cur + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {
     if (!$('pathBox').querySelector('.road')) drawRoads();
     renderWrapCard();
@@ -33,26 +33,43 @@ function renderHome(jump = false) {
   };
   const x = isX(),
     U = x ? null : OPU[OP()];
+  // chaque chapitre : combien de leçons sont faites (une fine barre sous son titre)
+  const chOf = l =>
+      x ? ((l.type === 'cp' ? l.to : l.t) <= 10 ? 1 : 2) : l.type === 'cp' ? l.ch : U[l.t - 1].ch,
+    chN = {},
+    chD = {};
+  L.forEach(l => {
+    const c = chOf(l);
+    chN[c] = (chN[c] || 0) + 1;
+    chD[c] = (chD[c] || 0) + (isDone(l.id) ? 1 : 0);
+  });
+  const chBar = c =>
+    `<div class="cbar"><i style="width:${Math.round((chD[c] / chN[c]) * 100)}%"></i></div><small class="cnum">${chD[c]} ${chD[c] > 1 ? 'leçons' : 'leçon'} sur ${chN[c]}</small>`;
   L.forEach((l, i) => {
     if (l.type !== 'cp' && l.t !== lastT) {
       flush();
       const open = unlocked(i);
-      if (x && l.t === 1) html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p></div>`;
+      if (x && l.t === 1)
+        html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p>${chBar(1)}</div>`;
       if (x && l.t === 11)
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre 2</h2><p>${open ? 'Les tables de 11 à 15' : 'Après la révision des tables 1 à 10'}</p></div>`;
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre 2</h2><p>${open ? 'Les tables de 11 à 15' : 'Après la révision des tables 1 à 10'}</p>${open ? chBar(2) : ''}</div>`;
       if (!x && (l.t === 1 || U[l.t - 2].ch !== U[l.t - 1].ch)) {
         const c = U[l.t - 1].ch;
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p></div>`;
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p>${open ? chBar(c) : ''}</div>`;
       }
       // toucher l'en-tête : les astuces (ou, plus loin dans le parcours, un test pour sauter jusqu'ici)
-      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="background:${uColor(l.t)}"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></button>`;
+      // l'en-tête : une pastille de la couleur de la table, le nom, et les leçons faites (une coche quand tout est fait)
+      const ls = L.filter(m => m.type !== 'cp' && m.t === l.t),
+        nd = ls.filter(m => isDone(m.id)).length;
+      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`}><span class="ub" style="background:${uColor(l.t)}">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
       lastT = l.t;
     }
     const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
     const col = l.type === 'cp' ? '#F2D27A' : uColor(l.t);
     const best = S.path[l.id] ? S.path[l.id].best : null;
-    nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${ZIG[z++ % 8]}px)" aria-label="${i === cur ? (i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer') + ' : ' : ''}${KIND[l.type].name}${st === 'lock' ? ' (verrouillée)' : st === 'done' && isDone(l.id) ? ' (faite)' : ''}">
-      ${i === cur ? `<span class="bubble">${i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer'}</span>` : ''}
+    const off = ZIG[z++ % 8];
+    nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${off}px)" aria-label="${i === cur ? (i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer') + ' : ' : ''}${KIND[l.type].name}${st === 'lock' ? ' (verrouillée)' : st === 'done' && isDone(l.id) ? ' (faite)' : ''}">
+      ${i === cur ? `<span class="bubble">${i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer'}</span>${Duck.icon(Duck.skin(), { cls: 'ndk' + (off > 0 ? ' dl' : ''), flip: off <= 0 })}` : ''}
       ${svg(st === 'lock' ? 'lock' : l.type)}
       ${best != null ? `<span class="stars">${[1, 2, 3].map(n => star(n <= starsOf(best))).join('')}</span>` : ''}
     </button>${l.type === 'cp' ? `<div class="cplabel">${x ? `Révision ${l.from} à ${l.to}` : `Révision du chapitre ${l.ch}`}</div>` : ''}`;
