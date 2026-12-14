@@ -79,20 +79,19 @@
             </svg>
           </button>
         </div>
-        <h2 class="sec" id="mapT">Ta carte des calculs</h2>
-        <div class="heat" id="heat"></div>
-        <div class="ulist" id="ulist" hidden></div>
-        <div class="legend" id="legend"></div>
-        <div class="card info" id="cellInfo">
-          <span class="mute">Touche une case pour voir le détail d'un calcul.</span>
+        <div class="pg-hero" id="pgHero"></div>
+        <div class="pg-stats" id="pgStats"></div>
+        <h2 class="sec pg-h">Cette semaine<small id="wkN"></small></h2>
+        <div class="card pg-week" id="week"></div>
+        <h2 class="sec pg-h">
+          <span id="mapT">Ta carte des calculs</span><small id="mapS">Touche une case</small>
+        </h2>
+        <div class="card pg-map">
+          <div class="heat" id="heat"></div>
+          <div class="ulist" id="ulist" hidden></div>
         </div>
-        <h2 class="sec">Cette semaine</h2>
-        <div class="card week" id="week"></div>
-        <div class="rec">
-          <div class="card"><b id="bestStreak">0</b><span class="mute">jours de suite au mieux</span></div>
-          <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
-        </div>
-        <h2 class="sec">Tes bilans de la semaine</h2>
+        <div class="card info" id="cellInfo" hidden></div>
+        <h2 class="sec pg-h">Tes bilans</h2>
         <div class="wlist" id="wList"></div>
       </section>
 
@@ -276,7 +275,9 @@
             <span><b>Clash</b><span>Cartes et châteaux</span></span>
           </a>
           <button class="gtile t-race" data-go="raceHome">
-            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M12 6h4v40h-4ZM16 8h24l-6 8 6 8H16Z" fill="#2f6fd0" /></svg>
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <path d="M12 6h4v40h-4ZM16 8h24l-6 8 6 8H16Z" fill="#2f6fd0" />
+            </svg>
             <span><b>Canard Race</b><span>20 calculs, chrono</span></span>
           </button>
           <a class="gtile t-bub" id="gBub" href="bulles.html">
@@ -288,7 +289,9 @@
             <span><b>Bulles</b><span>Touche la bonne</span></span>
           </a>
           <a class="gtile t-peche xonly" href="peche.html">
-            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M6 26c8-12 24-14 34 0-10 14-26 12-34 0ZM40 26l8-8v16Z" fill="#e8743d" /></svg>
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <path d="M6 26c8-12 24-14 34 0-10 14-26 12-34 0ZM40 26l8-8v16Z" fill="#e8743d" />
+            </svg>
             <span><b>La Pêche</b><span>Retrouve les deux</span></span>
           </a>
         </div>

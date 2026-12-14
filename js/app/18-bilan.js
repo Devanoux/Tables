@@ -1,4 +1,5 @@
-// Le bilan de la semaine, façon « stories » : chaque lundi, ton canard fait le point sur ta semaine
+// Le bilan de la semaine, façon « stories » : chaque lundi, à la première ouverture, il s'ouvre tout seul
+// et ton canard fait le point sur ta semaine
 // (jours d'entraînement, calculs répondus, calculs appris par cœur, vitesse, table qui a le plus progressé,
 // calcul qui a résisté, jeu préféré) puis donne un objectif pour la semaine suivante.
 // Les données viennent de js/commun/semaine.js (S.sem pour la semaine en cours, S.semH pour les semaines finies).
@@ -56,12 +57,41 @@ function wkRange(w) {
 const speed = B => (B && B.nt >= 8 ? Math.round(B.ms / B.nt / 100) / 10 : null);
 const acc = r => (r && r[1] ? Math.round((r[0] / r[1]) * 100) : 0);
 
-// ---------- le bilan à montrer sur l'accueil (semaine dernière, pas encore vu) ----------
+const MOIS3 = [
+  'janv.',
+  'févr.',
+  'mars',
+  'avr.',
+  'mai',
+  'juin',
+  'juil.',
+  'août',
+  'sept.',
+  'oct.',
+  'nov.',
+  'déc.'
+];
+// « 7 – 13 déc. » pour les couvertures de Progrès
+function wkShort(w) {
+  const a = ymdDate(w),
+    b = ymdDate(wkAdd(w, 6));
+  return a.getMonth() === b.getMonth()
+    ? `${a.getDate()} – ${b.getDate()} ${MOIS3[b.getMonth()]}`
+    : `${a.getDate()} ${MOIS3[a.getMonth()]} – ${b.getDate()} ${MOIS3[b.getMonth()]}`;
+}
+
+// ---------- le bilan de la semaine dernière, pas encore vu ----------
 function wrapPending() {
   const H = S.semH || [],
     B = H[H.length - 1];
   if (!B || B.w !== wkAdd(wkKey(), -7) || S.semSeen === B.w) return null;
   return B.n >= 5 || B.days.length ? B : null;
+}
+// le lundi (à la première ouverture de la semaine), le bilan s'ouvre tout seul, une seule fois
+function autoWrap() {
+  if (WR || !S.name || !$('home').classList.contains('on') || document.querySelector('.sheet.on')) return;
+  wkRoll(S);
+  if (wrapPending()) setTimeout(() => !WR && wrapPending() && openWrap(S.semH.length - 1), 350);
 }
 function renderWrapCard() {
   wkRoll(S);
@@ -69,7 +99,7 @@ function renderWrapCard() {
   const B = wrapPending(),
     box = $('wrapCard');
   box.innerHTML = B
-    ? `<button class="wcard" id="wcardGo"><span class="wcd">${Duck.icon(Duck.skin())}</span><span class="wct"><small>Nouveau · ${wkRange(B.w)}</small><b>Ton bilan de la semaine est prêt&nbsp;!</b><span>Ton canard a fait le point sur tes progrès.</span></span><span class="wcgo">Voir</span></button>`
+    ? `<button class="wcard" id="wcardGo"><span class="wcd">${Duck.icon(Duck.skin())}</span><span class="wct"><small>${wkRange(B.w)}</small><b>Ton bilan de la semaine est prêt</b></span><span class="wcgo">Voir</span></button>`
     : '';
 }
 $('wrapCard').addEventListener('click', e => {
@@ -78,20 +108,21 @@ $('wrapCard').addEventListener('click', e => {
   openWrap(H.length - 1);
 });
 
-// ---------- les bilans dans l'écran Progrès ----------
+// ---------- les bilans dans l'écran Progrès : une couverture par semaine ----------
+const WCOV = ['#e8650c', '#2f6fe0', '#1f9d55', '#e0407a', '#7a4de0', '#0f8f86'];
 function renderWrapList() {
   wkRoll(S);
-  const H = S.semH || [];
+  const H = S.semH || [],
+    pend = wrapPending();
   const past = H.map((B, j) => [B, j])
     .filter(([B]) => B.n || B.days.length)
-    .slice(-4)
     .reverse();
   $('wList').innerHTML =
-    `<button data-wj="-1"><b>Ta semaine jusqu'ici</b><small>${wkRange(S.sem.w)} · le bilan complet arrive lundi</small></button>` +
+    `<button class="now" data-wj="-1"><small>Cette semaine</small><b>${S.sem.n}</b><span>${plur(S.sem.n, 'calcul')} jusqu'ici</span><em>Bilan complet lundi</em></button>` +
     past
       .map(
-        ([B, j]) =>
-          `<button data-wj="${j}"><b>Semaine ${wkRange(B.w)}</b><small>${B.days.length} ${plur(B.days.length, 'jour')} · ${B.n} ${plur(B.n, 'calcul')} · ${B.newM.length} par cœur</small></button>`
+        ([B, j], i) =>
+          `<button data-wj="${j}" style="--c:${WCOV[i % WCOV.length]}">${pend === B ? '<em class="new">Nouveau</em>' : ''}<small>${wkShort(B.w)}</small>${i === 0 ? Duck.icon(Duck.skin(), { cls: 'wcdk' }) : ''}<b>${B.n}</b><span>${plur(B.n, 'calcul')} · ${B.newM.length} par cœur</span></button>`
       )
       .join('');
 }
@@ -100,7 +131,12 @@ $('wList').addEventListener('click', e => {
   if (b) openWrap(+b.dataset.wj);
 });
 
-// ---------- les pages du bilan ----------
+// ---------- les pages du bilan : un aplat de couleur, du texte blanc, de très grands chiffres ----------
+const WDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const big = (n, dec) => {
+  const len = (dec ? nf(n) : String(n)).length;
+  return `<div class="wmega in" style="--d:.1s;--fs:${len <= 2 ? 200 : len === 3 ? 168 : 124}"><b data-n="${n}"${dec ? ' data-dec="1"' : ''}>0</b></div>`;
+};
 function wrapSlides(B, P, preview) {
   const name = S.name ? ' ' + S.name : '',
     nd = B.days.length,
@@ -108,51 +144,46 @@ function wrapSlides(B, P, preview) {
     sp = speed(B),
     psp = speed(P),
     out = [];
-  const duck = (say, anim = 'bob') =>
-    `<div class="wduck ${anim}">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<p class="wsay">${say}</p></div>`;
-  const deco = '<div class="wdeco" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
-  const slide = (th, body, say, o = {}) =>
-    out.push({
-      th,
-      sfx: o.sfx || 'line',
-      html: `${deco}<div class="wbody">${body}</div>${duck(say, o.anim)}`
-    });
+  const say = s =>
+    `<div class="wsay in" style="--d:.9s">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<p>${s}</p></div>`;
+  const slide = (th, body, s, o = {}) =>
+    out.push({ th, sfx: o.sfx || 'line', html: `<div class="wbody">${body}</div>${s ? say(s) : ''}` });
 
   // 1. ouverture
-  slide(
-    'sun',
-    `<p class="wk in">${preview ? "Ta semaine jusqu'ici" : 'Ton bilan de la semaine'}</p><h2 class="wtitle in" style="--d:.15s">Ta semaine<br>en tables</h2><p class="wsub in" style="--d:.35s">${wkRange(B.w)}</p>`,
-    preview
-      ? `Je fais le point sur ta semaine jusqu'ici. On regarde&nbsp;?`
-      : `Coin coin${name}&nbsp;! J'ai regardé tout ce que tu as fait cette semaine. Prêt&nbsp;?`,
-    { anim: 'jump', sfx: 'open' }
-  );
+  const today = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fresh = !preview && B.w === wkAdd(wkKey(), -7);
+  out.push({
+    th: 'open',
+    sfx: 'open',
+    html: `<div class="wshape" aria-hidden="true"><i></i><i></i><i></i></div>${Duck.icon(Duck.skin(), { cls: 'wdk whero' })}<div class="wbody wopen"><p class="wk in" style="--d:.2s">${preview ? "Ta semaine jusqu'ici" : fresh ? today : 'Ton bilan de la semaine'}</p><h2 class="wtitle in" style="--d:.3s">Ta semaine<br>en tables</h2><p class="wsub in" style="--d:.45s">${wkRange(B.w)}</p><p class="wcmp in" style="--d:.6s">${preview ? "Je fais le point sur ta semaine jusqu'ici." : `Coin coin${name}&nbsp;! J'ai regardé tout ce que tu as fait cette semaine.`}</p></div><button class="wgo in" style="--d:.8s" id="wNext">C'est parti</button>`
+  });
 
-  // 2. régularité
-  const daysOf = [0, 1, 2, 3, 4, 5, 6].map(i => wkAdd(B.w, i));
-  const dots = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
-    .map((l, i) => {
-      const on = B.days.includes(daysOf[i]);
-      return `<span class="wdot ${on ? 'on' : ''}" style="--d:${0.5 + i * 0.12}s"><i>${on ? flameSVG() : ''}</i>${l}</span>`;
-    })
-    .join('');
+  // 2. régularité : un bâton par jour, aussi haut que les calculs du jour
+  const daysOf = [0, 1, 2, 3, 4, 5, 6].map(i => wkAdd(B.w, i)),
+    dmax = Math.max(1, ...(B.d || [1]));
+  const sticks = WDAYS.map((l, i) => {
+    const on = B.days.includes(daysOf[i]),
+      v = B.d ? B.d[i] : 0,
+      h = on ? (v ? 34 + (v / dmax) * 66 : 66) : 0;
+    return `<span class="${on ? 'on' : ''}" style="--d:${0.35 + i * 0.08}s"><i style="--h:${h}%"></i>${l}</span>`;
+  }).join('');
   const dCmp = P
     ? nd > P.days.length
-      ? `${nd - P.days.length} ${plur(nd - P.days.length, 'jour')} de plus que la semaine d'avant`
+      ? `↑ ${nd - P.days.length} ${plur(nd - P.days.length, 'jour')} de plus que la semaine d'avant`
       : nd === P.days.length
         ? `Autant que la semaine d'avant`
         : `La semaine d'avant : ${P.days.length} ${plur(P.days.length, 'jour')}`
     : '';
   slide(
-    'night',
-    `<p class="wk in">Régularité</p><div class="wbig in" style="--d:.15s"><b data-n="${nd}">0</b><span>${plur(nd, "jour d'entraînement", "jours d'entraînement")}</span></div><div class="wdots">${dots}</div>${dCmp ? `<p class="wcmp in" style="--d:1.4s">${dCmp}</p>` : ''}${B.prog ? `<p class="wcmp in" style="--d:1.6s">Programme du jour fini ${B.prog} ${plur(B.prog, 'fois', 'fois')}</p>` : ''}`,
+    'green',
+    `<p class="wk in">Régularité</p><div class="wmega in" style="--d:.1s;--fs:200"><b data-n="${nd}">0</b><span>/7</span></div><h3 class="wh in" style="--d:.2s">${plur(nd, "jour<br>d'entraînement", "jours<br>d'entraînement")}</h3><div class="wsticks">${sticks}</div>${dCmp ? `<p class="wcmp in" style="--d:1s">${dCmp}</p>` : ''}${B.prog ? `<p class="wcmp in" style="--d:1.1s">Programme du jour fini ${B.prog} fois</p>` : ''}`,
     nd >= 7
-      ? "Tous les jours&nbsp;! Ta mémoire adore ça&nbsp;: un peu chaque jour, c'est le secret."
+      ? "Tous les jours&nbsp;! Un peu chaque jour, c'est le secret."
       : nd >= 5
-        ? "Super régulier&nbsp;! C'est comme ça que les calculs restent pour de bon."
+        ? "Super régulier&nbsp;! C'est comme ça que les calculs restent."
         : nd >= 3
           ? 'Pas mal&nbsp;! Essaie 5 jours la semaine prochaine, même 5 minutes suffisent.'
-          : "Chaque jour compte&nbsp;: la semaine prochaine, on essaie d'en faire un ou deux de plus&nbsp;?",
+          : 'Chaque jour compte&nbsp;: la semaine prochaine, on en fait un ou deux de plus&nbsp;?',
     { sfx: 'flame' }
   );
 
@@ -165,8 +196,8 @@ function wrapSlides(B, P, preview) {
           : `La semaine d'avant : ${P.n}`
         : '';
     slide(
-      'pink',
-      `<p class="wk in">Au total</p><div class="wbig in" style="--d:.15s"><b data-n="${B.n}">0</b><span>${plur(B.n, 'calcul répondu', 'calculs répondus')}</span></div><div class="wring in" style="--d:.6s;--p:${pct}"><span><b data-n="${pct}">0</b>&nbsp;%</span><small>justes</small></div>${nCmp ? `<p class="wcmp in" style="--d:1.2s">${nCmp}</p>` : ''}`,
+      'blue',
+      `<p class="wk in">Au total</p>${big(B.n)}<h3 class="wh in" style="--d:.2s">${plur(B.n, 'calcul<br>répondu', 'calculs<br>répondus')}</h3>${nCmp ? `<p class="wcmp in" style="--d:.4s">${nCmp}</p>` : ''}<div class="wring in" style="--d:.5s;--p:${pct}"><span><b data-n="${pct}">0</b>&nbsp;%</span><small>justes</small></div>`,
       B.n >= 300
         ? 'Ton cerveau a couru un vrai marathon&nbsp;!'
         : B.n >= 100
@@ -178,28 +209,28 @@ function wrapSlides(B, P, preview) {
 
   // 4. appris par cœur
   if (B.newM.length || B.up || B.mast) {
-    const chips = B.newM
-      .slice(0, 10)
-      .map((k, i) => `<span class="wchip" style="--d:${0.6 + i * 0.1}s">${factR(k)}</span>`)
-      .join('');
-    const more =
-      B.newM.length > 10 ? `<span class="wchip more" style="--d:1.7s">+${B.newM.length - 10}</span>` : '';
     const bar = B.seen
-      ? `<div class="wmbar in" style="--d:1.2s"><i style="--w:${Math.round((B.mast / B.seen) * 100)}%"></i></div><p class="wcmp in" style="--d:1.3s">${B.mast} ${plur(B.mast, 'calcul')} par cœur sur ${B.seen} ${plur(B.seen, 'vu', 'vus')}</p>`
+      ? `<div class="wmbar in" style="--d:1.1s"><i style="--w:${Math.round((B.mast / B.seen) * 100)}%"></i></div><p class="wcmp in" style="--d:1.2s">${B.mast} par cœur sur ${B.seen} ${plur(B.seen, 'calcul vu', 'calculs vus')}</p>`
       : '';
-    if (B.newM.length)
+    if (B.newM.length) {
+      const chips = B.newM
+        .slice(0, 8)
+        .map((k, i) => `<span class="wchip" style="--d:${0.45 + i * 0.09}s">${factR(k)}</span>`)
+        .join('');
+      const more =
+        B.newM.length > 8 ? `<span class="wchip more" style="--d:1.2s">+${B.newM.length - 8}</span>` : '';
       slide(
-        'green',
-        `<p class="wk in">Nouveaux par cœur</p><div class="wbig in" style="--d:.15s"><b data-n="${B.newM.length}">0</b><span>${plur(B.newM.length, 'calcul appris par cœur', 'calculs appris par cœur')}</span></div><div class="wchips">${chips}${more}</div>${bar}`,
+        'pink',
+        `<p class="wk in">Nouveaux par cœur</p><div class="wrow">${big(B.newM.length)}<h3 class="wh in" style="--d:.2s">${plur(B.newM.length, 'calcul<br>appris<br>par cœur', 'calculs<br>appris<br>par cœur')}</h3></div><div class="wchips">${chips}${more}</div>${bar}`,
         B.newM.length >= 10
           ? 'Waouh&nbsp;! Tout ça est rangé pour de bon dans ta mémoire.'
           : 'Ceux-là, ils sont rangés pour de bon dans ta mémoire&nbsp;!',
-        { anim: 'jump', sfx: 'series' }
+        { sfx: 'series' }
       );
-    else
+    } else
       slide(
-        'green',
-        `<p class="wk in">Ta mémoire</p><div class="wbig in" style="--d:.15s"><b data-n="${B.up || B.mast}">0</b><span>${B.up ? plur(B.up, 'calcul en progrès', 'calculs en progrès') : 'calculs par cœur'}</span></div>${bar}`,
+        'pink',
+        `<p class="wk in">Ta mémoire</p>${big(B.up || B.mast)}<h3 class="wh in" style="--d:.2s">${B.up ? plur(B.up, 'calcul<br>en progrès', 'calculs<br>en progrès') : 'calculs<br>par cœur'}</h3>${bar}`,
         B.up
           ? 'Encore quelques révisions et ils seront par cœur pour toujours.'
           : 'Ils tiennent bon dans ta mémoire. Continue les révisions pour en ajouter&nbsp;!',
@@ -211,19 +242,20 @@ function wrapSlides(B, P, preview) {
   if (sp) {
     const faster = psp && sp < psp - 0.05,
       gain = faster ? Math.round((1 - sp / psp) * 100) : 0,
-      goal = Math.max(1.5, Math.floor(sp * 8.5) / 10);
+      goal = Math.max(1.5, Math.floor(sp * 8.5) / 10),
+      m = Math.max(psp || 0, sp);
     const race = psp
-      ? `<div class="wrace in" style="--d:.7s"><div><small>Avant</small><i style="--w:${Math.min(100, (psp / Math.max(psp, sp)) * 100)}%"></i><b>${nf(psp)} s</b></div><div class="now"><small>Maintenant</small><i style="--w:${Math.min(100, (sp / Math.max(psp, sp)) * 100)}%"></i><b>${nf(sp)} s</b></div></div>`
+      ? `<div class="wrace in" style="--d:.5s"><div><small>Avant</small><i style="--w:${(psp / m) * 100}%"></i><b>${nf(psp)} s</b></div><div class="now"><small>Maintenant</small><i style="--w:${(sp / m) * 100}%"></i><b>${nf(sp)} s</b></div></div>`
       : '';
     slide(
       'purple',
-      `<p class="wk in">Vitesse</p><div class="wbig in" style="--d:.15s"><b data-n="${sp}" data-dec="1">0</b><span>secondes par calcul</span></div>${race}${faster ? `<p class="wcmp big in" style="--d:1.3s">${gain}&nbsp;% plus rapide&nbsp;!</p>` : ''}`,
+      `<p class="wk in">Vitesse</p>${big(sp, 1)}<h3 class="wh in" style="--d:.2s">secondes<br>par calcul</h3>${race}${faster ? `<p class="wpill in" style="--d:1.1s">${gain}&nbsp;% plus rapide&nbsp;!</p>` : ''}`,
       faster
-        ? 'Les calculs sortent tout seuls maintenant&nbsp;: ton cerveau a pris des raccourcis&nbsp;!'
+        ? 'Les calculs sortent tout seuls&nbsp;: ton cerveau a pris des raccourcis&nbsp;!'
         : psp
           ? "Un peu moins vite que la semaine d'avant, pas grave&nbsp;: la vitesse revient avec les révisions."
           : `Prochain objectif&nbsp;: passer sous ${nf(goal)} seconde${goal >= 2 ? 's' : ''}&nbsp;!`,
-      { anim: 'zoom', sfx: 'flame' }
+      { sfx: 'flame' }
     );
   }
 
@@ -241,15 +273,15 @@ function wrapSlides(B, P, preview) {
     if (best)
       slide(
         'teal',
-        `<p class="wk in">La table qui a le plus progressé</p><div class="wtab in" style="--d:.15s">× ${best.t}</div><div class="wrace in" style="--d:.6s"><div><small>Avant</small><i style="--w:${best.p}%"></i><b>${best.p} %</b></div><div class="now"><small>Maintenant</small><i style="--w:${best.a}%"></i><b>${best.a} %</b></div></div><p class="wcmp in" style="--d:1.2s">de calculs justes</p>`,
+        `<p class="wk in">La table qui a le plus progressé</p><div class="wtab in" style="--d:.1s">× ${best.t}</div><div class="wrace in" style="--d:.5s"><div><small>Avant</small><i style="--w:${best.p}%"></i><b>${best.p} %</b></div><div class="now"><small>Maintenant</small><i style="--w:${best.a}%"></i><b>${best.a} %</b></div></div><p class="wcmp in" style="--d:1s">de calculs justes</p>`,
         `La table de ${best.t} te posait problème, maintenant c'est ta copine&nbsp;!`,
-        { anim: 'jump', sfx: 'win' }
+        { sfx: 'win' }
       );
     else {
       const top = tabs.sort((x, y) => y.r[1] - x.r[1])[0];
       slide(
         'teal',
-        `<p class="wk in">Ta table de la semaine</p><div class="wtab in" style="--d:.15s">× ${top.t}</div><p class="wcmp big in" style="--d:.6s">${top.r[1]} calculs · ${top.a}&nbsp;% justes</p>`,
+        `<p class="wk in">Ta table de la semaine</p><div class="wtab in" style="--d:.1s">× ${top.t}</div><p class="wpill in" style="--d:.5s">${top.r[1]} calculs · ${top.a}&nbsp;% justes</p>`,
         top.a >= 90
           ? `La table de ${top.t}, tu l'as travaillée plus que toutes les autres, et ça se voit&nbsp;!`
           : `Tu as beaucoup travaillé la table de ${top.t}. Encore un peu et elle sera parfaite.`,
@@ -263,23 +295,23 @@ function wrapSlides(B, P, preview) {
     const [k, err] = B.hard[0];
     slide(
       'red',
-      `<p class="wk in">Le calcul qui t'a résisté</p><div class="wtab in" style="--d:.15s">${fact(k)}</div><p class="wcmp big in" style="--d:.6s">t'a piégé ${err} fois</p><p class="wtip in" style="--d:1s">L'astuce&nbsp;: ${factTip(k)}</p>${
+      `<p class="wk in">Le calcul qui t'a résisté</p><div class="wtab in" style="--d:.1s">${fact(k)}</div><h3 class="wh in" style="--d:.4s">t'a piégé ${err} fois</h3><p class="wtip in" style="--d:.7s"><small>L'astuce</small>${factTip(k)}</p>${
         B.hard[1]
-          ? `<p class="wcmp in" style="--d:1.3s">Aussi&nbsp;: ${B.hard
+          ? `<p class="wcmp in" style="--d:1s">Aussi&nbsp;: ${B.hard
               .slice(1)
               .map(x => fact(x[0]))
               .join(', ')}</p>`
           : ''
       }`,
       `On va le dompter&nbsp;: il revient dans ton programme du jour jusqu'à ce qu'il soit par cœur.`,
-      { anim: 'shake', sfx: 'hint' }
+      { sfx: 'hint' }
     );
   } else if (B.n >= 20)
     slide(
       'red',
-      `<p class="wk in">Les calculs pièges</p><div class="wbig in" style="--d:.15s"><b>0</b><span>calcul ne t'a résisté</span></div>`,
+      `<p class="wk in">Les calculs pièges</p>${big(0)}<h3 class="wh in" style="--d:.2s">calcul ne t'a<br>résisté</h3>`,
       "Aucun calcul ne t'a piégé deux fois. Respect&nbsp;!",
-      { anim: 'jump', sfx: 'win' }
+      { sfx: 'win' }
     );
 
   // 8. le jeu préféré
@@ -290,16 +322,16 @@ function wrapSlides(B, P, preview) {
     const [g, n] = games[0];
     slide(
       'navy',
-      `<p class="wk in">Ton jeu de la semaine</p><h2 class="wtitle in" style="--d:.15s">${GNAME[g]}</h2><div class="wbig in" style="--d:.4s"><b data-n="${n}">0</b><span>${plur(n, 'partie')}</span></div>${
+      `<p class="wk in">Ton jeu de la semaine</p><h2 class="wtitle in" style="--d:.1s">${GNAME[g]}</h2>${big(n)}<h3 class="wh in" style="--d:.3s">${plur(n, 'partie')}</h3>${
         games.length > 1
-          ? `<p class="wcmp in" style="--d:1s">Puis ${games
+          ? `<p class="wcmp in" style="--d:.8s">Puis ${games
               .slice(1)
               .map(([g2, n2]) => `${GNAME[g2]} (${n2})`)
               .join(', ')}</p>`
           : ''
       }`,
       "Apprendre en jouant, c'est encore plus efficace&nbsp;!",
-      { anim: 'jump', sfx: 'coin' }
+      { sfx: 'coin' }
     );
   }
 
@@ -312,12 +344,13 @@ function wrapSlides(B, P, preview) {
         : sp && sp > 2
           ? `Passer sous ${nf(Math.max(1.5, Math.floor(sp * 8.5) / 10))} s par calcul`
           : 'Apprendre 10 nouveaux calculs par cœur';
-  const gift = !preview && S.semGift !== B.w ? 10 + 2 * Math.min(7, nd) : 0;
+  const gift = !preview && S.semGift !== B.w ? 10 + 2 * Math.min(7, nd) : 0,
+    fav = games[0];
   out.push({
-    th: 'gold',
+    th: 'sum',
     sfx: 'perfect',
     last: true,
-    html: `${deco}<div class="wbody"><p class="wk in">Ta semaine en résumé</p><div class="wsum in" style="--d:.15s"><div class="wsh">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<span><b>${S.name || 'Mon canard'}</b><small>${wkRange(B.w)}</small></span></div><div class="wgrid"><div><b>${nd}</b><small>${plur(nd, 'jour')}</small></div><div><b>${B.n}</b><small>${plur(B.n, 'calcul')}</small></div><div><b>${B.newM.length}</b><small>par cœur</small></div><div><b>${sp ? nf(sp) + ' s' : '—'}</b><small>par calcul</small></div></div><div class="wgoal"><small>Objectif ${preview ? 'de la semaine' : 'de la semaine prochaine'}</small><b>${goal}</b></div></div><button class="btn wend in" style="--d:.6s" id="wEnd">${gift ? `Merci canard&nbsp;! ${Duck.coinSVG()} +${gift}` : 'Merci canard&nbsp;!'}</button></div>`,
+    html: `<div class="wbody"><p class="wk in">Ta semaine en résumé</p><div class="wwho in" style="--d:.1s">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<span><b>${S.name || 'Mon canard'}</b><small>${wkRange(B.w)}</small></span></div><div class="wgrid in" style="--d:.2s"><div class="g"><b>${nd}</b><small>${plur(nd, 'jour')}</small></div><div class="b"><b>${B.n}</b><small>${plur(B.n, 'calcul')}</small></div><div class="p"><b>${B.newM.length}</b><small>par cœur</small></div><div class="y"><b>${sp ? nf(sp) + ' s' : '—'}</b><small>par calcul</small></div></div>${fav ? `<div class="wfav in" style="--d:.35s"><small>Ton jeu préféré</small><b>${GNAME[fav[0]]} · ${fav[1]} ${plur(fav[1], 'partie')}</b></div>` : ''}<div class="wgoal in" style="--d:.45s"><small>Objectif ${preview ? 'de la semaine' : 'de la semaine prochaine'}</small><b>${goal}</b></div></div><button class="wgo wend in" style="--d:.6s" id="wEnd">${gift ? `Merci canard&nbsp;! ${Duck.coinSVG()} +${gift}` : 'Merci canard&nbsp;!'}</button>`,
     gift
   });
   return out;
@@ -430,6 +463,7 @@ $('wSlide').addEventListener('pointerdown', e => {
 $('wSlide').addEventListener('pointerup', e => {
   if (!WR) return;
   if (e.target.closest('#wEnd')) return wEnd();
+  if (e.target.closest('#wNext')) return wGo(1);
   if (!WR.down) return;
   const long = performance.now() - WR.down > 350;
   WR.down = 0;

@@ -19,7 +19,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && $('home').classList.contains('on')) renderHome();
+  if (!document.hidden && $('home').classList.contains('on')) {
+    renderHome();
+    autoWrap(); // l'app restée ouverte en arrière-plan depuis la semaine dernière
+  }
 });
 renderOpSw();
 renderHome(true);
@@ -37,3 +40,5 @@ if (!S.name) {
       })
       .catch(() => {});
 } // ancien compte : on propose son pseudo
+// le lundi, à la première ouverture : le bilan de la semaine passée s'ouvre tout seul
+autoWrap();

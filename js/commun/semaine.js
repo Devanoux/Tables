@@ -1,7 +1,8 @@
 // Bilan de la semaine : ce qu'on note pendant la semaine, dans la sauvegarde de l'app (tables-du-jour-v1).
 // Chargé par l'app et par tous les jeux, qui appellent wkLog à chaque calcul et wkGame à chaque partie.
 // Les trois opérations comptent (clés de js/commun/operations.js : « 7x8 », « 7+8 », « +@21r »…).
-//   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances }
+//   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances,
+//            d: calculs répondus chaque jour, du lundi au dimanche }
 //   S.semH = les 12 dernières semaines terminées, résumées par wkClose (c'est ce que le canard raconte dans le bilan)
 
 const wkYmd = d =>
@@ -29,7 +30,7 @@ function wkRoll(S) {
   const w = wkKey();
   if (S.sem && S.sem.w === w) return S.sem;
   if (S.sem && S.sem.w < w) S.semH = (S.semH || []).concat(wkClose(S, S.sem)).slice(-12);
-  S.sem = { w, b0: wkBoxes(S), n: 0, ok: 0, ms: 0, nt: 0, f: {}, g: {}, s: 0 };
+  S.sem = { w, b0: wkBoxes(S), n: 0, ok: 0, ms: 0, nt: 0, f: {}, g: {}, s: 0, d: [0, 0, 0, 0, 0, 0, 0] };
   return S.sem;
 }
 
@@ -41,6 +42,8 @@ function wkLog(S, a, b, ok, ms, op = 'x') {
     k = opKey(op, a, b),
     r = big ? [0, 0] : W.f[k] || (W.f[k] = [0, 0]);
   W.n++;
+  const dd = W.d || (W.d = [0, 0, 0, 0, 0, 0, 0]);
+  dd[(new Date().getDay() + 6) % 7]++;
   if (ok) {
     W.ok++;
     r[0]++;
@@ -90,6 +93,7 @@ function wkClose(S, W) {
     days: (S.days || []).filter(d => d >= W.w && d <= end).sort(),
     prog: (S.progDays || []).filter(d => d >= W.w && d <= end).length,
     n: W.n,
+    d: W.d || null,
     ok: W.ok,
     ms: W.ms,
     nt: W.nt,
