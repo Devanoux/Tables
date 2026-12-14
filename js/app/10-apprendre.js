@@ -1,27 +1,48 @@
-// Écran Apprendre : la table affichée avec ses astuces.
+// Écran Apprendre : la table (ou l'étape d'addition, de soustraction) avec ses astuces et des exemples.
 
 let curTable = 7,
   hide = false,
-  learnLesson = null;
+  learnLesson = null,
+  learnRows = [];
 function openLearn(t, lessonIdx) {
   curTable = t;
   learnLesson = lessonIdx;
   hide = false;
   $('hideSw').classList.remove('on');
-  $('learnTitle').textContent = 'Table de ' + t;
+  $('learnTitle').textContent = uName(t);
   const tip = $('learnTip');
-  tip.style.background = COLORS[t];
-  tip.innerHTML = `<b>Astuces pour la table de ${t}</b><ul>${TIPS[t].map(s => `<li>${s}</li>`).join('')}</ul>`;
-  $('learnGo').textContent = lessonIdx == null ? "M'entraîner sur cette table" : 'Je suis prêt, au quiz !';
+  tip.style.background = uColor(t);
+  tip.innerHTML = `<b>${isX() ? 'Astuces pour la table de ' + t : 'La méthode'}</b><ul>${uTips(t)
+    .map(s => `<li>${s}</li>`)
+    .join('')}</ul>`;
+  $('learnGo').textContent = lessonIdx == null ? "M'entraîner" : 'Je suis prêt, au quiz !';
+  // les lignes : la table entière, ou 8 exemples de l'étape (du plus simple au plus dur pour les calculs de base)
+  learnRows = isX()
+    ? Array.from({ length: 12 }, (_, i) => ({ a: t, b: i + 1, op: 'x' }))
+    : exampleRows(t);
   renderRows();
   go('learn');
 }
+function exampleRows(t) {
+  const u = OPU[OP()][t - 1],
+    seen = new Set(),
+    r = [];
+  for (let i = 0; r.length < 8 && i < 60; i++) {
+    const it = u.f ? opItem(pickOne(u.f())) : opGen(OP(), u.sk),
+      k = it.a + ',' + it.b;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    r.push(it);
+  }
+  return u.f ? r.sort((x, y) => opAns(x) - opAns(y)) : r;
+}
 function renderRows() {
-  $('learnRows').innerHTML = Array.from(
-    { length: 12 },
-    (_, i) =>
-      `<button class="row ${hide ? 'hid' : ''}"><span class="l"><span>${curTable} × ${i + 1}</span><span class="r">${curTable * (i + 1)}</span></span><small class="ft">${tipFor(curTable, i + 1).full}</small></button>`
-  ).join('');
+  $('learnRows').innerHTML = learnRows
+    .map(
+      it =>
+        `<button class="row ${hide ? 'hid' : ''}"><span class="l"><span>${opQ(it).replace(' = ', '&nbsp;=&nbsp;')}</span><span class="r">${opAns(it)}</span></span><small class="ft">${tipOf(it).full}</small></button>`
+    )
+    .join('');
 }
 $('learnRows').onclick = e => {
   const r = e.target.closest('.row');
@@ -34,25 +55,29 @@ $('hideToggle').onclick = () => {
   renderRows();
 };
 $('learnGo').onclick = () => {
-  const t = curTable;
+  const t = curTable,
+    x = isX(),
+    lab = (x ? 'Découverte · table de ' : 'Découverte · ') + (x ? t : uName(t).toLowerCase());
   if (learnLesson != null)
     startQuiz({
       lesson: learnLesson,
       title: 'Découverte',
-      items: Array.from({ length: 12 }, (_, n) => ({
-        a: t,
-        b: n + 1,
-        label: 'Découverte · table de ' + t,
-        flip: false
-      })),
+      items: x
+        ? Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, op: 'x', label: lab, flip: false }))
+        : exampleRows(t)
+            .concat(exampleRows(t))
+            .slice(0, 10)
+            .map(it => Object.assign(it, { label: lab })),
       hints: true,
       retry: true,
       discover: true
     });
   else
     startQuiz({
-      title: 'Table de ' + t,
-      items: shuffle(Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, label: 'Table de ' + t }))),
+      title: uName(t),
+      items: x
+        ? shuffle(Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, op: 'x', label: 'Table de ' + t })))
+        : itemsFor(uKeys(t), 12, uName(t)),
       hints: true,
       retry: true
     });

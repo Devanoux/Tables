@@ -51,9 +51,11 @@ const rlvl = () => RLVL.find(l => l.id === S.raceLvl) || RLVL[0];
 // Tables choisies : [] = toutes
 const TSEL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const okTabs = t => (t || []).filter(n => n <= gameMax()); // tables choisies encore permises
-const tabKey = t => (t && t.length ? [...t].sort((a, b) => a - b).join('-') : 'all');
+const tabKey = t => (!isX() ? 'op' + OP() : t && t.length ? [...t].sort((a, b) => a - b).join('-') : 'all');
 const tabTxt = t =>
-  !t || !t.length
+  !isX()
+    ? OPNAME[OP()].toLowerCase()
+    : !t || !t.length
     ? 'toutes les tables'
     : t.length === 1
       ? 'table de ' + t[0]

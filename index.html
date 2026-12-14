@@ -29,16 +29,6 @@
           <div class="topr">
             <button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button>
             <div class="streak" id="streakPill"></div>
-            <button class="gear" data-set aria-label="Réglages">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8zm8.3 4.6.1-1.2-.1-1.2 2-1.6-2-3.4-2.4.9a8 8 0 0 0-2-1.2L15.5 3h-4l-.4 2.5a8 8 0 0 0-2 1.2l-2.4-.9-2 3.4 2 1.6-.1 1.2.1 1.2-2 1.6 2 3.4 2.4-.9a8 8 0 0 0 2 1.2l.4 2.5h4l.4-2.5a8 8 0 0 0 2-1.2l2.4.9 2-3.4z"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linejoin="round" />
-              </svg>
-            </button>
           </div>
         </div>
         <h1 id="hello">Salut&nbsp;!</h1>
@@ -50,10 +40,6 @@
       <!-- ================= ENTRAÎNEMENT ================= -->
       <section class="screen" id="train">
         <div class="top"><h1>Entraînement</h1></div>
-        <p class="lead">
-          Chaque calcul que tu rates, dans le parcours ou dans n'importe quel jeu, arrive ici. Révise-les
-          jusqu'à les savoir par cœur.
-        </p>
         <div class="trainHero">
           <div class="n" id="trainN">0</div>
           <p id="trainTxt"></p>
@@ -61,40 +47,21 @@
         </div>
         <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
         <div class="hard" id="hardList"></div>
-        <h2 class="sec">Réviser une table</h2>
-        <p class="mute small">12 calculs mélangés de la table choisie, avec les astuces.</p>
+        <h2 class="sec" id="trainPickT">Réviser une table</h2>
         <div class="tpick" id="trainTables"></div>
-        <h2 class="sec">Comment ça marche</h2>
-        <div class="steps">
-          <div>
-            <i>1</i>
-            <p><b>Tu te trompes</b> dans le parcours ou dans un jeu : le calcul arrive dans ta liste.</p>
-          </div>
-          <div>
-            <i>2</i>
-            <p><b>Tu le réussis vite</b>, un jour après l'autre : il gagne une étoile (5 au total).</p>
-          </div>
-          <div>
-            <i>3</i>
-            <p>
-              <b>Maîtrisé</b> : il quitte la liste et revient seulement de temps en temps, pour ne pas
-              l'oublier.
-            </p>
-          </div>
-        </div>
-        <details class="card">
-          <summary>Les détails pour les curieux</summary>
+        <details class="card how">
+          <summary>Comment ça marche&nbsp;?</summary>
           <ul>
+            <li>Chaque calcul raté, dans le parcours ou dans un jeu, arrive dans ta liste.</li>
             <li>
-              Juste mais lent (plus de 6 s), ou juste avec un indice : le calcul ne gagne pas d'étoile. Tu le
-              sais, mais pas encore par cœur.
+              Réussi vite, un jour après l'autre, il gagne une étoile (5 au total). Juste mais lent, ou avec un
+              indice : pas d'étoile, tu le sais mais pas encore par cœur.
             </li>
+            <li>Il revient après 1 jour, puis 2, 4, 7 et 14 jours. Une erreur le remet à 0 étoile.</li>
             <li>
-              Une étoile au maximum par jour : il faut réussir un calcul sur plusieurs jours, pas 5 fois de
-              suite le même soir.
+              Pour les grands calculs (47 + 38, 724 − 365…), c'est la méthode qui gagne des étoiles : de
+              nouveaux calculs du même genre reviennent.
             </li>
-            <li>Un calcul revient après 1 jour, puis 2, 4, 7 et 14 jours.</li>
-            <li>Une erreur remet le calcul à 0 étoile, où que tu l'aies faite.</li>
           </ul>
         </details>
       </section>
@@ -114,8 +81,9 @@
             </svg>
           </button>
         </div>
-        <h2 class="sec">Ta carte des calculs</h2>
+        <h2 class="sec" id="mapT">Ta carte des calculs</h2>
         <div class="heat" id="heat"></div>
+        <div class="ulist" id="ulist" hidden></div>
         <div class="legend" id="legend"></div>
         <div class="card info" id="cellInfo">
           <span class="mute">Touche une case pour voir le détail d'un calcul.</span>
@@ -284,7 +252,7 @@
       <!-- ================= JEUX ================= -->
       <section class="screen" id="games">
         <div class="top"><h1>Jeux</h1></div>
-        <p class="gnote mute">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
+        <p class="gnote mute" id="gamesNote">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
         <a class="game g-clash" href="clash.html"
           ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg>
           <div>
@@ -320,7 +288,7 @@
             <div class="tg"><span>seul</span><span>60 secondes</span></div>
           </div></a
         >
-        <a class="game g-peche" href="peche.html"
+        <a class="game g-peche xonly" href="peche.html"
           ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="peche"></svg>
           <div>
             <h2>La Pêche</h2>
@@ -331,7 +299,7 @@
             <div class="tg"><span>seul</span><span>60 secondes</span></div>
           </div></a
         >
-        <a class="game g-mos" href="mosaique.html"
+        <a class="game g-mos xonly" href="mosaique.html"
           ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="mosaique"></svg>
           <div>
             <h2>La Mosaïque</h2>
@@ -354,37 +322,37 @@
           <p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p>
           <b id="raceRec"></b>
         </div>
-        <h2 class="sec">Quelles tables ?</h2>
-        <div class="tsel" id="raceTables"></div>
-        <button
-          class="toggle sndrow"
-          data-beyond
-          id="beyondRow"
-          style="text-align: left; gap: 12px; padding: 6px 16px; line-height: 1.3">
-          <span id="beyondTxt">Ajouter les tables pas encore vues</span> <span class="sw"></span>
-        </button>
-        <h2 class="sec">Seul</h2>
         <div class="lvls" id="lvls"></div>
-        <button class="btn" id="soloRace" style="margin-bottom: 14px">Partir</button>
-        <button class="toggle sndrow" data-snd style="margin-bottom: 22px">
-          Sons et bruitages <span class="sw"></span>
-        </button>
-        <h2 class="sec">En ligne</h2>
-        <div class="acts">
-          <button class="btn soft" id="newRace">Créer un salon</button
-          ><button class="btn soft" id="joinBtn">Rejoindre</button>
-        </div>
-        <div class="field" id="joinField" hidden>
-          <input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off" /><button
-            class="btn"
-            id="joinGo">
-            Go
+        <button class="btn" id="soloRace">Partir</button>
+        <details class="more" id="raceTabsBox">
+          <summary>Tables : <span id="raceTabsTxt">toutes</span></summary>
+          <div class="tsel" id="raceTables"></div>
+          <button
+            class="toggle sndrow"
+            data-beyond
+            id="beyondRow"
+            style="text-align: left; gap: 12px; padding: 6px 16px; line-height: 1.3">
+            <span id="beyondTxt">Ajouter les tables pas encore vues</span> <span class="sw"></span>
           </button>
-        </div>
-        <p class="err" id="netErr"></p>
-        <p class="mute" style="font-size: 14px; margin: 0 4px">
-          Tu joues en ligne sous le pseudo <b id="raceMe"></b>.
-        </p>
+        </details>
+        <details class="more">
+          <summary>Jouer avec des amis</summary>
+          <div class="acts">
+            <button class="btn soft" id="newRace">Créer un salon</button
+            ><button class="btn soft" id="joinBtn">Rejoindre</button>
+          </div>
+          <div class="field" id="joinField" hidden>
+            <input id="joinIn" maxlength="4" placeholder="Code du salon" autocomplete="off" /><button
+              class="btn"
+              id="joinGo">
+              Go
+            </button>
+          </div>
+          <p class="err" id="netErr"></p>
+          <p class="mute" style="font-size: 14px; margin: 0 4px">
+            Tu joues en ligne sous le pseudo <b id="raceMe"></b>.
+          </p>
+        </details>
       </section>
 
       <!-- ================= SALON ================= -->
@@ -491,7 +459,10 @@
       <button data-go="train">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11" /></svg
-        >Entraînement
+        >Réviser
+      </button>
+      <button class="opsw" id="opSw" aria-label="Changer d'opération">
+        <b id="opSym">×</b><span id="opName">Multi</span>
       </button>
       <button data-go="games">
         <svg
@@ -514,6 +485,7 @@
 
     <script src="js/duck.js"></script>
     <script src="js/commun/outils.js"></script>
+    <script src="js/commun/operations.js"></script>
     <script src="js/commun/son.js"></script>
     <script src="js/commun/semaine.js"></script>
     <script src="js/app/01-donnees.js"></script>

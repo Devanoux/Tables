@@ -3,6 +3,7 @@
 // Clash écrit tes calculs dans la même sauvegarde : on la relit quand on revient sur l'app
 function refresh() {
   load();
+  renderOpSw();
   const on = document.querySelector('.screen.on');
   if (on && ['home', 'train', 'stats'].includes(on.id)) go(on.id);
 }
@@ -20,6 +21,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && $('home').classList.contains('on')) renderHome();
 });
+renderOpSw();
 renderHome();
 if (location.hash === '#jeux') {
   history.replaceState(null, '', location.pathname + location.search);

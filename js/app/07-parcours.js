@@ -22,24 +22,31 @@ function renderHome() {
       nodes = '';
     }
   };
+  const x = isX(),
+    U = x ? null : OPU[OP()];
   L.forEach((l, i) => {
     if (l.type !== 'cp' && l.t !== lastT) {
       flush();
-      if (l.t === 1) html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p></div>`;
-      if (l.t === 11)
-        html += `<div class="chap ${unlocked(i) ? '' : 'lock'}"><h2>Chapitre 2</h2><p>${unlocked(i) ? 'Les tables de 11 à 15' : 'Termine la révision des tables 1 à 10 pour débloquer les tables de 11 à 15'}</p></div>`;
       const open = unlocked(i);
-      html += `<div class="unit ${open ? '' : 'lock'}" style="background:${COLORS[l.t]}"><div><h3>Table de ${l.t}</h3><p>${open ? TIPS[l.t][0] : "Trop facile ? Passe un test pour sauter jusqu'ici."}</p></div>${open ? `<button data-tips="${l.t}">Astuces</button>` : `<button data-jump="${l.t}">Sauter ici</button>`}</div>`;
+      if (x && l.t === 1) html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p></div>`;
+      if (x && l.t === 11)
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre 2</h2><p>${open ? 'Les tables de 11 à 15' : 'Après la révision des tables 1 à 10'}</p></div>`;
+      if (!x && (l.t === 1 || U[l.t - 2].ch !== U[l.t - 1].ch)) {
+        const c = U[l.t - 1].ch;
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p></div>`;
+      }
+      // toucher l'en-tête : les astuces (ou, plus loin dans le parcours, un test pour sauter jusqu'ici)
+      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="background:${uColor(l.t)}"><h3>${uName(l.t)}</h3><p>${open ? (x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></button>`;
       lastT = l.t;
     }
     const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
-    const col = l.type === 'cp' ? '#F2D27A' : COLORS[l.t];
+    const col = l.type === 'cp' ? '#F2D27A' : uColor(l.t);
     const best = S.path[l.id] ? S.path[l.id].best : null;
     nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${ZIG[z++ % 8]}px)" aria-label="${KIND[l.type].name}">
       ${i === cur ? `<span class="bubble">${i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer'}</span>` : ''}
       ${svg(st === 'lock' ? 'lock' : l.type)}
       ${best != null ? `<span class="stars">${[1, 2, 3].map(n => star(n <= starsOf(best))).join('')}</span>` : ''}
-    </button>${l.type === 'cp' ? `<div class="cplabel">Révision ${l.from} à ${l.to}</div>` : ''}`;
+    </button>${l.type === 'cp' ? `<div class="cplabel">${x ? `Révision ${l.from} à ${l.to}` : `Révision du chapitre ${l.ch}`}</div>` : ''}`;
   });
   flush();
   if (cur >= L.length)
@@ -49,7 +56,7 @@ function renderHome() {
   renderProgram();
   // programme du jour pas fini : on reste en haut, sur le programme ; sinon on va à la leçon en cours
   const c = $('pathBox').querySelector('.node.cur');
-  if (c && S.prog.chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
+  if (c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
   else window.scrollTo(0, 0);
 }
 $('pathBox').onclick = e => {
@@ -71,9 +78,9 @@ function openLesson(i) {
     k = KIND[l.type],
     r = S.path[l.id];
   $('lsTag').textContent = k.name;
-  $('lsTag').style.background = l.type === 'cp' ? '#F2D27A' : COLORS[l.t];
-  $('lsTitle').textContent = l.type === 'cp' ? `Tables ${l.from} à ${l.to}` : `Table de ${l.t}`;
-  $('lsText').textContent = l.type === 'cp' ? k.desc(l) : k.desc(l.t);
+  $('lsTag').style.background = l.type === 'cp' ? '#F2D27A' : uColor(l.t);
+  $('lsTitle').textContent = cpName(l);
+  $('lsText').textContent = k.desc(l);
   $('lsBest').textContent = r
     ? `Meilleur score : ${Math.round(r.best * 100)} %${r.bestTime ? ' en ' + fmt(r.bestTime) : ''}`
     : '';
@@ -92,32 +99,30 @@ function openLesson(i) {
   $('lessonSheet').classList.add('on');
   sfx('open');
 }
+const cpName = l =>
+  l.type === 'cp' ? (isX() ? `Tables ${l.from} à ${l.to}` : `Révision · ${OPCH[OP()][l.ch]}`) : uName(l.t);
 function startLesson(i) {
-  const l = L[i];
+  const l = L[i],
+    x = isX();
   if (l.type === 'd') {
     openLearn(l.t, i);
     return;
   }
+  // les calculs de l'unité, dans le désordre (une table : ses 12 calculs ; une étape : 12 calculs à sa mesure)
+  const own = (lab, flip) =>
+    x
+      ? shuffle(Array.from({ length: 12 }, (_, n) => ({ a: l.t, b: n + 1, op: 'x', label: lab, flip: flip && Math.random() < 0.5 })))
+      : itemsFor(uKeys(l.t), 12, lab);
   if (l.type === 'p') {
-    const own = new Set(Array.from({ length: 12 }, (_, n) => ck(l.t, n + 1)));
+    const mineK = new Set(uKeys(l.t));
     const rev = pickWeak(
-      trainPool().filter(k => !own.has(k)),
+      trainPool().filter(k => !mineK.has(k)),
       3
     ).map(k => item(k, 'Révision'));
     startQuiz({
       lesson: i,
       title: 'Pratique',
-      items: [
-        ...shuffle(
-          Array.from({ length: 12 }, (_, n) => ({
-            a: l.t,
-            b: n + 1,
-            label: 'Table de ' + l.t,
-            flip: Math.random() < 0.5
-          }))
-        ),
-        ...rev
-      ],
+      items: [...own(uName(l.t), true), ...rev],
       hints: false,
       retry: true
     });
@@ -126,28 +131,19 @@ function startLesson(i) {
     startQuiz({
       lesson: i,
       title: 'Défi',
-      items: shuffle(
-        Array.from({ length: 12 }, (_, n) => ({
-          a: l.t,
-          b: n + 1,
-          label: 'Défi · table de ' + l.t,
-          flip: Math.random() < 0.5
-        }))
-      ),
+      items: own('Défi · ' + uName(l.t).toLowerCase(), true),
       hints: false,
       retry: false,
       timer: true,
-      need: 11
+      need: cNeed(l)
     });
   if (l.type === 'cp') {
     const keys = [];
-    for (let t = l.from; t <= l.to; t++) for (let n = 1; n <= 12; n++) keys.push(ck(t, n));
+    for (let t = l.from; t <= l.to; t++) keys.push(...uKeys(t));
     startQuiz({
       lesson: i,
       title: 'Révision',
-      items: shuffle(
-        pickWeak([...new Set(keys)], 20).map(k => item(k, `Révision des tables ${l.from} à ${l.to}`))
-      ),
+      items: shuffle(itemsFor([...new Set(keys)], 20, x ? `Révision des tables ${l.from} à ${l.to}` : 'Révision du chapitre')),
       hints: false,
       retry: true,
       need: 16
@@ -159,7 +155,7 @@ function startLesson(i) {
 // Sauter jusqu'à la table T = réussir un test sur les tables pas encore faites avant T
 function jumpFrom() {
   const i = curIdx();
-  if (i >= L.length) return TMAX + 1;
+  if (i >= L.length) return UMAX() + 1;
   const l = L[i];
   return l.type === 'cp' ? Math.max(l.from, l.to - 2) : l.t;
 }
@@ -174,9 +170,10 @@ function openJump(T) {
     { total, need } = jumpPlan(t0, t1);
   $('lsTag').textContent = 'Test de passage';
   $('lsTag').style.background = '#F2D27A';
-  $('lsTitle').textContent = `Sauter à la table de ${T}`;
-  $('lsText').textContent =
-    `${total} calculs ${t0 === t1 ? 'de la table de ' + t0 : 'des tables ' + t0 + ' à ' + t1}, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant la table de ${T} est validé.`;
+  $('lsTitle').textContent = isX() ? `Sauter à la table de ${T}` : `Sauter à « ${uName(T)} »`;
+  $('lsText').textContent = isX()
+    ? `${total} calculs ${t0 === t1 ? 'de la table de ' + t0 : 'des tables ' + t0 + ' à ' + t1}, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant la table de ${T} est validé.`
+    : `${total} calculs des étapes d'avant, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant est validé.`;
   $('lsBest').textContent = '';
   const g = $('lsGo');
   g.disabled = false;
@@ -194,9 +191,13 @@ function startJump(t0, t1) {
     items = [];
   for (let t = t0; t <= t1; t++) pool[t] = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]);
   for (let i = 0; i < total; i++) {
-    const t = t0 + (i % n),
-      b = pool[t].pop() ?? 2 + ((Math.random() * 10) | 0);
-    items.push({ a: t, b, label: 'Test de passage' });
+    const t = t0 + (i % n);
+    if (!isX()) {
+      items.push(uItem(t, 'Test de passage'));
+      continue;
+    }
+    const b = pool[t].pop() ?? 2 + ((Math.random() * 10) | 0);
+    items.push({ a: t, b, op: 'x', label: 'Test de passage' });
   }
   startQuiz({
     title: 'Test de passage',

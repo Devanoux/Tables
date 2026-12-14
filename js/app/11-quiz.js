@@ -25,8 +25,10 @@ function startQuiz(cfg) {
 }
 function showQ() {
   const it = Q.queue ? Q.queue[Q.i] : Q.items[Q.i];
-  it.flip = it.flip ?? Math.random() < 0.5; // une fois sur deux, 8 × 7 au lieu de 7 × 8
-  $('qText').textContent = it.flip ? `${it.b} × ${it.a}` : `${it.a} × ${it.b}`;
+  it.op = it.op || 'x';
+  it.flip = it.flip ?? (it.op !== '-' && !it.gap && Math.random() < 0.5); // une fois sur deux, 8 × 7 au lieu de 7 × 8
+  $('qText').textContent = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
+  $('qText').classList.toggle('long', $('qText').textContent.length > 9);
   Q.input = '';
   $('aText').textContent = '';
   $('fix').textContent = '';
@@ -35,7 +37,7 @@ function showQ() {
   $('hintBtn').style.visibility = 'visible';
   const c = $('qcard');
   c.className = 'qcard';
-  c.style.background = COLORS[Math.max(it.a, it.b)];
+  c.style.background = it.op === 'x' ? COLORS[Math.min(15, Math.max(it.a, it.b))] : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c;
   $('phase').textContent = it.retry ? 'On retente celle-ci' : it.label;
   $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
   $('pad').style.display = 'grid';
@@ -70,49 +72,32 @@ function key(k) {
   } else if (k === 'ok') {
     if (Q.input) check();
     return;
-  } else if (Q.input.length < 3) {
+  } else if (Q.input.length < Math.min(6, String(opAns(Q.items[Q.i])).length + 1)) {
     Q.input += k;
     sfx('tap');
   }
   $('aText').textContent = Q.input;
 }
 // Met à jour le niveau (0 à 5) d'un calcul : c'est ce qui pilote l'entraînement personnalisé
+// Juste et rapide : +1 niveau (une fois par jour, révision espacée). Découverte guidée, ou juste mais lent :
+// niveau 1 au moins (pas encore par cœur). Erreur : retour à 0, une réussite plus tard dans la journée le remonte à 1.
+// Juste avec un indice : ni réussite, ni erreur. (La règle est dans opRecord, js/commun/operations.js.)
 function record(it, good, discover = false, src = 'Parcours') {
-  const k = ck(it.a, it.b),
-    f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
-  if (!(good && it.hinted)) wkLog(S, it.a, it.b, good, it.t0 ? Date.now() - it.t0 : 0); // pour le bilan de la semaine
-  if (good) {
-    if (it.hinted) return; // juste avec indice : ni réussite, ni erreur
-    f.ok++;
-    f.w = Math.max(0, f.w - 1);
-    const slow = Date.now() - it.t0 > 6000;
-    let lv = f.box ?? 0;
-    if (f.up === TODAY()) return; // le niveau ne monte qu'une fois par jour (révision espacée)
-    if (discover || slow)
-      lv = Math.max(lv, 1); // découverte guidée, ou juste mais lent : pas encore par cœur
-    else lv = Math.min(5, lv + 1); // juste et rapide : +1 niveau
-    f.box = lv;
-    f.up = TODAY();
-    f.next = dkey(addDays(new Date(), IV[lv]));
-  } else {
-    f.err++;
-    f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = TODAY();
-    f.src = src;
-    f.eday = TODAY();
-  } // erreur : retour à 0, et une réussite plus tard dans la journée le remonte à 1
+  const op = it.op || 'x',
+    ms = it.t0 ? Date.now() - it.t0 : 0;
+  if (good && it.hinted) return;
+  wkLog(S, it.a, it.b, good, ms, op); // pour le bilan de la semaine
+  opRecord(S, op, it.a, it.b, good, ms, src, discover);
 }
 function check() {
   Q.lock = true;
   const it = Q.items[Q.i],
-    good = +Q.input === it.a * it.b,
+    good = +Q.input === opAns(it),
     c = $('qcard');
   if (!it.retry) {
     record(it, good, Q.discover, Q.src || 'Parcours');
     if (good && !it.hinted) Q.first++;
-    if (!good) Q.missed.add(it.a + ' × ' + it.b);
+    if (!good) Q.missed.add(opQ(it));
   }
   save();
   $('hintBtn').style.visibility = 'hidden';
@@ -125,9 +110,9 @@ function check() {
     c.classList.add('bad');
     sfx('bad');
     buzz(120);
-    $('fix').textContent = `${it.a} × ${it.b} = ${it.a * it.b}`;
-    $('how').textContent = tipFor(it.a, it.b).full;
-    if (Q.retry) Q.items.push({ a: it.a, b: it.b, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
+    $('fix').textContent = opFull(it);
+    $('how').textContent = tipOf(it).full;
+    if (Q.retry) Q.items.push({ a: it.a, b: it.b, op: it.op, gap: it.gap, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
     $('pad').style.display = 'none';
     $('nextBtn').style.display = 'block';
   }
@@ -137,7 +122,7 @@ $('hintBtn').onclick = () => {
   const it = Q.items[Q.i];
   it.hinted = true;
   sfx('hint');
-  $('how').textContent = tipFor(it.a, it.b).hint;
+  $('how').textContent = tipOf(it).hint;
   $('hintBtn').disabled = true;
 };
 function next() {
@@ -217,9 +202,9 @@ function finish() {
   $('resSub').textContent = !pass
     ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
     : Q.jump
-      ? (Q.jump[1] >= TMAX
+      ? (Q.jump[1] >= UMAX()
           ? 'Test réussi : tout le parcours est validé !'
-          : `Test réussi : tu passes directement à la table de ${Q.jump[1] + 1} !`) + streakTxt
+          : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) + streakTxt
       : (newly && Q.lesson + 1 < L.length
           ? 'Leçon terminée, la suivante est débloquée.'
           : newly

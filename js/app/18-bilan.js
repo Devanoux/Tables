@@ -27,10 +27,18 @@ const GNAME = {
 };
 const nf = x => String(x).replace('.', ',');
 const plur = (n, s, p = s + 's') => (n > 1 ? p : s);
-const fact = k => k.split('x').join(' × ');
+const fact = k => opLabel(k, S.facts[k]);
 const factR = k => {
-  const [a, b] = k.split('x').map(Number);
-  return `${a} × ${b} = ${a * b}`;
+  if (isSkill(k)) return opSkName(keyOp(k), k.split('@')[1]);
+  const op = keyOp(k),
+    [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
+  return opFull({ a, b, op });
+};
+const factTip = k => {
+  if (isSkill(k)) return OPU[keyOp(k)].find(u => u.sk === k.split('@')[1]).tips[0];
+  const op = keyOp(k),
+    [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
+  return tipOf({ a, b, op }).full;
 };
 const ymdDate = ymd => {
   const [y, m, d] = ymd.split('-').map(Number);
@@ -251,11 +259,10 @@ function wrapSlides(B, P, preview) {
 
   // 7. le calcul qui a résisté
   if (B.hard.length) {
-    const [k, err] = B.hard[0],
-      [a, b] = k.split('x').map(Number);
+    const [k, err] = B.hard[0];
     slide(
       'red',
-      `<p class="wk in">Le calcul qui t'a résisté</p><div class="wtab in" style="--d:.15s">${fact(k)}</div><p class="wcmp big in" style="--d:.6s">t'a piégé ${err} fois</p><p class="wtip in" style="--d:1s">L'astuce&nbsp;: ${tipFor(a, b).full}</p>${
+      `<p class="wk in">Le calcul qui t'a résisté</p><div class="wtab in" style="--d:.15s">${fact(k)}</div><p class="wcmp big in" style="--d:.6s">t'a piégé ${err} fois</p><p class="wtip in" style="--d:1s">L'astuce&nbsp;: ${factTip(k)}</p>${
         B.hard[1]
           ? `<p class="wcmp in" style="--d:1.3s">Aussi&nbsp;: ${B.hard
               .slice(1)

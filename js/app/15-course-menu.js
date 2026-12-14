@@ -7,6 +7,8 @@ function renderRaceHome() {
   $('raceTables').innerHTML = tselHTML(S.raceTables, false, gameMax());
   const sm = seenMax();
   $('beyondRow').hidden = sm >= TMAX;
+  $('raceTabsBox').hidden = !isX(); // addition, soustraction : les calculs suivent ton parcours
+  $('raceTabsTxt').textContent = tabTxt(S.raceTables);
   $('beyondTxt').textContent =
     sm + 1 === TMAX
       ? `Ajouter la table de ${TMAX} (pas encore vue)`
@@ -170,10 +172,12 @@ $('startRace').onclick = async () => {
   if (!R || R.players.length < 2) return;
   const seed = (Math.random() * 2 ** 31) | 0,
     ids = R.players.map(p => p.id);
-  const max = gameMax();
+  // addition, soustraction : les étapes vues par l'hôte (les mêmes calculs pour tous, grâce à la graine)
+  const op = OP(),
+    max = op === 'x' ? gameMax() : opMaxUnit();
   R.tables = okTabs(R.tables);
-  sendRoom('start', { seed, ids, tables: R.tables, max });
-  countdown(seed, ids, R.tables, max);
+  sendRoom('start', { seed, ids, tables: R.tables, max, op });
+  countdown(seed, ids, R.tables, max, op);
 };
 async function leaveRace(silent) {
   clearInterval(rclockT);

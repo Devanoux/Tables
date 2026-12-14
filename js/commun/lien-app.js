@@ -3,8 +3,6 @@
 
 const AK = 'tables-du-jour-v1';
 
-const IV = [0, 1, 2, 4, 7, 14];
-
 const p2 = n => String(n).padStart(2, '0');
 
 const dkey = (n = 0) => {

@@ -20,7 +20,6 @@ const COLORS = [
   '#DAD6F2'
 ]; // tons d'une île grecque : marbre, terre cuite, safran, olivier, mer Égée
 const LEVEL = ['#F2B8AA', '#F6D2A8', '#F3E19C', '#D6E6AE', '#B5D58C', '#86BE6A']; // couleur par niveau 0..5 : de la terre cuite à la couronne de laurier
-const IV = [0, 1, 2, 4, 7, 14]; // jours avant de revoir un calcul selon son niveau
 const TIPS = {
   1: [
     'Tout nombre × 1 reste lui-même : 1 × 8 = 8.',
@@ -128,33 +127,77 @@ function tipFor(a, b) {
 }
 
 // ================= Le parcours =================
-// 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15
+// Multiplication : 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15.
+// Addition et soustraction : 3 leçons par étape (OPU, js/commun/operations.js) + une révision par chapitre.
+// L est le parcours de l'opération choisie : il est refait quand on change d'opération (setOp).
 const CP = { 3: [1, 3], 6: [1, 6], 10: [1, 10], 12: [1, 12], 15: [1, 15] },
   TMAX = 15;
-const L = [];
-for (let t = 1; t <= TMAX; t++) {
-  L.push({ id: `t${t}-d`, type: 'd', t }, { id: `t${t}-p`, type: 'p', t }, { id: `t${t}-c`, type: 'c', t });
-  if (CP[t]) L.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
+function buildL(op) {
+  const r = [];
+  if (op === 'x') {
+    for (let t = 1; t <= TMAX; t++) {
+      r.push({ id: `t${t}-d`, type: 'd', t }, { id: `t${t}-p`, type: 'p', t }, { id: `t${t}-c`, type: 'c', t });
+      if (CP[t]) r.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
+    }
+    return r;
+  }
+  const U = OPU[op],
+    P = OPPRE[op];
+  U.forEach((u, i) => {
+    const t = i + 1;
+    r.push({ id: `${P}${t}-d`, type: 'd', t }, { id: `${P}${t}-p`, type: 'p', t }, { id: `${P}${t}-c`, type: 'c', t });
+    if (!U[i + 1] || U[i + 1].ch !== u.ch) {
+      const from = U.findIndex(x => x.ch === u.ch) + 1;
+      r.push({ id: `${P}cp${u.ch}`, type: 'cp', from, to: t, ch: u.ch });
+    }
+  });
+  return r;
 }
+let L = buildL('x');
+const OP = () => opOf(S); // l'opération choisie
+const isX = () => OP() === 'x';
+const UMAX = () => (isX() ? TMAX : OPU[OP()].length);
+// une « unité » du parcours : une table (×) ou une étape (+, −)
+const uName = t => (isX() ? `Table de ${t}` : OPU[OP()][t - 1].n);
+const uColor = t => (isX() ? COLORS[t] : OPU[OP()][t - 1].c);
+const uTips = t => (isX() ? TIPS[t] : OPU[OP()][t - 1].tips);
+const uKeys = t =>
+  isX() ? Array.from({ length: 12 }, (_, n) => ck(t, n + 1)) : opUnitKeys(OP(), OPU[OP()][t - 1]);
+// un calcul de l'unité t (pour les leçons, les tests et l'entraînement)
+const uItem = (t, label) =>
+  Object.assign(
+    isX() ? { a: t, b: pickOne([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]), op: 'x' } : opUnitItem(OP(), OPU[OP()][t - 1], S.facts),
+    { label }
+  );
+// les astuces d'un calcul, quelle que soit l'opération
+const tipOf = it => (!it.op || it.op === 'x' ? tipFor(it.a, it.b) : opTip(it.op, it.a, it.b, it.gap));
 const KIND = {
   d: {
     name: 'Découverte',
-    desc: t =>
-      `Lis la table de ${t} avec ses astuces, puis 12 calculs dans l'ordre. Les indices sont autorisés.`
+    desc: l =>
+      isX()
+        ? `Lis la table de ${l.t} avec ses astuces, puis 12 calculs dans l'ordre. Les indices sont autorisés.`
+        : `Lis la méthode avec des exemples, puis 10 calculs. Les indices sont autorisés.`
   },
   p: {
     name: 'Pratique',
-    desc: t =>
-      `Les 12 calculs de la table de ${t} dans le désordre, sans indice, avec quelques révisions de tes calculs fragiles.`
+    desc: l =>
+      isX()
+        ? `Les 12 calculs de la table de ${l.t} dans le désordre, sans indice, avec quelques révisions de tes calculs fragiles.`
+        : `12 calculs sans indice, avec quelques révisions de tes calculs fragiles.`
   },
   c: {
     name: 'Défi',
-    desc: t =>
-      `Chronométré, sans indice et sans seconde chance : 11 bonnes réponses sur 12 du premier coup pour débloquer la suite.`
+    desc: l =>
+      `Chronométré, sans indice et sans seconde chance : ${cNeed(l)} bonnes réponses sur 12 du premier coup pour débloquer la suite.`
   },
   cp: {
     name: 'Révision',
     desc: l =>
-      `20 calculs des tables ${l.from} à ${l.to}, choisis parmi tes points faibles. 16 sur 20 pour valider.`
+      isX()
+        ? `20 calculs des tables ${l.from} à ${l.to}, choisis parmi tes points faibles. 16 sur 20 pour valider.`
+        : `20 calculs de tout le chapitre « ${OPCH[OP()][l.ch]} », choisis parmi tes points faibles. 16 sur 20 pour valider.`
   }
 };
+// le défi : 11 sur 12 pour les tables et les calculs jusqu'à 20, 10 sur 12 pour les grands calculs
+const cNeed = l => (isX() || !OPU[OP()][l.t - 1].sk ? 11 : 10);

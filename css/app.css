@@ -466,6 +466,13 @@ details ul {
   color: #1e2a3a;
   box-shadow: 0 4px 0 rgba(30, 42, 58, 0.18);
 }
+.tpick button.wide {
+  grid-column: span 3;
+  aspect-ratio: auto;
+  padding: 12px 6px;
+  font-size: 17px;
+  white-space: nowrap;
+}
 .tpick button:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(30, 42, 58, 0.18);
@@ -1287,6 +1294,7 @@ button.hduck svg {
   gap: 10px;
   margin-bottom: 14px;
 }
+[hidden],
 .field[hidden] {
   display: none;
 }
@@ -3484,4 +3492,235 @@ body.wrapping {
 }
 .daily .porte li.ok svg {
   color: var(--mint2);
+}
+
+/* ---------- le bouton du milieu : ×, +, − ---------- */
+.tabs .opsw {
+  align-content: end;
+}
+.tabs .opsw b {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-top: -26px;
+  border-radius: 50%;
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 900;
+  color: #1f2430;
+  background: #ffc933;
+  box-shadow:
+    0 4px 0 #e0a800,
+    0 0 0 5px var(--card);
+  transition:
+    background 0.25s,
+    box-shadow 0.25s;
+}
+.tabs .opsw[data-op='+'] b {
+  background: #9ed27f;
+  box-shadow:
+    0 4px 0 #5f9a45,
+    0 0 0 5px var(--card);
+}
+.tabs .opsw[data-op='-'] b {
+  background: #8db8ff;
+  box-shadow:
+    0 4px 0 #4a7fd0,
+    0 0 0 5px var(--card);
+}
+.tabs .opsw:active b {
+  transform: translateY(3px);
+}
+.tabs .opsw.spin b {
+  animation: opspin 0.35s ease;
+}
+@keyframes opspin {
+  from {
+    transform: rotate(-90deg) scale(0.4);
+    opacity: 0;
+  }
+}
+.ctoast .opt {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffc933;
+  color: #1f2430;
+  font-size: 22px;
+}
+body[data-op='+'] .ctoast .opt {
+  background: #9ed27f;
+}
+body[data-op='-'] .ctoast .opt {
+  background: #8db8ff;
+}
+#qText.long {
+  font-size: min(10.5vw, 46px, 7vh);
+  white-space: nowrap;
+}
+
+/* ---------- Progrès : les étapes (addition, soustraction) ---------- */
+.ulist {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.ulist button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--sh);
+  text-align: left;
+}
+.ulist button.off {
+  opacity: 0.5;
+}
+.ulist button.sel {
+  outline: 3px solid var(--lav2);
+}
+.ulist i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+}
+.ulist span:not(.st) {
+  flex: 1;
+  display: grid;
+}
+.ulist small {
+  color: var(--mute);
+  font-weight: 800;
+}
+.ulist .st {
+  display: flex;
+}
+.ulist .st svg {
+  width: 15px;
+  height: 15px;
+}
+#race #rq.long {
+  font-size: min(10.5vw, 46px, 7vh);
+  white-space: nowrap;
+}
+
+/* ---------- des options repliées : moins de boutons à l'écran ---------- */
+details.more {
+  margin: 16px 0 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--sh);
+  padding: 0 14px;
+}
+details.more summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 4px;
+  font-weight: 900;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+details.more summary::-webkit-details-marker {
+  display: none;
+}
+details.more summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-right: 3px solid var(--mute);
+  border-bottom: 3px solid var(--mute);
+  transform: rotate(45deg);
+  margin: -4px 6px 0 0;
+  transition: transform 0.2s;
+}
+details.more[open] summary::after {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+details.more[open] {
+  padding-bottom: 14px;
+}
+details.more summary span {
+  color: var(--mute);
+  font-weight: 800;
+  margin-left: 6px;
+  flex: 1;
+}
+#soloRace {
+  margin-top: 14px;
+}
+
+/* ---------- programme du jour : une pastille par étape, une seule action ---------- */
+.daily .pdots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 4px 12px;
+}
+.daily .pdots i {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: light-dark(#f2ead6, #2e3442);
+  color: var(--mute);
+}
+.daily .pdots svg {
+  width: 18px;
+  height: 18px;
+}
+.daily .pdots i.ok {
+  background: var(--mint2);
+  color: #fff;
+}
+.daily .pdots i.next {
+  background: var(--gold);
+  color: #1f2430;
+  box-shadow: 0 0 0 3px light-dark(#fff5d6, #2c2a1c), 0 0 0 5px var(--gold);
+}
+.daily .pnext {
+  display: grid;
+  gap: 2px;
+  margin: 0 4px 12px;
+}
+.daily .pnext b {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+.daily .pnext small {
+  font-size: 14px;
+  color: var(--mute);
+  line-height: 1.35;
+}
+/* l'en-tête d'une table (ou d'une étape) est lui-même le bouton : astuces, ou test pour sauter */
+button.unit {
+  display: block;
+  width: 100%;
+  text-align: left;
+  position: relative;
+  padding-right: 44px;
+}
+button.unit::after {
+  content: '';
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.45;
+}
+button.unit:active {
+  transform: translateY(2px);
 }

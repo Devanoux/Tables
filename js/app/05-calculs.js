@@ -8,9 +8,10 @@ const seenMax = () => {
   return m;
 };
 const gameMax = () => (S.beyond ? TMAX : seenMax());
+// les calculs des unités déjà découvertes dans le parcours (tables vues, étapes vues)
 const known = () => {
   const s = new Set();
-  for (let t = 1; t <= TMAX; t++) if (isDone(`t${t}-d`)) for (let n = 1; n <= 12; n++) s.add(ck(t, n));
+  for (let t = 1; t <= UMAX(); t++) if (isDone(`${OPPRE[OP()]}${t}-d`)) for (const k of uKeys(t)) s.add(k);
   return [...s];
 };
 
@@ -27,18 +28,19 @@ const pickWeak = (keys, n) =>
     .sort((a, b) => b[1] - a[1])
     .slice(0, n)
     .map(x => x[0]);
-const item = (k, label) => {
+// un calcul à partir de sa clé (pour une compétence : un nouveau calcul, ou le dernier raté)
+const item = (k, label) => Object.assign(opItem(k, S.facts[k]), { label });
+// les calculs de l'opération choisie
+const mine = k => {
+  if (keyOp(k) !== OP()) return false;
+  if (!isX()) return true;
   const [a, b] = k.split('x').map(Number);
-  return Math.random() < 0.5 ? { a, b, label } : { a: b, b: a, label };
+  return a >= 1 && b >= 1 && a <= TMAX && b <= TMAX;
 };
-// Pool de l'entraînement : les tables vues dans le parcours + tous les calculs déjà joués (jeux compris)
+// Pool de l'entraînement : les unités vues dans le parcours + tous les calculs déjà joués (jeux compris)
 function trainPool() {
   const s = new Set(known());
-  for (const [k, f] of Object.entries(S.facts))
-    if (f.box != null) {
-      const [a, b] = k.split('x').map(Number);
-      if (a >= 1 && b >= 1 && a <= TMAX && b <= TMAX) s.add(k);
-    }
+  for (const [k, f] of Object.entries(S.facts)) if (f.box != null && mine(k)) s.add(k);
   return [...s];
 }
 const toTrain = () =>
@@ -46,3 +48,10 @@ const toTrain = () =>
     const f = S.facts[k];
     return !f || f.box == null || !f.next || f.next <= TODAY();
   });
+// n calculs pour une liste de clés : les plus fragiles d'abord ; une compétence peut revenir plusieurs fois
+function itemsFor(keys, n, label) {
+  const ks = pickWeak(keys, n),
+    sk = keys.filter(isSkill);
+  while (ks.length < n && keys.length) ks.push(sk.length ? pickOne(sk) : pickOne(keys));
+  return ks.map(k => item(k, typeof label === 'function' ? label(k) : label));
+}

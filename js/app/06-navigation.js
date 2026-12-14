@@ -14,6 +14,7 @@ function go(id) {
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
   if (id === 'raceHome') renderRaceHome();
+  if (id === 'games') renderGames();
   if (id !== 'home') window.scrollTo(0, 0);
 }
 let setFrom = 'home';
@@ -42,4 +43,44 @@ function confirmBox(t, x, ok) {
     ok();
   };
   $('confirmSheet').classList.add('on');
+}
+
+// ================= Le bouton du milieu : multiplication → addition → soustraction =================
+const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins' };
+function renderOpSw() {
+  const op = OP();
+  $('opSym').textContent = OPSYM[op];
+  $('opName').textContent = OPSHORT[op];
+  $('opSw').dataset.op = op;
+  $('opSw').setAttribute('aria-label', `${OPNAME[op]} : touche pour changer d'opération`);
+  document.body.dataset.op = op;
+}
+function setOp(op) {
+  S.op = op;
+  L = buildL(op);
+  save();
+  renderOpSw();
+  const on = document.querySelector('.screen.on')?.id || 'home';
+  go(['home', 'train', 'games', 'stats'].includes(on) ? on : 'home');
+  const t = $('ctoast');
+  t.innerHTML = `<b class="opt">${OPSYM[op]}</b><span>${OPNAME[op]}</span>`;
+  t.classList.add('on');
+  clearTimeout(ctT);
+  ctT = setTimeout(() => t.classList.remove('on'), 1600);
+}
+$('opSw').onclick = () => {
+  sfx('open');
+  const b = $('opSw');
+  b.classList.remove('spin');
+  void b.offsetWidth;
+  b.classList.add('spin');
+  setOp(opNext(OP()));
+};
+// l'onglet Jeux : La Pêche et La Mosaïque ne servent que pour la multiplication
+function renderGames() {
+  const x = isX();
+  document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
+  $('gamesNote').textContent = x
+    ? 'Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.'
+    : `Les jeux suivent ton choix : ${OPNAME[OP()].toLowerCase()}. Chaque calcul joué compte pour ton entraînement.`;
 }

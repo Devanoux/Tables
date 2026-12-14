@@ -148,7 +148,7 @@ function onEvent(m) {
   }
   if (m.type !== 'bc') return;
   const p = m.payload || {};
-  if (m.event === 'start' && R.status === 'lobby') countdown(p.seed, p.ids, p.tables, p.max);
+  if (m.event === 'start' && R.status === 'lobby') countdown(p.seed, p.ids, p.tables, p.max, p.op);
   if (m.event === 'tables' && !R.host) {
     R.tables = p.tables || [];
     renderLobby();

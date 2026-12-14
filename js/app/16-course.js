@@ -41,14 +41,37 @@ function startSolo() {
     (Math.random() * 2 ** 31) | 0,
     R.players.map(p => p.id),
     R.tables,
-    gameMax()
+    isX() ? gameMax() : opMaxUnit(),
+    OP()
   );
+}
+// la dernière étape vue dans le parcours (addition, soustraction)
+const opMaxUnit = () => Math.max(1, ...opSeen(S, OP()).map(u => OPU[OP()].indexOf(u) + 1));
+// addition, soustraction : 80 calculs des étapes 1 à n (les mêmes sur tous les téléphones grâce à la graine)
+function makeOpQs(seed, weak, op, n) {
+  const mr = Math.random,
+    q = [];
+  Math.random = rng(seed);
+  try {
+    const U = OPU[op].slice(0, Math.max(1, n));
+    while (q.length < 80) {
+      const it =
+        weak && weak.length >= 2 && q.length % 3 === 2
+          ? opItem(weak[((q.length / 3) | 0) % weak.length], S.facts[weak[((q.length / 3) | 0) % weak.length]])
+          : opPick(weak ? S : {}, op, U);
+      if (q.length && opQ(q[q.length - 1]) === opQ(it)) continue;
+      q.push(it);
+    }
+  } finally {
+    Math.random = mr;
+  }
+  return q;
 }
 // un bot met à peu près ton temps de réponse (plus ou moins vite selon le bot), et se trompe parfois
 const botDelay = b =>
   b.ghost
     ? b.s * 1000
-    : (b.s || Math.min(6, Math.max(1.2, S.rh || 3))) * 1000 * b.f * (0.7 + Math.random() * 0.6) +
+    : (b.s ? b.s * (R && R.op && R.op !== 'x' ? 1.6 : 1) : Math.min(8, Math.max(1.2, S.rh || 3))) * 1000 * b.f * (0.7 + Math.random() * 0.6) +
       (Math.random() < b.err ? PENALTY : 0);
 function botTick() {
   if (!R || !R.solo || !R.start) return;
@@ -140,19 +163,23 @@ function makeQs(seed, weak, tables, max = 12) {
     if (recent.includes(k) && tries++ < 30) continue;
     tries = 0;
     if (r() < 0.5) [a, b] = [b, a];
-    q.push({ a, b });
+    q.push({ a, b, op: 'x' });
     recent.push(k);
     if (recent.length > 8) recent.shift();
   }
   return q;
 }
 let rclockT = null;
-function countdown(seed, ids, tables, max) {
+function countdown(seed, ids, tables, max, op = 'x') {
   R.tables = tables || [];
   R.max = max || 12;
+  R.op = op;
   // en solo, un calcul sur trois vient de tes erreurs (dans les tables choisies)
-  const weak = R.solo
-    ? hardFacts()
+  const weak = !R.solo
+    ? null
+    : op !== 'x'
+      ? hardFacts().slice(0, 12)
+      : hardFacts()
         .filter(k => {
           const [a, b] = k.split('x').map(Number);
           return (
@@ -161,10 +188,9 @@ function countdown(seed, ids, tables, max) {
             (!R.tables.length || R.tables.includes(a) || R.tables.includes(b))
           );
         })
-        .slice(0, 12)
-    : null;
+        .slice(0, 12);
   R.status = 'count';
-  R.qs = makeQs(seed, weak, R.tables, R.max);
+  R.qs = op === 'x' ? makeQs(seed, weak, R.tables, R.max) : makeOpQs(seed, weak, op, R.max);
   R.n = 0;
   R.i = 0;
   R.prog = {};
@@ -225,7 +251,8 @@ function go_race() {
 function showRQ() {
   const q = R.qs[R.i % R.qs.length];
   q.t0 = Date.now();
-  $('rq').textContent = `${q.a} × ${q.b}`;
+  $('rq').textContent = opQ(q);
+  $('rq').classList.toggle('long', opQ(q).length > 9);
   R.input = '';
   $('ra').textContent = '';
   $('rfix').textContent = '';
@@ -249,7 +276,7 @@ function rkey(k) {
   } else if (k === 'ok') {
     if (R.input) rcheck();
     return;
-  } else if (R.input.length < 3) {
+  } else if (R.input.length < Math.min(6, String(opAns(R.qs[R.i % R.qs.length])).length + 1)) {
     R.input += k;
     sfx('tap');
   }
@@ -258,7 +285,7 @@ function rkey(k) {
 function rcheck() {
   R.lock = true;
   const q = R.qs[R.i % R.qs.length],
-    good = +R.input === q.a * q.b;
+    good = +R.input === opAns(q);
   record(q, good, false, 'Canard Race'); // la course compte aussi pour ton entraînement
   if (good) S.rh = (S.rh || 3) * 0.9 + Math.min(8, Math.max(0.6, (Date.now() - q.t0) / 1000)) * 0.1; // ton rythme, pour régler les bots
   save();
@@ -285,7 +312,7 @@ function rcheck() {
     $('rcard').classList.add('bad');
     sfx('neigh');
     buzz(150);
-    $('rfix').textContent = `${q.a} × ${q.b} = ${q.a * q.b}`;
+    $('rfix').textContent = opFull(q);
     const p = $('rpen');
     p.style.transition = 'none';
     p.style.width = '100%';

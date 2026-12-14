@@ -1,5 +1,6 @@
 // Bilan de la semaine : ce qu'on note pendant la semaine, dans la sauvegarde de l'app (tables-du-jour-v1).
 // Chargé par l'app et par tous les jeux, qui appellent wkLog à chaque calcul et wkGame à chaque partie.
+// Les trois opérations comptent (clés de js/commun/operations.js : « 7x8 », « 7+8 », « +@21r »…).
 //   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances }
 //   S.semH = les 12 dernières semaines terminées, résumées par wkClose (c'est ce que le canard raconte dans le bilan)
 
@@ -32,11 +33,13 @@ function wkRoll(S) {
   return S.sem;
 }
 
-// un calcul répondu (avant de changer son niveau). ms = temps de réponse, 0 si inconnu
-function wkLog(S, a, b, ok, ms) {
+// un calcul répondu (avant de changer son niveau). ms = temps de réponse, 0 si inconnu ; op = x, + ou -
+// (les grandes multiplications du Phare comptent dans le total, sans être suivies une à une)
+function wkLog(S, a, b, ok, ms, op = 'x') {
   const W = wkRoll(S),
-    k = ck(a, b),
-    r = W.f[k] || (W.f[k] = [0, 0]);
+    big = op === 'x' && (a > 15 || b > 15),
+    k = opKey(op, a, b),
+    r = big ? [0, 0] : W.f[k] || (W.f[k] = [0, 0]);
   W.n++;
   if (ok) {
     W.ok++;
@@ -61,6 +64,7 @@ function wkClose(S, W) {
     b0 = W.b0 || {},
     tb = {};
   for (const [k, [ok, err]] of Object.entries(W.f || {})) {
+    if (!/^\d+x\d+$/.test(k)) continue; // les tables : seulement pour la multiplication
     const [a, b] = k.split('x').map(Number);
     for (const t of a === b ? [a] : [a, b]) {
       const r = tb[t] || (tb[t] = [0, 0]);

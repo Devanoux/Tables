@@ -13,7 +13,8 @@ function hardFacts() {
   return Object.entries(S.facts)
     .filter(
       ([k, f]) =>
-        (f.err > 0 && (f.box ?? 0) < 3 && !/^(1x|10x)|x(1|10)$/.test(k)) || (f.err > 0 && (f.box ?? 0) === 0)
+        mine(k) &&
+        ((f.err > 0 && (f.box ?? 0) < 3 && !/^(1x|10x)|x(1|10)$/.test(k)) || (f.err > 0 && (f.box ?? 0) === 0))
     )
     .sort(
       (a, b) =>
@@ -24,15 +25,28 @@ function hardFacts() {
     .map(x => x[0]);
 }
 let hardAll = false;
+// le calcul à montrer pour une clé (une compétence : le dernier calcul raté)
+const hardItem = (k, f) => {
+  if (!isSkill(k)) {
+    const op = keyOp(k),
+      [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
+    return { a, b, op };
+  }
+  const [a, b] = (f.ex || '0,0').split(',').map(Number);
+  return f.ex ? { a, b, op: keyOp(k), gap: k === '+@c100' } : opGen(keyOp(k), k.split('@')[1]);
+};
 function renderTrain() {
   const pool = trainPool(),
     due = toTrain(),
     hard = hardFacts(),
     go_ = $('trainGo');
-  $('trainTables').innerHTML = Array.from(
-    { length: TMAX },
-    (_, i) => `<button data-t="${i + 1}" style="background:${COLORS[i + 1]}">${i + 1}</button>`
+  $('trainTables').innerHTML = Array.from({ length: UMAX() }, (_, i) =>
+    isX() || isDone(`${OPPRE[OP()]}${i + 1}-d`)
+      ? `<button data-t="${i + 1}" style="background:${uColor(i + 1)}" ${isX() ? '' : `class="wide" aria-label="${uName(i + 1)}"`}>${isX() ? i + 1 : OPU[OP()][i].ex.replace(' = 100', '')}</button>`
+      : ''
   ).join('');
+  $('trainPickT').hidden = !$('trainTables').innerHTML;
+  $('trainPickT').textContent = isX() ? 'Réviser une table' : 'Réviser une étape';
   if (!pool.length) {
     $('trainN').textContent = '0';
     $('trainTxt').textContent =
@@ -62,9 +76,9 @@ function renderTrain() {
     show
       .map(k => {
         const f = S.facts[k],
-          [a, b] = k.split('x').map(Number),
+          it = hardItem(k, f),
           lv = f.box ?? 0;
-        return `<button class="hrow" data-k="${k}"><b>${a} × ${b}</b><small>raté ${f.err} fois${f.src ? '<br>dernière fois : ' + f.src + (f.eday ? ', ' + DAYTXT(f.eday) : '') : ''}</small><span class="st" aria-label="${lv} étoile${lv > 1 ? 's' : ''} sur 5">${[1, 2, 3, 4, 5].map(n => star(n <= lv)).join('')}</span><span class="tip2"><b>${a} × ${b} = ${a * b}</b> · ${esc(tipFor(a, b).full)}</span></button>`;
+        return `<button class="hrow" data-k="${k}"><b>${opLabel(k, f)}</b><small>${isSkill(k) ? esc(opSkName(keyOp(k), k.split('@')[1])) + ' · ' : ''}raté ${f.err} fois${f.src ? '<br>dernière fois : ' + f.src + (f.eday ? ', ' + DAYTXT(f.eday) : '') : ''}</small><span class="st" aria-label="${lv} étoile${lv > 1 ? 's' : ''} sur 5">${[1, 2, 3, 4, 5].map(n => star(n <= lv)).join('')}</span><span class="tip2"><b>${opFull(it)}</b> · ${esc(tipOf(it).full)}</span></button>`;
       })
       .join('') +
     (hard.length > 6
@@ -90,9 +104,9 @@ $('trainTables').onclick = e => {
   startQuiz({
     title: 'Entraînement',
     src: 'Entraînement',
-    items: shuffle(
-      Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, label: 'Révision · table de ' + t }))
-    ),
+    items: isX()
+      ? shuffle(Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, op: 'x', label: 'Révision · table de ' + t })))
+      : itemsFor(uKeys(t), 12, 'Révision · ' + uName(t).toLowerCase()),
     hints: true,
     retry: true
   });
@@ -103,7 +117,9 @@ $('trainGo').onclick = () => {
       trainPool().filter(k => !hard.includes(k)),
       15
     );
-  const keys = [...hard.slice(0, 15), ...rest].slice(0, 15);
+  let keys = [...hard.slice(0, 15), ...rest].slice(0, 15);
+  // peu de calculs (des compétences surtout) : elles reviennent plusieurs fois, avec de nouveaux nombres
+  while (keys.length && keys.length < 15) keys = keys.concat(keys).slice(0, 15);
   if (keys.length)
     startQuiz({
       title: 'Entraînement',
