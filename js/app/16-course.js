@@ -55,14 +55,14 @@ function makeOpQs(seed, weak, op, n) {
   try {
     const U = OPU[op].slice(0, Math.max(1, n));
     while (q.length < 80) {
-      const it =
-        weak && weak.length >= 2 && q.length % 3 === 2
-          ? opItem(
-              weak[((q.length / 3) | 0) % weak.length],
-              S.facts[weak[((q.length / 3) | 0) % weak.length]]
-            )
-          : opPick(weak ? S : {}, op, U);
-      if (q.length && opQ(q[q.length - 1]) === opQ(it)) continue;
+      const wk =
+        weak && weak.length >= 2 && q.length % 3 === 2 ? weak[((q.length / 3) | 0) % weak.length] : null;
+      let it = wk ? opItem(wk, S.facts[wk]) : opPick(weak ? S : {}, op, U);
+      const same = () => q.length && opQ(q[q.length - 1]) === opQ(it);
+      // le calcul fragile est le même que le précédent : on en tire un autre (sinon on retomberait
+      // toujours sur lui et la boucle ne finirait jamais)
+      if (wk && same()) it = opPick(weak ? S : {}, op, U);
+      if (same()) continue;
       q.push(it);
     }
   } finally {
