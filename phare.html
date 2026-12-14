@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>Le Phare · Tables du jour</title>
-    <meta name="theme-color" content="#15224a" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tables" />
@@ -13,35 +13,75 @@
     <link rel="icon" href="icon-192.png" />
     <link rel="stylesheet" href="css/police.css" />
     <link rel="stylesheet" href="css/phare.css" />
+    <link rel="stylesheet" href="css/menu-jeux.css" />
   </head>
   <body>
     <main class="wrap">
       <!-- ================= MENU : choisir son phare ================= -->
-      <section class="screen on" id="menu">
-        <a class="backb" href="./#jeux"
-          ><svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M12.5 4l-6 6 6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round" /></svg
-          >Jeux</a
-        >
-        <div class="hero">
-          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+      <section class="screen on ac ac-phare" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art art-phare" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
           <h1>Le Phare</h1>
           <p id="sub">Un grand calcul, une marche après l'autre.</p>
         </div>
-        <div class="sheet">
-          <p class="rule1">
-            Le grand calcul est découpé en <b>petites étapes</b>. Chaque calcul trouvé fait monter ton canard
-            d'un étage : 5 calculs, et le phare s'allume.
-          </p>
-          <div class="lvls" id="lvls"></div>
-          <button class="btn" id="play">Allumer le phare</button>
+
+        <div class="ac-stats">
+          <div><b id="stLit">0</b><span id="stLitT">phare allumé</span></div>
+          <div><b id="stStars">0</b><span>étoiles sur 18</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">parties cette semaine</span></div>
         </div>
+
+        <h2 class="ac-sec">Tes phares</h2>
+        <div class="lvls" id="lvls"></div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li><i>1</i><span id="how1">Un grand calcul s'affiche : 49&nbsp;×&nbsp;3</span></li>
+          <li>
+            <i>2</i
+            ><span id="how2"
+              >Fais-le en petites étapes : 40&nbsp;×&nbsp;3, puis 9&nbsp;×&nbsp;3, puis on additionne</span
+            >
+          </li>
+          <li>
+            <i>3</i><span>Chaque calcul juste fait monter ton canard : 5 calculs, et le phare s'allume</span>
+          </li>
+        </ol>
+
+        <div class="ac-dock"><button class="btn" id="play">Allumer le phare</button></div>
       </section>
 
       <!-- ================= LE JEU ================= -->
@@ -69,22 +109,27 @@
           preserveAspectRatio="xMidYMax slice"
           aria-hidden="true"></svg>
         <div class="gsheet">
-        <div class="card" id="card">
-          <div class="big" id="bigQ"></div>
-          <ol class="steps" id="steps"></ol>
-          <div class="tip" id="tip" aria-live="polite"></div>
-        </div>
-        <div class="pad" id="pad"></div>
+          <div class="card" id="card">
+            <div class="big" id="bigQ"></div>
+            <ol class="steps" id="steps"></ol>
+            <div class="tip" id="tip" aria-live="polite"></div>
+          </div>
+          <div class="pad" id="pad"></div>
         </div>
       </section>
     </main>
 
     <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
       <div class="sheet">
-        <h2 class="res" id="resT">Le phare brille !</h2>
         <div class="rstars" id="resStars"></div>
+        <h2 class="res" id="resT">Le phare brille !</h2>
         <p class="nrec" id="resR"></p>
-        <p class="nrec coins" id="resC"></p>
+        <div class="stats">
+          <div><b id="stCalc">5</b><span>grands calculs</span></div>
+          <div><b id="stOk">0</b><span id="stOkT">étapes justes</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs</span></div>
+        </div>
+        <p class="coins" id="resC"></p>
         <div class="row">
           <button class="btn btn2" id="toMenu">Menu</button
           ><button class="btn" id="again">Phare suivant</button>

@@ -90,7 +90,7 @@ function stepTip(s) {
   if (s.op === 'x') {
     const z = String(s.b).match(/0+$/) || String(s.a).match(/0+$/),
       zs = z ? z[0].length : 0;
-    if (!zs) return `${s.a} × ${s.b} = ${s.v}`;
+    if (!zs) return ''; // pas de zéro à ajouter : la bonne réponse, affichée au-dessus, suffit
     const sa = String(s.a).replace(/0+$/, '') === String(s.a) ? s.a : +String(s.a).replace(/0+$/, ''),
       sb = sa === s.a ? +String(s.b).replace(/0+$/, '') : s.b;
     return `${sa} × ${sb} = ${sa * sb}, puis on ajoute ${zs === 1 ? 'un zéro' : zs + ' zéros'}`;
@@ -159,10 +159,34 @@ const tower = lit =>
   <rect x="-11" y="-134" width="22" height="20" rx="3" fill="${lit ? '#FFE27A' : '#5a6788'}" stroke="#1f2a44" stroke-width="2.5"/>
   ${lit ? '<circle cx="0" cy="-124" r="6" fill="#fff"/>' : '<path d="M0-132v16" stroke="#1f2a44" stroke-width="2"/>'}
   <path d="M-14-134l14-12 14 12z" fill="#E8504A" stroke="#1f2a44" stroke-width="2.5" stroke-linejoin="round"/>`;
-$('logo').innerHTML = `<circle cx="40" cy="40" r="36" fill="#22336b" stroke="#fff" stroke-width="3"/>
-  <path d="M40 30L8 18v24zM40 30l32-12v24z" fill="#FFE27A" opacity=".55"/>
-  <path d="M6 62q8-4 17 0t17 0 17 0 17 0v4a36 36 0 0 1-68 0z" fill="#2F6FD0"/>
-  <g transform="translate(40 68) scale(.38)">${tower(true)}</g>`;
+// la bannière du menu : la nuit, le phare allumé, la mer, et ton canard au pied du phare
+function drawArt() {
+  const stars = [
+    [24, 20, 1.6],
+    [70, 44, 1.1],
+    [112, 14, 1.3],
+    [150, 52, 1],
+    [196, 22, 1.5],
+    [40, 70, 1],
+    [338, 64, 1.2],
+    [214, 60, 1]
+  ]
+    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".7"/>`)
+    .join('');
+  $('art').innerHTML = `${window.Duck ? Duck.DEFS : ''}${stars}
+    <defs>
+      <linearGradient id="abeam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3B0" stop-opacity=".85"/><stop offset="1" stop-color="#FFF3B0" stop-opacity="0"/></linearGradient>
+      <radialGradient id="aglow"><stop offset="0" stop-color="#FFE27A" stop-opacity=".8"/><stop offset="1" stop-color="#FFE27A" stop-opacity="0"/></radialGradient>
+    </defs>
+    <path d="M262 39L380 6V72Z" fill="url(#abeam)"/>
+    <circle cx="262" cy="39" r="26" fill="url(#aglow)"/>
+    <path d="M224 134q8-20 28-20h22q20 0 28 20z" fill="#2a3552"/>
+    <g transform="translate(262 122) scale(.62)">${tower(true)}</g>
+    ${window.Duck ? `<g transform="translate(300 114) scale(.42)">${Duck.body(Duck.skin())}</g>` : ''}
+    <path d="M0 116q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z" fill="#2f6fd0"/>
+    <path d="M0 124q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z" fill="#244f9e"/>`;
+}
+drawArt();
 
 // la scène : la nuit, la mer, le phare et ton canard qui grimpe (un palier par grand calcul, à gauche puis à droite)
 const BX = 180,
@@ -218,18 +242,41 @@ function moveDuck(i, hop) {
 
 // ---------- menu ----------
 let LV = 1;
+// « Comment jouer » : un exemple dans l'opération choisie
+const HOW = {
+  x: ['49 × 3', '40 × 3, puis 9 × 3, puis on additionne'],
+  '+': ['47 + 38', '47 + 30, puis 77 + 8'],
+  '-': ['83 − 47', '83 − 40, puis 43 − 7']
+};
+const nb = t => t.replace(/ /g, '&nbsp;');
+const LOCK = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V7a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
 function renderMenu() {
   prefs();
-  const M = my();
+  const M = my(),
+    S = appLoad();
   LV = Math.min(LV > 1 ? LV : M.top, 6);
   $('sub').textContent = `${OPNAME[OP]} : un grand calcul, une marche après l'autre.`;
+  $('how1').innerHTML = `Un grand calcul s'affiche : ${nb(HOW[OP][0])}`;
+  $('how2').innerHTML = `Fais-le en petites étapes : ${HOW[OP][1].split(', puis ').map(nb).join(', puis ')}`;
+  // les phares : 1 à 6, les étoiles gagnées, un cadenas tant qu'il n'est pas débloqué
   $('lvls').innerHTML = LVLS[OP].map((l, i) => {
     const n = i + 1,
       open = n <= M.top,
       s = M.st[n] || 0;
-    return `<button data-l="${n}" class="${n === LV ? 'on' : ''}" ${open ? '' : 'disabled'}><b>${n}</b><span>${l.ex}</span><i>${open ? [1, 2, 3].map(k => `<em class="${k <= s ? 'y' : ''}">★</em>`).join('') : 'verrouillé'}</i></button>`;
+    return `<button data-l="${n}" class="${n === LV ? 'on' : ''} ${s ? 'done' : ''}" ${open ? '' : 'disabled'} aria-label="Phare ${n}, ${l.ex}${open ? (s ? `, ${s} étoile${s > 1 ? 's' : ''}` : '') : ', verrouillé'}"><b>${n}</b><span>${l.ex}</span><i>${open ? [1, 2, 3].map(k => `<em class="${k <= s ? 'y' : ''}">★</em>`).join('') : LOCK}</i></button>`;
   }).join('');
   $('play').textContent = `Allumer le phare ${LV}`;
+  // les chiffres : phares allumés, étoiles, parties de la semaine (bilan de l'app)
+  const lit = Object.values(M.st).filter(Boolean).length,
+    stars = Object.values(M.st).reduce((a, b) => a + (b || 0), 0),
+    Wk = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
+    wk = Wk.phare || 0;
+  $('stLit').textContent = lit;
+  $('stLitT').textContent = lit > 1 ? 'phares allumés' : 'phare allumé';
+  $('stStars').textContent = stars;
+  $('stWk').textContent = wk;
+  $('stWkT').textContent = `partie${wk > 1 ? 's' : ''} cette semaine`;
+  sndBtn();
 }
 $('lvls').onclick = e => {
   const b = e.target.closest('[data-l]');
@@ -239,14 +286,41 @@ $('lvls').onclick = e => {
   LV = +b.dataset.l;
   renderMenu();
 };
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+// le son : le même réglage que dans l'app
+function sndBtn() {
+  const on = !appLoad().muted;
+  $('snd').setAttribute('aria-pressed', on);
+  $('snd').setAttribute('aria-label', on ? 'Son activé' : 'Son coupé');
+}
+$('snd').onclick = () => {
+  const S = appLoad();
+  S.muted = !S.muted;
+  appSave(S);
+  prefs();
+  sndBtn();
+};
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  themeBar();
+};
+// la barre du navigateur : blanche (ou noire) sur le menu, couleur de la nuit pendant la partie
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+function themeBar() {
+  const m = $('menu').classList.contains('on');
+  document.querySelector('meta[name="theme-color"]').content = m
+    ? DARK.matches
+      ? '#000000'
+      : '#ffffff'
+    : '#0d1838';
+}
+DARK.addEventListener?.('change', themeBar);
 
 // ---------- partie ----------
 let G = null;
 function start() {
   audioOn();
   prefs();
-  G = { lv: LV, n: 0, err: 0, c: null, si: 0, inp: '', lock: false, t0: 0 };
+  G = { lv: LV, n: 0, err: 0, ok: 0, c: null, si: 0, inp: '', lock: false, t0: 0 };
   $('over').classList.remove('on');
   show('game');
   drawScene();
@@ -290,8 +364,7 @@ function key(k) {
   if (k === 'del') {
     if (G.inp) sfx('del');
     G.inp = G.inp.slice(0, -1);
-  }
-  else if (k === 'ok') {
+  } else if (k === 'ok') {
     if (G.inp) check();
     return;
   } else if (G.inp.length < String(s.v).length + 1) G.inp += k;
@@ -307,6 +380,7 @@ function check() {
   G.lock = true;
   record(s, ok, ms);
   if (ok) {
+    G.ok++;
     sfx('ok', G.si);
     vibrate(12, PREF.noVibe);
     stepOn();
@@ -317,7 +391,8 @@ function check() {
     G.cerr++;
     sfx('bad');
     vibrate([60, 40, 60], PREF.noVibe);
-    $('tip').innerHTML = `<b>${s.t} = ${fmt(s.v)}</b><br>${stepTip(s)}`;
+    const tp = stepTip(s);
+    $('tip').innerHTML = `<b>${s.t} = ${fmt(s.v)}</b>${tp ? '<br>' + tp : ''}`;
     const li = $('steps').children[G.si];
     li.classList.add('shake');
     li.querySelector('.v').textContent = fmt(s.v);
@@ -378,9 +453,16 @@ function lightUp() {
       .join('');
     $('resT').textContent = stars === 3 ? 'Le phare brille fort !' : 'Le phare brille !';
     $('resR').textContent =
-      G.err === 0
-        ? 'Aucune erreur sur les 5 calculs. Chapeau.'
-        : `${G.err} erreur${G.err > 1 ? 's' : ''} : ${stars === 3 ? 'presque parfait' : 'les astuces sont là pour ça'}.`;
+      `Phare ${G.lv} · ` +
+      (G.err === 0
+        ? 'aucune erreur, chapeau.'
+        : stars === 3
+          ? 'presque parfait.'
+          : 'les astuces sont là pour ça.');
+    $('stOk').textContent = G.ok;
+    $('stOkT').textContent = G.ok > 1 ? 'étapes justes' : 'étape juste';
+    $('stBad').textContent = G.err;
+    $('stBadT').textContent = G.err > 1 ? 'erreurs' : 'erreur';
     $('resC').innerHTML = coins ? `${Duck.coinSVG(18)} +${coins} pièces pour ton canard` : '';
     $('again').textContent = G.lv < 6 ? 'Phare suivant' : 'Rejouer';
     $('over').classList.add('on');
@@ -417,8 +499,13 @@ addEventListener('keydown', e => {
   else if (e.key === 'Backspace') key('del');
   else if (e.key === 'Enter') key('ok');
 });
-addEventListener('pageshow', prefs);
+addEventListener('pageshow', () => {
+  prefs();
+  themeBar();
+  if ($('menu').classList.contains('on')) renderMenu(); // retour depuis l'app : son, opération, parties
+});
 renderMenu();
+themeBar();
 
 // les 5 traits en haut à droite : faits en blanc, celui en cours en jaune
 function phDots() {

@@ -264,6 +264,10 @@ body:has(#menu.screen.on) :is(.sea, .lake) {
   font-weight: 700;
   line-height: 1.35;
 }
+/* une page plus longue que l'écran défile : ses blocs ne se tassent jamais */
+#menu.ac > * {
+  flex-shrink: 0;
+}
 body:has(#menu.ac.screen.on) {
   background: light-dark(#ffffff, #000000);
   color-scheme: light dark;
@@ -417,6 +421,21 @@ body:has(#menu.ac.screen.on) {
   stroke: var(--ac-acc);
   stroke-width: 4;
   opacity: 0.3;
+}
+
+/* Le Phare : la tuile de nuit, le titre et la phrase en clair */
+#menu.ac-phare {
+  --ac-tile: #1b2a5c;
+  --ac-acc: light-dark(#22336b, #8db8ff);
+}
+#menu.ac-phare .ac-ban h1 {
+  color: #ffffff;
+}
+#menu.ac-phare .ac-ban p {
+  color: #c8d3f0;
+}
+#menu.ac-phare .ac-steps i {
+  background: light-dark(#e3ebff, #1c2a40);
 }
 
 /* trois chiffres */

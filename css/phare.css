@@ -1,16 +1,29 @@
 /* Le Phare : styles.
-   Une nuit au bord de la mer : en haut le phare (ton canard grimpe), au milieu le grand calcul et ses étapes,
-   en bas le pavé. */
+   Une nuit au bord de la mer : en haut le phare (ton canard grimpe), en bas un panneau blanc (noir en mode
+   sombre) avec le grand calcul, ses étapes et le pavé. Le menu suit le style des autres jeux (menu-jeux.css). */
 :root {
-  color-scheme: light;
-  --ink: #1f2430;
-  --mute: #5f6878;
+  color-scheme: light dark;
+  --ink: light-dark(#1c1c1e, #f5f5f7);
+  --mute: light-dark(#636366, #a1a1a8);
   --gold: #ffc933;
   --gold2: #e0a800;
   --night: #15224a;
-  --line: #efe6cf;
-  --card: #ffffff;
-  --red: #d2463a;
+  --line: light-dark(#e5e5ea, #3a3a3c);
+  --card: light-dark(#ffffff, #000000); /* le panneau du bas */
+  --card2: light-dark(#f5f5f7, #1c1c1e); /* les étapes, les touches */
+  --card3: light-dark(#ebebf0, #2c2c2e); /* une touche appuyée */
+  --curbg: light-dark(#fff6d6, #3a3214); /* l'étape en cours */
+  --okbg: light-dark(#e8f6ec, #15301f);
+  --okink: light-dark(#1f7a3e, #7fd6a0);
+  --red: light-dark(#d2463a, #ff8a80);
+  --redbg: light-dark(#fce3de, #4a1f1f);
+  --op: #ffc933;
+}
+:root[data-op='+'] {
+  --op: #7fd6a0;
+}
+:root[data-op='-'] {
+  --op: #9cc2ff;
 }
 * {
   box-sizing: border-box;
@@ -44,7 +57,7 @@ button {
   touch-action: manipulation;
 }
 button:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid light-dark(#0a64d8, #8db8ff);
   outline-offset: 3px;
 }
 [hidden] {
@@ -97,97 +110,78 @@ button:focus-visible {
   overflow-y: auto;
   padding: calc(env(safe-area-inset-top) + 66px) 16px calc(env(safe-area-inset-bottom) + 18px);
 }
-.hero {
-  text-align: center;
-  color: #fff;
-  margin-bottom: 14px;
-}
-.hero svg {
-  width: 118px;
-  height: 118px;
-  display: block;
-  margin: 0 auto 2px;
-  filter: drop-shadow(0 5px 0 #0000003a);
-}
-.hero h1 {
-  font:
-    900 42px/1.1 Nunito,
-    system-ui,
-    sans-serif;
-  margin: 0;
-  text-shadow: 0 3px 0 #0a1230;
-}
-.hero p {
-  margin: 4px 0 0;
-  font-weight: 700;
-  font-size: 16px;
-}
-.sheet {
-  background: var(--card);
-  border-radius: 28px;
-  padding: 18px 16px;
-  box-shadow:
-    0 0 0 3px #ffffff60,
-    0 8px 0 #0a123080;
-}
-.rule1 {
-  margin: 0 0 14px;
-  font-size: 15px;
-  line-height: 1.4;
-  text-align: center;
-}
+/* tes phares : 6 cartes grises ; le phare choisi est cerclé de la couleur de l'opération */
 .lvls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 10px;
 }
 .lvls button {
   display: grid;
   justify-items: center;
-  gap: 2px;
-  padding: 10px 4px 8px;
-  border-radius: 18px;
-  background: #f4f1ea;
-  box-shadow: 0 3px 0 var(--line);
+  gap: 4px;
+  padding: 12px 4px 10px;
+  border-radius: 20px;
+  background: var(--m-card);
+  color: var(--m-ink);
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.lvls button:active:not(:disabled) {
+  transform: scale(0.96);
 }
 .lvls b {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
-  background: var(--night);
-  color: #ffe27a;
+  background: var(--m-card2);
+  color: var(--m-mute);
+  font-size: 15px;
   font-weight: 900;
+}
+.lvls button.done b {
+  background: var(--gold);
+  color: #1c1c1e;
+}
+.lvls button.on b {
+  background: #22336b;
+  color: #fff;
 }
 .lvls span {
   font-size: 13px;
   font-weight: 900;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .lvls i {
+  display: flex;
+  gap: 1px;
+  height: 15px;
   font-style: normal;
-  font-size: 12px;
-  color: var(--mute);
-  letter-spacing: 1px;
+  font-size: 14px;
+  line-height: 1;
+}
+.lvls i svg {
+  width: 14px;
+  height: 14px;
+  color: var(--m-dot);
 }
 .lvls em {
   font-style: normal;
-  color: #d9d1bd;
+  color: var(--m-dot);
 }
 .lvls em.y {
-  color: var(--gold2);
+  color: var(--gold);
 }
 .lvls button.on {
-  background: #fff5d6;
-  box-shadow:
-    inset 0 0 0 3px var(--gold),
-    0 3px 0 var(--gold2);
+  box-shadow: inset 0 0 0 2.5px var(--op);
 }
 .lvls button:disabled {
-  opacity: 0.5;
   cursor: default;
+}
+.lvls button:disabled span {
+  color: var(--m-mute);
 }
 .btn {
   display: block;
@@ -330,7 +324,7 @@ button:focus-visible {
   color: var(--mute);
 }
 .big b {
-  color: #2f8a4a;
+  color: var(--okink);
 }
 .steps {
   list-style: none;
@@ -346,7 +340,7 @@ button:focus-visible {
   gap: 8px;
   padding: min(8px, 1dvh) 12px;
   border-radius: 16px;
-  background: #f4f1ea;
+  background: var(--card2);
   font: 900 min(20px, 2.8dvh) Nunito;
   font-variant-numeric: tabular-nums;
 }
@@ -376,7 +370,7 @@ button:focus-visible {
   box-shadow: inset 0 0 0 3px var(--gold);
 }
 .steps li.cur .v {
-  background: #fff;
+  background: var(--card);
   box-shadow: inset 0 0 0 2px var(--line);
 }
 .steps li.cur .v::after {
@@ -395,14 +389,14 @@ button:focus-visible {
   }
 }
 .steps li.done {
-  background: #e6f4d8;
+  background: var(--okbg);
 }
 .steps li.done .v {
-  color: #2f8a4a;
+  color: var(--okink);
 }
 .steps li.done.bad,
 .steps li.shake {
-  background: #fce3de;
+  background: var(--redbg);
 }
 .steps li.done.bad .v,
 .steps li.shake .v {
@@ -458,7 +452,7 @@ button:focus-visible {
   box-shadow: 0 5px 0 var(--gold2);
 }
 
-/* ---------- fin : le phare brille ---------- */
+/* ---------- fin : le phare brille, une feuille comme dans l'app ---------- */
 #over {
   position: fixed;
   inset: 0;
@@ -466,7 +460,7 @@ button:focus-visible {
   display: none;
   align-items: flex-end;
   justify-content: center;
-  background: #0a123070;
+  background: #00000059;
 }
 #over.on {
   display: flex;
@@ -475,37 +469,41 @@ button:focus-visible {
   width: 100%;
   max-width: 480px;
   border-radius: 28px 28px 0 0;
-  padding: 22px 18px calc(env(safe-area-inset-bottom) + 18px);
+  padding: 12px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+  text-align: center;
   animation: up 0.3s ease-out;
+}
+#over .sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: light-dark(#d1d1d6, #3a3a3c);
 }
 @keyframes up {
   from {
     transform: translateY(60%);
   }
 }
-.res {
-  font:
-    900 30px/1.1 Nunito,
-    system-ui,
-    sans-serif;
-  text-align: center;
-  margin: 0 0 6px;
-}
 .rstars {
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: 44px;
+  font-size: 52px;
   line-height: 1;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .rstars em {
   font-style: normal;
-  color: #e6dcc8;
+  color: light-dark(#e5e5ea, #3a3a3c);
 }
 .rstars em.y {
   color: var(--gold);
-  text-shadow: 0 3px 0 var(--gold2);
   animation: pop 0.5s var(--d) both cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 @keyframes pop {
@@ -513,25 +511,84 @@ button:focus-visible {
     transform: scale(0);
   }
 }
+.res {
+  font:
+    900 30px/1.1 Nunito,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
 .nrec {
-  text-align: center;
-  font-weight: 800;
-  margin: 0 0 12px;
+  margin: 4px 0 18px;
+  font-size: 17px;
+  font-weight: 700;
   color: var(--mute);
 }
 .nrec:empty {
   display: none;
 }
-.nrec svg {
-  vertical-align: -3px;
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  text-align: left;
+}
+.stats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--card2);
+}
+.stats b {
+  font: 900 24px/1.1 Nunito;
+  font-variant-numeric: tabular-nums;
+}
+.stats span {
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--mute);
 }
 .coins {
-  color: #8a5a00;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.coins:empty {
+  display: none;
 }
 .row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
+  grid-template-columns: 1fr 1.6fr;
   gap: 10px;
+  margin-top: 16px;
+}
+#over .btn {
+  min-height: 56px;
+  border-radius: 999px;
+  background: var(--op);
+  color: #1c1c1e;
+  font-size: 19px;
+  box-shadow: none;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+#over .btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.94);
+}
+#over .btn2 {
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 18px;
 }
 @media (prefers-reduced-motion: reduce) {
   .scene .wv,
@@ -630,7 +687,7 @@ button:focus-visible {
   gap: min(14px, 1.6dvh);
   padding: min(22px, 2.6dvh) 20px calc(env(safe-area-inset-bottom) + min(24px, 2.6dvh));
   border-radius: 30px 30px 0 0;
-  background: #fff;
+  background: var(--card);
 }
 .card {
   padding: 0;
@@ -644,18 +701,18 @@ button:focus-visible {
 .steps li {
   min-height: min(48px, 6dvh);
   padding: 0 8px 0 16px;
-  background: #f5f5f7;
+  background: var(--card2);
   font-weight: 800;
   font-size: min(19px, 2.7dvh);
 }
 .steps li.wait {
-  color: #636366;
+  color: var(--mute);
 }
 .steps li.wait .t {
   font-style: normal;
 }
 .steps li.cur {
-  background: #fff6d6;
+  background: var(--curbg);
   box-shadow: inset 0 0 0 2px var(--gold);
 }
 .steps li.cur .v {
@@ -668,18 +725,18 @@ button:focus-visible {
   box-shadow: none;
 }
 .steps li.done {
-  background: #e8f6ec;
+  background: var(--okbg);
 }
 .steps li.done .v {
-  color: #1f7a3e;
+  color: var(--okink);
 }
 .big i {
-  color: #8e8e93;
+  color: var(--mute);
 }
 .pad button {
   min-height: clamp(44px, 6.4dvh, 54px);
   border-radius: 16px;
-  background: #f5f5f7;
+  background: var(--card2);
   font-weight: 800;
   font-size: min(26px, 3.6dvh);
   box-shadow: none;
@@ -690,11 +747,12 @@ button:focus-visible {
 .pad button:active {
   transform: scale(0.95);
   box-shadow: none;
-  background: #ebebf0;
+  background: var(--card3);
 }
 .pad .ok,
 .pad .ok:active {
   background: var(--gold);
+  color: #1c1c1e;
   box-shadow: none;
 }
 @media (max-height: 540px) {
