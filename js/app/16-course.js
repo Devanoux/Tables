@@ -57,7 +57,10 @@ function makeOpQs(seed, weak, op, n) {
     while (q.length < 80) {
       const it =
         weak && weak.length >= 2 && q.length % 3 === 2
-          ? opItem(weak[((q.length / 3) | 0) % weak.length], S.facts[weak[((q.length / 3) | 0) % weak.length]])
+          ? opItem(
+              weak[((q.length / 3) | 0) % weak.length],
+              S.facts[weak[((q.length / 3) | 0) % weak.length]]
+            )
           : opPick(weak ? S : {}, op, U);
       if (q.length && opQ(q[q.length - 1]) === opQ(it)) continue;
       q.push(it);
@@ -71,7 +74,10 @@ function makeOpQs(seed, weak, op, n) {
 const botDelay = b =>
   b.ghost
     ? b.s * 1000
-    : (b.s ? b.s * (R && R.op && R.op !== 'x' ? 1.6 : 1) : Math.min(8, Math.max(1.2, S.rh || 3))) * 1000 * b.f * (0.7 + Math.random() * 0.6) +
+    : (b.s ? b.s * (R && R.op && R.op !== 'x' ? 1.6 : 1) : Math.min(8, Math.max(1.2, S.rh || 3))) *
+        1000 *
+        b.f *
+        (0.7 + Math.random() * 0.6) +
       (Math.random() < b.err ? PENALTY : 0);
 function botTick() {
   if (!R || !R.solo || !R.start) return;
@@ -180,15 +186,15 @@ function countdown(seed, ids, tables, max, op = 'x') {
     : op !== 'x'
       ? hardFacts().slice(0, 12)
       : hardFacts()
-        .filter(k => {
-          const [a, b] = k.split('x').map(Number);
-          return (
-            b <= R.max &&
-            (a <= 12 || b <= 12) &&
-            (!R.tables.length || R.tables.includes(a) || R.tables.includes(b))
-          );
-        })
-        .slice(0, 12);
+          .filter(k => {
+            const [a, b] = k.split('x').map(Number);
+            return (
+              b <= R.max &&
+              (a <= 12 || b <= 12) &&
+              (!R.tables.length || R.tables.includes(a) || R.tables.includes(b))
+            );
+          })
+          .slice(0, 12);
   R.status = 'count';
   R.qs = op === 'x' ? makeQs(seed, weak, R.tables, R.max) : makeOpQs(seed, weak, op, R.max);
   R.n = 0;

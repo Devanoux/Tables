@@ -70,6 +70,17 @@ function facts(lvl) {
 
 // un calcul : tk = les morceaux affichés (nombres, signes, le trou « ? »), ans = la réponse, a × b = le calcul de la table pour l'entraînement
 function genQ(lvl) {
+  if (RD_OP !== 'x') {
+    // addition, soustraction : un calcul à ton niveau (le Capitaine a parfois un calcul à trou)
+    const it = opPick(appLoad(), RD_OP),
+      v = opAns(it),
+      s = OPSYM[RD_OP];
+    if (it.gap)
+      return { tk: [it.a, s, '?', '=', opCalc(it.op, it.a, it.b)], ans: v, a: it.a, b: it.b, op: it.op };
+    if (lvl === 'cap' && Math.random() < 0.2)
+      return { tk: [it.a, s, '?', '=', opCalc(it.op, it.a, it.b)], ans: it.b, a: it.a, b: it.b, op: it.op };
+    return { tk: [it.a, s, it.b], ans: v, a: it.a, b: it.b, op: it.op };
+  }
   const lv = LV[lvl] || LV.mat,
     F = FT[lvl] || (FT[lvl] = facts(lvl));
   let f,

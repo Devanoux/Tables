@@ -361,7 +361,7 @@ const OPU = {
       t: 18,
       tips: [
         'En partant des milliers : 5000 − 1000 = 4000, puis − 250 = 3750.',
-        "Ou complète : 1250 → 2000 (+ 750) → 5000 (+ 3000), donc 3750."
+        'Ou complète : 1250 → 2000 (+ 750) → 5000 (+ 3000), donc 3750.'
       ]
     }
   ]
@@ -592,7 +592,10 @@ function chain(start, ps, sgn) {
     s = '';
   ps.forEach((p, i) => {
     x = sgn > 0 ? x + p : x - p;
-    s += i === 0 ? `${start} ${sgn > 0 ? '+' : '−'} ${p} = ${x}` : `, ${sgn > 0 ? '+' : '−'} ${p}${i < ps.length - 1 ? ' = ' + x : ''}`;
+    s +=
+      i === 0
+        ? `${start} ${sgn > 0 ? '+' : '−'} ${p} = ${x}`
+        : `, ${sgn > 0 ? '+' : '−'} ${p}${i < ps.length - 1 ? ' = ' + x : ''}`;
   });
   return s;
 }
@@ -691,8 +694,7 @@ function opRecord(S, op, a, b, ok, ms, src, slowAll) {
     f.ok++;
     f.w = Math.max(0, f.w - 1);
     if (f.up !== T) {
-      const lv =
-        slowAll || ms > opSlow(k) * 1000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
+      const lv = slowAll || ms > opSlow(k) * 1000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
       f.box = lv;
       f.up = T;
       f.next = wkAdd(T, IV[lv]);

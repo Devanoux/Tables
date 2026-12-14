@@ -5,7 +5,8 @@ function renderStats() {
   $('heat').hidden = $('legend').hidden = !x;
   $('ulist').hidden = x;
   $('mapT').textContent = x ? 'Ta carte des calculs' : `Tes étapes en ${OPNAME[OP()].toLowerCase()}`;
-  $('cellInfo').innerHTML = `<span class="mute">Touche ${x ? 'une case' : 'une étape'} pour voir le détail.</span>`;
+  $('cellInfo').innerHTML =
+    `<span class="mute">Touche ${x ? 'une case' : 'une étape'} pour voir le détail.</span>`;
   if (!x) renderUnits();
   renderStatsX();
   renderWeek();

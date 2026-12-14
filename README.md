@@ -1,13 +1,19 @@
 # Tables du jour
 
-Une application web pour apprendre les tables de multiplication, avec un canard à habiller et quatre jeux.
-Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
+Une application web pour s'entraîner au calcul mental (multiplications, additions, soustractions), avec un canard à
+habiller et des jeux. Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
+
+Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−**. Le parcours, l'entraînement, le
+programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choix (La Pêche et La Mosaïque restent en
+multiplication).
 
 - **L'app** (`index.html`) : le parcours de leçons, l'entraînement personnalisé, les progrès, « Mon canard » et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Le Radeau** (`radeau.html`) : descente de rivière à deux (ou avec Plume, le canard équipier).
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé ; pour réviser les divisions.
+- **Le Phare** (`phare.html`) : un gros calcul (4370 × 43, 2486 + 739…) découpé en étapes ; chaque étape juste fait
+  monter le canard, et 5 calculs allument le phare. 6 niveaux par opération.
 - **La Mosaïque** (`mosaique.html`) : une grille de la table de multiplication (choisie là où tes calculs sont fragiles) cache une image ; chaque calcul juste dévoile une case, les voisins aident (7 × 8 = 7 × 7 + 7). 12 images à collectionner dans l'album.
 
 Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
@@ -20,15 +26,16 @@ Le mode hors ligne (service worker) ne s'active qu'en `https`.
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  radeau.html  bulles.html  peche.html  mosaique.html   ← les pages : seulement le HTML
+index.html  clash.html  radeau.html  bulles.html  peche.html  mosaique.html  phare.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  radeau.css  bulles.css  peche.css  mosaique.css   ← les styles, un fichier par page
+  app.css  clash.css  radeau.css  bulles.css  peche.css  mosaique.css  phare.css   ← les styles, un fichier par page
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
   duck.js            ← le canard perso (couleurs, chapeaux, pièces, garde-robe), partagé par toutes les pages
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
+    operations.js    ← les trois opérations : unités du parcours en + et −, tirage, astuces, niveaux (boîtes)
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
@@ -38,6 +45,7 @@ js/
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)
   mosaique.js        ← La Mosaïque (un seul fichier)
+  phare.js           ← Le Phare (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 docs/plan-prod.md    ← le plan pour passer en prod
@@ -80,10 +88,16 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                  |
 | `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
 | `mosaique-v1`       | La Mosaïque : l'album (étoiles et meilleur temps de chaque image)                          |
+| `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué       |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
 pour le bilan de la semaine (`S.sem`, la semaine en cours, et `S.semH`, les 12 dernières semaines résumées).
+
+Dans `S.facts`, la clé dit l'opération : `7x8` (multiplication), `3+8` (petite addition), `14-6` (petite soustraction),
+`+@32` ou `-@22r` (une compétence : « 3 chiffres + 2 chiffres », « 2 chiffres − 2 chiffres avec retenue »…). `S.op` est
+l'opération choisie ; le parcours garde les leçons des trois opérations dans `S.path` (`t7-d` en ×, `a3-p` en +, `s3-c`
+en −), et chaque opération a son programme du jour (`S.prog`, `S.proga`, `S.progs`).
 
 ## Jeu en ligne
 

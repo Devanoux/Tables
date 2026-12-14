@@ -14,7 +14,8 @@ function hardFacts() {
     .filter(
       ([k, f]) =>
         mine(k) &&
-        ((f.err > 0 && (f.box ?? 0) < 3 && !/^(1x|10x)|x(1|10)$/.test(k)) || (f.err > 0 && (f.box ?? 0) === 0))
+        ((f.err > 0 && (f.box ?? 0) < 3 && !/^(1x|10x)|x(1|10)$/.test(k)) ||
+          (f.err > 0 && (f.box ?? 0) === 0))
     )
     .sort(
       (a, b) =>
@@ -105,7 +106,14 @@ $('trainTables').onclick = e => {
     title: 'Entraînement',
     src: 'Entraînement',
     items: isX()
-      ? shuffle(Array.from({ length: 12 }, (_, n) => ({ a: t, b: n + 1, op: 'x', label: 'Révision · table de ' + t })))
+      ? shuffle(
+          Array.from({ length: 12 }, (_, n) => ({
+            a: t,
+            b: n + 1,
+            op: 'x',
+            label: 'Révision · table de ' + t
+          }))
+        )
       : itemsFor(uKeys(t), 12, 'Révision · ' + uName(t).toLowerCase()),
     hints: true,
     retry: true

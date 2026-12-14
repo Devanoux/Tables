@@ -239,7 +239,7 @@ function key(k) {
     }
     if (i < 0) return;
     if (k === 'del') L.dl[i] = L.dl[i].slice(0, -1);
-    else if (L.dl[i].length < 3) L.dl[i] += k;
+    else if (L.dl[i].length < 5) L.dl[i] += k;
     sfx('tap');
     me({ t: 'dial', i, v: L.dl[i] });
     renderPanel();
@@ -252,7 +252,7 @@ function key(k) {
   } else if (k === 'ok') {
     if (L.inp) answer();
     return;
-  } else if (L.inp.length < 4) {
+  } else if (L.inp.length < 5) {
     L.inp += k;
     sfx('tap');
   }
@@ -525,7 +525,7 @@ function chestResult() {
   // tes symboles : tu sais maintenant si tes calculs étaient justes
   mySlots().forEach((s, i) => {
     const q = L.clues[i];
-    if (q && q.a) appRecord(q.a, q.b, c.ok[s], 5000);
+    if (q && q.a) appRecord(q.a, q.b, c.ok[s], 5000, q.op);
     if (!c.ok[s] && q) L.miss.set(qText(q), q);
   });
   for (const i of typable()) if (!c.ok[i]) L.dl[i] = '';

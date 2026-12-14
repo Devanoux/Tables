@@ -689,3 +689,58 @@ button:focus-visible {
     animation: none;
   }
 }
+
+/* ---------- menu simplifié : une règle, un bouton, les tables repliées ---------- */
+[hidden] {
+  display: none !important;
+}
+.rule1 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+}
+details.more {
+  margin-top: 14px;
+  border-top: 1.5px solid var(--line);
+}
+details.more summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 14px 2px 4px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+details.more summary::-webkit-details-marker {
+  display: none;
+}
+details.more summary span {
+  flex: 1;
+  color: var(--mute);
+  font-weight: 800;
+}
+details.more summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 3px solid var(--mute);
+  border-bottom: 3px solid var(--mute);
+  transform: rotate(45deg);
+  margin: -4px 6px 0 0;
+}
+details.more[open] summary::after {
+  transform: rotate(-135deg);
+  margin-top: 4px;
+}
+details.more[open] summary {
+  margin-bottom: 10px;
+}
+.bub.huge .in {
+  font-size: calc(var(--d) * 0.22);
+}
+#op.long {
+  font-size: min(9vw, 40px);
+  white-space: nowrap;
+}

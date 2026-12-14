@@ -1294,7 +1294,9 @@ button.hduck svg {
   gap: 10px;
   margin-bottom: 14px;
 }
-[hidden],
+[hidden] {
+  display: none !important;
+}
 .field[hidden] {
   display: none;
 }
@@ -1419,6 +1421,9 @@ button.hduck svg {
 }
 .g-mos {
   background: linear-gradient(135deg, #ece8ff, #b9adff);
+}
+.g-phare {
+  background: linear-gradient(135deg, #dfe6ff, #9fb2ec);
 }
 /* Canard Race : menu */
 .rhero {
@@ -3684,7 +3689,9 @@ details.more summary span {
 .daily .pdots i.next {
   background: var(--gold);
   color: #1f2430;
-  box-shadow: 0 0 0 3px light-dark(#fff5d6, #2c2a1c), 0 0 0 5px var(--gold);
+  box-shadow:
+    0 0 0 3px light-dark(#fff5d6, #2c2a1c),
+    0 0 0 5px var(--gold);
 }
 .daily .pnext {
   display: grid;

@@ -191,7 +191,9 @@ function stepInfo(s) {
   }
   if (s.k === 'mix')
     return {
-      t: (s.fix ? 'Consolidation · ' : s.weak ? 'Renfort · ' : 'Ancrage · ') + (isX() ? 'table de ' + s.t : uName(s.t).toLowerCase()),
+      t:
+        (s.fix ? 'Consolidation · ' : s.weak ? 'Renfort · ' : 'Ancrage · ') +
+        (isX() ? 'table de ' + s.t : uName(s.t).toLowerCase()),
       x: s.fix
         ? `${cap(uIs(s.t))} doit bien tenir avant d'apprendre du nouveau : ${s.n} calculs mélangés.`
         : s.weak
@@ -254,7 +256,10 @@ function renderProgram() {
   const f = all ? null : stepInfo(st[next]);
   box.innerHTML = `<div class="ph"><b>Programme du jour</b><span>${all ? 'Terminé !' : `${done}/${st.length} · ${mins} min`}</span></div>
     <div class="pdots" aria-hidden="true">${st
-      .map((s, i) => `<i class="${stepDone(s) ? 'ok' : i === next ? 'next' : ''}">${stepDone(s) ? svg('ok') : picon(s.k)}</i>`)
+      .map(
+        (s, i) =>
+          `<i class="${stepDone(s) ? 'ok' : i === next ? 'next' : ''}">${stepDone(s) ? svg('ok') : picon(s.k)}</i>`
+      )
       .join('')}</div>${gateHTML(P)}
     ${
       all
@@ -334,7 +339,9 @@ function runStep(s, i) {
   }
   if (s.k === 'mix') {
     // la table du jour (6 calculs) mélangée avec les plus fragiles des autres tables
-    const own = isX() ? pool.filter(k => k.split('x').map(Number).includes(s.t) && !/^1x/.test(k)) : uKeys(s.t),
+    const own = isX()
+        ? pool.filter(k => k.split('x').map(Number).includes(s.t) && !/^1x/.test(k))
+        : uKeys(s.t),
       mine = own.length > 1 ? pickWeak(own, 6) : Array(6).fill(own[0]), // une compétence : 6 calculs différents
       rest = pickWeak(
         pool.filter(k => !mine.includes(k)),
@@ -367,7 +374,11 @@ function runStep(s, i) {
       prog: i,
       items: shuffle(
         itemsFor(keys, Math.max(keys.length, s.n), k =>
-          s.k === 'hard' && hard.includes(k) ? 'Calcul difficile' : s.k === 'hard' ? 'Révision' : 'Défi éclair'
+          s.k === 'hard' && hard.includes(k)
+            ? 'Calcul difficile'
+            : s.k === 'hard'
+              ? 'Révision'
+              : 'Défi éclair'
         )
       ),
       hints: s.k === 'hard',

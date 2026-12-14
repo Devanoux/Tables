@@ -26,33 +26,9 @@ const B = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même streak, erreurs dans l'entraînement ----------
 
-function appRecord(a, b, ok, ms) {
-  if (!(a >= 1 && b >= 1 && a <= TMAX && b <= TMAX)) return;
-  const S = appLoad(),
-    T = dkey();
-  S.facts = S.facts || {};
-  wkLog(S, a, b, ok, ms); // pour le bilan de la semaine
-  const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
-  if (ok) {
-    f.ok++;
-    f.w = Math.max(0, f.w - 1);
-    if (f.up !== T) {
-      const lv = ms > 6000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
-      f.box = lv;
-      f.up = T;
-      f.next = dkey(IV[lv]);
-    }
-  } else {
-    f.err++;
-    f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = T;
-    f.src = 'Bulles';
-    f.eday = T;
-  }
-  appSave(S);
-}
+// op : x, + ou - (l'opération choisie dans l'app, avec le bouton du milieu de la barre d'onglets)
+let OPB = 'x';
+const appRecord = (a, b, ok, ms) => appRec(OPB, a, b, ok, ms, 'Bulles');
 
 // ---------- réglages du jeu ----------
 const SK = 'bulles-v1';
@@ -77,7 +53,8 @@ const okTabs = () => {
   const mx = gameMax();
   return ST.tables.filter(n => n <= mx);
 };
-const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all');
+const recKey = () =>
+  OPB !== 'x' ? 'op' + OPB : ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all';
 
 // ---------- sons (les mêmes que dans l'app) ----------
 // Le moteur (AudioContext, tone) est dans js/commun/son.js ; ici, les sons de Bulles.
@@ -134,6 +111,12 @@ if (!reduce)
 
 // ---------- menu ----------
 function renderMenu() {
+  OPB = appOp();
+  $('tabsBox').hidden = OPB !== 'x'; // addition, soustraction : les calculs suivent ton parcours
+  $('sub').textContent =
+    OPB === 'x'
+      ? 'Trouve la bonne bulle, le plus vite possible.'
+      : `${OPNAME[OPB]} : trouve la bonne bulle, vite !`;
   ST.tables = okTabs();
   const on = new Set(ST.tables),
     mx = gameMax(),
@@ -154,10 +137,11 @@ function renderMenu() {
     sm + 1 === TMAX
       ? `Ajouter la table de ${TMAX} (pas encore vue)`
       : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
+  $('tabsTxt').textContent = on.size ? [...on].sort((a, b) => a - b).join(', ') : 'toutes';
   const r = ST.best[recKey()];
   $('rec').innerHTML = r
     ? `Ton record ici : <b>${r} bulle${r > 1 ? 's' : ''}</b>`
-    : 'Pas encore de record avec ces tables.';
+    : 'Pas encore de record ici.';
 }
 $('tsel').addEventListener('click', e => {
   const b = e.target.closest('[data-tb]');
@@ -186,6 +170,7 @@ let FACTS = [],
   ASK = new Map(); // ASK : produit → calculs qui y mènent
 let VMAX = 144;
 function buildFacts() {
+  if (OPB !== 'x') return buildOpFacts();
   const mx = gameMax(),
     T = okTabs(),
     BB = B.filter(v => v <= mx),
@@ -213,13 +198,32 @@ function buildFacts() {
   }
 }
 
+// addition, soustraction : 50 calculs à ton niveau (les étapes vues dans le parcours, les fragiles d'abord)
+function buildOpFacts() {
+  const S = appLoad(),
+    m = new Map();
+  for (let i = 0; m.size < 50 && i < 400; i++) {
+    const it = opPick(S, OPB),
+      k = opQ(it);
+    if (!m.has(k)) m.set(k, Object.assign(it, { k, v: opAns(it), w: 1 }));
+  }
+  FACTS = [...m.values()];
+  VMAX = Math.max(...FACTS.map(f => f.v)) + 12;
+  ASK = new Map();
+  for (const f of FACTS) {
+    if (!ASK.has(f.v)) ASK.set(f.v, []);
+    ASK.get(f.v).push(f);
+  }
+}
+
 // les pièges : les réponses qu'on confond vraiment (table voisine, chiffres inversés, à 10 près)
 const rev = v =>
   v >= 10 && v < 100 && v % 10 && Math.floor(v / 10) !== v % 10 ? (v % 10) * 10 + Math.floor(v / 10) : 0;
 const near = f =>
-  [(f.a + 1) * f.b, (f.a - 1) * f.b, f.a * (f.b + 1), f.a * (f.b - 1), rev(f.v), f.v + 10, f.v - 10].filter(
-    x => x >= 4 && x <= VMAX && x !== f.v
-  );
+  (f.op && f.op !== 'x'
+    ? [f.v + 1, f.v - 1, f.v + 10, f.v - 10, rev(f.v), f.v + 2, f.v - 2, f.v + 100, f.v - 100]
+    : [(f.a + 1) * f.b, (f.a - 1) * f.b, f.a * (f.b + 1), f.a * (f.b - 1), rev(f.v), f.v + 10, f.v - 10]
+  ).filter(x => x >= (f.op && f.op !== 'x' ? 0 : 4) && x <= VMAX && x !== f.v);
 
 // ---------- partie ----------
 let G = null,
@@ -283,7 +287,7 @@ function newValue() {
 let uid = 0;
 function spawn(slot, v, fresh, delay = 0) {
   const el = document.createElement('button');
-  el.className = 'bub' + (v > 99 ? ' big' : '');
+  el.className = 'bub' + (v > 999 ? ' huge' : v > 99 ? ' big' : '');
   el.setAttribute('aria-label', String(v));
   el.innerHTML = `<span class="in" style="--bd:${rand(2.4, 3.8).toFixed(2)}s;--bdl:${-rand(0, 3).toFixed(2)}s;--bx:${rand(-4, 4).toFixed(1)}px">${v}</span>`;
   const b = { id: ++uid, v, slot, el, ready: false, fresh };
@@ -396,10 +400,11 @@ function ask() {
   G.n++;
   G.recent.push(f.k);
   if (G.recent.length > 4) G.recent.shift();
-  const sw = Math.random() < 0.5;
-  G.q = { f, a: sw ? f.b : f.a, b: sw ? f.a : f.b, t0: performance.now() };
+  const sw = f.op !== '-' && !f.gap && Math.random() < 0.5;
+  G.q = { f, a: sw ? f.b : f.a, b: sw ? f.a : f.b, op: f.op || 'x', gap: f.gap, t0: performance.now() };
   const op = $('op');
-  op.textContent = `${G.q.a} × ${G.q.b}`;
+  op.textContent = opQ(G.q);
+  op.classList.toggle('long', op.textContent.length > 9);
   op.classList.remove('in');
   void op.offsetWidth;
   op.classList.add('in');
@@ -501,6 +506,7 @@ function prefs() {
   PREF = { muted: !!A.muted, noVibe: !!A.noVibe };
 }
 function start() {
+  OPB = appOp();
   buildFacts();
   prefs();
   for (const b of G ? G.bubs : []) b.el.remove();
@@ -603,7 +609,7 @@ function finish() {
     $('stSer').textContent = G.bestS;
     const ms = [...G.missed.values()];
     $('rev').innerHTML = ms.length
-      ? `<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f => `<span>${f.a} × ${f.b} = ${f.v}</span>`).join('')}</div>`
+      ? `<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f => `<span>${opFull(Object.assign({ op: 'x' }, f))}</span>`).join('')}</div>`
       : `<h3>Aucune erreur !</h3><p>Tous tes calculs étaient justes. Bravo.</p>`;
     $('over').classList.add('on');
   }, 900);

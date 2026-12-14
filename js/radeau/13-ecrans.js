@@ -16,7 +16,10 @@ function renderMenu() {
         `<button data-lv="${k}" class="${ST.lvl === k ? 'on' : ''}" aria-pressed="${ST.lvl === k}"><svg viewBox="-16 -40 34 42" aria-hidden="true">${duckSVG('h', false, { c: 'jaune', h: ['', 'marin', 'pirate'][i] })}</svg>${v.n}</button>`
     )
     .join('');
-  $('lvd').textContent = LV[ST.lvl].d;
+  $('lvd').textContent =
+    RD_OP === 'x'
+      ? LV[ST.lvl].d
+      : `${OPNAME[RD_OP]} : les calculs suivent ton parcours. ${LV[ST.lvl].T + 4} secondes par rocher.`;
   if (!unlocked(ST.riv)) ST.riv = 0;
   $('rivs').innerHTML = RIV.map((r, i) => {
     const u = unlocked(i);

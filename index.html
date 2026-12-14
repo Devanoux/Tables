@@ -8,7 +8,7 @@
     <title>Tables du jour</title>
     <meta
       name="claude:search"
-      content="Application pour apprendre les tables de multiplication de 1 à 15 avec un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Le Radeau (aventure à deux), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
+      content="Application de calcul mental (multiplication, addition, soustraction) avec un bouton au milieu de la barre d'onglets pour changer d'opération, et un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Le Radeau (aventure à deux), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), Le Phare (un grand calcul découpé en étapes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
     <meta name="theme-color" content="#FFFBF0" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -54,8 +54,8 @@
           <ul>
             <li>Chaque calcul raté, dans le parcours ou dans un jeu, arrive dans ta liste.</li>
             <li>
-              Réussi vite, un jour après l'autre, il gagne une étoile (5 au total). Juste mais lent, ou avec un
-              indice : pas d'étoile, tu le sais mais pas encore par cœur.
+              Réussi vite, un jour après l'autre, il gagne une étoile (5 au total). Juste mais lent, ou avec
+              un indice : pas d'étoile, tu le sais mais pas encore par cœur.
             </li>
             <li>Il revient après 1 jour, puis 2, 4, 7 et 14 jours. Une erreur le remet à 0 étoile.</li>
             <li>
@@ -142,7 +142,7 @@
             <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
-        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 34</p>
+        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 35</p>
       </section>
 
       <!-- ================= MON CANARD ================= -->
@@ -166,10 +166,7 @@
               une leçon réussie ou un sans-faute.
             </li>
             <li><b>Tes tables</b> : 2 pièces pour chaque calcul que tu maîtrises vraiment.</li>
-            <li>
-              <b>Les jeux</b> : Canard Race, Bulles, La Pêche, Clash des Tables et Le Radeau rapportent des
-              pièces à chaque partie.
-            </li>
+            <li><b>Les jeux</b> : chaque partie rapporte des pièces, encore plus avec un record.</li>
           </ul>
         </div>
         <p class="mute" style="font-size: 14px; text-align: center; margin: 0 8px 20px">
@@ -252,64 +249,58 @@
       <!-- ================= JEUX ================= -->
       <section class="screen" id="games">
         <div class="top"><h1>Jeux</h1></div>
-        <p class="gnote mute" id="gamesNote">Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.</p>
-        <a class="game g-clash" href="clash.html"
-          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg>
+        <p class="gnote mute" id="gamesNote">
+          Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.
+        </p>
+        <a class="game g-clash" href="clash.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg>
           <div>
             <h2>Clash des Tables</h2>
-            <p>Multiplie tes cartes, invoque des canards et fais tomber les châteaux de sable adverses.</p>
-            <div class="tg"><span>contre un bot</span><span>en ligne</span></div>
-          </div></a
-        >
+            <p>Tes calculs invoquent des canards : fais tomber les châteaux de sable adverses.</p>
+          </div>
+        </a>
         <button class="game g-race" data-go="raceHome">
           <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
           <div>
             <h2>Canard Race</h2>
-            <p>20 calculs justes pour franchir la ligne. Une erreur et ton canard s'arrête.</p>
-            <div class="tg"><span>contre les bots</span><span>en ligne</span></div>
+            <p>20 calculs justes pour franchir la ligne en premier.</p>
           </div>
         </button>
-        <a class="game g-radeau" href="radeau.html"
-          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg>
+        <a class="game g-phare" href="phare.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="phare"></svg>
           <div>
-            <h2>Le Radeau</h2>
-            <p>
-              Une aventure à deux : chacun ses calculs, à son niveau. Choisissez votre route, bravez tempêtes
-              et monstres, améliorez votre radeau.
-            </p>
-            <div class="tg"><span>à deux</span><span>aventure</span></div>
-          </div></a
-        >
-        <a class="game g-bub" href="bulles.html"
-          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg>
+            <h2>Le Phare</h2>
+            <p>Un grand calcul, étape par étape : ton canard grimpe jusqu’à la lumière.</p>
+          </div>
+        </a>
+        <a class="game g-bub" href="bulles.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg>
           <div>
             <h2>Bulles</h2>
-            <p>Un calcul, des dizaines de bulles : touche la bonne réponse le plus vite possible.</p>
-            <div class="tg"><span>seul</span><span>60 secondes</span></div>
-          </div></a
-        >
-        <a class="game g-peche xonly" href="peche.html"
-          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="peche"></svg>
+            <p>Touche la bulle qui porte la réponse. 60 secondes.</p>
+          </div>
+        </a>
+        <a class="game g-radeau" href="radeau.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="radeau"></svg>
+          <div>
+            <h2>Le Radeau</h2>
+            <p>Une aventure à deux sur la rivière, chacun ses calculs.</p>
+          </div>
+        </a>
+        <a class="game g-peche xonly" href="peche.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="peche"></svg>
           <div>
             <h2>La Pêche</h2>
-            <p>
-              Un nombre s'affiche : tape vite les deux nombres qui le forment (24 = 8 × 3). Idéal pour réviser
-              les divisions.
-            </p>
-            <div class="tg"><span>seul</span><span>60 secondes</span></div>
-          </div></a
-        >
-        <a class="game g-mos xonly" href="mosaique.html"
-          ><svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="mosaique"></svg>
+            <p>Un nombre (24) : tape vite les deux qui le forment (8 × 3).</p>
+          </div>
+        </a>
+        <a class="game g-mos xonly" href="mosaique.html">
+          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="mosaique"></svg>
           <div>
             <h2>La Mosaïque</h2>
-            <p>
-              Une grille de la table cache une image : chaque calcul juste la dévoile. Sers-toi des voisins (7
-              × 8 = 7 × 7 + 7) et complète ton album.
-            </p>
-            <div class="tg"><span>seul</span><span>12 images à collectionner</span></div>
-          </div></a
-        >
+            <p>Chaque calcul juste dévoile un morceau d’image.</p>
+          </div>
+        </a>
       </section>
 
       <section class="screen" id="raceHome">

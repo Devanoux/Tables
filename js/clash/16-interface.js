@@ -29,7 +29,11 @@ function renderDiff() {
     .join('');
   $('record').textContent = ST.played
     ? `${ST.wins} victoire${ST.wins > 1 ? 's' : ''} sur ${ST.played} partie${ST.played > 1 ? 's' : ''}`
-    : 'Première partie ?';
+    : '';
+  $('diffTxt').textContent = DIFF[ST.diff] ? DIFF[ST.diff].name : '';
+  if (CL_OP !== 'x')
+    $('tagTxt').textContent =
+      `Pose deux cartes, réussis un calcul ${CL_OP === '+' ? "d'addition" : 'de soustraction'} pour créer un soldat et fais tomber le château du roi ennemi.`;
   $('snd').classList.toggle('on', !ST.muted);
   $('snd').setAttribute('aria-pressed', String(!ST.muted));
 }
@@ -139,8 +143,9 @@ function ui() {
       b = h[sel[1]],
       c = a + b,
       free = G.bar.includes(null);
-    t = `<b>${a} × ${b}</b> · coût <em>${c}</em> · ${spdTag(a * b)}${S.el >= c ? '' : free ? ` · manque ${Math.ceil(c - S.el)} : caserne` : ` · manque ${Math.ceil(c - S.el)}`}`;
-  } else if (sel.length === 1) t = `<b>${h[sel[0]]} × …</b> choisis une 2<sup>e</sup> carte`;
+    t = `<b>${CL_OP === 'x' ? `${a} × ${b}` : `Force ${a * b}`}</b> · coût <em>${c}</em> · ${spdTag(a * b)}${S.el >= c ? '' : free ? ` · manque ${Math.ceil(c - S.el)} : caserne` : ` · manque ${Math.ceil(c - S.el)}`}`;
+  } else if (sel.length === 1)
+    t = `<b>${h[sel[0]]}${CL_OP === 'x' ? ' × …' : ''}</b> choisis une 2<sup>e</sup> carte`;
   else if (G.myLane >= 0 && !S.hand.includes(0) && !S.hand.includes(MIR))
     t = `Ton couloir : <em>${G.myLane ? 'droite' : 'gauche'}</em> · choisis 2 cartes`;
   else
@@ -321,6 +326,11 @@ cv.addEventListener('pointerdown', e => {
 function openPad(q) {
   pad = q;
   q.in = '';
+  if (CL_OP !== 'x' && (q.kind === 'troop' || q.kind === 'prep')) {
+    // addition, soustraction : les cartes restent la force du canard, le calcul vient de ton parcours
+    const it = opPick(appLoad(), CL_OP);
+    Object.assign(q, { qa: it.a, qb: it.b, qop: it.op, gap: it.gap, ans: opAns(it) });
+  }
   if (q.kind === 'troop') think(q);
   $('pad').classList.add('on');
   $('qt').className = '';
@@ -344,8 +354,12 @@ function showQ(extra) {
     $('qtxt').innerHTML = `<i>${d[0]}</i> × <i>${d[1]}</i> = ${q.N}${extra || sub}`;
     return;
   }
-  $('qtxt').innerHTML =
-    `${q.a} ${q.op} ${q.b} = <i>${extra != null ? q.ans : q.in || '?'}</i>${extra || sub}`;
+  const v = `<i>${extra != null ? q.ans : q.in || '?'}</i>`;
+  $('qtxt').innerHTML = q.qop
+    ? (q.gap
+        ? `${q.qa} ${OPSYM[q.qop]} ${v} = ${opCalc(q.qop, q.qa, q.qb)}`
+        : `${q.qa} ${OPSYM[q.qop]} ${q.qb} = ${v}`) + (extra || sub)
+    : `${q.a} ${q.op} ${q.b} = ${v}${extra || sub}`;
 }
 function closePad() {
   if (pad && pad.kind === 'troop') think(null);
@@ -358,7 +372,7 @@ function key(d) {
   if (pad.kind === 'mirror' && d === '0') return;
   sfx('tap');
   if (d === 'back') pad.in = pad.in.slice(0, -1);
-  else if (pad.in.length < 3) pad.in += d;
+  else if (pad.in.length < Math.max(3, String(pad.ans).length)) pad.in += d;
   showQ();
   if (pad.in.length >= (pad.kind === 'mirror' ? 2 : String(pad.ans).length)) submit();
 }
@@ -384,20 +398,25 @@ function submit() {
     ok = +q.in === q.ans;
     [fa, fb] = q.op === '×' ? [q.a, q.b] : [q.b, q.ans];
   }
-  const fk = ck(fa, fb);
+  const fk = q.qop ? null : ck(fa, fb);
   G.log.push({
-    txt: q.kind === 'mirror' ? `${fa} × ${fb} = ${q.N}` : `${q.a} ${q.op} ${q.b} = ${q.ans}`,
+    txt:
+      q.kind === 'mirror'
+        ? `${fa} × ${fb} = ${q.N}`
+        : q.qop
+          ? opFull({ a: q.qa, b: q.qb, op: q.qop, gap: q.gap })
+          : `${q.a} ${q.op} ${q.b} = ${q.ans}`,
     ok,
     ms
   });
-  if (!G.demo) appRecord(fa, fb, ok, ms); // chaque calcul nourrit l'entraînement de l'app
+  if (!G.demo) q.qop ? appRecord(q.qa, q.qb, ok, ms, q.qop) : appRecord(fa, fb, ok, ms); // chaque calcul nourrit l'entraînement de l'app
   if (ok && !G.demo) ST.rh = ST.rh * 0.85 + Math.min(8, Math.max(0.6, ms / 1000)) * 0.15; // ton rythme, retenu d'une partie à l'autre
-  if (ok) {
+  if (fk && ok) {
     if (ST.miss[fk]) {
       ST.miss[fk]--;
       if (!ST.miss[fk]) delete ST.miss[fk];
     }
-  } else ST.miss[fk] = (ST.miss[fk] || 0) + 1;
+  } else if (fk) ST.miss[fk] = (ST.miss[fk] || 0) + 1;
   // Vitesse : 3 bonnes réponses d'affilée = l'élixir monte plus vite (jusqu'à ×2,2) ; une erreur = retour à ×1
   if (ok) {
     G.streak++;

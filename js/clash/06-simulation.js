@@ -40,7 +40,7 @@ function step(dt) {
     else if (++G.run[q.side] % 3 === 0) javelin(q.side); // le bot a aussi droit au javelot
     if (q.kind === 'troop') {
       const p = spawnPos(q.side, q.lane);
-      miss ? fizzle(p.x, p.y, `${q.a} × ${q.b}`) : spawn(q.side, q.lane, q.a, q.b);
+      miss ? fizzle(p.x, p.y, clMul(q.a, q.b)) : spawn(q.side, q.lane, q.a, q.b);
     }
   }
   G.pend = G.pend.filter(q => !q.done);

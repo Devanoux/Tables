@@ -10,33 +10,9 @@ const now = () => performance.now();
 
 // ---------- lien avec l'app Tables : tables vues, erreurs dans l'entraînement, série du jour ----------
 
-function appRecord(a, b, ok, ms) {
-  if (!(a >= 1 && b >= 1 && a <= TMAX && b <= TMAX)) return;
-  const S = appLoad(),
-    T = dkey();
-  S.facts = S.facts || {};
-  wkLog(S, a, b, ok, ms === 5000 ? 0 : ms); // pour le bilan de la semaine (5000 = temps inconnu)
-  const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
-  if (ok) {
-    f.ok++;
-    f.w = Math.max(0, f.w - 1);
-    if (f.up !== T) {
-      const lv = ms > 6000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
-      f.box = lv;
-      f.up = T;
-      f.next = dkey(IV[lv]);
-    }
-  } else {
-    f.err++;
-    f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = T;
-    f.src = 'Le Radeau';
-    f.eday = T;
-  }
-  appSave(S);
-}
+// op = x, + ou - : l'opération choisie dans l'app (5000 = temps inconnu, pour le coffre)
+const appRecord = (a, b, ok, ms, op = 'x') => appRec(op, a, b, ok, ms === 5000 ? 0 : ms, 'Le Radeau');
+const RD_OP = appOp(); // addition, soustraction : les calculs suivent ton parcours, quel que soit le niveau
 
 function seenMax() {
   const S = appLoad();

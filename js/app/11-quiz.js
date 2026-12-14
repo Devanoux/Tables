@@ -37,7 +37,10 @@ function showQ() {
   $('hintBtn').style.visibility = 'visible';
   const c = $('qcard');
   c.className = 'qcard';
-  c.style.background = it.op === 'x' ? COLORS[Math.min(15, Math.max(it.a, it.b))] : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c;
+  c.style.background =
+    it.op === 'x'
+      ? COLORS[Math.min(15, Math.max(it.a, it.b))]
+      : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c;
   $('phase').textContent = it.retry ? 'On retente celle-ci' : it.label;
   $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
   $('pad').style.display = 'grid';
@@ -112,7 +115,8 @@ function check() {
     buzz(120);
     $('fix').textContent = opFull(it);
     $('how').textContent = tipOf(it).full;
-    if (Q.retry) Q.items.push({ a: it.a, b: it.b, op: it.op, gap: it.gap, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
+    if (Q.retry)
+      Q.items.push({ a: it.a, b: it.b, op: it.op, gap: it.gap, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
     $('pad').style.display = 'none';
     $('nextBtn').style.display = 'block';
   }
@@ -204,7 +208,8 @@ function finish() {
     : Q.jump
       ? (Q.jump[1] >= UMAX()
           ? 'Test réussi : tout le parcours est validé !'
-          : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) + streakTxt
+          : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) +
+        streakTxt
       : (newly && Q.lesson + 1 < L.length
           ? 'Leçon terminée, la suivante est débloquée.'
           : newly

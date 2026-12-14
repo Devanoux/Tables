@@ -655,12 +655,12 @@ function render(T) {
   const th = G.think.e;
   if (th) {
     const p = spawnPos('e', th.lane);
-    bubble(c, p.x, p.y + 10, `${th.a} × ${th.b} = ?`);
+    bubble(c, p.x, p.y + 10, clMul(th.a, th.b, ' = ?'));
   }
   for (const q of G.pend) {
     if (q.kind === 'troop') {
       const p = spawnPos(q.side, q.lane);
-      bubble(c, p.x, p.y + (q.side === 'e' ? 10 : -8), `${q.a} × ${q.b} = ?`);
+      bubble(c, p.x, p.y + (q.side === 'e' ? 10 : -8), clMul(q.a, q.b, ' = ?'));
     }
   }
   for (const f of G.floats) {

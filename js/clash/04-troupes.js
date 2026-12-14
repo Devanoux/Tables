@@ -37,7 +37,7 @@ function spawn(side, lane, a, b, quiet, mirror) {
   const hide = side === 'e' && G.co && (G.co.inf.mod === 'brume' || G.co.inf.pow === 'ninja');
   if (!quiet) {
     dust(t.x, t.y + t.r * 0.6, 14);
-    if (!hide) float(t.x, t.y - t.r - 34, `${a} × ${b} = ${P}`, '#fff', 1.7, 15);
+    if (!hide) float(t.x, t.y - t.r - 34, CL_OP === 'x' ? `${a} × ${b} = ${P}` : `${P}`, '#fff', 1.7, 15);
     sfx('spawn');
   }
   return t;

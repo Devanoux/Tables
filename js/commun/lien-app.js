@@ -48,3 +48,15 @@ function appDay(game) {
 }
 
 const appName = () => appLoad().name || '';
+
+// un calcul joué dans un jeu : niveau du calcul (opRecord, js/commun/operations.js) et bilan de la semaine.
+// op = x, + ou - ; les multiplications hors des tables (au-delà de 15) ne sont pas suivies.
+function appRec(op, a, b, ok, ms, src) {
+  if (op === 'x' && !(a >= 1 && b >= 1 && a <= 15 && b <= 15)) return;
+  const S = appLoad();
+  wkLog(S, a, b, ok, ms, op);
+  opRecord(S, op, a, b, ok, ms, src);
+  appSave(S);
+}
+// l'opération choisie dans l'app (le bouton du milieu de la barre d'onglets)
+const appOp = () => opOf(appLoad());

@@ -136,7 +136,11 @@ function buildL(op) {
   const r = [];
   if (op === 'x') {
     for (let t = 1; t <= TMAX; t++) {
-      r.push({ id: `t${t}-d`, type: 'd', t }, { id: `t${t}-p`, type: 'p', t }, { id: `t${t}-c`, type: 'c', t });
+      r.push(
+        { id: `t${t}-d`, type: 'd', t },
+        { id: `t${t}-p`, type: 'p', t },
+        { id: `t${t}-c`, type: 'c', t }
+      );
       if (CP[t]) r.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
     }
     return r;
@@ -145,7 +149,11 @@ function buildL(op) {
     P = OPPRE[op];
   U.forEach((u, i) => {
     const t = i + 1;
-    r.push({ id: `${P}${t}-d`, type: 'd', t }, { id: `${P}${t}-p`, type: 'p', t }, { id: `${P}${t}-c`, type: 'c', t });
+    r.push(
+      { id: `${P}${t}-d`, type: 'd', t },
+      { id: `${P}${t}-p`, type: 'p', t },
+      { id: `${P}${t}-c`, type: 'c', t }
+    );
     if (!U[i + 1] || U[i + 1].ch !== u.ch) {
       const from = U.findIndex(x => x.ch === u.ch) + 1;
       r.push({ id: `${P}cp${u.ch}`, type: 'cp', from, to: t, ch: u.ch });
@@ -166,7 +174,9 @@ const uKeys = t =>
 // un calcul de l'unité t (pour les leçons, les tests et l'entraînement)
 const uItem = (t, label) =>
   Object.assign(
-    isX() ? { a: t, b: pickOne([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]), op: 'x' } : opUnitItem(OP(), OPU[OP()][t - 1], S.facts),
+    isX()
+      ? { a: t, b: pickOne([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]), op: 'x' }
+      : opUnitItem(OP(), OPU[OP()][t - 1], S.facts),
     { label }
   );
 // les astuces d'un calcul, quelle que soit l'opération

@@ -205,7 +205,7 @@ function hostAct(p) {
   } else if (p.k === 'fizz' && ok(p.a) && ok(p.b)) {
     G.think.e = null;
     const q = G.co ? spawnPos('p', G.co.inf.mod === 'pont' ? 0 : 1) : spawnPos('e', lane);
-    fizzle(q.x, q.y, `${p.a} × ${p.b}`);
+    fizzle(q.x, q.y, clMul(p.a, p.b));
   } else if (p.k === 'jav') javelin(G.co ? 'p' : 'e');
 }
 function snap() {

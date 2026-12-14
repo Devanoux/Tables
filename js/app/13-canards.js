@@ -43,6 +43,10 @@ const LOGO = {
   mosaique: `<circle cx="40" cy="40" r="36" fill="#C9C2FF"/><rect x="16" y="16" width="48" height="48" rx="10" fill="#8fd0ff"/><circle cx="52" cy="27" r="6" fill="#ffd84d"/><path d="M16 50q12-8 24 0t24-2v6a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z" fill="#6db54f"/>
     ${[0, 1, 2].map(r => [0, 1, 2].map(c => ((r + c) % 2 ? '' : `<rect x="${17 + c * 16}" y="${17 + r * 16}" width="14" height="14" rx="3.5" fill="#5B4BD6"/>`)).join('')).join('')}
     <text x="40" y="44" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="9" fill="#fff">56</text>`,
+  phare: `<circle cx="40" cy="40" r="36" fill="#22336b"/><path d="M40 27L6 15v24zM40 27l34-12v24z" fill="#FFE27A" opacity=".5"/>
+    <path d="M4 60q9-4 18 0t18 0 18 0 18 0v4a36 36 0 0 1-72 0z" fill="#2F6FD0"/>
+    <path d="M32 64l3-30h10l3 30z" fill="#F4EFE3" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 56l.8-8h12.4l.8 8zM34.5 42l.5-6h10l.5 6z" fill="#E8504A"/>
+    <rect x="35" y="21" width="10" height="9" rx="1.5" fill="#FFE27A" stroke="#1f2a44" stroke-width="1.6"/><path d="M33 21l7-6 7 6z" fill="#E8504A" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/>`,
   clash: `<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
     <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
     <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,

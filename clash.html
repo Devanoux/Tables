@@ -125,17 +125,21 @@
               id="lauR"
               style="transform: scaleX(-1)"></svg>
           </h1>
-          <p class="tag">
+          <p class="tag" id="tagTxt">
             Multiplie deux cartes pour créer un soldat et fais tomber le château du roi ennemi.
           </p>
-          <button class="howb" id="howBtn"><i>?</i>Comment jouer</button>
-          <div class="diff" id="diff"></div>
           <button class="play" id="playBtn">Jouer</button>
-          <button class="play soft alt" id="netBtn">Jouer en ligne</button>
           <button class="play boss alt" id="bossBtn">Mode histoire<small id="bossLv"></small></button>
-          <div class="foot">
-            <span id="record"></span><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button>
-          </div>
+          <button class="play soft alt" id="netBtn">Jouer en ligne</button>
+          <p class="rec1" id="record"></p>
+          <details class="more">
+            <summary>Adversaire : <span id="diffTxt"></span></summary>
+            <div class="diff" id="diff"></div>
+            <div class="foot">
+              <button class="howb" id="howBtn"><i>?</i>Comment jouer</button
+              ><button class="tog" id="snd" aria-pressed="true"><i></i>Son</button>
+            </div>
+          </details>
         </div>
       </div>
 

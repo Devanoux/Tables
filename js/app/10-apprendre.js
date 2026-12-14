@@ -17,9 +17,7 @@ function openLearn(t, lessonIdx) {
     .join('')}</ul>`;
   $('learnGo').textContent = lessonIdx == null ? "M'entraîner" : 'Je suis prêt, au quiz !';
   // les lignes : la table entière, ou 8 exemples de l'étape (du plus simple au plus dur pour les calculs de base)
-  learnRows = isX()
-    ? Array.from({ length: 12 }, (_, i) => ({ a: t, b: i + 1, op: 'x' }))
-    : exampleRows(t);
+  learnRows = isX() ? Array.from({ length: 12 }, (_, i) => ({ a: t, b: i + 1, op: 'x' })) : exampleRows(t);
   renderRows();
   go('learn');
 }

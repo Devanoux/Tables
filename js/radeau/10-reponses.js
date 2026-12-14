@@ -56,6 +56,7 @@ const myT = () => {
     KK = K[k];
   return (
     LV[S.lv[ME]].T +
+    (RD_OP !== 'x' ? 4 : 0) + // les grands calculs prennent un peu plus de temps
     (S.gear[ME].up.pad | 0) +
     (KK.boss && KK.mode === 'lane' ? 2 : 0) -
     (S.nv === 'rapids' || k === 'gull' ? 2 : 0)
@@ -179,7 +180,7 @@ function missLocal(lab) {
     shake();
   }
   if (L.q && L.q.a) {
-    appRecord(L.q.a, L.q.b, false, 9999);
+    appRecord(L.q.a, L.q.b, false, 9999, L.q.op);
     L.miss.set(qText(L.q), L.q);
   }
   if (KK.mode === 'lane' && (k === 'rocks' || k === 'gull')) L.d++;
@@ -206,7 +207,7 @@ function answer() {
     ms = now() - L.t0,
     k = S.kind,
     KK = K[k] || {};
-  if (q.a) appRecord(q.a, q.b, ok, ms);
+  if (q.a) appRecord(q.a, q.b, ok, ms, q.op);
   if (S.ph === 'final') {
     if (ok) {
       sfx('ok');

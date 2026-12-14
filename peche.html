@@ -34,39 +34,18 @@
         <div class="hero">
           <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
           <h1>La Pêche</h1>
-          <p>Un nombre : tape vite les deux nombres qui le forment.</p>
+          <p>Tape vite deux nombres qui forment le nombre affiché. 60 secondes.</p>
         </div>
         <div class="sheet">
-          <ul class="rules">
-            <li>
-              <i>1</i
-              ><span
-                >Un nombre s'affiche, par exemple <b>24</b>. Tape deux nombres qui le forment :
-                <b>8 × 3</b> (ou 4 × 6).</span
-              >
-            </li>
-            <li>
-              <i>2</i
-              ><span
-                >Le <b>×</b> se met tout seul après ton premier nombre. Pour 10 à 15, touche × toi-même. Juste
-                : le nombre suivant arrive aussitôt.</span
-              >
-            </li>
-            <li>
-              <i>3</i
-              ><span
-                ><b>60 secondes.</b> 5 justes d'affilée : 2 secondes en plus. Une erreur : la bonne réponse
-                s'affiche et <b>tu restes bloqué</b> un instant.</span
-              >
-            </li>
-          </ul>
-          <h2 class="sec">Quelles tables ?</h2>
-          <div class="tsel" id="tsel"></div>
-          <button class="tog" id="beyond" aria-pressed="false">
-            <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
-          </button>
           <p class="rec" id="rec"></p>
           <button class="btn" id="play">À l'eau !</button>
+          <details class="more">
+            <summary>Tables : <span id="tabsTxt">toutes</span></summary>
+            <div class="tsel" id="tsel"></div>
+            <button class="tog" id="beyond" aria-pressed="false">
+              <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
+            </button>
+          </details>
         </div>
       </section>
 

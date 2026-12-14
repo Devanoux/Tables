@@ -111,7 +111,15 @@ function startLesson(i) {
   // les calculs de l'unité, dans le désordre (une table : ses 12 calculs ; une étape : 12 calculs à sa mesure)
   const own = (lab, flip) =>
     x
-      ? shuffle(Array.from({ length: 12 }, (_, n) => ({ a: l.t, b: n + 1, op: 'x', label: lab, flip: flip && Math.random() < 0.5 })))
+      ? shuffle(
+          Array.from({ length: 12 }, (_, n) => ({
+            a: l.t,
+            b: n + 1,
+            op: 'x',
+            label: lab,
+            flip: flip && Math.random() < 0.5
+          }))
+        )
       : itemsFor(uKeys(l.t), 12, lab);
   if (l.type === 'p') {
     const mineK = new Set(uKeys(l.t));
@@ -143,7 +151,13 @@ function startLesson(i) {
     startQuiz({
       lesson: i,
       title: 'Révision',
-      items: shuffle(itemsFor([...new Set(keys)], 20, x ? `Révision des tables ${l.from} à ${l.to}` : 'Révision du chapitre')),
+      items: shuffle(
+        itemsFor(
+          [...new Set(keys)],
+          20,
+          x ? `Révision des tables ${l.from} à ${l.to}` : 'Révision du chapitre'
+        )
+      ),
       hints: false,
       retry: true,
       need: 16

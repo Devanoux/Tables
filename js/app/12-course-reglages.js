@@ -56,10 +56,10 @@ const tabTxt = t =>
   !isX()
     ? OPNAME[OP()].toLowerCase()
     : !t || !t.length
-    ? 'toutes les tables'
-    : t.length === 1
-      ? 'table de ' + t[0]
-      : 'tables ' + [...t].sort((a, b) => a - b).join(', ');
+      ? 'toutes les tables'
+      : t.length === 1
+        ? 'table de ' + t[0]
+        : 'tables ' + [...t].sort((a, b) => a - b).join(', ');
 const recKey = (lvl, t) => lvl + ':' + tabKey(t);
 const getRec = (lvl, t) => (S.raceBests || {})[recKey(lvl, t)];
 function tselHTML(t, ro, max = TMAX) {

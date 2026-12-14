@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>Le Phare · Tables du jour</title>
+    <meta name="theme-color" content="#15224a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/phare.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <!-- ================= MENU : choisir son phare ================= -->
+      <section class="screen on" id="menu">
+        <a class="backb" href="./#jeux"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Jeux</a
+        >
+        <div class="hero">
+          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+          <h1>Le Phare</h1>
+          <p id="sub">Un grand calcul, une marche après l'autre.</p>
+        </div>
+        <div class="sheet">
+          <p class="rule1">
+            Le grand calcul est découpé en <b>petites étapes</b>. Chaque calcul trouvé fait monter ton canard
+            d'un étage : 5 calculs, et le phare s'allume.
+          </p>
+          <div class="lvls" id="lvls"></div>
+          <button class="btn" id="play">Allumer le phare</button>
+        </div>
+      </section>
+
+      <!-- ================= LE JEU ================= -->
+      <section class="screen" id="game">
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter le phare">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="ttl"><b id="lvlName"></b><small id="cnt"></small></div>
+        </div>
+        <svg
+          class="scene"
+          id="scene"
+          viewBox="0 0 360 200"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden="true"></svg>
+        <div class="card" id="card">
+          <div class="big" id="bigQ"></div>
+          <ol class="steps" id="steps"></ol>
+          <div class="tip" id="tip" aria-live="polite"></div>
+        </div>
+        <div class="pad" id="pad"></div>
+      </section>
+    </div>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <h2 class="res" id="resT">Le phare brille !</h2>
+        <div class="rstars" id="resStars"></div>
+        <p class="nrec" id="resR"></p>
+        <p class="nrec coins" id="resC"></p>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Menu</button
+          ><button class="btn" id="again">Phare suivant</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/operations.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/phare.js"></script>
+  </body>
+</html>

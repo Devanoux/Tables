@@ -9,33 +9,7 @@ const TMAX = 15,
   COLS = 5;
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même série de jours, erreurs dans l'entraînement ----------
-function appRecord(a, b, ok, ms) {
-  if (!(a >= 1 && b >= 1 && a <= TMAX && b <= TMAX)) return;
-  const S = appLoad(),
-    T = dkey();
-  S.facts = S.facts || {};
-  wkLog(S, a, b, ok, ms); // pour le bilan de la semaine
-  const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
-  if (ok) {
-    f.ok++;
-    f.w = Math.max(0, f.w - 1);
-    if (f.up !== T) {
-      const lv = ms > 6000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
-      f.box = lv;
-      f.up = T;
-      f.next = dkey(IV[lv]);
-    }
-  } else {
-    f.err++;
-    f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = T;
-    f.src = 'La Mosaïque';
-    f.eday = T;
-  }
-  appSave(S);
-}
+const appRecord = (a, b, ok, ms) => appRec('x', a, b, ok, ms, 'La Mosaïque'); // js/commun/lien-app.js
 
 // ---------- sauvegarde du jeu : l'album ----------
 const SK = 'mosaique-v1';

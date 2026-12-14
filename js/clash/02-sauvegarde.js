@@ -41,34 +41,13 @@ const saveST = () => {
 };
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs et même streak ----------
 
-// mêmes règles que l'app : juste et rapide = +1 niveau (une fois par jour), juste mais lent = niveau 1 au moins, erreur = niveau 0
-function appRecord(a, b, ok, ms) {
-  if (!(a >= 1 && b >= 1 && a <= 15 && b <= 15)) return;
-  const S = appLoad(),
-    T = dkey();
-  S.facts = S.facts || {};
-  wkLog(S, a, b, ok, ms); // pour le bilan de la semaine
-  const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
-  if (ok) {
-    f.ok++;
-    f.w = Math.max(0, f.w - 1);
-    if (f.up !== T) {
-      const lv = ms > 6000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
-      f.box = lv;
-      f.up = T;
-      f.next = dkey(IV[lv]);
-    }
-  } else {
-    f.err++;
-    f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = T;
-    f.src = 'Clash des Tables';
-    f.eday = T;
-  }
-  appSave(S);
-}
+// mêmes règles que l'app (opRecord, js/commun/operations.js). op = x, + ou - (le bouton du milieu dans l'app) :
+// en addition et en soustraction, les cartes donnent toujours la force des canards, mais le calcul à faire
+// pour les invoquer est un calcul de ton niveau (47 + 8, 63 − 28…).
+const CL_OP = appOp();
+// en addition et soustraction, les cartes ne servent qu'à la force : on n'affiche pas de multiplication
+const clMul = (a, b, end = '') => (CL_OP === 'x' ? `${a} × ${b}${end}` : end === ' = ?' ? '?' : `${a * b}`);
+const appRecord = (a, b, ok, ms, op = 'x') => appRec(op, a, b, ok, ms, 'Clash des Tables');
 
 // Les cartes tombent plus souvent sur les chiffres de tes calculs fragiles
 function weights(flat, cmax = 9) {
@@ -108,7 +87,7 @@ function drawFor(s) {
     const has = v => s.hand.includes(v) || s.next === v;
     if (s.jok && Math.random() < 0.3 && s.hand.filter(v => v === 0).length < 2) return 0;
     if (!has(0) && Math.random() < 0.08) return 0;
-    if (!has(MIR) && Math.random() < 0.08) return MIR;
+    if (CL_OP === 'x' && !has(MIR) && Math.random() < 0.08) return MIR; // le miroir : multiplication seulement
   }
   let d;
   for (let i = 0; i < 6; i++) {
