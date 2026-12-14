@@ -45,6 +45,7 @@ function renderHome() {
   if (cur >= L.length)
     html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec l'entraînement pour garder tout ça en tête.</p></div>`;
   $('pathBox').innerHTML = html;
+  renderWrapCard();
   renderProgram();
   // programme du jour pas fini : on reste en haut, sur le programme ; sinon on va à la leçon en cours
   const c = $('pathBox').querySelector('.node.cur');

@@ -36,6 +36,7 @@ function appDay(game) {
   if (game) {
     if (!S.gd || S.gd.d !== T) S.gd = { d: T, g: {} };
     S.gd.g[game] = (S.gd.g[game] || 0) + 1;
+    wkGame(S, game);
   }
   if (S.lastDay === T) return appSave(S);
   S.streak = S.lastDay === dkey(-1) ? (S.streak || 0) + 1 : 1;

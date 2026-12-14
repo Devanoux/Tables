@@ -15,6 +15,7 @@ function appRecord(a, b, ok, ms) {
   const S = appLoad(),
     T = dkey();
   S.facts = S.facts || {};
+  wkLog(S, a, b, ok, ms === 5000 ? 0 : ms); // pour le bilan de la semaine (5000 = temps inconnu)
   const f = S.facts[ck(a, b)] || (S.facts[ck(a, b)] = { ok: 0, err: 0, w: 0, box: null, next: null });
   if (ok) {
     f.ok++;

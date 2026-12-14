@@ -42,6 +42,7 @@
           </div>
         </div>
         <h1 id="hello">Salut&nbsp;!</h1>
+        <div id="wrapCard"></div>
         <div class="daily" id="prog"></div>
         <div id="pathBox"></div>
       </section>
@@ -125,6 +126,8 @@
           <div class="card"><b id="bestStreak">0</b><span class="mute">jours de suite au mieux</span></div>
           <div class="card"><b id="masterCount">0</b><span class="mute">calculs maîtrisés</span></div>
         </div>
+        <h2 class="sec">Tes bilans de la semaine</h2>
+        <div class="wlist" id="wList"></div>
       </section>
 
       <!-- ================= RÉGLAGES ================= -->
@@ -171,7 +174,7 @@
             <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
-        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 30</p>
+        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 31</p>
       </section>
 
       <!-- ================= MON CANARD ================= -->
@@ -207,6 +210,21 @@
         </p>
       </section>
       <div class="ctoast" id="ctoast" role="status" aria-live="polite"></div>
+      <div
+        class="bilan"
+        id="wrap"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Ton bilan de la semaine"
+        hidden>
+        <div class="wbars" id="wBars"></div>
+        <button class="wx" id="wClose" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
+          </svg>
+        </button>
+        <div class="wslide" id="wSlide"></div>
+      </div>
 
       <!-- ================= APPRENDRE ================= -->
       <section class="screen" id="learn">
@@ -486,6 +504,7 @@
     <script src="js/duck.js"></script>
     <script src="js/commun/outils.js"></script>
     <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
     <script src="js/app/01-donnees.js"></script>
     <script src="js/app/02-outils.js"></script>
     <script src="js/app/03-sauvegarde.js"></script>
@@ -503,6 +522,7 @@
     <script src="js/app/15-course-menu.js"></script>
     <script src="js/app/16-course.js"></script>
     <script src="js/app/17-programme.js"></script>
-    <script src="js/app/18-demarrage.js"></script>
+    <script src="js/app/18-bilan.js"></script>
+    <script src="js/app/19-demarrage.js"></script>
   </body>
 </html>

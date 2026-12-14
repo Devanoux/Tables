@@ -29,8 +29,9 @@ js/
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
+    semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
-  app/               ← l'app (index.html), de 01-donnees.js à 18-demarrage.js (17-programme.js : le programme du jour)
+  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 18-bilan.js : le bilan de la semaine)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
   bulles.js          ← Bulles (un seul fichier)
@@ -78,7 +79,8 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
-l'entraînement de l'app, et les pièces gagnées servent pour le canard.
+l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
+pour le bilan de la semaine (`S.sem`, la semaine en cours, et `S.semH`, les 12 dernières semaines résumées).
 
 ## Jeu en ligne
 

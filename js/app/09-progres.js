@@ -29,6 +29,7 @@ function renderStats() {
     .join('');
   $('bestStreak').textContent = S.best;
   $('masterCount').textContent = Object.values(S.facts).filter(f => f.box >= 4).length;
+  renderWrapList();
 }
 $('heat').onclick = e => {
   const b = e.target.closest('button');

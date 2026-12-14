@@ -197,6 +197,7 @@ function progAfterQuiz(q) {
 function playedGame(g) {
   if (!S.gd || S.gd.d !== TODAY()) S.gd = { d: TODAY(), g: {} };
   S.gd.g[g] = (S.gd.g[g] || 0) + 1;
+  wkGame(S, g);
   save();
 }
 function openChest() {

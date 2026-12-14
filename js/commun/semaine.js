@@ -1,0 +1,102 @@
+// Bilan de la semaine : ce qu'on note pendant la semaine, dans la sauvegarde de l'app (tables-du-jour-v1).
+// Chargé par l'app et par tous les jeux, qui appellent wkLog à chaque calcul et wkGame à chaque partie.
+//   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances }
+//   S.semH = les 12 dernières semaines terminées, résumées par wkClose (c'est ce que le canard raconte dans le bilan)
+
+const wkYmd = d =>
+  d.getFullYear() +
+  '-' +
+  String(d.getMonth() + 1).padStart(2, '0') +
+  '-' +
+  String(d.getDate()).padStart(2, '0');
+const wkAdd = (ymd, n) => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return wkYmd(new Date(y, m - 1, d + n, 12));
+};
+// le lundi de la semaine d'une date
+const wkKey = (d = new Date()) =>
+  wkYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7), 12));
+
+const wkBoxes = S => {
+  const b = {};
+  for (const [k, f] of Object.entries(S.facts || {})) if (f && f.box != null) b[k] = f.box;
+  return b;
+};
+
+// passe à la nouvelle semaine si besoin : l'ancienne est résumée et rangée dans l'historique
+function wkRoll(S) {
+  const w = wkKey();
+  if (S.sem && S.sem.w === w) return S.sem;
+  if (S.sem && S.sem.w < w) S.semH = (S.semH || []).concat(wkClose(S, S.sem)).slice(-12);
+  S.sem = { w, b0: wkBoxes(S), n: 0, ok: 0, ms: 0, nt: 0, f: {}, g: {}, s: 0 };
+  return S.sem;
+}
+
+// un calcul répondu (avant de changer son niveau). ms = temps de réponse, 0 si inconnu
+function wkLog(S, a, b, ok, ms) {
+  const W = wkRoll(S),
+    k = ck(a, b),
+    r = W.f[k] || (W.f[k] = [0, 0]);
+  W.n++;
+  if (ok) {
+    W.ok++;
+    r[0]++;
+    if (ms > 250 && ms < 15000) {
+      W.ms += ms;
+      W.nt++;
+    }
+  } else r[1]++;
+}
+
+// une partie de jeu, ou une séance de l'app
+function wkGame(S, g) {
+  const W = wkRoll(S);
+  W.g[g] = (W.g[g] || 0) + 1;
+}
+
+// le résumé d'une semaine : ce qui a progressé, ce qui a résisté
+function wkClose(S, W) {
+  const end = wkAdd(W.w, 6),
+    facts = S.facts || {},
+    b0 = W.b0 || {},
+    tb = {};
+  for (const [k, [ok, err]] of Object.entries(W.f || {})) {
+    const [a, b] = k.split('x').map(Number);
+    for (const t of a === b ? [a] : [a, b]) {
+      const r = tb[t] || (tb[t] = [0, 0]);
+      r[0] += ok;
+      r[1] += ok + err;
+    }
+  }
+  const newM = [],
+    up = [];
+  for (const [k, f] of Object.entries(facts)) {
+    if (!f || f.box == null) continue;
+    const before = b0[k] ?? -1;
+    if (f.box >= 4 && before < 4) newM.push(k);
+    else if (f.box > before && W.f && W.f[k]) up.push(k);
+  }
+  const hard = Object.entries(W.f || {})
+    .filter(([, r]) => r[1] >= 2)
+    .sort((x, y) => y[1][1] - x[1][1] || x[1][0] - y[1][0])
+    .slice(0, 3)
+    .map(([k, r]) => [k, r[1]]);
+  return {
+    w: W.w,
+    days: (S.days || []).filter(d => d >= W.w && d <= end).sort(),
+    prog: (S.progDays || []).filter(d => d >= W.w && d <= end).length,
+    n: W.n,
+    ok: W.ok,
+    ms: W.ms,
+    nt: W.nt,
+    g: W.g || {},
+    s: W.s || 0,
+    tb,
+    hard,
+    newM,
+    up: up.length,
+    mast: Object.values(facts).filter(f => f && f.box >= 4).length,
+    seen: Object.values(facts).filter(f => f && f.box != null).length,
+    streak: S.streak || 0
+  };
+}

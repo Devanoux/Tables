@@ -80,6 +80,7 @@ function key(k) {
 function record(it, good, discover = false, src = 'Parcours') {
   const k = ck(it.a, it.b),
     f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
+  if (!(good && it.hinted)) wkLog(S, it.a, it.b, good, it.t0 ? Date.now() - it.t0 : 0); // pour le bilan de la semaine
   if (good) {
     if (it.hinted) return; // juste avec indice : ni réussite, ni erreur
     f.ok++;
@@ -188,6 +189,7 @@ function finish() {
     S.path[id] = r;
   }
   progAfterQuiz(Q); // coche l'étape du programme du jour
+  wkRoll(S).s++; // une séance de plus pour le bilan de la semaine
   // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
   let coins = Q.first + (newly ? 5 : 0) + (pass && score === 1 && Q.total >= 5 ? 3 : 0) + (!wasDone ? 5 : 0);
   Duck.earn(coins);
