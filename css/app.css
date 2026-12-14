@@ -1409,6 +1409,9 @@ button.hduck svg {
 .g-race {
   background: linear-gradient(135deg, #f8e8bf, #e9c47a);
 }
+.g-mos {
+  background: linear-gradient(135deg, #ece8ff, #b9adff);
+}
 /* Canard Race : menu */
 .rhero {
   position: relative;

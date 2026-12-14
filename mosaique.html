@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>La Mosaïque · Tables du jour</title>
+    <meta name="theme-color" content="#5B4BD6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/mosaique.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <section class="screen on" id="menu">
+        <a class="backb" href="./#jeux"
+          ><svg viewBox="0 0 20 20" aria-hidden="true">
+            <path
+              d="M12.5 4l-6 6 6 6"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round" /></svg
+          >Jeux</a
+        >
+        <div class="hero">
+          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+          <h1>La Mosaïque</h1>
+          <p>Chaque calcul juste dévoile un morceau de l'image.</p>
+        </div>
+        <div class="sheet">
+          <ul class="rules">
+            <li>
+              <i>1</i
+              ><span
+                >La grille est un morceau de la <b>table de multiplication</b> : la ligne 7 et la colonne 8
+                donnent <b>7 × 8</b>. Tape la réponse, la case se retourne.</span
+              >
+            </li>
+            <li>
+              <i>2</i
+              ><span
+                >Sers-toi des <b>voisins</b> : si tu sais 7 × 7 = 49, alors 7 × 8 = 49 + 7. L'ampoule donne
+                une astuce (3 par tableau).</span
+              >
+            </li>
+            <li>
+              <i>3</i
+              ><span
+                >Toute la grille trouvée : l'image apparaît et rejoint <b>ton album</b>. Peu d'erreurs = 3
+                étoiles.</span
+              >
+            </li>
+          </ul>
+          <h2 class="sec">Ton album <span id="albumN"></span></h2>
+          <div class="album" id="album"></div>
+          <button class="btn" id="play">Commencer</button>
+        </div>
+      </section>
+
+      <section class="screen" id="game">
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter le tableau">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="ttl">
+            <b id="sceneName"></b><small><span id="cnt">0/25</span> · <span id="time">0:00</span></small>
+          </div>
+        </div>
+        <div class="board" id="board">
+          <i class="x">×</i>
+          <div class="colH" id="colH"></div>
+          <div class="rowH" id="rowH"></div>
+          <div class="cells-wrap">
+            <div class="picbox" id="pic"></div>
+            <div class="cells" id="cells"></div>
+          </div>
+        </div>
+        <div class="ask" id="ask" aria-live="polite"></div>
+        <div class="tip" id="tip" aria-live="polite"></div>
+        <div class="pad" id="pad"></div>
+      </section>
+    </div>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <div class="respic" id="resPic"></div>
+        <h2 class="res" id="resT">Tableau terminé !</h2>
+        <p class="name" id="resName"></p>
+        <div class="rstars" id="resStars"></div>
+        <p class="nrec new" id="resR"></p>
+        <p class="nrec" id="resC" style="color: #8a5a00"></p>
+        <div class="stats">
+          <div><b id="stT">0:00</b>temps</div>
+          <div><b id="stE">0</b>erreurs</div>
+          <div><b id="stJ">0</b>astuces</div>
+        </div>
+        <div class="rev" id="rev"></div>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Album</button
+          ><button class="btn" id="again">Tableau suivant</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/mosaique.js"></script>
+  </body>
+</html>

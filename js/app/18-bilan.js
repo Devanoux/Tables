@@ -21,6 +21,7 @@ const GNAME = {
   race: 'Canard Race',
   bulles: 'Bulles',
   peche: 'La Pêche',
+  mosaique: 'La Mosaïque',
   clash: 'Clash des Tables',
   radeau: 'Le Radeau'
 };

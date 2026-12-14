@@ -8,6 +8,7 @@ Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 - **Le Radeau** (`radeau.html`) : descente de rivière à deux (ou avec Plume, le canard équipier).
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (24), tape vite deux nombres qui le forment (8 × 3) sur le pavé ; pour réviser les divisions.
+- **La Mosaïque** (`mosaique.html`) : une grille de la table de multiplication (choisie là où tes calculs sont fragiles) cache une image ; chaque calcul juste dévoile une case, les voisins aident (7 × 8 = 7 × 7 + 7). 12 images à collectionner dans l'album.
 
 Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
 
@@ -19,9 +20,9 @@ Le mode hors ligne (service worker) ne s'active qu'en `https`.
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  radeau.html  bulles.html  peche.html   ← les pages : seulement le HTML
+index.html  clash.html  radeau.html  bulles.html  peche.html  mosaique.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  radeau.css  bulles.css  peche.css      ← les styles, un fichier par page
+  app.css  clash.css  radeau.css  bulles.css  peche.css  mosaique.css   ← les styles, un fichier par page
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
@@ -36,6 +37,7 @@ js/
   radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)
+  mosaique.js        ← La Mosaïque (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 docs/plan-prod.md    ← le plan pour passer en prod
@@ -77,6 +79,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `tables-du-jour-v1` | l'app : calculs et leurs niveaux, parcours, série de jours, pseudo, canard, pièces, habits |
 | `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                  |
 | `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
+| `mosaique-v1`       | La Mosaïque : l'album (étoiles et meilleur temps de chaque image)                          |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie

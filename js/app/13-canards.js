@@ -40,6 +40,9 @@ const LOGO = {
     <path d="M50 8Q61 16 61 32" fill="none" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M61 32v12" stroke="#fff" stroke-width="1.6"/>
     <g transform="translate(13 41) scale(.52)"><path d="M18 31L1 12q5 19 0 38z" fill="#E07B1F"/><path d="M36 11q14-14 30-1z" fill="#E07B1F"/><ellipse cx="51" cy="31" rx="37" ry="23" fill="#FF9F43"/><circle cx="77" cy="24" r="5" fill="#fff"/><circle cx="78.2" cy="24" r="2.8" fill="#1F2430"/></g>
     <circle cx="38" cy="57" r="8.5" fill="#fff"/><text x="38" y="61.5" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="#1F2430">7</text>`,
+  mosaique: `<circle cx="40" cy="40" r="36" fill="#C9C2FF"/><rect x="16" y="16" width="48" height="48" rx="10" fill="#8fd0ff"/><circle cx="52" cy="27" r="6" fill="#ffd84d"/><path d="M16 50q12-8 24 0t24-2v6a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z" fill="#6db54f"/>
+    ${[0, 1, 2].map(r => [0, 1, 2].map(c => ((r + c) % 2 ? '' : `<rect x="${17 + c * 16}" y="${17 + r * 16}" width="14" height="14" rx="3.5" fill="#5B4BD6"/>`)).join('')).join('')}
+    <text x="40" y="44" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="9" fill="#fff">56</text>`,
   clash: `<circle cx="40" cy="40" r="36" fill="#FFC933"/><path d="M40 4a36 36 0 0 1 0 72z" fill="#2B2F3A"/>
     <g stroke="#fff" stroke-width="4.4" stroke-linecap="round"><path d="M24 56L54 26"/><path d="M56 56L26 26"/></g>
     <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,

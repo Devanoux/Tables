@@ -1,5 +1,5 @@
 // Lien entre les jeux et l'app Tables : même sauvegarde (tables-du-jour-v1), mêmes niveaux de calculs
-// et même série de jours. Chargé par Clash, Radeau et Bulles (l'app elle-même a sa propre version dans js/app/).
+// et même série de jours. Chargé par tous les jeux (l'app elle-même a sa propre version dans js/app/).
 
 const AK = 'tables-du-jour-v1';
 
