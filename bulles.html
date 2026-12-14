@@ -18,35 +18,68 @@
   <body>
     <div class="sea" id="sea" aria-hidden="true"></div>
     <main class="wrap">
-      <section class="screen on" id="menu">
-        <a class="backb" href="./#jeux"
-          ><svg viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              d="M12.5 4l-6 6 6 6"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round" /></svg
-          >Jeux</a
-        >
-        <div class="hero">
-          <svg viewBox="0 0 80 80" aria-hidden="true" id="logo"></svg>
+      <section class="screen on ac" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
           <h1>Bulles</h1>
           <p id="sub">Trouve la bonne bulle, le plus vite possible.</p>
         </div>
-        <div class="sheet">
-          <p class="rule1"><b>60 secondes</b> · 2 secondes en plus toutes les 5 bonnes réponses d'affilée.</p>
-          <p class="rec" id="rec"></p>
-          <button class="btn" id="play">Plonger</button>
-          <details class="more" id="tabsBox">
-            <summary>Tables : <span id="tabsTxt">toutes</span></summary>
-            <div class="tsel" id="tsel"></div>
-            <button class="tog" id="beyond" aria-pressed="false">
-              <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
-            </button>
-          </details>
+
+        <div class="ac-stats">
+          <div><b id="stRec">–</b><span id="stRecT">record</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">parties cette semaine</span></div>
+          <div><b id="stBest">–</b><span>meilleure série</span></div>
         </div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li><i>1</i><span id="how1">Un calcul s'affiche en haut : 7&nbsp;×&nbsp;8</span></li>
+          <li><i>2</i><span>Touche la bulle qui porte la réponse</span></li>
+          <li><i>3</i><span>60 secondes, et 2 de plus toutes les 5 bonnes d'affilée</span></li>
+        </ol>
+
+        <details class="ac-row" id="tabsBox">
+          <summary>Tables<span id="tabsTxt">toutes</span></summary>
+          <div class="tsel" id="tsel"></div>
+          <button class="tog" id="beyond" aria-pressed="false">
+            <span id="beyondTxt">Ajouter les tables pas encore vues</span><i></i>
+          </button>
+        </details>
+
+        <div class="ac-dock"><button class="btn" id="play">Plonger</button></div>
       </section>
 
       <section class="screen" id="game">

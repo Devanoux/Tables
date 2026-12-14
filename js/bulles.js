@@ -97,13 +97,34 @@ function buzz(ms) {
   vibrate(ms, PREF.noVibe);
 }
 
-// ---------- logo et décor ----------
-$('logo').innerHTML = `<circle cx="40" cy="40" r="36" fill="#4FA3E3" stroke="#fff" stroke-width="3"/>
-  <path d="M5 46q9-5 18 0t18 0 18 0 17-1v2a35 35 0 0 1-70 0z" fill="#2F6FD0"/>
-  <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
-  <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
-  <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`;
+// ---------- dessin de la page d'accueil et décor ----------
+// la bannière : des bulles qui portent des réponses ; la pleine porte celle du calcul d'exemple (7 × 8 → 56)
+const EX = {
+  x: ['7 × 8', [48, 54, 56, 63, 42]],
+  '+': ['27 + 8', [34, 45, 35, 36, 53]],
+  '-': ['42 − 7', [36, 45, 35, 25, 34]]
+};
+function drawArt() {
+  const n = EX[OPB][1],
+    B = [
+      [57, 48, 34, n[0]],
+      [143, 30, 26, n[1]],
+      [222, 56, 40, n[2], 1],
+      [308, 32, 28, n[3]],
+      [294, 98, 22, n[4]],
+      [107, 96, 16],
+      [186, 12, 8],
+      [24, 12, 8]
+    ];
+  $('art').innerHTML = B.map(
+    ([x, y, r, v, on]) =>
+      `<circle cx="${x}" cy="${y}" r="${r}" class="${on ? 'b1' : 'b0'}"/>` +
+      `<path d="M${x - r * 0.55} ${y - r * 0.25}a${r * 0.6} ${r * 0.6} 0 0 1 ${r * 0.4}-${r * 0.35}" class="${on ? 'h1' : 'h0'}"/>` +
+      (v
+        ? `<text x="${x}" y="${y + r * 0.34}" font-size="${r * 0.9}" class="${on ? 't1' : 't0'}">${v}</text>`
+        : '')
+  ).join('');
+}
 if (!reduce)
   for (let i = 0; i < 12; i++) {
     const s = document.createElement('i'),
@@ -143,11 +164,32 @@ function renderMenu() {
       ? `Ajouter la table de ${TMAX} (pas encore vue)`
       : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
   $('tabsTxt').textContent = on.size ? [...on].sort((a, b) => a - b).join(', ') : 'toutes';
-  const r = ST.best[recKey()];
-  $('rec').innerHTML = r
-    ? `Ton record ici : <b>${r} bulle${r > 1 ? 's' : ''}</b>`
-    : 'Pas encore de record ici.';
+  $('how1').innerHTML = `Un calcul s'affiche en haut : ${EX[OPB][0].replace(/ /g, '&nbsp;')}`;
+  drawArt();
+  // les chiffres : record avec ces tables, parties de la semaine (bilan de l'app), meilleure série
+  const r = ST.best[recKey()] || 0,
+    W = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
+    wk = W.bulles || 0;
+  $('stRec').textContent = r || '–';
+  $('stRecT').textContent = OPB === 'x' && on.size ? 'record avec ces tables' : 'record';
+  $('stWk').textContent = wk;
+  $('stWkT').textContent = `partie${wk > 1 ? 's' : ''} cette semaine`;
+  $('stBest').textContent = ST.serie || '–';
+  sndBtn();
 }
+// le son : le même réglage que dans l'app
+function sndBtn() {
+  const on = !appLoad().muted;
+  $('snd').setAttribute('aria-pressed', on);
+  $('snd').setAttribute('aria-label', on ? 'Son activé' : 'Son coupé');
+}
+$('snd').addEventListener('click', () => {
+  const S = appLoad();
+  S.muted = !S.muted;
+  appSave(S);
+  prefs();
+  sndBtn();
+});
 $('tsel').addEventListener('click', e => {
   const b = e.target.closest('[data-tb]');
   if (!b) return;
@@ -166,7 +208,21 @@ $('beyond').addEventListener('click', () => {
   appSave(S);
   renderMenu();
 });
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+const show = id => {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  themeBar();
+};
+// la barre du navigateur : blanche (ou noire) sur le menu, bleue dans l'eau
+const DARK = matchMedia('(prefers-color-scheme: dark)');
+function themeBar() {
+  const m = $('menu').classList.contains('on');
+  document.querySelector('meta[name="theme-color"]').content = m
+    ? DARK.matches
+      ? '#000000'
+      : '#ffffff'
+    : '#7FD0E6';
+}
+DARK.addEventListener?.('change', themeBar);
 
 // ---------- calculs ----------
 // tables choisies : t × (2 à 9, 11, 12) ; « Toutes » : chiffres pondérés comme à l'Hippodrome.
@@ -594,6 +650,7 @@ function finish() {
     old = ST.best[k] || 0,
     isRec = G.score > old;
   if (isRec) ST.best[k] = G.score;
+  ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.ok) appDay('bulles');
   // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
@@ -635,7 +692,11 @@ $('again').addEventListener('click', start);
 $('toMenu').addEventListener('click', toMenu);
 $('quit').addEventListener('click', toMenu);
 prefs();
-addEventListener('pageshow', prefs);
+addEventListener('pageshow', () => {
+  prefs();
+  themeBar();
+  if ($('menu').classList.contains('on')) renderMenu(); // retour depuis l'app : son, opération, parties
+});
 renderMenu();
 raf = requestAnimationFrame(t => {
   last = t;

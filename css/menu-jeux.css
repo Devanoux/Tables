@@ -251,3 +251,254 @@ body:has(#menu.screen.on) :is(.sea, .lake) {
 #menu .foot {
   color: var(--m-mute);
 }
+
+/* ---------- Page d'accueil d'un jeu (#menu.ac) : la tuile de l'onglet Jeux devient une bannière ----------
+   En haut : retour et son. Puis la bannière dans la couleur du jeu (--ac-tile), trois chiffres en cartes grises,
+   « Comment jouer » en étapes numérotées, les réglages en lignes grises, et le bouton Jouer fixé en bas.
+   Chaque jeu donne ses couleurs : --ac-tile (fond de la bannière), --ac-acc (accent), --ac-fill (bulles, décor). */
+#menu.ac {
+  --ac-tile: light-dark(#dcf5f0, #163a34);
+  --ac-acc: light-dark(#2fa08c, #5fd0b8);
+  --ac-fill: light-dark(#ffffff, #1d4a43);
+  padding: calc(env(safe-area-inset-top) + 14px) 16px 0;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body:has(#menu.ac.screen.on) {
+  background: light-dark(#ffffff, #000000);
+  color-scheme: light dark;
+}
+#menu.ac .ac-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+#menu.ac .backb {
+  position: static;
+  height: 40px;
+  padding: 0 14px 0 10px;
+  font-size: 16px;
+}
+#menu.ac .backb svg {
+  width: 18px;
+  height: 18px;
+}
+#menu .ac-snd {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--m-card);
+  color: var(--m-ink);
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+#menu .ac-snd:active {
+  transform: scale(0.92);
+}
+#menu .ac-snd svg {
+  width: 22px;
+  height: 22px;
+}
+#menu .ac-snd[aria-pressed='true'] .off,
+#menu .ac-snd[aria-pressed='false'] .on {
+  display: none;
+}
+#menu .ac-snd[aria-pressed='false'] {
+  color: var(--m-mute);
+}
+
+/* la bannière : le dessin en haut, le titre et la phrase en bas */
+#menu .ac-ban {
+  border-radius: 28px;
+  background: var(--ac-tile);
+  padding: 0 20px 18px;
+  overflow: hidden;
+}
+#menu .ac-art {
+  display: block;
+  width: calc(100% + 40px);
+  margin: 0 -20px 4px;
+  height: auto;
+  aspect-ratio: 358 / 134;
+}
+#menu .ac-ban h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--m-ink);
+}
+#menu .ac-ban p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: light-dark(#3a3a3f, #d1d1d6);
+}
+
+/* Bulles : les bulles de la bannière (b1 = la bonne réponse, pleine) */
+#menu .ac-art circle {
+  stroke: var(--ac-acc);
+  stroke-width: 3;
+}
+#menu .ac-art .b0 {
+  fill: var(--ac-fill);
+  fill-opacity: 0.75;
+}
+#menu .ac-art .b1 {
+  fill: var(--ac-acc);
+}
+#menu .ac-art path {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+#menu .ac-art .h0 {
+  stroke: var(--ac-acc);
+}
+#menu .ac-art .h1 {
+  stroke: #fff;
+}
+#menu .ac-art text {
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
+  text-anchor: middle;
+}
+#menu .ac-art .t0 {
+  fill: var(--ac-acc);
+}
+#menu .ac-art .t1 {
+  fill: light-dark(#ffffff, #0b2b25);
+}
+
+/* trois chiffres */
+#menu .ac-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+#menu .ac-stats div {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  background: var(--m-card);
+}
+#menu .ac-stats b {
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+#menu .ac-stats span {
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--m-mute);
+}
+
+/* comment jouer */
+#menu .ac-sec {
+  margin: 22px 4px 10px;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+#menu .ac-steps {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: var(--m-card);
+}
+#menu .ac-steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+#menu .ac-steps li + li {
+  box-shadow: inset 0 1px 0 var(--m-card2);
+}
+#menu .ac-steps i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ac-tile);
+  color: var(--ac-acc);
+  font-size: 14px;
+  font-weight: 900;
+  font-style: normal;
+}
+
+/* un réglage : une ligne grise « Tables   toutes › » qui s'ouvre sur place */
+#menu details.ac-row {
+  margin-top: 12px;
+  border-radius: 20px;
+  background: var(--m-card);
+  padding: 0 16px;
+}
+#menu details.ac-row summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 800;
+}
+#menu details.ac-row summary::-webkit-details-marker {
+  display: none;
+}
+#menu details.ac-row summary span {
+  margin-left: auto;
+  color: var(--m-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#menu details.ac-row summary::after {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-right: 2.6px solid var(--m-mute);
+  border-bottom: 2.6px solid var(--m-mute);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+#menu details.ac-row[open] summary::after {
+  transform: rotate(45deg);
+}
+#menu details.ac-row[open] {
+  padding-bottom: 14px;
+}
+#menu details.ac-row .tsel {
+  margin-top: 2px;
+}
+
+/* le bouton Jouer reste en bas de l'écran, sur un fondu */
+#menu .ac-dock {
+  position: sticky;
+  bottom: 0;
+  margin: auto -16px 0;
+  padding: 22px 16px calc(env(safe-area-inset-bottom) + 18px);
+  background: linear-gradient(to bottom, transparent, var(--m-bg) 24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu .ac-snd,
+  #menu details.ac-row summary::after {
+    transition: none;
+  }
+}
