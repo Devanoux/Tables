@@ -248,20 +248,25 @@ function renderProgram() {
     box.innerHTML = `<div class="ph"><b>Programme du jour fait</b>${svg('ok')}</div><p class="mute">Reviens demain : un nouveau programme t'attendra, fait pour toi.</p>${P.gate && !P.gate.ok ? gateHTML(P) : ''}`;
     return;
   }
-  // une carte simple : où on en est (une pastille par étape), la prochaine étape et un seul bouton
+  // une carte simple : l'anneau d'avancement autour du canard, la prochaine étape et un seul bouton
   box.className = 'daily';
-  const f = all ? null : stepInfo(st[next]);
-  box.innerHTML = `<div class="ph"><b>Programme du jour</b><span>${all ? 'Terminé !' : `${done}/${st.length} · ${mins} min`}</span></div>
-    <div class="pdots" aria-hidden="true">${st
-      .map(
-        (s, i) =>
-          `<i class="${stepDone(s) ? 'ok' : i === next ? 'next' : ''}">${stepDone(s) ? svg('ok') : picon(s.k)}</i>`
-      )
-      .join('')}</div>${gateHTML(P)}
+  const f = all ? null : stepInfo(st[next]),
+    arc = Math.round((283 * done) / st.length);
+  box.innerHTML = `<div class="pmain">
+      <div class="pring" role="img" aria-label="${done} étapes faites sur ${st.length}">
+        <svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="45"/>${arc ? `<circle class="on" cx="52" cy="52" r="45" stroke-dasharray="${arc} 283"/>` : ''}</svg>
+        <button class="pduck" data-go="duck" aria-label="Mon canard">${Duck.icon(Duck.skin())}</button>
+      </div>
+      <div class="ptx">
+        <small>Programme du jour</small>
+        <b>${all ? 'Tout est fait !' : f.t}</b>
+        <span>${all ? 'Ton coffre t’attend' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length}` : `${st.length} étapes`} · ${mins} min`}</span>
+      </div>
+    </div>${gateHTML(P)}
     ${
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
-        : `<div class="pnext"><b>${f.t}</b><small>${f.x}</small></div><button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
+        : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
     }`;
   save();
 }

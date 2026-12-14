@@ -22,14 +22,14 @@
     <main class="wrap">
       <!-- ================= PARCOURS ================= -->
       <section class="screen on" id="home">
-        <div class="top">
-          <button class="hduck" id="myDuck" data-go="duck" aria-label="Mon canard"></button>
+        <div class="top hometop">
+          <p class="today" id="today"></p>
           <div class="topr">
-            <button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button>
             <div class="streak" id="streakPill"></div>
+            <button class="coins" id="coinPill" data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
-        <h1 id="hello">Salut&nbsp;!</h1>
+        <h1 id="hello">Aujourd'hui</h1>
         <div id="wrapCard"></div>
         <div class="daily" id="prog"></div>
         <div id="pathBox"></div>
@@ -140,7 +140,7 @@
             <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
-        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 36</p>
+        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 37</p>
       </section>
 
       <!-- ================= MON CANARD ================= -->
@@ -214,8 +214,8 @@
           </div>
           <span class="clock" id="clock"></span>
         </div>
-        <div class="phase" id="phase"></div>
         <div class="qcard" id="qcard">
+          <div class="phase" id="phase"></div>
           <div class="q" id="qText" aria-live="polite"></div>
           <div class="a" id="aText"></div>
           <div class="fix" id="fix" role="status"></div>
@@ -250,44 +250,48 @@
       <!-- ================= JEUX ================= -->
       <section class="screen" id="games">
         <div class="top"><h1>Jeux</h1></div>
-        <p class="gnote mute" id="gamesNote">
-          Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.
-        </p>
-        <a class="game g-clash" href="clash.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="clash"></svg>
-          <div>
-            <h2>Clash des Tables</h2>
-            <p>Tes calculs invoquent des canards : fais tomber les châteaux de sable adverses.</p>
-          </div>
+        <p class="gnote" id="gamesNote">Ils suivent ton choix : multiplication</p>
+        <a class="gfeat" href="phare.html">
+          <svg viewBox="0 0 350 204" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <circle cx="40" cy="30" r="1.6" fill="#fff" opacity=".8" />
+            <circle cx="120" cy="18" r="1.2" fill="#fff" opacity=".6" />
+            <circle cx="300" cy="40" r="1.4" fill="#fff" opacity=".7" />
+            <circle cx="210" cy="24" r="1" fill="#fff" opacity=".6" />
+            <path d="M262 52L330 24V80Z" fill="#ffd84d" opacity=".6" />
+            <rect x="248" y="44" width="20" height="16" rx="3" fill="#ffe08a" />
+            <path d="M244 62h28l-4 92h-20Z" fill="#fff" />
+            <path d="M246 88h24l-1 16h-22ZM248 122h20l-1 16h-18Z" fill="#e84a3f" />
+            <path d="M0 160q44-12 88 0t88 0 88 0 86 0V204H0Z" fill="#2f6fd0" />
+            <path d="M0 176q44-10 88 0t88 0 88 0 86 0V204H0Z" fill="#244f9e" />
+          </svg>
+          <span class="tag">Nouveau</span>
+          <b>Le Phare</b>
+          <span class="gx">Un gros calcul, étape par étape</span>
         </a>
-        <button class="game g-race" data-go="raceHome">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
-          <div>
-            <h2>Canard Race</h2>
-            <p>20 calculs justes pour franchir la ligne en premier.</p>
-          </div>
-        </button>
-        <a class="game g-phare" href="phare.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="phare"></svg>
-          <div>
-            <h2>Le Phare</h2>
-            <p>Un grand calcul, étape par étape : ton canard grimpe jusqu’à la lumière.</p>
-          </div>
-        </a>
-        <a class="game g-bub" href="bulles.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="bulles"></svg>
-          <div>
-            <h2>Bulles</h2>
-            <p>Touche la bulle qui porte la réponse. 60 secondes.</p>
-          </div>
-        </a>
-        <a class="game g-peche xonly" href="peche.html">
-          <svg class="lg" viewBox="0 0 80 80" aria-hidden="true" data-logo="peche"></svg>
-          <div>
-            <h2>La Pêche</h2>
-            <p>Un nombre (24) : tape vite les deux qui le forment (8 × 3).</p>
-          </div>
-        </a>
+        <div class="gtiles">
+          <a class="gtile t-clash" href="clash.html">
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <path d="M8 46V22h6v6h6v-6h12v6h6v-6h6v24H31V36a5 5 0 0 0-10 0v10Z" fill="#d9a441" />
+            </svg>
+            <span><b>Clash</b><span>Cartes et châteaux</span></span>
+          </a>
+          <button class="gtile t-race" data-go="raceHome">
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M12 6h4v40h-4ZM16 8h24l-6 8 6 8H16Z" fill="#2f6fd0" /></svg>
+            <span><b>Canard Race</b><span>20 calculs, chrono</span></span>
+          </button>
+          <a class="gtile t-bub" id="gBub" href="bulles.html">
+            <svg viewBox="0 0 52 52" aria-hidden="true">
+              <path
+                d="M18 10a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM38 22a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM20 34a6 6 0 1 1 0 12a6 6 0 1 1 0-12Z"
+                fill="#2fa08c" />
+            </svg>
+            <span><b>Bulles</b><span>Touche la bonne</span></span>
+          </a>
+          <a class="gtile t-peche xonly" href="peche.html">
+            <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M6 26c8-12 24-14 34 0-10 14-26 12-34 0ZM40 26l8-8v16Z" fill="#e8743d" /></svg>
+            <span><b>La Pêche</b><span>Retrouve les deux</span></span>
+          </a>
+        </div>
       </section>
 
       <section class="screen" id="raceHome">
@@ -436,10 +440,10 @@
       </button>
       <button data-go="train">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-          <path d="M3 9v6M6.5 6.5v11M17.5 6.5v11M21 9v6M6.5 12h11" /></svg
+          <path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" /></svg
         >Réviser
       </button>
-      <button class="opsw" id="opSw" aria-label="Changer d'opération">
+      <button class="opsw" id="opSw" aria-label="Changer d'opération" aria-expanded="false">
         <b id="opSym">×</b><span id="opName">Multi</span>
       </button>
       <button data-go="games">
@@ -450,8 +454,10 @@
           stroke-width="2.4"
           stroke-linecap="round"
           stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M7.5 7.5l9 9M16.5 7.5l-9 9" /></svg
+          <rect x="3" y="7" width="18" height="11" rx="5.5" />
+          <path d="M8 10.5v4M6 12.5h4" />
+          <circle cx="15.5" cy="11.5" r="1" fill="currentColor" />
+          <circle cx="17.5" cy="13.8" r="1" fill="currentColor" /></svg
         >Jeux
       </button>
       <button data-go="stats">
@@ -460,6 +466,10 @@
         >Progrès
       </button>
     </nav>
+    <div class="opsl" id="opSl" aria-hidden="true">
+      <p id="opSlName">Multiplication</p>
+      <div><span data-op="x">×</span><span data-op="+">+</span><span data-op="-">−</span></div>
+    </div>
 
     <script src="js/duck.js"></script>
     <script src="js/commun/outils.js"></script>

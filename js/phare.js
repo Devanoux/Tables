@@ -244,7 +244,7 @@ function start() {
   drawScene();
   $('scene').classList.remove('lit');
   moveDuck(0);
-  $('lvlName').textContent = `Phare ${LV} · ${OPNAME[OP].toLowerCase()}`;
+  $('lvlName').innerHTML = `Phare ${LV}<span class="sr"> · ${OPNAME[OP].toLowerCase()}</span>`;
   nextCalc();
 }
 function nextCalc() {
@@ -253,6 +253,7 @@ function nextCalc() {
   G.inp = '';
   G.cerr = 0;
   $('cnt').textContent = `Calcul ${G.n + 1} sur ${N_CALC}`;
+  phDots();
   const c = G.c;
   $('bigQ').innerHTML = `${fmt(c.a)} ${OPSYM[OP]} ${fmt(c.b)} = <i>?</i>`;
   $('bigQ').classList.toggle('long', `${c.a}${c.b}`.length > 7);
@@ -341,7 +342,8 @@ function calcDone() {
   renderSteps();
   sfx('climb');
   moveDuck(G.n, true);
-  $('cnt').textContent = `Calcul ${G.n} sur ${N_CALC}`;
+  $('cnt').textContent = `Calcul ${Math.min(G.n + 1, N_CALC)} sur ${N_CALC}`;
+  phDots();
   if (G.n >= N_CALC) return setTimeout(lightUp, 900);
   setTimeout(() => {
     G.lock = false;
@@ -407,3 +409,11 @@ addEventListener('keydown', e => {
 });
 addEventListener('pageshow', prefs);
 renderMenu();
+
+// les 5 traits en haut à droite : faits en blanc, celui en cours en jaune
+function phDots() {
+  $('dots').innerHTML = Array.from(
+    { length: N_CALC },
+    (_, i) => `<i class="${i < G.n ? 'ok' : i === G.n ? 'cur' : ''}"></i>`
+  ).join('');
+}

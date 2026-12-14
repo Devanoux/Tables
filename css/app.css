@@ -3744,3 +3744,854 @@ button.unit:active {
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ================= Style épuré : fond blanc, cartes grises, une seule couleur d'action ================= */
+/* La couleur d'action suit le bouton du milieu : jaune canard (×), vert (+), bleu (−).
+   Le texte posé dessus reste toujours sombre (#1c1c1e) : contraste suffisant sur les trois. */
+:root {
+  --bg: light-dark(#ffffff, #000000);
+  --card: light-dark(#f5f5f7, #1c1c1e);
+  --card2: light-dark(#ebebf0, #2c2c2e);
+  --ink: light-dark(#1c1c1e, #f5f5f7);
+  --mute: light-dark(#636366, #a1a1a8);
+  --line: light-dark(rgba(60, 60, 67, 0.14), rgba(235, 235, 245, 0.16));
+  --sh: 0 0 0 transparent;
+  --peach: var(--card);
+  --bar: light-dark(rgba(255, 255, 255, 0.78), rgba(22, 22, 24, 0.78));
+  --tab: light-dark(#6c6c70, #a1a1a8);
+  --dot: light-dark(#d1d1d6, #3a3a3c);
+  --lav2: light-dark(#0a64d8, #8db8ff);
+  --op: #ffc933;
+  --onop: #1c1c1e;
+}
+body[data-op='+'] {
+  --op: #7fd6a0;
+}
+body[data-op='-'] {
+  --op: #9cc2ff;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+}
+button:focus-visible {
+  outline-color: light-dark(#0a64d8, #8db8ff);
+}
+
+/* titres : grands et serrés, comme les en-têtes d'iOS */
+.top h1,
+.head h1,
+#hello {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+#hello {
+  margin: 0 0 18px;
+}
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+.sec {
+  font-size: 22px;
+}
+
+/* surfaces : gris clair, sans ombre ni bordure */
+.card,
+.slist,
+details.more,
+.daily,
+.trainHero,
+.rhero,
+.room,
+.rcard,
+.game,
+.hard > *,
+.sheet .in {
+  box-shadow: none !important;
+  border: 0;
+}
+.card,
+.slist,
+details.more,
+.daily,
+.trainHero,
+.rhero,
+.room,
+.game {
+  background: var(--card) !important;
+  color: var(--ink);
+}
+.trainHero::after,
+.qcard::after,
+.room::after,
+.chap::after,
+.game::after,
+.rhero::after {
+  display: none;
+}
+.trainHero,
+.qcard,
+.room {
+  padding-bottom: 22px;
+}
+.sheet .in {
+  background: var(--bg);
+  border-top: 0;
+}
+
+/* boutons : pilules plates dans la couleur de l'opération */
+.btn,
+.pad .ok,
+.tsel button.on,
+.lvls button.on {
+  background: var(--op);
+  color: var(--onop);
+  box-shadow: none;
+}
+.btn {
+  border-radius: 999px;
+  min-height: 54px;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+.btn:active,
+.pad .ok:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  filter: brightness(0.94);
+}
+.btn.soft {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+.trainHero .btn,
+.room .btn {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+.lvls button.on span {
+  color: var(--onop);
+}
+.hintBtn,
+.gear,
+.coins,
+.streak {
+  box-shadow: none !important;
+  background: var(--card);
+}
+.hintBtn {
+  color: var(--ink);
+}
+
+/* petites pastilles du haut : pièces et série */
+.coins,
+.streak {
+  font-size: 16px;
+  padding: 6px 12px 6px 9px;
+  min-height: 34px;
+}
+.coins svg,
+.streak svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- barre d'onglets en verre ---------- */
+.tabs {
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-top: 0;
+  box-shadow: 0 -0.5px 0 var(--line);
+  padding: 6px 8px calc(env(safe-area-inset-bottom) + 6px);
+}
+.tabs button,
+.tabs button.on {
+  background: none;
+  min-height: 50px;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tab);
+}
+.tabs button.on {
+  color: var(--ink);
+  font-weight: 900;
+}
+.tabs svg {
+  stroke-width: 1.9;
+}
+.tabs button.on svg {
+  stroke-width: 2.3;
+}
+.tabs .opsw {
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.tabs .opsw span {
+  color: var(--ink);
+  font-weight: 900;
+}
+.tabs .opsw[data-op] b {
+  width: 58px;
+  height: 58px;
+  margin-top: -28px;
+  font-size: 40px;
+  color: var(--onop);
+  background: var(--op);
+  box-shadow:
+    0 0 0 4px var(--bg),
+    0 8px 20px rgba(0, 0, 0, 0.18);
+  transition:
+    transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background 0.2s;
+}
+.tabs .opsw:not([data-op='x']) b {
+  font-size: 34px;
+}
+.tabs .opsw:active b,
+.tabs .opsw.press b {
+  transform: scale(0.92);
+}
+.ctoast .opt,
+body[data-op] .ctoast .opt {
+  background: var(--op);
+  color: var(--onop);
+}
+
+/* le sélecteur qui s'ouvre au-dessus du bouton du milieu (appui long, on glisse, on relâche) */
+.opsl {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 100px);
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transform: translate(-50%, 14px) scale(0.85);
+  pointer-events: none;
+  transition:
+    opacity 0.18s,
+    transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.opsl.on {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+  pointer-events: auto;
+}
+.opsl p {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 800;
+}
+.opsl div {
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 40px;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.18),
+    0 0 0 0.5px var(--line);
+}
+.opsl span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--card2);
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    background 0.15s;
+}
+.opsl [data-op='x'] {
+  --c: #ffc933;
+  font-size: 36px;
+}
+.opsl [data-op='+'] {
+  --c: #7fd6a0;
+}
+.opsl [data-op='-'] {
+  --c: #9cc2ff;
+}
+.opsl .cur,
+.opsl .hv {
+  background: var(--c);
+  color: var(--onop);
+}
+.opsl .cur {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 5px var(--c);
+}
+.opsl .hv {
+  transform: scale(1.18);
+}
+
+/* ---------- le parcours : une route en pointillés, des pastilles rondes ---------- */
+.chap,
+.chap.lock {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--ink);
+  padding: 8px 4px 0;
+  margin: 18px 0 0;
+  border-radius: 0;
+}
+.chap h2 {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mute);
+}
+.chap p {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  opacity: 1;
+}
+.chap.lock p {
+  color: var(--mute);
+  font-size: 17px;
+}
+.unit,
+button.unit {
+  background: var(--card) !important;
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
+  border-radius: 20px;
+  margin: 14px 0 8px;
+}
+.unit h3 {
+  font-size: 19px;
+}
+.unit p {
+  color: var(--mute);
+  opacity: 1;
+}
+.unit.lock {
+  background: none !important;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+button.unit:active {
+  transform: scale(0.98);
+}
+.path {
+  position: relative;
+  gap: 24px;
+  padding: 40px 0 16px;
+}
+.path > svg.road {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin-left: -120px;
+  width: 240px;
+  overflow: visible;
+  pointer-events: none;
+}
+.road path {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 14;
+}
+.node,
+.node.cp {
+  width: 68px;
+  height: 68px;
+  border: 0;
+  background: var(--op) !important;
+  color: var(--onop);
+  box-shadow: none;
+  transition: filter 0.15s;
+}
+.node.cp {
+  width: 84px;
+  border-radius: 26px;
+}
+.node:active {
+  filter: brightness(0.92);
+}
+.node.lock {
+  background: var(--card) !important;
+  color: var(--mute);
+  border: 0;
+  box-shadow: none;
+}
+.node.cur {
+  width: 78px;
+  height: 78px;
+  border: 0;
+  background: var(--op) !important;
+  color: var(--onop);
+  box-shadow:
+    0 0 0 5px var(--bg),
+    0 0 0 9px var(--op);
+}
+.node.cur.cp {
+  width: 92px;
+}
+.node.cur::before {
+  inset: -15px;
+  border: 2px solid var(--op);
+}
+.node svg {
+  width: 28px;
+  height: 28px;
+}
+.node.cur svg {
+  width: 32px;
+  height: 32px;
+}
+.bubble {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+  font-size: 14px;
+  padding: 7px 12px;
+  border-radius: 12px;
+}
+.bubble::after {
+  border-top-color: var(--ink);
+}
+.node.cur .bubble {
+  bottom: calc(100% + 18px);
+}
+
+/* ---------- programme du jour ---------- */
+.daily {
+  border-radius: 24px;
+  padding: 16px;
+}
+.daily .pdots i {
+  background: var(--card2);
+}
+.daily .pdots i.ok {
+  background: var(--op);
+  color: var(--onop);
+}
+.daily .pdots i.next {
+  background: var(--op);
+  color: var(--onop);
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5px var(--op);
+}
+.daily .pbar,
+.prog {
+  background: var(--card2);
+}
+.daily .pbar i,
+.prog i {
+  background: var(--op);
+}
+.daily li button.next {
+  background: var(--bg);
+  box-shadow: none;
+}
+.daily .next .pi,
+.daily .ok .pi {
+  background: var(--op);
+  color: var(--onop);
+}
+
+/* ---------- entraînement, quiz, jeux ---------- */
+.trainHero {
+  border-radius: 24px;
+}
+.tpick button {
+  background: var(--card) !important;
+  color: var(--ink);
+  box-shadow: none;
+  border-radius: 16px;
+  transition: transform 0.15s;
+}
+.tpick button:active {
+  transform: scale(0.94);
+  box-shadow: none;
+}
+.qcard {
+  background: var(--card) !important;
+  color: var(--ink);
+  border: 0;
+  border-radius: 28px;
+}
+.qcard.good {
+  background: light-dark(#d9f5e3, #183a26) !important;
+}
+.qcard.bad {
+  background: light-dark(#fde2dc, #43201b) !important;
+}
+.qcard .a,
+.rcard .a {
+  background: var(--bg);
+  border: 0;
+  box-shadow: none;
+}
+.pad button {
+  background: var(--card);
+  box-shadow: none;
+  border-radius: 18px;
+  font-weight: 800;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.pad button:active {
+  transform: scale(0.95);
+  box-shadow: none;
+  background: var(--card2);
+}
+.clock {
+  color: var(--mute);
+}
+.game {
+  border-radius: 24px;
+}
+.game:active {
+  transform: scale(0.98);
+}
+.game .tg span {
+  background: var(--bg);
+}
+.ulist button {
+  box-shadow: none;
+}
+.ulist button.sel {
+  outline-color: var(--ink);
+}
+.cplabel {
+  position: relative;
+}
+.node.cur::before {
+  display: none;
+}
+.dktabs button {
+  box-shadow: none;
+}
+.dktabs button.on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.dkhero {
+  border: 0;
+  box-shadow: none;
+  border-radius: 28px;
+}
+.dkhero .bank {
+  box-shadow: none;
+}
+.dkit.sel {
+  outline-color: var(--ink);
+}
+.back {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: none;
+  font-size: 26px;
+  line-height: 1;
+  padding-bottom: 3px;
+}
+
+/* ================= Écrans de la maquette ================= */
+/* accueil : la date et les pastilles, puis le grand titre */
+.hometop {
+  padding-bottom: 8px;
+}
+.today {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+}
+#hello {
+  margin: 0 0 18px;
+}
+/* programme du jour : l'anneau autour du canard */
+.daily {
+  border-radius: 28px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+.daily .pmain {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.daily .pring {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex: none;
+}
+.daily .pring > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.daily .pring > svg circle {
+  fill: none;
+  stroke: var(--card2);
+  stroke-width: 10;
+}
+.daily .pring > svg circle.on {
+  stroke: var(--op);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.daily .pduck {
+  position: absolute;
+  inset: 14px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.daily .pduck svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.daily .ptx {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.daily .ptx small {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.daily .ptx b {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.daily .ptx span {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.daily .btn {
+  min-height: 50px;
+  font-size: 18px;
+}
+.daily .porte {
+  margin: 0;
+}
+
+/* Jeux : le Phare en grand, puis des tuiles de couleur douce */
+.gnote {
+  margin: 0 0 16px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.gfeat {
+  position: relative;
+  display: block;
+  height: 204px;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #1b2a5c;
+  color: #fff;
+  text-decoration: none;
+  margin-bottom: 12px;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gfeat svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gfeat .tag {
+  position: absolute;
+  left: 20px;
+  top: 18px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #ffc933;
+  color: #1c1c1e;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.gfeat b {
+  position: absolute;
+  left: 20px;
+  bottom: 54px;
+  font-size: 26px;
+  font-weight: 900;
+}
+.gfeat .gx {
+  position: absolute;
+  left: 20px;
+  bottom: 30px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.gtiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.gtile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 168px;
+  padding: 16px;
+  border-radius: 26px;
+  text-decoration: none;
+  text-align: left;
+  color: var(--ink);
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gtile.wide {
+  grid-column: span 2;
+}
+.gtile[hidden] {
+  display: none;
+}
+.gtile svg {
+  width: 52px;
+  height: 52px;
+}
+.gtile > span {
+  display: grid;
+  gap: 2px;
+}
+.gtile b {
+  font-size: 18px;
+  font-weight: 900;
+}
+.gtile > span span {
+  font-size: 14px;
+  font-weight: 700;
+  color: light-dark(#4a4a50, #c7c7cc);
+}
+.gfeat:active,
+.gtile:active {
+  transform: scale(0.97);
+}
+.t-clash {
+  background: light-dark(#f8ecd2, #3a301c);
+}
+.t-race {
+  background: light-dark(#e3efff, #1c2a40);
+}
+.t-bub {
+  background: light-dark(#dcf5f0, #163a34);
+}
+.t-peche {
+  background: light-dark(#ffe9dc, #3d2519);
+}
+
+/* quiz : pas de carte, le calcul en très grand au centre */
+.qtop .back {
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+.qtop .prog {
+  height: 8px;
+}
+.qtop .clock {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.qcard,
+.qcard.good,
+.qcard.bad {
+  background: none !important;
+}
+.fit .qcard {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  margin: 0;
+}
+.qcard .phase {
+  text-align: center;
+  margin: 0 0 min(18px, 2vh);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.qcard .q,
+.fit .qcard .q {
+  font-size: min(76px, 19vw, 9vh);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.qcard .a,
+.fit .qcard .a {
+  width: auto;
+  min-width: 132px;
+  height: min(72px, 9vh);
+  padding: 0 20px;
+  margin-top: min(18px, 2vh);
+  border-radius: 22px;
+  background: var(--card);
+  font-size: min(44px, 5.6vh);
+  transition: background 0.2s;
+}
+.qcard.good .a {
+  background: light-dark(#d9f5e3, #183a26);
+}
+.qcard.bad .a {
+  background: light-dark(#fde2dc, #43201b);
+}
+.hintBtn,
+.fit .hintBtn {
+  background: none;
+  color: var(--mute);
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 auto min(14px, 1.6vh);
+}
+.fit .pad {
+  max-height: 290px;
+}
+.pad button {
+  font-size: 28px;
+}
+.ctoast {
+  background: var(--ink);
+  color: var(--bg);
+  border: 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}

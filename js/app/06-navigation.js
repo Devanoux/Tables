@@ -75,19 +75,81 @@ function setOp(op) {
   clearTimeout(ctT);
   ctT = setTimeout(() => t.classList.remove('on'), 1600);
 }
-$('opSw').onclick = () => {
+// Toucher : opération suivante. Appui long : un sélecteur s'ouvre au-dessus, on glisse le doigt, on relâche pour choisir.
+// Au clavier (Entrée, Espace) : opération suivante.
+const opPress = { t: 0, on: false, open: false, hv: null };
+function opChoose(op) {
   sfx('open');
   const b = $('opSw');
   b.classList.remove('spin');
   void b.offsetWidth;
   b.classList.add('spin');
-  setOp(opNext(OP()));
-};
+  setOp(op);
+}
+function opSlPaint() {
+  $('opSl')
+    .querySelectorAll('[data-op]')
+    .forEach(s => {
+      s.classList.toggle('cur', s.dataset.op === OP());
+      s.classList.toggle('hv', s.dataset.op === opPress.hv);
+    });
+  $('opSlName').textContent = OPNAME[opPress.hv || OP()];
+}
+function opSlShow(on) {
+  opPress.open = on;
+  opPress.hv = on ? OP() : null;
+  $('opSl').classList.toggle('on', on);
+  $('opSw').setAttribute('aria-expanded', on);
+  if (on) {
+    opSlPaint();
+    sfx('tap');
+    navigator.vibrate?.(10);
+  }
+}
+$('opSw').addEventListener('pointerdown', e => {
+  if (e.button) return;
+  try {
+    $('opSw').setPointerCapture(e.pointerId);
+  } catch (_) {}
+  clearTimeout(opPress.t);
+  opPress.on = true;
+  $('opSw').classList.add('press');
+  opPress.t = setTimeout(() => opSlShow(true), 320);
+});
+$('opSw').addEventListener('pointermove', e => {
+  if (!opPress.open) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('#opSl [data-op]');
+  if (el && el.dataset.op !== opPress.hv) {
+    opPress.hv = el.dataset.op;
+    opSlPaint();
+    sfx('tap');
+  }
+});
+$('opSw').addEventListener('pointerup', () => {
+  clearTimeout(opPress.t);
+  $('opSw').classList.remove('press');
+  if (!opPress.on) return;
+  opPress.on = false;
+  if (opPress.open) {
+    const o = opPress.hv;
+    opSlShow(false);
+    if (o && o !== OP()) opChoose(o);
+  } else opChoose(opNext(OP()));
+});
+$('opSw').addEventListener('pointercancel', () => {
+  clearTimeout(opPress.t);
+  $('opSw').classList.remove('press');
+  opPress.on = false;
+  opSlShow(false);
+});
+$('opSw').addEventListener('click', e => {
+  if (e.detail === 0) opChoose(opNext(OP())); // le doigt et la souris sont gérés au relâcher
+});
+$('opSw').addEventListener('contextmenu', e => e.preventDefault());
 // l'onglet Jeux : La Pêche ne sert que pour la multiplication
 function renderGames() {
   const x = isX();
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
-  $('gamesNote').textContent = x
-    ? 'Chaque calcul joué compte : tes erreurs reviennent dans ton entraînement.'
-    : `Les jeux suivent ton choix : ${OPNAME[OP()].toLowerCase()}. Chaque calcul joué compte pour ton entraînement.`;
+  $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
+  $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
 }

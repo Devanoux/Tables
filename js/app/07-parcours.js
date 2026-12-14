@@ -2,12 +2,11 @@
 
 const ZIG = [0, 56, 84, 56, 0, -56, -84, -56]; // décalage en zigzag des pastilles
 function renderHome(jump = false) {
-  $('myDuck').innerHTML = Duck.icon(Duck.skin());
   const mg = Duck.mastery();
   renderCoins();
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
-  const hi = new Date().getHours() < 18 ? 'Salut' : 'Bonsoir';
-  $('hello').textContent = hi + (S.name ? ' ' + S.name : '') + '\u00a0!';
+  const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
   const p = $('streakPill');
   p.className = 'streak' + (doneToday() ? '' : ' off');
   p.innerHTML = flameSVG() + liveStreak();
@@ -52,12 +51,40 @@ function renderHome(jump = false) {
   if (cur >= L.length)
     html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec l'entraînement pour garder tout ça en tête.</p></div>`;
   $('pathBox').innerHTML = html;
+  drawRoads();
   renderWrapCard();
   renderProgram();
   // à l'ouverture seulement : programme fini → on va à la leçon en cours ; sinon l'écran ne bouge pas tout seul
   const c = $('pathBox').querySelector('.node.cur');
   if (jump && c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
   else if (jump) window.scrollTo(0, 0);
+}
+// la route en pointillés entre les pastilles : en couleur jusqu'à la leçon en cours, grise ensuite
+function drawRoads() {
+  const box = $('pathBox');
+  if (!box.offsetParent) return; // écran caché : on la tracera au prochain affichage
+  const seg = (a, b) => {
+    const m = (b.y - a.y) / 2;
+    return `M${a.x} ${a.y}C${a.x} ${a.y + m} ${b.x} ${b.y - m} ${b.x} ${b.y}`;
+  };
+  box.querySelectorAll('.path').forEach(p => {
+    const pts = [...p.querySelectorAll('.node')].map(n => ({
+      x: 120 + (parseFloat(n.style.transform.replace(/[^-\d.]/g, '')) || 0),
+      y: n.offsetTop + n.offsetHeight / 2,
+      lock: n.classList.contains('lock')
+    }));
+    let on = '',
+      off = '';
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].lock) off += seg(pts[i - 1], pts[i]);
+      else on += seg(pts[i - 1], pts[i]);
+    }
+    const h = p.offsetHeight;
+    p.insertAdjacentHTML(
+      'afterbegin',
+      `<svg class="road" aria-hidden="true" height="${h}" viewBox="0 0 240 ${h}"><path d="${off}" style="stroke:var(--dot)"/><path d="${on}" style="stroke:var(--op)"/></svg>`
+    );
+  });
 }
 $('pathBox').onclick = e => {
   const tb = e.target.closest('[data-tips]');
