@@ -166,3 +166,88 @@
 body:has(#menu.screen.on) :is(.sea, .lake) {
   display: none;
 }
+
+/* ---------- Clash : la feuille du menu glisse sur l'arène ; l'arène reste visible en haut, comme un décor ---------- */
+#menu.ov > .sheet {
+  background: var(--m-bg);
+  box-shadow: none;
+  color: var(--m-ink);
+  padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+}
+#menu.ov > .sheet::before,
+#menu .logo svg {
+  display: none;
+}
+#menu .emb {
+  filter: none;
+}
+#menu .logo {
+  font-size: 34px;
+  letter-spacing: -0.02em;
+  color: var(--m-ink);
+}
+#menu .tag {
+  color: var(--m-mute);
+  font-weight: 600;
+}
+/* un seul bouton principal : Jouer ; le mode histoire et le jeu en ligne passent en pilules grises */
+#menu .play {
+  min-height: 54px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--op);
+  color: var(--onop);
+  font-size: 19px;
+  box-shadow: none;
+  transform: none;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    filter 0.15s;
+}
+#menu .play.alt {
+  background: var(--m-card);
+  color: var(--m-ink);
+  font-size: 17px;
+  margin-top: 10px;
+}
+#menu .play:active {
+  transform: scale(0.97);
+  box-shadow: none;
+  filter: brightness(0.94);
+}
+#menu .play small {
+  color: var(--m-mute);
+  opacity: 1;
+}
+#menu .diff button {
+  background: var(--m-card2);
+  color: var(--m-ink);
+  border: 0;
+  box-shadow: none;
+}
+#menu .diff button span {
+  color: var(--m-mute);
+}
+#menu .diff button.on {
+  background: var(--op);
+  color: var(--onop);
+}
+#menu .diff button.on span {
+  color: var(--onop);
+  opacity: 0.75;
+}
+#menu .howb {
+  background: var(--m-card2);
+  color: var(--m-ink);
+}
+#menu .howb i {
+  background: var(--m-ink);
+  color: var(--m-bg);
+}
+#menu.ov .tog {
+  background: none;
+  color: var(--m-ink);
+}
+#menu .foot {
+  color: var(--m-mute);
+}

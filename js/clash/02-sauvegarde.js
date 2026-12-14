@@ -45,6 +45,7 @@ const saveST = () => {
 // en addition et en soustraction, les cartes donnent toujours la force des canards, mais le calcul à faire
 // pour les invoquer est un calcul de ton niveau (47 + 8, 63 − 28…).
 const CL_OP = appOp();
+document.documentElement.dataset.op = CL_OP; // le menu prend la couleur de l'opération
 // en addition et soustraction, les cartes ne servent qu'à la force : on n'affiche pas de multiplication
 const clMul = (a, b, end = '') => (CL_OP === 'x' ? `${a} × ${b}${end}` : end === ' = ?' ? '?' : `${a * b}`);
 const appRecord = (a, b, ok, ms, op = 'x') => appRec(op, a, b, ok, ms, 'Clash des Tables');
