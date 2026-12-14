@@ -2577,6 +2577,10 @@ body.fit {
   background: none;
   transition: background 0.15s;
 }
+.daily li button.lock {
+  opacity: 0.55;
+  cursor: default;
+}
 .daily li button.next {
   background: light-dark(#fff5d6, #2c2a1c);
   box-shadow: inset 0 0 0 2px light-dark(#f6dc8c, #4a4220);
@@ -3413,4 +3417,8 @@ body.wrapping {
   .wcard b {
     font-size: 17px;
   }
+}
+.daily #progGo {
+  font-size: 17px;
+  padding: 0 12px;
 }
