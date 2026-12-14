@@ -6,8 +6,9 @@
     <title>Tables du jour</title>
     <meta
       name="claude:search"
-      content="Application de calcul mental (multiplication, addition, soustraction) avec un bouton au milieu de la barre d'onglets pour changer d'opération, et un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), Le Phare (un grand calcul découpé en étapes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style pastel aux formes arrondies." />
-    <meta name="theme-color" content="#FFFBF0" />
+      content="Application de calcul mental (multiplication, addition, soustraction) avec un bouton au milieu de la barre d'onglets pour changer d'opération, et un parcours façon Duolingo : chaque table a une leçon de découverte avec astuces, une leçon de pratique et un défi chronométré, avec des révisions régulières. On peut sauter des tables en réussissant un test de passage. Un onglet Jeux réunit Clash des Tables, Canard Race (course de canards contre des bots ou en ligne), Bulles (trouver la bonne réponse parmi des bulles, en 60 secondes), Le Phare (un grand calcul découpé en étapes) et La Pêche (taper les deux nombres qui forment un nombre, pour réviser les divisions), et chaque calcul joué nourrit l'entraînement. Un entraînement personnalisé cible les calculs les plus fragiles, une grille colorée montre ce qui est su ou non, et une série compte les jours consécutifs. Style épuré : fond blanc (noir la nuit), cartes grises, une couleur par opération." />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -39,6 +40,7 @@
       <section class="screen" id="train">
         <div class="top"><h1>Entraînement</h1></div>
         <div class="trainHero">
+          <span class="th-dk" id="trainDk" aria-hidden="true"></span>
           <div class="n" id="trainN">0</div>
           <p id="trainTxt"></p>
           <button class="btn" id="trainGo">Réviser mes erreurs</button>
@@ -139,7 +141,7 @@
             <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
-        <p class="mute" style="font-size: 13px; text-align: center">Tables du jour · version 46</p>
+        <p class="mute" id="appVer" style="font-size: 13px; text-align: center">Tables du jour</p>
       </section>
 
       <!-- ================= MON CANARD ================= -->
@@ -250,49 +252,878 @@
       <section class="screen" id="games">
         <div class="top"><h1>Jeux</h1></div>
         <p class="gnote" id="gamesNote">Ils suivent ton choix : multiplication</p>
-        <a class="gfeat" href="phare.html">
-          <svg viewBox="0 0 350 204" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-            <circle cx="40" cy="30" r="1.6" fill="#fff" opacity=".8" />
-            <circle cx="120" cy="18" r="1.2" fill="#fff" opacity=".6" />
-            <circle cx="300" cy="40" r="1.4" fill="#fff" opacity=".7" />
-            <circle cx="210" cy="24" r="1" fill="#fff" opacity=".6" />
-            <path d="M262 52L330 24V80Z" fill="#ffd84d" opacity=".6" />
-            <rect x="248" y="44" width="20" height="16" rx="3" fill="#ffe08a" />
-            <path d="M244 62h28l-4 92h-20Z" fill="#fff" />
-            <path d="M246 88h24l-1 16h-22ZM248 122h20l-1 16h-18Z" fill="#e84a3f" />
-            <path d="M0 160q44-12 88 0t88 0 88 0 86 0V204H0Z" fill="#2f6fd0" />
-            <path d="M0 176q44-10 88 0t88 0 88 0 86 0V204H0Z" fill="#244f9e" />
+        <a class="gtile gbig" href="phare.html" style="--gt: #1b2a5c">
+          <svg class="gart" viewBox="0 0 358 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs style="fill: #000000">
+              <linearGradient x1="0" y1="0" x2="1" y2="1" style="fill: #000000">
+                <stop offset="0" stop-color="#FF8FB8" style="fill: #000000"></stop>
+                <stop offset=".25" stop-color="#FFC933" style="fill: #000000"></stop>
+                <stop offset=".5" stop-color="#8EE3C0" style="fill: #000000"></stop>
+                <stop offset=".75" stop-color="#9CCBFF" style="fill: #000000"></stop>
+                <stop offset="1" stop-color="#C9B0FF" style="fill: #000000"></stop>
+              </linearGradient>
+              <linearGradient x1="0" y1="0" x2="1" y2="1" style="fill: #000000">
+                <stop offset="0" stop-color="#FFF0A0" style="fill: #000000"></stop>
+                <stop offset=".45" stop-color="#FFC933" style="fill: #000000"></stop>
+                <stop offset="1" stop-color="#E0A000" style="fill: #000000"></stop>
+              </linearGradient>
+            </defs>
+            <circle
+              cx="24"
+              cy="20"
+              r="1.6"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="70"
+              cy="44"
+              r="1.1"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="112"
+              cy="14"
+              r="1.3"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="150"
+              cy="52"
+              r="1"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="196"
+              cy="22"
+              r="1.5"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="40"
+              cy="70"
+              r="1"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="338"
+              cy="64"
+              r="1.2"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <circle
+              cx="214"
+              cy="60"
+              r="1"
+              fill="#fff"
+              opacity=".7"
+              style="fill: #ffffff; opacity: 0.7"></circle>
+            <defs style="fill: #000000">
+              <linearGradient x1="0" y1="0" x2="1" y2="0" style="fill: #000000">
+                <stop offset="0" stop-color="#FFF3B0" stop-opacity=".85" style="fill: #000000"></stop>
+                <stop offset="1" stop-color="#FFF3B0" stop-opacity="0" style="fill: #000000"></stop>
+              </linearGradient>
+              <radialGradient style="fill: #000000">
+                <stop offset="0" stop-color="#FFE27A" stop-opacity=".8" style="fill: #000000"></stop>
+                <stop offset="1" stop-color="#FFE27A" stop-opacity="0" style="fill: #000000"></stop>
+              </radialGradient>
+            </defs>
+            <path d="M262 39L380 6V72Z" fill="url(#abeam)" style="fill: url('#abeam')"></path>
+            <circle cx="262" cy="39" r="26" fill="url(#aglow)" style="fill: url('#aglow')"></circle>
+            <path d="M224 134q8-20 28-20h22q20 0 28 20z" fill="#2a3552" style="fill: #2a3552"></path>
+            <g transform="translate(262 122) scale(.62)" style="fill: #000000">
+              <polygon points="-20,0 20,0 12,-110 -12,-110" fill="#F4EFE3" style="fill: #f4efe3"></polygon>
+              <polygon points="-20,0 20,0 18.4,-22 -18.4,-22" fill="#E8504A" style="fill: #e8504a"></polygon>
+              <polygon
+                points="-16.8,-44 16.8,-44 15.2,-66 -15.2,-66"
+                fill="#E8504A"
+                style="fill: #e8504a"></polygon>
+              <polygon
+                points="-13.6,-88 13.6,-88 12,-110 -12,-110"
+                fill="#E8504A"
+                style="fill: #e8504a"></polygon>
+              <polygon
+                points="-20,0 20,0 12,-110 -12,-110"
+                fill="none"
+                stroke="#1f2a44"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                style="fill: none; stroke: #1f2a44; stroke-width: 2.5px; stroke-linejoin: round"></polygon>
+              <rect x="-17" y="-114" width="34" height="5" rx="2" fill="#1f2a44" style="fill: #1f2a44"></rect>
+              <rect
+                x="-11"
+                y="-134"
+                width="22"
+                height="20"
+                rx="3"
+                fill="#FFE27A"
+                stroke="#1f2a44"
+                stroke-width="2.5"
+                style="fill: #ffe27a; stroke: #1f2a44; stroke-width: 2.5px"></rect>
+              <circle cx="0" cy="-124" r="6" fill="#fff" style="fill: #ffffff"></circle>
+              <path
+                d="M-14-134l14-12 14 12z"
+                fill="#E8504A"
+                stroke="#1f2a44"
+                stroke-width="2.5"
+                stroke-linejoin="round"
+                style="fill: #e8504a; stroke: #1f2a44; stroke-width: 2.5px; stroke-linejoin: round"></path>
+            </g>
+            <g transform="translate(300 114) scale(.42)" style="fill: #000000">
+              <g style="fill: #000000">
+                <ellipse cx="-4" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                <ellipse cx="5.6" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                <path
+                  d="M10.5-9C11-1.5 4 0 0 0-8 0-12.5-3-12.5-9-12.5-12-13-15-14-17.5Q-12.5-19.3-10.5-18C-8-16.4-6-15.8-3.5-15.5 3-17 10-15 10.5-9Z"
+                  fill="#FFD23F"
+                  stroke="#6B4300"
+                  stroke-width=".9"
+                  stroke-linejoin="round"
+                  style="fill: #ffd23f; stroke: #6b4300; stroke-width: 0.9px; stroke-linejoin: round"></path>
+                <path
+                  d="M-7.5-10Q-2-14.5 2.5-9.5Q-2-6.5-7.5-10Z"
+                  fill="#F0A500"
+                  opacity=".55"
+                  style="fill: #f0a500; opacity: 0.55"></path>
+                <circle
+                  cx="4.2"
+                  cy="-21.5"
+                  r="7.7"
+                  fill="#FFD23F"
+                  stroke="#6B4300"
+                  stroke-width=".9"
+                  style="fill: #ffd23f; stroke: #6b4300; stroke-width: 0.9px"></circle>
+                <ellipse
+                  cx="1.6"
+                  cy="-25.9"
+                  rx="2.4"
+                  ry="1.3"
+                  fill="#fff"
+                  opacity="0.55"
+                  style="fill: #ffffff; opacity: 0.55"></ellipse>
+                <path
+                  d="M9.4-22.1C13.7-24.1 16.8-22.3 16.2-20.1 15.6-17.9 11.7-17.1 9.2-18.5Z"
+                  fill="#FF9A3D"
+                  stroke="#C2611C"
+                  stroke-width=".7"
+                  stroke-linejoin="round"
+                  style="fill: #ff9a3d; stroke: #c2611c; stroke-width: 0.7px; stroke-linejoin: round"></path>
+                <path
+                  d="M10.2-20.2Q13.2-19.3 15.8-20.3"
+                  fill="none"
+                  stroke="#C2611C"
+                  stroke-width=".7"
+                  style="fill: none; stroke: #c2611c; stroke-width: 0.7px"></path>
+                <ellipse cx="6.5" cy="-23.1" rx="2.7" ry="3.1" fill="#fff" style="fill: #ffffff"></ellipse>
+                <ellipse cx="7.1" cy="-22.8" rx="1.9" ry="2.3" fill="#14171F" style="fill: #14171f"></ellipse>
+                <circle cx="6.6" cy="-23.7" r=".8" fill="#fff" style="fill: #ffffff"></circle>
+                <circle cx="7.7" cy="-21.9" r=".4" fill="#fff" style="fill: #ffffff"></circle>
+                <ellipse
+                  cx="5"
+                  cy="-18.5"
+                  rx="2"
+                  ry="1.2"
+                  fill="#FF788C"
+                  opacity=".55"
+                  style="fill: #ff788c; opacity: 0.55"></ellipse>
+                <path
+                  d="M3.7-28.5Q4.7-32 6.8-31.1"
+                  fill="none"
+                  stroke="#F0A500"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                  style="fill: none; stroke: #f0a500; stroke-width: 1.3px; stroke-linecap: round"></path>
+              </g>
+            </g>
+            <path
+              d="M0 116q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+              fill="#2f6fd0"
+              style="fill: #2f6fd0"></path>
+            <path
+              d="M0 124q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+              fill="#244f9e"
+              style="fill: #244f9e"></path>
           </svg>
           <span class="tag">Nouveau</span>
-          <b>Le Phare</b>
-          <span class="gx">Un gros calcul, étape par étape</span>
+          <span class="gtx"><b>Le Phare</b><span>Un gros calcul, étape par étape</span></span>
         </a>
         <div class="gtiles">
-          <a class="gtile t-clash" href="clash.html">
-            <svg viewBox="0 0 52 52" aria-hidden="true">
-              <path d="M8 46V22h6v6h6v-6h12v6h6v-6h6v24H31V36a5 5 0 0 0-10 0v10Z" fill="#d9a441" />
-            </svg>
-            <span><b>Clash</b><span>Cartes et châteaux</span></span>
-          </a>
-          <button class="gtile t-race" data-go="raceHome">
-            <svg viewBox="0 0 52 52" aria-hidden="true">
-              <path d="M12 6h4v40h-4ZM16 8h24l-6 8 6 8H16Z" fill="#2f6fd0" />
-            </svg>
-            <span><b>Canard Race</b><span>20 calculs, chrono</span></span>
-          </button>
-          <a class="gtile t-bub" id="gBub" href="bulles.html">
-            <svg viewBox="0 0 52 52" aria-hidden="true">
+          <a class="gtile" href="clash.html" style="--gt: light-dark(#fdf0d4, #3a2e17)">
+            <svg class="gart" viewBox="0 0 358 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs style="fill: #000000">
+                <linearGradient x1="0" y1="0" x2="1" y2="1" style="fill: #000000">
+                  <stop offset="0" stop-color="#FF8FB8" style="fill: #000000"></stop>
+                  <stop offset=".25" stop-color="#FFC933" style="fill: #000000"></stop>
+                  <stop offset=".5" stop-color="#8EE3C0" style="fill: #000000"></stop>
+                  <stop offset=".75" stop-color="#9CCBFF" style="fill: #000000"></stop>
+                  <stop offset="1" stop-color="#C9B0FF" style="fill: #000000"></stop>
+                </linearGradient>
+                <linearGradient x1="0" y1="0" x2="1" y2="1" style="fill: #000000">
+                  <stop offset="0" stop-color="#FFF0A0" style="fill: #000000"></stop>
+                  <stop offset=".45" stop-color="#FFC933" style="fill: #000000"></stop>
+                  <stop offset="1" stop-color="#E0A000" style="fill: #000000"></stop>
+                </linearGradient>
+              </defs>
               <path
-                d="M18 10a10 10 0 1 1 0 20a10 10 0 1 1 0-20ZM38 22a7 7 0 1 1 0 14a7 7 0 1 1 0-14ZM20 34a6 6 0 1 1 0 12a6 6 0 1 1 0-12Z"
-                fill="#2fa08c" />
+                transform="translate(92 18) scale(0.9)"
+                d="M0 10a8 8 0 0 1 8-8 10 10 0 0 1 18-1 8 8 0 0 1 10 9z"
+                style="fill: light-dark(#ffffff, #ffffff1f)"></path>
+              <path
+                transform="translate(244 30) scale(0.7)"
+                d="M0 10a8 8 0 0 1 8-8 10 10 0 0 1 18-1 8 8 0 0 1 10 9z"
+                style="fill: light-dark(#ffffff, #ffffff1f)"></path>
+              <path d="M0 108Q90 98 180 106T358 102V134H0Z" style="fill: light-dark(#f7e2b4, #4a3a1d)"></path>
+              <g transform="translate(46 0)" style="fill: #000000">
+                <path
+                  d="M-28 86v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7V118H-28Z"
+                  fill="#EBCB8B"
+                  style="fill: #ebcb8b"></path>
+                <path d="M-12 60v-6h7v6h7v-6h7v6h7V86H-12Z" fill="#F2D69C" style="fill: #f2d69c"></path>
+                <path d="M-28 112h56v6h-56z" fill="#D9B26C" style="fill: #d9b26c"></path>
+                <path d="M-6 118v-12a6 6 0 0 1 12 0v12z" fill="#A87C3E" style="fill: #a87c3e"></path>
+                <circle cx="-17" cy="98" r="2.6" fill="#C79A55" style="fill: #c79a55"></circle>
+                <circle cx="17" cy="98" r="2.6" fill="#C79A55" style="fill: #c79a55"></circle>
+                <path
+                  d="M0 54V28"
+                  stroke="#8a6a3a"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  style="fill: #000000; stroke: #8a6a3a; stroke-width: 2.2px; stroke-linecap: round"></path>
+                <path
+                  d="M0 29l17 6l-17 6z"
+                  fill="#FFD23F"
+                  stroke="#fff"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                  style="fill: #ffd23f; stroke: #ffffff; stroke-width: 1.4px; stroke-linejoin: round"></path>
+              </g>
+              <g transform="translate(312 0)" style="fill: #000000">
+                <path
+                  d="M-28 86v-6h7v6h7v-6h7v6h7v-6h7v6h7v-6h7v6h7V118H-28Z"
+                  fill="#EBCB8B"
+                  style="fill: #ebcb8b"></path>
+                <path d="M-12 60v-6h7v6h7v-6h7v6h7V86H-12Z" fill="#F2D69C" style="fill: #f2d69c"></path>
+                <path d="M-28 112h56v6h-56z" fill="#D9B26C" style="fill: #d9b26c"></path>
+                <path d="M-6 118v-12a6 6 0 0 1 12 0v12z" fill="#A87C3E" style="fill: #a87c3e"></path>
+                <circle cx="-17" cy="98" r="2.6" fill="#C79A55" style="fill: #c79a55"></circle>
+                <circle cx="17" cy="98" r="2.6" fill="#C79A55" style="fill: #c79a55"></circle>
+                <path
+                  d="M0 54V28"
+                  stroke="#8a6a3a"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  style="fill: #000000; stroke: #8a6a3a; stroke-width: 2.2px; stroke-linecap: round"></path>
+                <path
+                  d="M0 29l-17 6l17 6z"
+                  fill="#3A3F4C"
+                  stroke="#fff"
+                  stroke-width="1.4"
+                  stroke-linejoin="round"
+                  style="fill: #3a3f4c; stroke: #ffffff; stroke-width: 1.4px; stroke-linejoin: round"></path>
+              </g>
+              <g transform="translate(148 110) scale(1.12)" style="fill: #000000">
+                <g style="fill: #000000">
+                  <ellipse cx="-4" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                  <ellipse cx="5.6" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                  <path
+                    d="M10.5-9C11-1.5 4 0 0 0-8 0-12.5-3-12.5-9-12.5-12-13-15-14-17.5Q-12.5-19.3-10.5-18C-8-16.4-6-15.8-3.5-15.5 3-17 10-15 10.5-9Z"
+                    fill="#FFD23F"
+                    stroke="#6B4300"
+                    stroke-width=".9"
+                    stroke-linejoin="round"
+                    style="
+                      fill: #ffd23f;
+                      stroke: #6b4300;
+                      stroke-width: 0.9px;
+                      stroke-linejoin: round;
+                    "></path>
+                  <path
+                    d="M-7.5-10Q-2-14.5 2.5-9.5Q-2-6.5-7.5-10Z"
+                    fill="#F0A500"
+                    opacity=".55"
+                    style="fill: #f0a500; opacity: 0.55"></path>
+                  <circle
+                    cx="4.2"
+                    cy="-21.5"
+                    r="7.7"
+                    fill="#FFD23F"
+                    stroke="#6B4300"
+                    stroke-width=".9"
+                    style="fill: #ffd23f; stroke: #6b4300; stroke-width: 0.9px"></circle>
+                  <ellipse
+                    cx="1.6"
+                    cy="-25.9"
+                    rx="2.4"
+                    ry="1.3"
+                    fill="#fff"
+                    opacity="0.55"
+                    style="fill: #ffffff; opacity: 0.55"></ellipse>
+                  <path
+                    d="M9.4-22.1C13.7-24.1 16.8-22.3 16.2-20.1 15.6-17.9 11.7-17.1 9.2-18.5Z"
+                    fill="#FF9A3D"
+                    stroke="#C2611C"
+                    stroke-width=".7"
+                    stroke-linejoin="round"
+                    style="
+                      fill: #ff9a3d;
+                      stroke: #c2611c;
+                      stroke-width: 0.7px;
+                      stroke-linejoin: round;
+                    "></path>
+                  <path
+                    d="M10.2-20.2Q13.2-19.3 15.8-20.3"
+                    fill="none"
+                    stroke="#C2611C"
+                    stroke-width=".7"
+                    style="fill: none; stroke: #c2611c; stroke-width: 0.7px"></path>
+                  <ellipse cx="6.5" cy="-23.1" rx="2.7" ry="3.1" fill="#fff" style="fill: #ffffff"></ellipse>
+                  <ellipse
+                    cx="7.1"
+                    cy="-22.8"
+                    rx="1.9"
+                    ry="2.3"
+                    fill="#14171F"
+                    style="fill: #14171f"></ellipse>
+                  <circle cx="6.6" cy="-23.7" r=".8" fill="#fff" style="fill: #ffffff"></circle>
+                  <circle cx="7.7" cy="-21.9" r=".4" fill="#fff" style="fill: #ffffff"></circle>
+                  <ellipse
+                    cx="5"
+                    cy="-18.5"
+                    rx="2"
+                    ry="1.2"
+                    fill="#FF788C"
+                    opacity=".55"
+                    style="fill: #ff788c; opacity: 0.55"></ellipse>
+                  <path
+                    d="M3.7-28.5Q4.7-32 6.8-31.1"
+                    fill="none"
+                    stroke="#F0A500"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    style="fill: none; stroke: #f0a500; stroke-width: 1.3px; stroke-linecap: round"></path>
+                </g>
+              </g>
+              <g transform="translate(210 110) scale(1.12)" style="fill: #000000">
+                <g transform="scale(-1,1)" style="fill: #000000">
+                  <ellipse cx="-4" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                  <ellipse cx="5.6" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D" style="fill: #ff9a3d"></ellipse>
+                  <path
+                    d="M10.5-9C11-1.5 4 0 0 0-8 0-12.5-3-12.5-9-12.5-12-13-15-14-17.5Q-12.5-19.3-10.5-18C-8-16.4-6-15.8-3.5-15.5 3-17 10-15 10.5-9Z"
+                    fill="#3A3F4C"
+                    stroke="#0B0D12"
+                    stroke-width=".9"
+                    stroke-linejoin="round"
+                    style="
+                      fill: #3a3f4c;
+                      stroke: #0b0d12;
+                      stroke-width: 0.9px;
+                      stroke-linejoin: round;
+                    "></path>
+                  <path
+                    d="M-7.5-10Q-2-14.5 2.5-9.5Q-2-6.5-7.5-10Z"
+                    fill="#1C1F27"
+                    opacity=".55"
+                    style="fill: #1c1f27; opacity: 0.55"></path>
+                  <circle
+                    cx="4.2"
+                    cy="-21.5"
+                    r="7.7"
+                    fill="#3A3F4C"
+                    stroke="#0B0D12"
+                    stroke-width=".9"
+                    style="fill: #3a3f4c; stroke: #0b0d12; stroke-width: 0.9px"></circle>
+                  <ellipse
+                    cx="1.6"
+                    cy="-25.9"
+                    rx="2.4"
+                    ry="1.3"
+                    fill="#fff"
+                    opacity="0.55"
+                    style="fill: #ffffff; opacity: 0.55"></ellipse>
+                  <path
+                    d="M9.4-22.1C13.7-24.1 16.8-22.3 16.2-20.1 15.6-17.9 11.7-17.1 9.2-18.5Z"
+                    fill="#FF9A3D"
+                    stroke="#C2611C"
+                    stroke-width=".7"
+                    stroke-linejoin="round"
+                    style="
+                      fill: #ff9a3d;
+                      stroke: #c2611c;
+                      stroke-width: 0.7px;
+                      stroke-linejoin: round;
+                    "></path>
+                  <path
+                    d="M10.2-20.2Q13.2-19.3 15.8-20.3"
+                    fill="none"
+                    stroke="#C2611C"
+                    stroke-width=".7"
+                    style="fill: none; stroke: #c2611c; stroke-width: 0.7px"></path>
+                  <ellipse cx="6.5" cy="-23.1" rx="2.7" ry="3.1" fill="#fff" style="fill: #ffffff"></ellipse>
+                  <ellipse
+                    cx="7.1"
+                    cy="-22.8"
+                    rx="1.9"
+                    ry="2.3"
+                    fill="#14171F"
+                    style="fill: #14171f"></ellipse>
+                  <circle cx="6.6" cy="-23.7" r=".8" fill="#fff" style="fill: #ffffff"></circle>
+                  <circle cx="7.7" cy="-21.9" r=".4" fill="#fff" style="fill: #ffffff"></circle>
+                  <ellipse
+                    cx="5"
+                    cy="-18.5"
+                    rx="2"
+                    ry="1.2"
+                    fill="#FF788C"
+                    opacity=".55"
+                    style="fill: #ff788c; opacity: 0.55"></ellipse>
+                  <path
+                    d="M3.7-28.5Q4.7-32 6.8-31.1"
+                    fill="none"
+                    stroke="#1C1F27"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                    style="fill: none; stroke: #1c1f27; stroke-width: 1.3px; stroke-linecap: round"></path>
+                  <path
+                    d="M-3.2-27.8L11.8-20.4M-3-21.6L4-23.4"
+                    stroke="#1F232D"
+                    stroke-width=".9"
+                    style="fill: #000000; stroke: #1f232d; stroke-width: 0.9px"></path>
+                  <ellipse
+                    cx="6.9"
+                    cy="-23.1"
+                    rx="3.3"
+                    ry="3.5"
+                    fill="#1F232D"
+                    style="fill: #1f232d"></ellipse>
+                  <path
+                    d="M5.6-25.2q1.2-.6 2.2.2"
+                    stroke="#fff"
+                    stroke-width=".5"
+                    opacity=".5"
+                    fill="none"
+                    style="fill: none; stroke: #ffffff; opacity: 0.5; stroke-width: 0.5px"></path>
+                </g>
+              </g>
+              <path
+                d="M179 70l3 7 7-3-3 7 7 3-7 3 3 7-7-3-3 7-3-7-7 3 3-7-7-3 7-3-3-7 7 3z"
+                fill="#FF8A3D"
+                stroke="#fff"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+                style="fill: #ff8a3d; stroke: #ffffff; stroke-width: 1.6px; stroke-linejoin: round"></path>
+              <rect
+                x="129"
+                y="31"
+                width="38"
+                height="24"
+                rx="12"
+                fill="#FFD23F"
+                stroke="#fff"
+                stroke-width="2"
+                style="fill: #ffd23f; stroke: #ffffff; stroke-width: 2px"></rect>
+              <text
+                x="148"
+                y="48"
+                fill="#6B4300"
+                style="fill: #6b4300; font-weight: 900; font-size: 15px; text-anchor: middle; display: block">
+                56
+              </text>
+              <rect
+                x="191"
+                y="31"
+                width="38"
+                height="24"
+                rx="12"
+                fill="#3A3F4C"
+                stroke="#fff"
+                stroke-width="2"
+                style="fill: #3a3f4c; stroke: #ffffff; stroke-width: 2px"></rect>
+              <text
+                x="210"
+                y="48"
+                fill="#ffffff"
+                style="fill: #ffffff; font-weight: 900; font-size: 15px; text-anchor: middle; display: block">
+                42
+              </text>
+              <path
+                d="M0 122q22-6 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+                style="fill: light-dark(#9ad6f2, #2a5f86)"></path>
+              <path
+                d="M0 128q22-5 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+                style="fill: light-dark(#6cbbe6, #1f4a6b)"></path>
             </svg>
-            <span><b>Bulles</b><span>Touche la bonne</span></span>
+            <span class="gtx"><b>Clash</b><span>Cartes et châteaux</span></span>
           </a>
-          <a class="gtile t-peche xonly" href="peche.html">
-            <svg viewBox="0 0 52 52" aria-hidden="true">
-              <path d="M6 26c8-12 24-14 34 0-10 14-26 12-34 0ZM40 26l8-8v16Z" fill="#e8743d" />
+          <button class="gtile" data-go="raceHome" style="--gt: light-dark(#e1ecff, #16264a)">
+            <svg
+              class="gart"
+              id="raceArt"
+              viewBox="0 0 358 134"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"></svg>
+            <span class="gtx"><b>Canard Race</b><span>20 calculs, chrono</span></span>
+          </button>
+          <a class="gtile" href="bulles.html" id="gBub" style="--gt: light-dark(#dcf5f0, #163a34)">
+            <svg class="gart" viewBox="0 0 358 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <circle
+                cx="57"
+                cy="48"
+                r="34"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M38.3 39.5a20.4 20.4 0 0 1 13.6-11.9"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <text
+                x="57"
+                y="59.56"
+                font-size="30.6"
+                style="
+                  fill: light-dark(#2fa08c, #5fd0b8);
+                  font-weight: 900;
+                  font-size: 30.6px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                48
+              </text>
+              <circle
+                cx="143"
+                cy="30"
+                r="26"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M128.7 23.5a15.6 15.6 0 0 1 10.4-9.1"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <text
+                x="143"
+                y="38.84"
+                font-size="23.4"
+                style="
+                  fill: light-dark(#2fa08c, #5fd0b8);
+                  font-weight: 900;
+                  font-size: 23.4px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                54
+              </text>
+              <circle
+                cx="222"
+                cy="56"
+                r="40"
+                style="
+                  fill: light-dark(#2fa08c, #5fd0b8);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M200 46a24 24 0 0 1 16-14"
+                style="
+                  fill: none;
+                  stroke: #ffffff;
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <text
+                x="222"
+                y="69.6"
+                font-size="36"
+                style="
+                  fill: light-dark(#ffffff, #0b2b25);
+                  font-weight: 900;
+                  font-size: 36px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                56
+              </text>
+              <circle
+                cx="308"
+                cy="32"
+                r="28"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M292.6 25a16.8 16.8 0 0 1 11.2-9.8"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <text
+                x="308"
+                y="41.52"
+                font-size="25.2"
+                style="
+                  fill: light-dark(#2fa08c, #5fd0b8);
+                  font-weight: 900;
+                  font-size: 25.2px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                63
+              </text>
+              <circle
+                cx="294"
+                cy="98"
+                r="22"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M281.9 92.5a13.2 13.2 0 0 1 8.8-7.7"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <text
+                x="294"
+                y="105.48"
+                font-size="19.8"
+                style="
+                  fill: light-dark(#2fa08c, #5fd0b8);
+                  font-weight: 900;
+                  font-size: 19.8px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                42
+              </text>
+              <circle
+                cx="107"
+                cy="96"
+                r="16"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M98.2 92a9.6 9.6 0 0 1 6.4-5.6"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <circle
+                cx="186"
+                cy="12"
+                r="8"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M181.6 10a4.8 4.8 0 0 1 3.2-2.8"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
+              <circle
+                cx="24"
+                cy="12"
+                r="8"
+                style="
+                  fill: light-dark(#ffffff, #1d4a43);
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  fill-opacity: 0.75;
+                  stroke-width: 3px;
+                "></circle>
+              <path
+                d="M19.6 10a4.8 4.8 0 0 1 3.2-2.8"
+                style="
+                  fill: none;
+                  stroke: light-dark(#2fa08c, #5fd0b8);
+                  opacity: 0.6;
+                  stroke-width: 2.4px;
+                  stroke-linecap: round;
+                "></path>
             </svg>
-            <span><b>La Pêche</b><span>Retrouve les deux</span></span>
+            <span class="gtx"><b>Bulles</b><span>Touche la bonne</span></span>
+          </a>
+          <a class="gtile xonly" href="peche.html" style="--gt: light-dark(#ffe9dc, #3d2519)">
+            <svg class="gart" viewBox="0 0 358 134" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <path
+                d="M0 64q22-9 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+                style="fill: light-dark(#ffd3b8, #5a3424)"></path>
+              <path
+                d="M0 92q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V134H0Z"
+                style="fill: light-dark(#ffc29c, #6b3e2b)"></path>
+              <path
+                d="M318 0V36q0 8-7 7"
+                style="
+                  fill: none;
+                  stroke: light-dark(#8a5a2b, #c9a27e);
+                  stroke-width: 2px;
+                  stroke-linecap: round;
+                "></path>
+              <circle cx="179" cy="32" r="25" style="fill: light-dark(#ffffff, #1c1c1e)"></circle>
+              <text
+                x="179"
+                y="41"
+                font-size="24"
+                style="
+                  fill: light-dark(#1c1c1e, #f5f5f7);
+                  font-weight: 900;
+                  font-size: 24px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                36
+              </text>
+              <g transform="translate(14 54) scale(0.78 0.78)" style="fill: #000000">
+                <path fill="#e07b1f" d="M18 31L1 12q5 19 0 38z" style="fill: #e07b1f"></path>
+                <path fill="#e07b1f" d="M36 11q14-14 30-1z" style="fill: #e07b1f"></path>
+                <path fill="#e07b1f" d="M46 51q8 11 17 1z" style="fill: #e07b1f"></path>
+                <ellipse fill="#ff9f43" cx="51" cy="31" rx="37" ry="23" style="fill: #ff9f43"></ellipse>
+                <circle cx="80" cy="24" r="4.6" fill="#fff" style="fill: #ffffff"></circle>
+                <circle cx="81" cy="24" r="2.6" fill="#1F2430" style="fill: #1f2430"></circle>
+              </g>
+              <circle
+                cx="53.78"
+                cy="78.18"
+                r="20.6"
+                style="
+                  fill: none;
+                  stroke: light-dark(#e8743d, #ff9f63);
+                  opacity: 0.3;
+                  stroke-width: 4px;
+                "></circle>
+              <circle cx="53.78" cy="78.18" r="15.6" style="fill: light-dark(#e8743d, #ff9f63)"></circle>
+              <text
+                x="53.78"
+                y="83.8"
+                font-size="15.6"
+                style="
+                  fill: light-dark(#ffffff, #2b1408);
+                  font-weight: 900;
+                  font-size: 15.6px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                4
+              </text>
+              <g transform="translate(286 70) scale(-0.72 0.72)" style="fill: #000000">
+                <path fill="#d9534a" d="M18 31L1 12q5 19 0 38z" style="fill: #d9534a"></path>
+                <path fill="#d9534a" d="M36 11q14-14 30-1z" style="fill: #d9534a"></path>
+                <path fill="#d9534a" d="M46 51q8 11 17 1z" style="fill: #d9534a"></path>
+                <ellipse fill="#ff7a6b" cx="51" cy="31" rx="37" ry="23" style="fill: #ff7a6b"></ellipse>
+                <circle cx="80" cy="24" r="4.6" fill="#fff" style="fill: #ffffff"></circle>
+                <circle cx="81" cy="24" r="2.6" fill="#1F2430" style="fill: #1f2430"></circle>
+              </g>
+              <circle
+                cx="250.72"
+                cy="92.32"
+                r="19.4"
+                style="
+                  fill: none;
+                  stroke: light-dark(#e8743d, #ff9f63);
+                  opacity: 0.3;
+                  stroke-width: 4px;
+                "></circle>
+              <circle cx="250.72" cy="92.32" r="14.4" style="fill: light-dark(#e8743d, #ff9f63)"></circle>
+              <text
+                x="250.72"
+                y="97.5"
+                font-size="14.4"
+                style="
+                  fill: light-dark(#ffffff, #2b1408);
+                  font-weight: 900;
+                  font-size: 14.4px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                9
+              </text>
+              <g transform="translate(320 4) scale(-0.5 0.5)" style="fill: #000000">
+                <path fill="#e0a800" d="M18 31L1 12q5 19 0 38z" style="fill: #e0a800"></path>
+                <path fill="#e0a800" d="M36 11q14-14 30-1z" style="fill: #e0a800"></path>
+                <path fill="#e0a800" d="M46 51q8 11 17 1z" style="fill: #e0a800"></path>
+                <ellipse fill="#ffc933" cx="51" cy="31" rx="37" ry="23" style="fill: #ffc933"></ellipse>
+                <circle cx="80" cy="24" r="4.6" fill="#fff" style="fill: #ffffff"></circle>
+                <circle cx="81" cy="24" r="2.6" fill="#1F2430" style="fill: #1f2430"></circle>
+              </g>
+              <circle cx="295.5" cy="19.5" r="10" style="fill: #ffffff"></circle>
+              <text
+                x="295.5"
+                y="23.1"
+                font-size="10"
+                style="fill: #1c1c1e; font-weight: 900; font-size: 10px; text-anchor: middle; display: block">
+                7
+              </text>
+              <g transform="translate(104 96) scale(0.42 0.42)" style="fill: #000000">
+                <path fill="#e0a800" d="M18 31L1 12q5 19 0 38z" style="fill: #e0a800"></path>
+                <path fill="#e0a800" d="M36 11q14-14 30-1z" style="fill: #e0a800"></path>
+                <path fill="#e0a800" d="M46 51q8 11 17 1z" style="fill: #e0a800"></path>
+                <ellipse fill="#ffc933" cx="51" cy="31" rx="37" ry="23" style="fill: #ffc933"></ellipse>
+                <circle cx="80" cy="24" r="4.6" fill="#fff" style="fill: #ffffff"></circle>
+                <circle cx="81" cy="24" r="2.6" fill="#1F2430" style="fill: #1f2430"></circle>
+              </g>
+              <circle cx="125.42" cy="109.02" r="8.4" style="fill: #ffffff"></circle>
+              <text
+                x="125.42"
+                y="112.0"
+                font-size="8.4"
+                style="
+                  fill: #1c1c1e;
+                  font-weight: 900;
+                  font-size: 8.4px;
+                  text-anchor: middle;
+                  display: block;
+                ">
+                6
+              </text>
+            </svg>
+            <span class="gtx"><b>La Pêche</b><span>Retrouve les deux</span></span>
           </a>
         </div>
       </section>
@@ -303,7 +1134,7 @@
           <h1>Canard Race</h1>
         </div>
         <div class="rhero">
-          <svg viewBox="0 0 80 80" aria-hidden="true" data-logo="race"></svg>
+          <svg class="gart" id="raceArt2" viewBox="0 0 358 134" aria-hidden="true"></svg>
           <p id="raceRule">Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt.</p>
           <b id="raceRec"></b>
         </div>
@@ -347,6 +1178,7 @@
           <h1>Salon de course</h1>
         </div>
         <div class="room">
+          <svg class="gart" id="raceArt3" viewBox="0 0 358 134" aria-hidden="true"></svg>
           <div class="c" id="roomCode">----</div>
           <p>Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre</p>
           <button class="btn" id="shareCode">Partager le code</button>

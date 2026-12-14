@@ -1,10 +1,12 @@
 /* App Tables du jour : styles de toutes les pages de l'app (parcours, quiz, jeux, Canard Race, Mon canard). */
 
 /* VOICE: encourageant et léger, comme l'heure du bain
-   IDEA: un canard en plastique accompagne l'élève, sans être partout : logo, bienvenue, victoire, Canard Race
-   PICTURE: un fond blanc chaud, des cartes blanches simples, des vagues bleues à la place des frises
-   COLOUR and TYPE: blanc chaud dominant, jaune canard pour l'action, bleu eau en soutien, orange du bec en touche ; Nunito partout
-   LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées ; la nuit, la même île sous un ciel bleu profond */
+   IDEA: un canard en plastique accompagne l'élève, sans être partout : bannières, leçon en cours, bilan, Canard Race
+   PICTURE: fond blanc (noir la nuit), cartes grises plates, une bannière dessinée en haut des pages importantes
+   COLOUR and TYPE: une couleur d'action par opération (jaune ×, vert +, bleu −) sur les pilules et les bannières ;
+     le bilan de la semaine en aplats francs, texte blanc ; Nunito partout
+   LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées
+   Le fichier garde l'ancien style en premier ; le style épuré (plus bas) le recouvre. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fffbf0, #14171f);
@@ -344,26 +346,7 @@ h3 {
   background: #1e2a3a;
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
 }
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
-}
-.chips span {
-  background: var(--card);
-  border-radius: 14px;
-  padding: 8px 12px;
-  font-weight: 900;
-  box-shadow: var(--sh);
-}
-.chips span i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 7px;
-}
+
 .sec {
   font-size: 20px;
   margin: 6px 4px 12px;
@@ -383,14 +366,7 @@ details ul {
   display: grid;
   gap: 6px;
 }
-.lead {
-  margin: -4px 4px 16px;
-  font-size: 16px;
-}
-.small {
-  font-size: 14px;
-  margin: -6px 4px 10px;
-}
+
 .hard {
   display: grid;
   gap: 8px;
@@ -480,39 +456,6 @@ details ul {
   transform: translateY(3px);
   box-shadow: 0 1px 0 rgba(30, 42, 58, 0.18);
 }
-.steps {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.steps div {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  background: var(--card);
-  border-radius: 18px;
-  padding: 12px 14px;
-  box-shadow: 0 0 0 1px var(--line);
-}
-.steps i {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--lav);
-  color: #1e2a3a;
-  font:
-    900 16px Nunito,
-    system-ui,
-    sans-serif;
-  font-style: normal;
-}
-.steps p {
-  margin: 0;
-  font-size: 15px;
-}
 
 .heat {
   display: grid;
@@ -541,22 +484,7 @@ details ul {
 .heat button.sel {
   outline: 3px solid var(--lav2);
 }
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  font-size: 13px;
-  color: var(--mute);
-  margin: 0 4px 12px;
-}
-.legend i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-  margin-right: 5px;
-  vertical-align: -1px;
-}
+
 .info {
   min-height: 64px;
   margin-bottom: 24px;
@@ -672,17 +600,7 @@ details ul {
   width: 22px;
   height: 22px;
 }
-button.hduck {
-  padding: 0;
-  width: 48px;
-  height: 52px;
-  margin: -6px -4px -2px -6px;
-}
-button.hduck svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
+
 .dkhero {
   position: relative;
   text-align: center;
@@ -1293,88 +1211,7 @@ button.hduck svg {
   font-size: 15px;
   margin: -2px 4px 18px;
 }
-.game {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  text-align: start;
-  border-radius: 28px;
-  padding: 16px 16px 30px;
-  margin-bottom: 18px;
-  color: #1e2a3a;
-  overflow: hidden;
-  text-decoration: none;
-  border: 3px solid #ffffffc0;
-  box-shadow:
-    0 0 0 1.5px #efe3c2,
-    0 7px 0 light-dark(#efe6cf, #08111c);
-  transition: transform 0.08s;
-}
-.game:active {
-  transform: translateY(3px);
-}
-.game::after {
-  content: '';
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 9px;
-  height: 9px;
-  background: var(--meander) repeat-x center/14px 9px;
-  opacity: 0.65;
-}
-.game .lg {
-  width: 86px;
-  height: 86px;
-  flex: none;
-  filter: drop-shadow(0 4px 0 #0000001c);
-}
-.game h2 {
-  font-size: 23px;
-  margin-bottom: 4px;
-}
-.game p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.35;
-  opacity: 0.85;
-}
-.game .tg {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 9px;
-}
-.game .tg span {
-  background: #ffffffc4;
-  border-radius: 99px;
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 900;
-}
-.g-clash {
-  background: linear-gradient(135deg, #d3eef6, #8fcfe2);
-}
-.g-radeau {
-  background: linear-gradient(135deg, #ddf3e2, #9fd9b5);
-}
-.g-bub {
-  background: linear-gradient(135deg, #d3f3ec, #86d3c6);
-}
-.g-peche {
-  background: linear-gradient(135deg, #e3f5d8, #9fd6a8);
-}
-.g-race {
-  background: linear-gradient(135deg, #f8e8bf, #e9c47a);
-}
-.g-mos {
-  background: linear-gradient(135deg, #ece8ff, #b9adff);
-}
-.g-phare {
-  background: linear-gradient(135deg, #dfe6ff, #9fb2ec);
-}
+
 /* Canard Race : menu */
 .rhero {
   position: relative;
@@ -1397,7 +1234,7 @@ button.hduck svg {
   background: var(--meander) repeat-x center/14px 9px;
   opacity: 0.65;
 }
-.rhero svg {
+.rhero > svg:not(.gart) {
   width: 120px;
   height: 120px;
   display: block;
@@ -2254,12 +2091,7 @@ body.fit {
 }
 
 /* Thème canard : boutons jaunes, cartes blanches simples, l'eau en bleu clair */
-.hduck {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  margin-right: -4px;
-}
+
 .resduck {
   display: block;
   width: 120px;
@@ -2306,25 +2138,11 @@ body.fit {
 .node.cur::before {
   border-color: #ffc93399;
 }
-.game {
-  background: var(--card) !important;
-  color: var(--ink);
-  border: 0;
-  box-shadow:
-    0 0 0 1.5px var(--line),
-    var(--sh);
-  padding-bottom: 16px;
-}
-.game::after,
+
 .rhero::after {
   display: none;
 }
-.game .tg span {
-  background: light-dark(#fff4d6, #2a2a22);
-}
-.game .lg {
-  filter: none;
-}
+
 .rhero {
   background: light-dark(#e6f1ff, #1c2e48);
   border: 0;
@@ -2511,20 +2329,7 @@ body.fit {
   font-weight: 800;
   color: var(--mute);
 }
-.daily .pbar {
-  height: 10px;
-  border-radius: 99px;
-  background: light-dark(#f2ead6, #2e3442);
-  overflow: hidden;
-  margin: 0 4px 10px;
-}
-.daily .pbar i {
-  display: block;
-  height: 100%;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #ffc933, #f2a33a);
-  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-}
+
 .daily ol {
   list-style: none;
   margin: 0 0 12px;
@@ -2547,52 +2352,7 @@ body.fit {
   opacity: 0.55;
   cursor: default;
 }
-.daily li button.next {
-  background: light-dark(#fff5d6, #2c2a1c);
-  box-shadow: inset 0 0 0 2px light-dark(#f6dc8c, #4a4220);
-}
-.daily .pi {
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: light-dark(#f2ead6, #2e3442);
-  color: var(--ink);
-}
-.daily .pi svg {
-  width: 22px;
-  height: 22px;
-}
-.daily .next .pi {
-  background: var(--gold);
-  color: #1f2430;
-}
-.daily .ok .pi {
-  background: var(--mint2);
-  color: #fff;
-}
-.daily .pt {
-  min-width: 0;
-}
-.daily .pt b {
-  display: block;
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1.2;
-}
-.daily .pt small {
-  display: block;
-  font-size: 13px;
-  line-height: 1.3;
-  color: var(--mute);
-}
-.daily .ok .pt b {
-  color: var(--mute);
-  text-decoration: line-through;
-  text-decoration-thickness: 2px;
-}
+
 .daily .btn {
   font-size: 18px;
 }
@@ -3648,52 +3408,6 @@ details.more summary span {
   margin-top: 14px;
 }
 
-/* ---------- programme du jour : une pastille par étape, une seule action ---------- */
-.daily .pdots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 2px 4px 12px;
-}
-.daily .pdots i {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: light-dark(#f2ead6, #2e3442);
-  color: var(--mute);
-}
-.daily .pdots svg {
-  width: 18px;
-  height: 18px;
-}
-.daily .pdots i.ok {
-  background: var(--mint2);
-  color: #fff;
-}
-.daily .pdots i.next {
-  background: var(--gold);
-  color: #1f2430;
-  box-shadow:
-    0 0 0 3px light-dark(#fff5d6, #2c2a1c),
-    0 0 0 5px var(--gold);
-}
-.daily .pnext {
-  display: grid;
-  gap: 2px;
-  margin: 0 4px 12px;
-}
-.daily .pnext b {
-  font-size: 17px;
-  font-weight: 900;
-  line-height: 1.25;
-}
-.daily .pnext small {
-  font-size: 14px;
-  color: var(--mute);
-  line-height: 1.35;
-}
 /* l'en-tête d'une table (ou d'une étape) est lui-même le bouton : astuces, ou test pour sauter */
 button.unit {
   display: block;
@@ -3787,7 +3501,6 @@ details.more,
 .rhero,
 .room,
 .rcard,
-.game,
 .hard > *,
 .sheet .in {
   box-shadow: none !important;
@@ -3799,8 +3512,7 @@ details.more,
 .daily,
 .trainHero,
 .rhero,
-.room,
-.game {
+.room {
   background: var(--card) !important;
   color: var(--ink);
 }
@@ -3808,7 +3520,6 @@ details.more,
 .qcard::after,
 .room::after,
 .chap::after,
-.game::after,
 .rhero::after {
   display: none;
 }
@@ -4171,36 +3882,13 @@ button.unit:active {
   border-radius: 24px;
   padding: 16px;
 }
-.daily .pdots i {
-  background: var(--card2);
-}
-.daily .pdots i.ok {
-  background: var(--op);
-  color: var(--onop);
-}
-.daily .pdots i.next {
-  background: var(--op);
-  color: var(--onop);
-  box-shadow:
-    0 0 0 3px var(--card),
-    0 0 0 5px var(--op);
-}
-.daily .pbar,
+
 .prog {
   background: var(--card2);
 }
-.daily .pbar i,
+
 .prog i {
   background: var(--op);
-}
-.daily li button.next {
-  background: var(--bg);
-  box-shadow: none;
-}
-.daily .next .pi,
-.daily .ok .pi {
-  background: var(--op);
-  color: var(--onop);
 }
 
 /* ---------- entraînement, quiz, jeux ---------- */
@@ -4253,15 +3941,7 @@ button.unit:active {
 .clock {
   color: var(--mute);
 }
-.game {
-  border-radius: 24px;
-}
-.game:active {
-  transform: scale(0.98);
-}
-.game .tg span {
-  background: var(--bg);
-}
+
 .ulist button {
   box-shadow: none;
 }
@@ -4400,67 +4080,23 @@ button.unit:active {
   font-weight: 700;
   color: var(--mute);
 }
-.gfeat {
-  position: relative;
-  display: block;
-  height: 204px;
-  border-radius: 28px;
-  overflow: hidden;
-  background: #1b2a5c;
-  color: #fff;
-  text-decoration: none;
-  margin-bottom: 12px;
-  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-.gfeat svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.gfeat .tag {
-  position: absolute;
-  left: 20px;
-  top: 18px;
-  padding: 4px 10px;
-  border-radius: 10px;
-  background: #ffc933;
-  color: #1c1c1e;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.gfeat b {
-  position: absolute;
-  left: 20px;
-  bottom: 54px;
-  font-size: 26px;
-  font-weight: 900;
-}
-.gfeat .gx {
-  position: absolute;
-  left: 20px;
-  bottom: 30px;
-  font-size: 15px;
-  font-weight: 700;
-}
+/* chaque tuile reprend la bannière de son jeu : le même dessin, la même couleur, le nom dessous */
 .gtiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 .gtile {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-start;
-  height: 168px;
-  padding: 16px;
+  align-items: stretch;
   border-radius: 26px;
   text-decoration: none;
   text-align: left;
   color: var(--ink);
+  background: var(--gt);
   transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .gtile.wide {
@@ -4469,38 +4105,63 @@ button.unit:active {
 .gtile[hidden] {
   display: none;
 }
-.gtile svg {
-  width: 52px;
-  height: 52px;
+.gtile .gart {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 171 / 100;
 }
-.gtile > span {
+.gtile.wide .gart {
+  aspect-ratio: 358 / 120;
+}
+.gtile .gtx {
   display: grid;
-  gap: 2px;
+  gap: 1px;
+  padding: 2px 14px 14px;
 }
 .gtile b {
   font-size: 18px;
   font-weight: 900;
+  letter-spacing: -0.01em;
 }
-.gtile > span span {
+.gtile .gtx span {
   font-size: 14px;
   font-weight: 700;
   color: light-dark(#4a4a50, #c7c7cc);
 }
-.gfeat:active,
 .gtile:active {
   transform: scale(0.97);
 }
-.t-clash {
-  background: light-dark(#f8ecd2, #3a301c);
+/* Le Phare : la grande tuile de nuit en haut */
+.gtile.gbig {
+  margin-bottom: 12px;
+  color: #fff;
 }
-.t-race {
-  background: light-dark(#e3efff, #1c2a40);
+.gtile.gbig .gart {
+  aspect-ratio: 358 / 134;
 }
-.t-bub {
-  background: light-dark(#dcf5f0, #163a34);
+.gtile.gbig .gtx {
+  padding: 0 20px 18px;
 }
-.t-peche {
-  background: light-dark(#ffe9dc, #3d2519);
+.gtile.gbig b {
+  font-size: 26px;
+}
+.gtile.gbig .gtx span {
+  font-size: 15px;
+  color: #c8d3f0;
+}
+.gtile .tag {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: #ffc933;
+  color: #1c1c1e;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 /* quiz : pas de carte, le calcul en très grand au centre */
@@ -4648,23 +4309,8 @@ button.unit:active {
   background: var(--card);
   color: var(--mute);
 }
-.legend i {
-  box-shadow: inset 0 0 0 1px var(--line);
-}
 
 /* ---------- Progrès : la bannière, trois chiffres, la semaine en bâtons, la carte, les bilans en couvertures ---------- */
-#stats {
-  --pg-tile: light-dark(#fff3c4, #2e2714);
-  --pg-acc: light-dark(#8a6d00, #e8c35a);
-}
-body[data-op='+'] #stats {
-  --pg-tile: light-dark(#dcf5e5, #13301f);
-  --pg-acc: light-dark(#1d6b3e, #8fdcae);
-}
-body[data-op='-'] #stats {
-  --pg-tile: light-dark(#e1ecff, #16264a);
-  --pg-acc: light-dark(#2456a8, #a9c8ff);
-}
 .pg-hero {
   position: relative;
   overflow: hidden;
@@ -5133,4 +4779,124 @@ button.unit {
 /* de la place pour la bulle « Continuer » au-dessus de la leçon en cours */
 .path .node.cur {
   margin-top: 54px;
+}
+
+/* la tuile de Canard Race : couloirs et drapeau d'arrivée */
+.gart .rl {
+  stroke: light-dark(#ffffff, #24406e);
+  stroke-width: 3;
+  stroke-dasharray: 10 10;
+}
+.gart .rf {
+  fill: light-dark(#ffffff, #2c3e66);
+}
+.gart .rf.k {
+  fill: light-dark(#1c1c1e, #f5f5f7);
+}
+.gart .rs {
+  stroke: light-dark(#9cc2ff, #3d5f99);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+/* ================= Cohérence : une bannière en haut, l'action principale dans la couleur de l'opération ================= */
+/* la teinte de bannière suit l'opération (jaune ×, vert +, bleu −) : Progrès, Réviser */
+body {
+  --pg-tile: light-dark(#fff3c4, #2e2714);
+  --pg-acc: light-dark(#8a6d00, #e8c35a);
+}
+body[data-op='+'] {
+  --pg-tile: light-dark(#dcf5e5, #13301f);
+  --pg-acc: light-dark(#1d6b3e, #8fdcae);
+}
+body[data-op='-'] {
+  --pg-tile: light-dark(#e1ecff, #16264a);
+  --pg-acc: light-dark(#2456a8, #a9c8ff);
+}
+/* Réviser : la bannière teintée, le canard, le bouton dans la couleur de l'opération */
+.trainHero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--pg-tile) !important;
+  padding: 18px 18px 18px;
+}
+.trainHero .th-dk {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  width: 76px;
+  height: 76px;
+}
+.trainHero .th-dk svg {
+  width: 100%;
+  height: 100%;
+}
+.trainHero .n {
+  font-size: 72px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.trainHero p {
+  margin: 6px 0 16px;
+  font-size: 15px;
+  color: light-dark(#3a3a3f, #d1d1d6);
+}
+.trainHero .btn,
+.trainHero .btn[disabled] {
+  background: var(--op);
+  color: var(--onop);
+}
+.trainHero .btn[disabled] {
+  opacity: 0.45;
+}
+/* Canard Race : l'accueil et le salon reprennent la bannière bleue de la tuile */
+.rhero,
+.room {
+  padding: 0 18px 18px !important;
+  overflow: hidden;
+  border-radius: 28px;
+  background: light-dark(#e1ecff, #16264a) !important;
+  text-align: left;
+}
+.rhero .gart,
+.room .gart {
+  display: block;
+  width: calc(100% + 36px);
+  height: auto;
+  margin: 0 -18px 6px;
+  aspect-ratio: 358 / 134;
+}
+.rhero p {
+  margin: 0;
+  font-size: 15px;
+  color: light-dark(#3a3a3f, #d1d1d6);
+}
+.rhero b {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+}
+.room .c {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.room p {
+  text-align: center;
+  color: light-dark(#3a3a3f, #d1d1d6);
+}
+.room .btn {
+  background: light-dark(#ffffff, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--ink) !important;
+}
+/* les interrupteurs et les résultats des tables suivent la couleur de l'opération */
+.sw.on {
+  background: var(--op);
+}
+.row .r {
+  color: var(--pg-acc);
 }

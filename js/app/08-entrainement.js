@@ -37,6 +37,7 @@ const hardItem = (k, f) => {
   return f.ex ? { a, b, op: keyOp(k), gap: k === '+@c100' } : opGen(keyOp(k), k.split('@')[1]);
 };
 function renderTrain() {
+  $('trainDk').innerHTML = Duck.icon(Duck.skin());
   const pool = trainPool(),
     due = toTrain(),
     hard = hardFacts(),

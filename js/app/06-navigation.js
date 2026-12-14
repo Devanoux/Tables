@@ -9,7 +9,10 @@ function go(id) {
     else b.removeAttribute('aria-current');
   });
   $('tabs').classList.toggle('hide', !['home', 'train', 'games', 'stats'].includes(id));
-  if (id === 'settings') showName();
+  if (id === 'settings') {
+    showName();
+    showVersion();
+  }
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
   renderSnd();
   if (id === 'home') renderHome();
@@ -18,8 +21,20 @@ function go(id) {
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
   if (id === 'raceHome') renderRaceHome();
+  if (id === 'raceHome' || id === 'lobby') raceArt($(id === 'lobby' ? 'raceArt3' : 'raceArt2'));
   if (id === 'games') renderGames();
   window.scrollTo(0, 0);
+}
+// le numéro de version vient du cache du service worker (tables-v63 → version 63)
+function showVersion() {
+  if (!self.caches) return;
+  caches
+    .keys()
+    .then(ks => {
+      const v = ks.map(k => /^tables-v(\d+)$/.exec(k)).find(Boolean);
+      $('appVer').textContent = 'Tables du jour' + (v ? ' · version ' + v[1] : '');
+    })
+    .catch(() => {});
 }
 let setFrom = 'home';
 document.addEventListener('click', e => {
@@ -153,4 +168,14 @@ function renderGames() {
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
   $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
   $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
+  raceArt($('raceArt'));
+}
+// le dessin de Canard Race (tuile de l'onglet Jeux, accueil de la course, salon) : trois couloirs, la ligne d'arrivée, ton canard en tête devant deux bots
+function raceArt(el) {
+  const dk = (k, x, y) => Duck.icon(k).replace('<svg ', `<svg x="${x}" y="${y}" width="46" height="58" `);
+  let flag = '';
+  for (let r = 0; r < 8; r++)
+    for (let c = 0; c < 2; c++)
+      flag += `<rect x="${262 + c * 10}" y="${r * 17}" width="10" height="17" class="rf${(r + c) % 2 ? ' k' : ''}"/>`;
+  el.innerHTML = `<path d="M0 45H358M0 90H358" class="rl"/>${flag}<path d="M150 30h-34M146 40h-22M200 74h-40M194 84h-28M106 118h-26" class="rs"/>${dk({ c: 'bleu' }, 150, -14)}${dk(Duck.skin(), 200, 30)}${dk({ c: 'rose' }, 104, 74)}`;
 }
