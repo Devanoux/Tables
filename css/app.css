@@ -831,14 +831,14 @@ button.hduck svg {
   gap: 3px;
   font-weight: 900;
   font-size: 13px;
-  color: #8a5a00;
+  color: light-dark(#8a5a00, #ffc933);
 }
 .dkit .pr svg {
   width: 14px;
   height: 14px;
 }
 .dkit .pr.ok {
-  color: #2a7d43;
+  color: light-dark(#2a7d43, #7fd6a0);
 }
 .dkit.sel {
   outline: 3px solid var(--lav2);
@@ -873,9 +873,9 @@ button.hduck svg {
 }
 .dkact .btn[disabled] {
   opacity: 1;
-  background: #f4ebd3;
-  color: #8a7a5a;
-  box-shadow: 0 6px 0 #e2d6b4;
+  background: var(--card2, var(--card));
+  color: var(--mute);
+  box-shadow: none;
 }
 .earn {
   border-radius: 22px;
@@ -902,7 +902,7 @@ button.hduck svg {
   gap: 6px;
   font-weight: 900;
   font-size: 18px;
-  color: #8a5a00;
+  color: light-dark(#8a5a00, #ffc933);
   margin: 6px 0 0;
   min-height: 0;
 }
@@ -4611,4 +4611,75 @@ button.unit:active {
 #race .pad button {
   font-size: min(34px, 4.6vh);
   border-radius: 20px;
+}
+
+/* ---------- Canard Race : niveaux, salon et podium au style épuré ---------- */
+.lvls button,
+.tsel button,
+.who div,
+.podium div {
+  box-shadow: none;
+}
+.tsel button.new {
+  border: 1.5px dashed var(--dot);
+}
+.lvls button.on span {
+  color: var(--onop);
+  opacity: 0.75;
+}
+.podium div,
+.podium div:first-child {
+  background: var(--card);
+  color: var(--ink);
+}
+.podium div.me {
+  outline: 0;
+  background: var(--card2);
+}
+.podium .p {
+  background: var(--bg);
+  box-shadow: none;
+}
+.podium .p.m1 {
+  background: var(--op);
+  color: var(--onop);
+}
+.podium .p.m2 {
+  background: light-dark(#d1d1d6, #636366);
+  color: var(--ink);
+}
+/* un bouton en attente : gris plat et lisible, plutôt qu'un jaune délavé */
+.btn[disabled] {
+  opacity: 1;
+  background: var(--card2);
+  color: var(--mute);
+}
+.podium .p.m3 {
+  background: light-dark(#f2c29a, #8a5530);
+  color: light-dark(#4a2408, #fff1e6);
+}
+
+/* ---------- Progrès au style épuré ---------- */
+/* carte des calculs : les cases pas encore vues restent discrètes, les couleurs ressortent dès le début */
+.heat button {
+  background: var(--card);
+  color: var(--mute);
+}
+.legend i {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+/* bilans de la semaine : cartes grises plates ; la semaine en cours porte la couleur de l'opération */
+.wlist button,
+.wlist button:first-child {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: none;
+}
+.wlist button:first-child {
+  background: var(--op);
+  color: var(--onop);
+}
+.wlist button:first-child small {
+  color: var(--onop);
+  opacity: 0.75;
 }

@@ -116,6 +116,7 @@ if (!reduce)
 // ---------- menu ----------
 function renderMenu() {
   OPB = appOp();
+  document.documentElement.dataset.op = OPB; // le menu prend la couleur de l'opération
   $('tabsBox').hidden = OPB !== 'x'; // addition, soustraction : les calculs suivent ton parcours
   $('sub').textContent =
     OPB === 'x'
