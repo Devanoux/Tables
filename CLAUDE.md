@@ -13,4 +13,5 @@
 - Chaque mise à jour de l'app : `npm run version` (vérifie `FILES` et monte la version).
 - Avant de pousser : `npm test`. Avant et après un changement de CSS : `npm run style:ref` puis `npm run style:check`.
 - Mise en forme : `npm run format` (Prettier).
-- Les textes de l'app sont en français, pour un enfant d'école primaire.
+- Les textes de l'app sont en français, pour tout le monde (de l'enfant à l'adulte) : on tutoie, phrases courtes et
+  simples, ton neutre, jamais infantilisant ; jamais de classe (CP…) ni d'âge à l'écran.

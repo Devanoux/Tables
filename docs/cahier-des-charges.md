@@ -1,17 +1,17 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 76 : lot B fait, sauf B6 qui attend le serveur de notifications). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 77 : lot B fait sauf B6 ; ton neutre pour tous les âges). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
-Tables du jour fait apprendre par cœur les tables (+, −, ×, et bientôt ÷) en quelques minutes par jour, avec un canard qui accompagne l'élève. Une fois finie, l'app doit tenir quatre promesses :
+Tables du jour fait apprendre par cœur les tables (+, −, ×, et bientôt ÷) en quelques minutes par jour, avec un canard qui accompagne la personne qui apprend. Une fois finie, l'app doit tenir quatre promesses :
 
 - **Un geste par jour** : on ouvre l'app, le programme du jour dit quoi faire, on le finit en 10 minutes environ.
 - **Retenir pour de bon** : les erreurs reviennent au bon moment (révision espacée) jusqu'à être sues sans réfléchir.
 - **Comprendre ce qui coince** : l'app repère le genre d'erreur (table voisine, chiffres inversés, calcul miroir…) et propose l'exercice ou le jeu qui aide à comprendre, pas seulement à répéter.
 - **Donner envie de revenir** : la série de jours, les pièces, le canard à habiller et les jeux récompensent l'effort, jamais la chance.
 
-Public visé : un enfant d'école primaire sur un téléphone ou une tablette, seul ou avec un parent. L'app reste gratuite et marche hors ligne ; seul le jeu à plusieurs (Canard Race, Clash) passe par le serveur table.devanoux.fr, avec un compte créé tout seul à partir du pseudo.
+Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou une tablette. Un enfant de 8 ans qui apprend ses tables, un adulte de 20 ans qui veut réapprendre les maths : les deux doivent s'y sentir à leur place. Personne ne doit se sentir « en CP » : l'app ne parle jamais de classe ni d'âge, on y avance par niveaux nommés par ce qu'on apprend, et le test de départ place chacun là où il en est (décidé le 15 décembre 2026). L'app reste gratuite et marche hors ligne ; seul le jeu à plusieurs (Canard Race, Clash) passe par le serveur table.devanoux.fr, avec un compte créé tout seul à partir du pseudo.
 
 ## État des lieux
 
@@ -45,7 +45,9 @@ Chaque ajout suit ces règles ; un ajout qui en casse une se discute avant d'êt
 
 **Textes**
 
-- On tutoie, phrases courtes, mots d'enfant ; pas de jargon (« révision espacée » reste dans le code).
+- **Un ton neutre, valable à tout âge** : on tutoie, phrases courtes et simples, sans jargon (« révision espacée » reste dans le code), mais sans bébé-langage ni ton infantilisant. Une phrase doit pouvoir être lue par un enfant de 8 ans comme par un adulte de 20 ans sans gêner ni l'un ni l'autre.
+- Jamais de classe (CP, CE1…) ni d'âge à l'écran ; on parle de niveaux, de tables, d'étapes.
+- Le canard encourage sans materner : « Bravo pour aujourd'hui ! » plutôt que « Je suis fier de toi ».
 - Un écran dit ce qu'il faut faire en une phrase au plus.
 
 **Sons et vibrations**
@@ -101,7 +103,7 @@ Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque
 | ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------------- |
 | A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait          |
 | B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | Fait, sauf B6 |
-| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire       |
+| C · Programme complet, avec ÷ | Un parcours par niveaux sur les 4 opérations, à tout âge          | 2 · ensuite    | Gros                | B1, B2                    | À faire       |
 | D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire       |
 | E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire       |
 | H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire       |
@@ -195,7 +197,7 @@ Sinon, la carte du programme dit ce qui manque en mots simples, et la séance tr
 
   Fait (v76) : « Test de départ » proposé sur la carte du programme tant qu'aucune leçon de l'opération n'est faite. Il s'adapte : 4 calculs par table à partir de la table de 2 (3 par étape en + et −), on avance tant que tout est juste en moins de 10 secondes, on s'arrête au premier raté. Les tables réussies sont validées ; leurs calculs ont déjà leur mémoire et les révisions confirment les jours suivants.
 
-- [x] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots d'enfant, et leur évolution
+- [x] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots simples, et leur évolution
 
   Fait (v76) : les calculs qui se mélangent, puis les 5 types d'erreur des 2 dernières semaines, chacun avec ce qui se passe, ce qui aide, le dernier exemple (« 7 × 8 : tu as dit 63, c'est 56 ») et l'évolution (moins qu'avant, plus qu'avant, nouveau) ; un bouton lance l'atelier.
 
@@ -206,22 +208,22 @@ Sinon, la carte du programme dit ce qui manque en mots simples, et la séance tr
 
 ### Lot C · Le programme complet, avec la division
 
-L'app couvre ×, + et −, chacun avec son parcours. Le lot C en fait un vrai programme d'école : quatre opérations, du CP au CM2, dans un ordre qui a du sens.
+L'app couvre ×, + et −, chacun avec son parcours. Le lot C en fait un programme complet : quatre opérations, par niveaux, dans un ordre qui a du sens. **Les niveaux sont nommés par ce qu'on apprend, jamais par une classe ou un âge** : un adulte qui réapprend les maths ne doit pas se sentir « en CP ». Chacun commence où il en est grâce au test de départ (B8).
 
-| Étape | Âge (repère)    | Contenu                                                                                            |
-| ----- | --------------- | -------------------------------------------------------------------------------------------------- |
-| 1     | CP · 6-7 ans    | + et − jusqu'à 10, compléments à 10, doubles                                                       |
-| 2     | CE1 · 7-8 ans   | + et − jusqu'à 20, puis jusqu'à 100 sans retenue ; tables de × de 2, 5, 10                         |
-| 3     | CE2 · 8-9 ans   | Toutes les tables de × ; + et − avec retenue ; premières divisions « combien de fois 5 dans 35 ? » |
-| 4     | CM1 · 9-10 ans  | ÷ liée aux tables (56 ÷ 8) ; facteur manquant (7 × ? = 56) ; reste                                 |
-| 5     | CM2 · 10-11 ans | Tables de 11 et 12, calcul mental mélangé, défis de vitesse                                        |
+| Niveau | Nom affiché              | Contenu                                                                                            | Repère scolaire (interne, jamais affiché) |
+| ------ | ------------------------ | -------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 1      | Les bases                | + et − jusqu'à 10, compléments à 10, doubles                                                       | CP                                        |
+| 2      | Jusqu'à 100              | + et − jusqu'à 20, puis jusqu'à 100 sans retenue ; tables de × de 2, 5, 10                         | CE1                                       |
+| 3      | Les tables et la retenue | Toutes les tables de × ; + et − avec retenue ; premières divisions « combien de fois 5 dans 35 ? » | CE2                                       |
+| 4      | La division              | ÷ liée aux tables (56 ÷ 8) ; facteur manquant (7 × ? = 56) ; reste                                 | CM1                                       |
+| 5      | Calcul mental expert     | Tables de 11 et 12, calcul mental mélangé, défis de vitesse                                        | CM2                                       |
 
-Les âges sont des repères à vérifier avec les attendus de fin d'année publiés par le ministère (Éduscol) avant de figer le programme.
+Les repères scolaires servent seulement à construire le programme ; ils sont à vérifier avec les attendus de fin d'année publiés par le ministère (Éduscol) avant de le figer.
 
 - [ ] C1 · Ajouter ÷ comme quatrième opération : bouton du milieu, couleur propre (violet ?), parcours, révision et jeux
-- [ ] C2 · Écrire le programme étape par étape (tableau ci-dessus) et le vérifier avec les attendus Éduscol
+- [ ] C2 · Écrire le programme niveau par niveau (tableau ci-dessus) et le vérifier avec les attendus Éduscol
 - [ ] C3 · Un seul fil « Mon programme » qui passe d'une opération à l'autre au lieu de quatre parcours séparés (les parcours par opération restent accessibles)
-- [ ] C4 · Choisir la classe au premier lancement, puis affiner avec le test de placement (B8)
+- [ ] C4 · Au premier lancement, le test de départ (B8) propose directement le bon niveau, toutes opérations confondues ; jamais de « choisis ta classe »
 - [ ] C5 · Révisions mélangées : une séance peut contenir +, −, × et ÷
 - [ ] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
 - [ ] C7 · Tables de 11 et 12 en bonus, débloquées à la fin des tables de 2 à 10
@@ -412,14 +414,14 @@ Des idées à piocher, pas encore rangées dans un lot. Coche celles qui te plai
 
 - **Finir avant d'ajouter.** Un nouveau jeu ne doit arriver que quand tous les écrans existants ont le nouveau style. Une app à moitié restylée paraît moins finie qu'une app avec moins de jeux.
 - **Tester sur un vrai téléphone à chaque version.** Les sons, le toucher et la fluidité ne se jugent pas sur ordinateur. Garde un petit Android d'entrée de gamme : si c'est fluide dessus, c'est fluide partout.
-- **Faire tester par un enfant.** Dix minutes à regarder un enfant de 8 ans sans l'aider valent plus que toutes mes vérifications : où il hésite, ce qu'il ne lit pas, ce qui l'ennuie.
+- **Faire tester par un enfant et par un adulte.** Dix minutes à regarder un enfant de 8 ans, puis un adulte, sans les aider valent plus que toutes mes vérifications : où ils hésitent, ce qu'ils ne lisent pas, ce qui les ennuie, ce qui fait « bébé ».
 - **Garder le programme du jour au centre.** C'est ce qui fait revenir. Tout ajout doit répondre à : « est-ce que ça aide à faire sa séance du jour ? »
 - **Mesurer sans espionner.** Si on veut savoir ce qui marche, on compte en local (sur l'appareil) et on le montre au parent, sans rien envoyer ailleurs.
 - **Petites versions.** Une idée par version, testée, puis publiée. C'est plus facile de revenir en arrière si un changement déplaît.
 
 ## Questions à trancher ensemble
 
-1. **Pour quel âge exactement ?** CE1–CM2 (7–11 ans) ? Cela fixe la taille des textes, le vocabulaire et jusqu'où vont les nombres (lot C).
+1. **Pour quel âge exactement ?** Tranché : pour tout le monde, enfants et adultes. Ton neutre, niveaux nommés par ce qu'on apprend, jamais de classe ni d'âge à l'écran.
 2. **Ajoute-t-on la division ?** Tranché : oui, comme 4e opération sur le bouton du milieu (lot C).
 3. **Tables au-delà de 10 ?** Tables de 11 et 12 en bonus (C7), ou additions et soustractions jusqu'à 1000 ?
 4. **Jusqu'où va le jeu en ligne ?** Seulement des parties entre amis, ou aussi des classements et une classe pour l'enseignant (J5) ?

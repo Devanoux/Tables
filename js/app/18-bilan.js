@@ -180,7 +180,7 @@ function wrapSlides(B, P, preview) {
     nd >= 7
       ? "Tous les jours&nbsp;! Un peu chaque jour, c'est le secret."
       : nd >= 5
-        ? "Super régulier&nbsp;! C'est comme ça que les calculs restent."
+        ? "Très régulier&nbsp;! C'est comme ça que les calculs restent."
         : nd >= 3
           ? 'Pas mal&nbsp;! Essaie 5 jours la semaine prochaine, même 5 minutes suffisent.'
           : 'Chaque jour compte&nbsp;: la semaine prochaine, on en fait un ou deux de plus&nbsp;?',
@@ -199,9 +199,9 @@ function wrapSlides(B, P, preview) {
       'blue',
       `<p class="wk in">Au total</p>${big(B.n)}<h3 class="wh in" style="--d:.2s">${plur(B.n, 'calcul<br>répondu', 'calculs<br>répondus')}</h3>${nCmp ? `<p class="wcmp in" style="--d:.4s">${nCmp}</p>` : ''}<div class="wring in" style="--d:.5s;--p:${pct}"><span><b data-n="${pct}">0</b>&nbsp;%</span><small>justes</small></div>`,
       B.n >= 300
-        ? 'Ton cerveau a couru un vrai marathon&nbsp;!'
+        ? 'Un vrai marathon de calcul&nbsp;!'
         : B.n >= 100
-          ? "Ça, c'est de l'entraînement&nbsp;! Ton cerveau a bien travaillé."
+          ? "Ça, c'est de l'entraînement&nbsp;! Bien travaillé."
           : `Chaque calcul compte. La semaine prochaine, on vise ${Math.max(50, Math.ceil((B.n * 1.5) / 10) * 10)}&nbsp;?`,
       { sfx: 'coin' }
     );
@@ -223,7 +223,7 @@ function wrapSlides(B, P, preview) {
         'pink',
         `<p class="wk in">Nouveaux par cœur</p><div class="wrow">${big(B.newM.length)}<h3 class="wh in" style="--d:.2s">${plur(B.newM.length, 'calcul<br>appris<br>par cœur', 'calculs<br>appris<br>par cœur')}</h3></div><div class="wchips">${chips}${more}</div>${bar}`,
         B.newM.length >= 10
-          ? 'Waouh&nbsp;! Tout ça est rangé pour de bon dans ta mémoire.'
+          ? 'Impressionnant&nbsp;: tout ça est rangé pour de bon dans ta mémoire.'
           : 'Ceux-là, ils sont rangés pour de bon dans ta mémoire&nbsp;!',
         { sfx: 'series' }
       );
@@ -251,7 +251,7 @@ function wrapSlides(B, P, preview) {
       'purple',
       `<p class="wk in">Vitesse</p>${big(sp, 1)}<h3 class="wh in" style="--d:.2s">secondes<br>par calcul</h3>${race}${faster ? `<p class="wpill in" style="--d:1.1s">${gain}&nbsp;% plus rapide&nbsp;!</p>` : ''}`,
       faster
-        ? 'Les calculs sortent tout seuls&nbsp;: ton cerveau a pris des raccourcis&nbsp;!'
+        ? 'Les calculs sortent tout seuls&nbsp;: les automatismes se mettent en place.'
         : psp
           ? "Un peu moins vite que la semaine d'avant, pas grave&nbsp;: la vitesse revient avec les révisions."
           : `Prochain objectif&nbsp;: passer sous ${nf(goal)} seconde${goal >= 2 ? 's' : ''}&nbsp;!`,
@@ -274,7 +274,7 @@ function wrapSlides(B, P, preview) {
       slide(
         'teal',
         `<p class="wk in">La table qui a le plus progressé</p><div class="wtab in" style="--d:.1s">× ${best.t}</div><div class="wrace in" style="--d:.5s"><div><small>Avant</small><i style="--w:${best.p}%"></i><b>${best.p} %</b></div><div class="now"><small>Maintenant</small><i style="--w:${best.a}%"></i><b>${best.a} %</b></div></div><p class="wcmp in" style="--d:1s">de calculs justes</p>`,
-        `La table de ${best.t} te posait problème, maintenant c'est ta copine&nbsp;!`,
+        `La table de ${best.t} te posait problème, maintenant tu la maîtrises.`,
         { sfx: 'win' }
       );
     else {

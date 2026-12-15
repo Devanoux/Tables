@@ -362,7 +362,7 @@ function nestSay() {
     coins = Duck.coins(),
     jours = n => `${n} jour${n > 1 ? 's' : ''}`;
   if (!doneToday()) {
-    if (!Object.keys(S.path).length) return 'On apprend nos tables ensemble&nbsp;?';
+    if (!Object.keys(S.path).length) return 'On s’y met&nbsp;? Ton programme du jour est prêt.';
     // ce qui coince (lot B, memoire.js) : deux calculs qui se mélangent, l'atelier du programme les démêle
     // avec un bouton qui lance tout de suite l'atelier sur ce qui coince (B5)
     const pr = pairsNow()[0],
@@ -370,15 +370,15 @@ function nestSay() {
     if (pr) return nbOp(`${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent.`) + go('On les démêle');
     const [ty, n] = memTypes(S, TODAY(), 7, mine)[0] || [];
     if (n >= 3) return `${ERRT[ty].n}&nbsp;: ça t’arrive souvent ces jours-ci.${go('On s’entraîne')}`;
-    if (st) return `Ta série de ${jours(st)} t’attend. Une petite leçon&nbsp;?`;
-    return 'Coin&nbsp;! Une petite leçon aujourd’hui&nbsp;?';
+    if (st) return `Ta série de ${jours(st)} t’attend. On continue&nbsp;?`;
+    return 'Quelques minutes aujourd’hui&nbsp;? Ton programme est prêt.';
   }
   // la journée est faite : une idée pour les pièces, sinon un bravo
   const buy = Duck.CAT.some(([k, , o]) =>
     Object.entries(o).some(([id, it]) => !it.x && it.p && it.p <= coins && !Duck.owns(k, id))
   );
   if (buy) return `Tu as ${coins} pièces. On me choisit un nouvel habit&nbsp;?`;
-  if (st > 1) return `${jours(st)} de suite&nbsp;! Je suis fier de toi.`;
+  if (st > 1) return `${jours(st)} de suite&nbsp;: belle régularité&nbsp;!`;
   return 'Bravo pour aujourd’hui&nbsp;! À demain&nbsp;?';
 }
 function renderNest() {

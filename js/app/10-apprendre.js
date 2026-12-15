@@ -15,7 +15,7 @@ function openLearn(t, lessonIdx) {
   tip.innerHTML = `<b>${isX() ? 'Astuces pour la table de ' + t : 'La méthode'}</b><ul>${uTips(t)
     .map(s => `<li>${nbOp(s)}</li>`)
     .join('')}</ul>`;
-  $('learnGo').textContent = lessonIdx == null ? "M'entraîner" : 'Je suis prêt, au quiz !';
+  $('learnGo').textContent = lessonIdx == null ? "M'entraîner" : 'C’est parti pour le quiz';
   // les lignes : la table entière, ou 8 exemples de l'étape (du plus simple au plus dur pour les calculs de base)
   learnRows = isX() ? Array.from({ length: 12 }, (_, i) => ({ a: t, b: i + 1, op: 'x' })) : exampleRows(t);
   renderRows();

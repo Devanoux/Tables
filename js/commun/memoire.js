@@ -1,4 +1,4 @@
-// La mémoire de l'élève (lot B) : pour chaque calcul, combien de temps il tient en tête, et pourquoi on se trompe.
+// La mémoire de la personne qui apprend (lot B) : pour chaque calcul, combien de temps il tient en tête, et pourquoi on se trompe.
 // Chargé par l'app et par tous les jeux, juste après operations.js. opRecord (operations.js) appelle memNote.
 //
 // B2 · Une mémoire par calcul (modèle de type FSRS, simplifié et local) :
@@ -25,7 +25,7 @@ const MEM = {
   SMAX: 180, // jours
   PAIR: 2 // une paire se gêne à partir de 2 confusions
 };
-// les types d'erreur, en mots d'enfant (Progrès, atelier, canard) : n = le nom, kid = ce qui se passe, aide = ce qui aide
+// les types d'erreur, en mots simples (Progrès, atelier, canard) : n = le nom, kid = ce qui se passe, aide = ce qui aide
 const ERRT = {
   voisine: {
     n: 'Table voisine',
@@ -145,7 +145,7 @@ function memType(op, a, b, g, f, ori) {
   if (Math.abs(g - v) === 1) return 'unpres';
   return 'autre';
 }
-// la multiplication que l'élève a confondue avec a × b (même table, autre ligne), ou null
+// la multiplication confondue avec a × b (même table, autre ligne), ou null
 function memOther(a, b, g) {
   if (a < 2 || b < 2) return null; // × 1 : pas de vraie confusion entre deux lignes de table
   for (const [x, y] of [

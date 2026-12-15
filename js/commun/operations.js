@@ -39,7 +39,7 @@ const OPU = {
       },
       tips: [
         'Pars du plus grand nombre et avance : 2 + 7 → 7, 8, 9.',
-        'Les amis de 10 : 1 + 9, 2 + 8, 3 + 7, 4 + 6, 5 + 5. Retiens-les par cœur, ils servent partout.',
+        'Les compléments à 10 : 1 + 9, 2 + 8, 3 + 7, 4 + 6, 5 + 5. Retiens-les par cœur, ils servent partout.',
         'Les doubles : 3 + 3 = 6, 4 + 4 = 8, 5 + 5 = 10.'
       ]
     },
@@ -104,7 +104,7 @@ const OPU = {
     {
       id: 'c100',
       ch: 2,
-      n: 'Les amis de 100',
+      n: 'Compléments à 100',
       ex: '37 + ? = 100',
       c: '#CCD3F5',
       sk: 'c100',
@@ -112,7 +112,7 @@ const OPU = {
       tips: [
         'Les unités font 10 et les dizaines font 9 : 37 + 63 → 7 + 3 = 10 et 3 + 6 = 9.',
         "Ou monte jusqu'à la dizaine, puis jusqu'à 100 : 37 → 40 (+ 3) → 100 (+ 60) : 63.",
-        'Les amis ronds à connaître : 25 + 75, 40 + 60, 15 + 85.'
+        'Les compléments ronds à connaître : 25 + 75, 40 + 60, 15 + 85.'
       ]
     },
     {
@@ -191,7 +191,7 @@ const OPU = {
       t: 18,
       tips: [
         'La même méthode, en partant des milliers : 2450 + 1000 = 3450, + 300 = 3750, + 75 = 3825.',
-        'Cherche les amis : 2450 + 1550 = 4000, car 450 + 550 = 1000.'
+        'Cherche les compléments : 2450 + 1550 = 4000, car 450 + 550 = 1000.'
       ]
     }
   ],
@@ -210,7 +210,7 @@ const OPU = {
       tips: [
         'Recule depuis le grand nombre : 9 − 3 → 8, 7, 6.',
         'Ou complète : 9 − 4, c’est 4 + ? = 9, donc 5.',
-        'Les amis de 10 marchent à l’envers : 10 − 7 = 3, car 7 + 3 = 10.'
+        'Les compléments à 10 marchent à l’envers : 10 − 7 = 3, car 7 + 3 = 10.'
       ]
     },
     {
@@ -616,11 +616,7 @@ function opTip(op, a, b, gap) {
     if (g <= 10) {
       if (r <= 10)
         hint =
-          r === 10
-            ? `${s} et ${g} sont des amis de 10`
-            : s === g
-              ? `le double de ${s}`
-              : `pars de ${g} et avance de ${s}`;
+          r === 10 ? `${s} + ${g} = 10` : s === g ? `le double de ${s}` : `pars de ${g} et avance de ${s}`;
       else if (g - s <= 1) hint = `un double : ${s} + ${s} = ${2 * s}, puis + ${g - s}`;
       else if (g === 9) hint = `+ 9, c'est + 10 − 1 : ${s} + 10 = ${s + 10}, − 1`;
       else hint = `complète à 10 : ${g} + ${10 - g} = 10, puis + ${s - (10 - g)}`;
