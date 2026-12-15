@@ -626,6 +626,7 @@ function prefs() {
 function start() {
   buildFacts();
   prefs();
+  appRunStart(); // D2 : pour dire à la fin ce qui a progressé
   game.querySelectorAll('.cd,.float').forEach(e => e.remove());
   G = {
     left: DUR,
@@ -712,6 +713,7 @@ function finish() {
   // pièces pour ton canard : 1 pour 2 justes, +3 pour un record (comme Bulles)
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
+  const les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   setTimeout(() => {
     if (!G || !G.over) return;
     $('resN').textContent = G.score;
@@ -736,6 +738,7 @@ function finish() {
     $('rev').innerHTML = ms.length
       ? `<h3>À revoir</h3><p>Ces calculs reviendront dans tes révisions.</p><div class="chips">${ms.map(f => `<span>${f.v} = ${f.a} × ${f.b}</span>`).join('')}</div>`
       : `<h3>Aucune erreur !</h3><p>Toutes tes réponses étaient justes. Bravo.</p>`;
+    appShowLesson(les, $('rev'));
     $('over').classList.add('on');
   }, 900);
 }

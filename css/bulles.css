@@ -748,6 +748,13 @@ button:focus-visible {
   font-weight: 700;
   color: var(--mute);
 }
+/* après la partie : ce qui a progressé (ou ce qu'il faut retenir), juste au-dessus de « À revoir » */
+.rev.les {
+  margin-bottom: 10px;
+}
+.rev.les p {
+  color: var(--ink);
+}
 .chips {
   display: flex;
   flex-wrap: wrap;

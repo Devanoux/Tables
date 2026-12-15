@@ -6,7 +6,7 @@
     <title>Tables du jour</title>
     <meta
       name="claude:search"
-      content="Apprendre ses tables d'addition, de soustraction et de multiplication quelques minutes par jour, avec un canard qui t'accompagne : un parcours de leçons, un programme du jour, des révisions qui reviennent au bon moment, des jeux (Le Phare, Clash des Tables, Canard Race, Bulles, La Pêche) et un canard à habiller avec les pièces gagnées. Marche sans réseau." />
+      content="Apprendre ses tables d'addition, de soustraction et de multiplication quelques minutes par jour, avec un canard qui t'accompagne : un parcours de leçons, un programme du jour, des révisions qui reviennent au bon moment, des jeux (Le Phare, Rectangles, Clash des Tables, Canard Race, Bulles, La Pêche) et un canard à habiller avec les pièces gagnées. Marche sans réseau." />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -419,7 +419,8 @@
           </div>
         </div>
         <p class="gnote" id="gamesNote">Ils suivent ton choix : multiplication</p>
-        <a class="gtile gbig" href="phare.html" style="--gt: #1b2a5c">
+        <p class="les gfor" id="gamesFor" hidden></p>
+        <a class="gtile gbig" href="phare.html" data-g="phare" style="--gt: #1b2a5c">
           <svg
             class="gart"
             data-tile="phare"
@@ -430,7 +431,21 @@
           <span class="gtx"><b>Le Phare</b><span>Un gros calcul, étape par étape</span></span>
         </a>
         <div class="gtiles">
-          <a class="gtile" href="clash.html" style="--gt: light-dark(#fdf0d4, #3a2e17)">
+          <a
+            class="gtile wide xonly"
+            href="rectangles.html"
+            data-g="rect"
+            style="--gt: light-dark(#e9f0fb, #17233a)">
+            <svg
+              class="gart"
+              data-tile="rect"
+              viewBox="0 0 358 134"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"></svg>
+            <span class="tag" id="rectNew">Nouveau</span>
+            <span class="gtx"><b>Rectangles</b><span>Tourne, coupe, comprends</span></span>
+          </a>
+          <a class="gtile" href="clash.html" data-g="clash" style="--gt: light-dark(#fdf0d4, #3a2e17)">
             <svg
               class="gart"
               data-tile="clash"
@@ -439,7 +454,7 @@
               aria-hidden="true"></svg>
             <span class="gtx"><b>Clash</b><span>Cartes et châteaux</span></span>
           </a>
-          <button class="gtile" data-go="raceHome" style="--gt: light-dark(#e1ecff, #16264a)">
+          <button class="gtile" data-go="raceHome" data-g="race" style="--gt: light-dark(#e1ecff, #16264a)">
             <svg
               class="gart"
               id="raceArt"
@@ -448,7 +463,12 @@
               aria-hidden="true"></svg>
             <span class="gtx"><b>Canard Race</b><span>20 calculs, chrono</span></span>
           </button>
-          <a class="gtile" href="bulles.html" id="gBub" style="--gt: light-dark(#dcf5f0, #163a34)">
+          <a
+            class="gtile"
+            href="bulles.html"
+            id="gBub"
+            data-g="bulles"
+            style="--gt: light-dark(#dcf5f0, #163a34)">
             <svg
               class="gart"
               data-tile="bulles"
@@ -457,7 +477,7 @@
               aria-hidden="true"></svg>
             <span class="gtx"><b>Bulles</b><span>Touche la bonne</span></span>
           </a>
-          <a class="gtile xonly" href="peche.html" style="--gt: light-dark(#ffe9dc, #3d2519)">
+          <a class="gtile xonly" href="peche.html" data-g="peche" style="--gt: light-dark(#ffe9dc, #3d2519)">
             <svg
               class="gart"
               data-tile="peche"
@@ -579,6 +599,7 @@
           <p class="sub mute" id="podSub"></p>
         </div>
         <div class="podium" id="podList"></div>
+        <p class="les" id="podLes" hidden></p>
         <p class="coinwin" id="podCoins"></p>
         <button class="btn" id="podMain">Revanche</button>
         <button class="btn soft" id="podQuit" style="margin-top: 14px">Quitter</button>

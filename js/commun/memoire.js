@@ -68,6 +68,11 @@ const ERRT = {
     kid: 'Deux calculs se mélangent dans ta tête.',
     aide: 'On les travaille ensemble, l’un après l’autre, jusqu’à bien les séparer.'
   },
+  lent: {
+    n: 'Juste mais lent',
+    kid: 'Tu trouves, mais en comptant.',
+    aide: 'Rejoue-les souvent et vite : ils finiront par venir tout seuls.'
+  },
   autre: {
     n: 'Pas encore su',
     kid: 'Ce calcul n’est pas encore bien rangé.',
@@ -180,6 +185,8 @@ function opParse(q) {
     : { a: 0, b: 0, op: 'x' };
 }
 const memPairKey = (k1, k2) => [k1, k2].sort().join('|');
+// le journal de la partie en cours (D2, memRunStart) : chaque réponse notée y est ajoutée, sinon null
+let MEM_RUN = null;
 
 // ---------- noter une réponse : appelé par opRecord ----------
 // it : comment le calcul était montré ({ rest, rp } pour une division avec un reste)
@@ -204,6 +211,7 @@ function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T, it = {}) {
     if (!slow && S.conf)
       for (const [pk, c] of Object.entries(S.conf))
         if (c.d < T && pk.split('|').includes(k) && (c.n -= 0.5) <= 0) delete S.conf[pk];
+    if (MEM_RUN) MEM_RUN.push({ k, op, a, b, ok, slow, rp: !!it.rp });
   } else {
     let ty = memType(op, a, b, g, f, ori, it.rest, it.rp);
     if (op === 'x' && g != null && !isNaN(g)) {
@@ -231,6 +239,7 @@ function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T, it = {}) {
       d: T
     });
     if (S.errs.length > 300) S.errs = S.errs.slice(-300);
+    if (MEM_RUN) MEM_RUN.push({ k, op, a, b, ok, g: g == null || isNaN(g) ? null : g, ty, rp: !!it.rp });
     memReview(f, 'err', T);
   }
   if (ori >= 0) (f.or = f.or || [])[ori] = ok ? 1 : 0;
@@ -253,3 +262,164 @@ function memTypes(S, T, days = 14, keep = () => true, from = 0) {
   }
   return Object.entries(n).sort((x, y) => y[1] - x[1]);
 }
+
+// ---------- D1 · le jeu qui aide, selon ce qui coince ----------
+// Chaque jeu vise un ou plusieurs types d'erreur (cahier des charges, lot D). ops : les opérations où il les travaille.
+// mis : il sait jouer une partie confiée par le programme du jour (lien-app.js).
+const JEUX = {
+  rect: {
+    n: 'Rectangles',
+    href: 'rectangles.html',
+    ops: ['x', ':'],
+    mis: true,
+    aide: 'Rectangles montre chaque calcul en cases : on le tourne, on le coupe, on lui ajoute une rangée.'
+  },
+  bulles: {
+    n: 'Bulles',
+    href: 'bulles.html',
+    ops: ['x', '+', '-', ':'],
+    mis: true,
+    aide: 'Bulles cache la bonne réponse parmi celles qui lui ressemblent : tu apprends à ne plus t’y faire prendre.'
+  },
+  peche: {
+    n: 'La Pêche',
+    href: 'peche.html',
+    ops: ['x', ':'],
+    mis: true,
+    aide: 'La Pêche fait retrouver vite les deux nombres d’un résultat, dans un sens comme dans l’autre.'
+  },
+  race: {
+    n: 'Canard Race',
+    ops: ['x', '+', '-', ':'],
+    aide: 'Canard Race fait taper la réponse vite : ce que tu sais devient automatique.'
+  },
+  phare: {
+    n: 'Le Phare',
+    href: 'phare.html',
+    ops: ['x', '+', '-', ':'],
+    aide: 'Le Phare découpe les grands calculs en étapes, retenue comprise.'
+  }
+};
+// pour chaque type d'erreur, les jeux qui aident, du plus utile au moins utile
+const JEU_POUR = {
+  miroir: ['rect', 'peche'],
+  voisine: ['rect', 'bulles'],
+  paire: ['rect', 'bulles'],
+  inverse: ['bulles'],
+  signe: ['bulles'],
+  lent: ['race', 'peche', 'bulles'],
+  retenue: ['phare', 'bulles'],
+  unpres: ['bulles', 'phare'],
+  reste: ['phare', 'bulles']
+};
+// ce qui coince le plus en ce moment, pour l'opération op (« * » : toutes) : { ty, n, g } ou null.
+// Dans l'ordre : les paires qui se mélangent, puis le type d'erreur le plus fréquent des 14 derniers jours
+// (2 fois au moins), puis les calculs justes mais lents. g : le premier jeu qui aide et qui marche dans cette opération.
+// ok(g) : pour ne garder que certains jeux (ceux qui savent jouer une mission, par exemple).
+function memDiag(S, T, op = '*', ok = () => true) {
+  const mine = k => op === '*' || keyOp(k) === op,
+    pairs = op === '*' || op === 'x' ? memPairs(S).filter(([a, b]) => mine(a) && mine(b)) : [];
+  let ty = null,
+    n = 0;
+  if (pairs.length) [ty, n] = ['paire', pairs.length];
+  else {
+    const top = memTypes(S, T, 14, mine)[0];
+    if (top && top[1] >= 2) [ty, n] = top;
+    else {
+      const slow = Object.entries(S.facts || {}).filter(([k, f]) => mine(k) && (f.sl || 0) >= 2).length;
+      if (slow >= 3) [ty, n] = ['lent', slow];
+    }
+  }
+  if (!ty) return null;
+  const g = (JEU_POUR[ty] || []).find(g => (op === '*' || JEUX[g].ops.includes(op)) && ok(g));
+  return g ? { ty, n, g } : null;
+}
+
+// ---------- D2 · après un jeu : ce qui a progressé ----------
+// memRunStart(S) au début d'une partie : une photo de la mémoire, et le journal de la partie (MEM_RUN) se remplit
+// à chaque réponse notée (memNote). memLesson(photo, S) à la fin : une phrase qui dit ce que la partie a fait
+// progresser (« Tu ne confonds plus 7 × 8 et 7 × 9 »), sinon ce qu'il faut retenir de l'erreur la plus fréquente.
+// Rien à dire (aucune erreur, rien qui coinçait avant) : null.
+function memRunStart(S) {
+  MEM_RUN = [];
+  return JSON.parse(JSON.stringify({ conf: S.conf || {}, facts: S.facts || {} }));
+}
+// ce que la partie a fait progresser sur un calcul qui coinçait (son dernier type d'erreur)
+const LESSON = {
+  voisine: 'la table voisine ne t’a pas piégé',
+  inverse: 'les chiffres sont dans le bon ordre',
+  signe: 'la bonne opération, du premier coup',
+  retenue: 'la retenue est bien là',
+  unpres: 'pile le bon nombre',
+  reste: 'le bon reste',
+  paire: 'sans le mélanger avec un autre',
+  miroir: 'dans les deux sens',
+  autre: 'tu l’as retrouvé'
+};
+function memLesson(B, S) {
+  const run = MEM_RUN || [];
+  MEM_RUN = null;
+  if (!run.length || !B) return null;
+  const F = S.facts || {},
+    conf = S.conf || {},
+    played = new Set(run.map(r => r.k)),
+    lab = k => opLabel(k, F[k]),
+    win = t => ({ h: 'Ce qui a progressé', t });
+  // 1. une paire qui se mélangeait : démêlée, ou en train de l'être
+  for (const [pk, c] of Object.entries(B.conf || {})) {
+    if (c.n < MEM.PAIR) continue;
+    const [k1, k2] = pk.split('|');
+    if (!played.has(k1) && !played.has(k2)) continue;
+    if (!conf[pk] || conf[pk].n < MEM.PAIR) return win(`Tu ne confonds plus ${lab(k1)} et ${lab(k2)}.`);
+    if (conf[pk].n < c.n)
+      return win(
+        `${lab(k1)} et ${lab(k2)} se mélangent moins : encore une partie un autre jour, et c’est réglé.`
+      );
+  }
+  // 2. les calculs qui coinçaient avant la partie, tous justes pendant la partie
+  const good = [];
+  for (const k of played) {
+    const rs = run.filter(r => r.k === k),
+      fb = (B.facts || {})[k],
+      fa = F[k];
+    if (!fb || !fa || rs.some(r => !r.ok)) continue;
+    const fast = rs.some(r => !r.slow);
+    // le calcul miroir : su dans un sens avant, dans les deux maintenant
+    if (fb.or && fb.or.includes(0) && fb.or.includes(1) && fa.or && fa.or[0] === 1 && fa.or[1] === 1)
+      good.push({ k, w: 3 + (fb.err || 0), t: `Tu sais ${lab(k)} dans les deux sens maintenant.` });
+    else if (fast && fb.lt && (fb.box ?? 0) <= 1)
+      good.push({ k, w: 2 + (fb.err || 0), t: `${cap1(lab(k))} : ${LESSON[fb.lt] || LESSON.autre}.` });
+    else if (fast && (fb.sl || 0) >= 2)
+      good.push({ k, w: 1, t: `${cap1(lab(k))} est venu vite, sans compter.` });
+  }
+  if (good.length) {
+    good.sort((x, y) => y.w - x.w);
+    const more = good.length - 1;
+    return win(
+      good[0].t +
+        (more
+          ? ` Et ${more === 1 ? 'un autre calcul' : `${more} autres calculs`} qui coinçai${more === 1 ? 't' : 'ent'} : juste${more === 1 ? '' : 's'} aussi.`
+          : '')
+    );
+  }
+  // 3. sinon, ce qu'il faut retenir de l'erreur la plus fréquente de la partie
+  const n = {};
+  for (const r of run) if (!r.ok && r.ty && r.ty !== 'autre') n[r.ty] = (n[r.ty] || 0) + 1;
+  const ty = Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+  if (!ty) return null;
+  const r = run.find(r => !r.ok && r.ty === ty),
+    o = r.op === 'x' && ty === 'voisine' && r.g != null ? memOther(r.a, r.b, r.g) : null;
+  if (o)
+    return {
+      h: 'À retenir',
+      t: `${r.a} × ${r.b} = ${r.a * r.b}. ${r.g}, c’est ${lab(o)} : la table voisine.`
+    };
+  // une division des tables : on repasse par la multiplication (56 ÷ 8 = 7, car 8 × 7 = 56)
+  if (r.op === ':' && !r.rp && r.g != null && r.a % r.b === 0)
+    return {
+      h: 'À retenir',
+      t: `${r.a} ÷ ${r.b} = ${r.a / r.b}, car ${r.b} × ${r.a / r.b} = ${r.a}${r.g > 0 ? ` (et ${r.b} × ${r.g} = ${r.b * r.g})` : ''}.`
+    };
+  return { h: 'À retenir', t: ERRT[ty].aide };
+}
+const cap1 = s => s[0].toUpperCase() + s.slice(1);

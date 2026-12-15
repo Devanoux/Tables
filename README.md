@@ -20,6 +20,17 @@ Le test de départ place chacun au bon niveau, toutes opérations confondues.
   qui le forment (4 et 9, ou 6 et 6) ; pour réviser les divisions.
 - **Le Phare** (`phare.html`) : un gros calcul (4370 × 43, 2486 + 739, 864 ÷ 4…) découpé en étapes ; chaque étape
   juste fait monter le canard, et 5 calculs allument le phare. 6 niveaux par opération.
+- **Rectangles** (`rectangles.html`, lot D) : chaque multiplication est un rectangle de cases (7 × 8 = 7 rangées
+  de 8). On le tourne (8 × 7, le calcul miroir), on lui ajoute une rangée (6 × 8 + 8, la table voisine) ou on le
+  coupe (7 × 5 + 7 × 3), selon l'erreur faite sur ce calcul. En division : 56 cases en rangées de 8, combien de
+  rangées ? En + et −, la partie se joue en multiplication (le menu le dit).
+
+**Chaque jeu vise un type d'erreur** (lot D, `JEUX` et `JEU_POUR` dans `js/commun/memoire.js`) : Rectangles le
+calcul miroir, la table voisine et les paires qui se mélangent ; Bulles la table voisine, les chiffres inversés et
+l'opération confondue ; La Pêche et Canard Race les calculs justes mais lents ; Le Phare la retenue et le reste.
+`memDiag` dit ce qui coince le plus en ce moment : l'onglet Jeux met « Pour toi » sur le jeu qui aide, et le
+programme du jour choisit ce jeu pour son mélange. Après une partie, une phrase dit ce qui a progressé (« Tu ne
+confonds plus 7 × 8 et 7 × 9 ») ou ce qu'il faut retenir de l'erreur la plus fréquente (`memLesson`).
 
 Le Radeau et La Mosaïque, deux jeux esquissés, ont été retirés du dépôt (version 73). L'app sait encore lire leurs
 anciennes sauvegardes : les pièces et chapeaux du Radeau rejoignent ton canard, et le bilan garde leurs noms.
@@ -36,7 +47,7 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 
 | Commande              | Ce qu'elle fait                                                                                            |
 | --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, thème (2 min) |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, thème (3 min) |
 | `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)       |
 | `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                 |
 | `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                |
@@ -49,10 +60,10 @@ Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  bulles.html  peche.html  phare.html   ← les pages : seulement le HTML
+index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  bulles.css  peche.css  phare.css   ← les styles, un fichier par page
-  menu-jeux.css      ← les menus des 4 jeux, au style de l'app
+  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css   ← les styles, un fichier par page
+  menu-jeux.css      ← les menus des jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
@@ -60,7 +71,7 @@ js/
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
     operations.js    ← les quatre opérations : étapes du parcours en +, − et ÷, tirage, affichage, astuces, noter un calcul
-    memoire.js       ← la mémoire de chaque calcul (stabilité, chance de s'en souvenir) et le type de chaque erreur
+    memoire.js       ← la mémoire de chaque calcul, le type de chaque erreur, le jeu qui aide, la phrase de fin de partie
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
@@ -70,6 +81,7 @@ js/
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)
   phare.js           ← Le Phare (un seul fichier)
+  rectangles.js      ← Rectangles (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
@@ -116,6 +128,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                   |
 | `radeau-v1`         | ancienne sauvegarde du Radeau (jeu retiré) : lue une fois pour reprendre pièces et chapeaux |
 | `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué        |
+| `rect-v1`           | Rectangles : nombre de rectangles faits et de parties sans erreur                           |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
 | `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
 
@@ -140,7 +153,7 @@ erreur est classée (`f.et`, `f.lt` ; journal `S.errs`) : table voisine, opérat
 miroir, retenue oubliée, à 1 près, reste trop grand (division), paire qui se gêne (`S.conf`).
 
 Le programme du jour confie ses révisions et son mélange aux jeux : il range la liste des calculs choisis dans `S.mis`
-et ouvre le jeu avec `?prog` (Bulles, La Pêche) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
+et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
 l'étape à la fin. Sans `?prog`, un jeu reste libre.
 
 ## Jeu en ligne

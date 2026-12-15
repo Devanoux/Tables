@@ -609,6 +609,7 @@ function start() {
   OPB = appOp();
   buildFacts();
   prefs();
+  appRunStart(); // D2 : pour dire à la fin ce qui a progressé
   for (const b of G ? G.bubs : []) b.el.remove();
   field.querySelectorAll('.drop,.float,.cd').forEach(e => e.remove());
   field.classList.remove('frz');
@@ -698,6 +699,7 @@ function finish() {
   // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
+  const les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   setTimeout(() => {
     $('resN').textContent = G.score;
     $('resTag').hidden = !isRec;
@@ -719,6 +721,7 @@ function finish() {
     $('rev').innerHTML = ms.length
       ? `<h3>À revoir</h3><p>Ces calculs reviendront dans tes révisions.</p><div class="chips">${ms.map(f => `<span>${opFull(Object.assign({ op: 'x' }, f))}</span>`).join('')}</div>`
       : `<h3>Aucune erreur !</h3><p>Tous tes calculs étaient justes. Bravo.</p>`;
+    appShowLesson(les, $('rev'));
     $('over').classList.add('on');
   }, 900);
 }

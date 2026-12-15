@@ -43,6 +43,11 @@ const GAMES = {
     n: 'Le Phare',
     why: () => '1 phare : 5 grands calculs à faire étape par étape.',
     href: 'phare.html'
+  },
+  rect: {
+    n: 'Rectangles',
+    why: () => '1 partie : 8 calculs vus en rectangles.',
+    href: 'rectangles.html'
   }
 };
 const PK = () => 'prog'; // où est rangé le programme du jour (le même pour les quatre opérations)
@@ -64,9 +69,16 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const dayNo = () => memDay(TODAY()); // un numéro par jour : pour faire tourner les jeux d'un jour à l'autre
 const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul aujourd'hui (memoire.js)
 
-// le jeu du mélange : Bulles ou La Pêche, un jour sur deux (La Pêche, ? × ? = 36 : les tables de × et de ÷)
-const mixGame = (op, t) =>
-  dayNo() % 2 && ((op === 'x' && t > 1) || (op === ':' && OPU[':'][t - 1].f)) ? 'peche' : 'bulles';
+// le jeu du mélange (lot D, D1) : celui qui aide pour ce qui coince en ce moment (memDiag, memoire.js), s'il sait
+// jouer les calculs choisis par le programme ; sinon Bulles, La Pêche et Rectangles à tour de rôle.
+// La Pêche (? × ? = 36) et Rectangles ne jouent que des tables de × et de ÷ (pas une compétence comme « avec un reste »).
+// { g : le jeu, ty : le type d'erreur visé, s'il y en a un }
+function mixGame(op, t) {
+  const tab = (op === 'x' && t > 1) || (op === ':' && !!OPU[':'][t - 1].f),
+    d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && (g === 'bulles' || tab));
+  if (d) return { g: d.g, ty: d.ty };
+  return { g: tab ? ['bulles', 'peche', 'rect'][dayNo() % 3] : 'bulles' };
+}
 // le jeu du jour, pour le plaisir : Clash le week-end, sinon un jeu que la séance n'a pas encore utilisé
 function pickGame(used) {
   const day = new Date().getDay(); // 0 = dimanche
@@ -74,8 +86,11 @@ function pickGame(used) {
   if (day === 0 || day === 6) return 'clash';
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
-  const list = ['phare', 'peche', 'bulles', 'race'].filter(
-    g => !used.includes(g) && !(g === 'phare' && filNiv() < 2) && !(g === 'peche' && !isDone('t3-d'))
+  const list = ['phare', 'peche', 'rect', 'bulles', 'race'].filter(
+    g =>
+      !used.includes(g) &&
+      !(g === 'phare' && filNiv() < 2) &&
+      !((g === 'peche' || g === 'rect') && !isDone('t3-d'))
   );
   return list[dayNo() % list.length] || 'bulles';
 }
@@ -194,12 +209,14 @@ function buildProgram() {
   // 5. le mélange, en jeu
   if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakUnit(), 'weak'];
   // (la table de 1 n'a pas de poisson dans La Pêche : elle se joue dans Bulles)
+  const mg = mixT && mixGame(mixT.op, mixT.t);
   if (mixT)
     steps.push({
       k: 'mix',
       op: mixT.op,
       t: mixT.t,
-      play: mixGame(mixT.op, mixT.t),
+      play: mg.g,
+      ty: mg.ty || null,
       n: 14,
       fix: mixKind === 'fix',
       weak: mixKind === 'weak',
@@ -278,13 +295,17 @@ function stepInfo(s) {
         (s.fix ? 'Consolidation · ' : s.weak ? 'Renfort · ' : s.first ? 'On joue · ' : 'Mélange · ') +
         uShort(s.op, s.t) +
         inGame(s),
-      x: s.fix
-        ? `${cap(uIsOf(s.op, s.t))} doit bien tenir avant d'apprendre du nouveau : une partie avec elle et les anciennes.`
-        : s.weak
-          ? `Ce qui est le plus fragile en ce moment, mélangé avec le reste, en jeu.`
-          : s.first
-            ? `${cap(uIsOf(s.op, s.t))} en jeu, pour la retenir en t'amusant.`
-            : `${cap(uIsOf(s.op, s.t))} mélangée avec les anciennes : c'est ce qui la fait tenir.`,
+      x:
+        (s.fix
+          ? `${cap(uIsOf(s.op, s.t))} doit bien tenir avant d'apprendre du nouveau : une partie avec elle et les anciennes.`
+          : s.weak
+            ? `Ce qui est le plus fragile en ce moment, mélangé avec le reste, en jeu.`
+            : s.first
+              ? `${cap(uIsOf(s.op, s.t))} en jeu, pour la retenir en t'amusant.`
+              : `${cap(uIsOf(s.op, s.t))} mélangée avec les anciennes : c'est ce qui la fait tenir.`) +
+        (s.ty && ERRT[s.ty]
+          ? ` ${GAMES[s.play].n} aide pour ce qui coince : ${ERRT[s.ty].n.toLowerCase()}.`
+          : ''),
       min: 2
     };
   if (s.k === 'hard') {
@@ -416,7 +437,7 @@ function playStep(s, i, keys, title, op = '*') {
     ].slice(0, 14);
   if (op !== '*') switchOp(op);
   if (s.play === 'race') return startSolo({ i, keys });
-  S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op, keys, t: title };
+  S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op, keys, t: title, ty: s.ty || null };
   save();
   location.href = GAMES[s.play].href + '?prog=' + i;
 }

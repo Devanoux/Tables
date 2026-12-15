@@ -6,12 +6,15 @@
 //   - une leçon complète se joue jusqu'à l'écran de fin, en ×, en +, en − et en ÷ ;
 //   - Canard Race solo démarre dans les quatre opérations, même avec beaucoup de calculs ratés
 //     (la liste des calculs a déjà bouclé à l'infini, version 67) ;
-//   - une partie de Clash, de Bulles, de La Pêche et du Phare démarre et tourne quelques secondes, en × et en ÷ ;
+//   - une partie de Clash, de Bulles, de La Pêche, du Phare et de Rectangles démarre et tourne quelques secondes,
+//     en × et en ÷ ;
 //   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
 //   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
 //     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, « Ce qui coince »
 //     et l'atelier (depart) ;
-//   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division).
+//   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division) ;
+//   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, et Rectangles (une partie jouée
+//     jusqu'au bout, et une partie confiée par le programme du jour) (lotd).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -86,7 +89,14 @@ test('pages', async ({ b, url }) => {
       'console',
       m => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text())
     );
-    for (const page of ['index.html', 'bulles.html', 'peche.html', 'phare.html', 'clash.html']) {
+    for (const page of [
+      'index.html',
+      'bulles.html',
+      'peche.html',
+      'phare.html',
+      'rectangles.html',
+      'clash.html'
+    ]) {
       await p.goto(url + page);
       await p.waitForTimeout(500);
       if (errs.length) throw new Error(`${page} (${scheme}) : ${errs.join(' | ')}`);
@@ -172,7 +182,8 @@ test('jeux', async ({ b, url }) => {
       ['clash.html', `$('playBtn').click()`],
       ['bulles.html', 'start()'],
       ['peche.html', 'start()'],
-      ['phare.html', 'start()']
+      ['phare.html', 'start()'],
+      ['rectangles.html', 'start()']
     ]) {
       const p = await ctx.newPage();
       const errs = [];
@@ -268,7 +279,7 @@ test('programme', async ({ b, url }) => {
     if (!(await p.evaluate(i => stepDone(prog().steps[i]), iRev)))
       throw new Error(`${op} : la course ne coche pas l'étape des révisions`);
     await p.evaluate(() => leaveRace(true));
-    // le mélange dans Bulles ou La Pêche : bandeau, calculs choisis, étape cochée à la fin
+    // le mélange dans Bulles, La Pêche ou Rectangles : bandeau, calculs choisis, étape cochée à la fin
     const iMix = await p.evaluate(() => prog().steps.findIndex(s => s.k === 'mix'));
     if (iMix >= 0) {
       const game = await p.evaluate(i => prog().steps[i].play, iMix);
@@ -283,7 +294,8 @@ test('programme', async ({ b, url }) => {
         throw new Error(`${op} : ${game} ne reçoit pas la mission (${JSON.stringify(g)})`);
       await evalMax(p, 'start()');
       await p.waitForTimeout(2800);
-      const n = await p.evaluate(() => FACTS.length);
+      // Bulles et La Pêche : la liste des calculs (FACTS) ; Rectangles : ses 8 rectangles
+      const n = await p.evaluate(() => (typeof FACTS !== 'undefined' ? FACTS.length : G.rounds.length));
       await p.evaluate(() => {
         G.ok = G.score = 3;
         finish();
@@ -439,6 +451,98 @@ test('division', async ({ b, url }) => {
   await p.evaluate(() => go('fil'));
   const nv = await p.evaluate(() => document.querySelectorAll('#filList .niv').length);
   if (nv !== 5) throw new Error(`Mon programme : ${nv} niveaux`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// lot D : le jeu qui aide selon ce qui coince (D1), la phrase après une partie (D2), le jeu Rectangles (D3)
+test('lotd', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await app(ctx, url, 'x');
+  const r = await p.evaluate(() => {
+    const T = {},
+      S1 = { facts: {} };
+    // D1 : 8 × 7 raté deux fois alors que 7 × 8 est su (calcul miroir) → Rectangles
+    for (const [a, b] of [
+      [7, 8],
+      [6, 9]
+    ]) {
+      opRecord(S1, 'x', a, b, true, 1000, 'Test');
+      opRecord(S1, 'x', b, a, false, 1000, 'Test', false, a * b - 2);
+    }
+    const d = memDiag(S1, TODAY(), 'x');
+    T.diag = d && d.ty + ':' + d.g;
+    T.diagPlus = memDiag(S1, TODAY(), '+'); // rien ne coince en addition
+    // D2 : 8 × 7 juste pendant la partie → « dans les deux sens »
+    let B = memRunStart(S1);
+    opRecord(S1, 'x', 8, 7, true, 1500, 'Test');
+    T.miroir = (memLesson(B, S1) || {}).t;
+    // D2 : une paire qui se mélangeait, démêlée par une réussite rapide un autre jour
+    const S2 = { facts: {}, conf: { '6x8|7x8': { n: 2, d: wkAdd(TODAY(), -3) } } };
+    B = memRunStart(S2);
+    opRecord(S2, 'x', 7, 8, true, 1000, 'Test');
+    T.paire = (memLesson(B, S2) || {}).t;
+    // D2 : une erreur de table voisine pendant la partie → « À retenir », avec le bon calcul
+    const S3 = { facts: {} };
+    B = memRunStart(S3);
+    opRecord(S3, 'x', 7, 8, false, 1000, 'Test', false, 63);
+    T.retenir = (memLesson(B, S3) || {}).t;
+    // l'onglet Jeux : « Pour toi » sur la tuile de Rectangles
+    Object.assign(S.facts, S1.facts);
+    S.errs = S1.errs;
+    go('games');
+    T.tuile = (document.querySelector('#games .tag.pour') || {}).parentNode?.dataset.g;
+    return T;
+  });
+  const attendu = {
+    diag: 'miroir:rect',
+    diagPlus: null,
+    miroir: 'Tu sais 7 × 8 dans les deux sens maintenant.',
+    paire: 'Tu ne confonds plus 6 × 8 et 7 × 8.',
+    retenir: '7 × 8 = 56. 63, c’est 7 × 9 : la table voisine.',
+    tuile: 'rect'
+  };
+  for (const [k, v] of Object.entries(attendu))
+    if (r[k] !== v) throw new Error(`${k} : ${JSON.stringify(r[k])} au lieu de ${JSON.stringify(v)}`);
+  // Rectangles, confié par le programme : les calculs choisis, une partie jouée en entier, l'étape cochée
+  await p.evaluate(() => {
+    S.prog = { v: PV, d: TODAY(), steps: [{ k: 'mix', op: 'x', t: 7, play: 'rect', n: 14 }] };
+    S.mis = {
+      d: TODAY(),
+      pk: 'prog',
+      i: 0,
+      g: 'rect',
+      op: 'x',
+      keys: ['7x8', '6x7', '7x9'],
+      t: 'Mélange',
+      ty: 'miroir'
+    };
+    save();
+  });
+  await p.goto(url + 'rectangles.html?prog=0');
+  await p.waitForTimeout(300);
+  const ban = await p.evaluate(() => (document.querySelector('.ac-mis') || {}).textContent || '');
+  if (!/calcul miroir/.test(ban))
+    throw new Error('Rectangles : le bandeau du programme ne dit pas pourquoi : ' + ban);
+  await evalMax(p, 'start()');
+  const ks = await p.evaluate(() => [...new Set(G.rounds.map(R => R.it.k))].sort().join());
+  if (ks !== '6x7,7x8,7x9') throw new Error('Rectangles : pas les calculs du programme : ' + ks);
+  for (let n = 0; n < 300; n++) {
+    if (await p.evaluate(() => $('over').classList.contains('on'))) break;
+    await p.evaluate(() => {
+      if (G && !G.lock && G.n < G.rounds.length) String(cur().steps[G.si].v).split('').forEach(key);
+    });
+    await p.waitForTimeout(120);
+  }
+  const fin = await p.evaluate(() => ({
+    over: $('over').classList.contains('on'),
+    err: G.err,
+    done: !!appLoad().prog.steps[0].done,
+    suite: [...document.querySelectorAll('#over a')].some(a => /Suite du programme/.test(a.textContent)),
+    vu: !!appLoad().facts['7x8']
+  }));
+  if (!fin.over || fin.err || !fin.done || !fin.suite || !fin.vu)
+    throw new Error('Rectangles : partie du programme ' + JSON.stringify(fin));
   sansErreur(p);
   await ctx.close();
 });

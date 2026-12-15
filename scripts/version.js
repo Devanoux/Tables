@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
-const PAGES = ['index.html', 'clash.html', 'bulles.html', 'peche.html', 'phare.html'];
+const PAGES = ['index.html', 'clash.html', 'bulles.html', 'peche.html', 'phare.html', 'rectangles.html'];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // ce que les pages chargent vraiment

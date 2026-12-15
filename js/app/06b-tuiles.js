@@ -20,7 +20,32 @@ function tileBubble(cx, cy, r, n, on) {
   return ring + shine + num;
 }
 
+// Rectangles : 3 rangées de 7 coupées en 5 + 2, et le même rectangle tourné (7 rangées de 3) ; même dessin que
+// la bannière du jeu (js/rectangles.js, drawArt)
+function tileRect() {
+  const ink = 'light-dark(#1c1c1e, #f5f5f7)',
+    cells = (x0, y0, rows, cols, cut) => {
+      let o = '';
+      for (let r = 0; r < rows; r++)
+        for (let k = 0; k < cols; k++)
+          o += `<rect x="${x0 + k * 15 + (cut && k >= cut ? 7 : 0)}" y="${y0 + r * 15}" width="12.5" height="12.5" rx="3" fill="${cut && k >= cut ? '#ff9f43' : '#ffc933'}"/>`;
+      return o;
+    },
+    t = (x, y, v) =>
+      `<text x="${x}" y="${y}" font-size="14px" font-weight="900" text-anchor="middle" style="fill:${ink};display:block">${v}</text>`;
+  return (
+    cells(120, 52, 3, 7, 5) +
+    t(156, 44, 5) +
+    t(215.8, 44, 2) +
+    t(108, 78, 3) +
+    `<path d="M197.3 40v62" stroke-dasharray="4 4" stroke-width="2.5" style="stroke:${ink}" stroke-linecap="round"/>` +
+    `<path d="M238 88q24-30 50-6M285.3 73.4L288 82 279.2 80" fill="none" stroke-width="3" style="stroke:${ink}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    cells(300, 16, 7, 3)
+  );
+}
+
 const TILES = {
+  rect: tileRect(),
   // la nuit, des étoiles, le phare rayé et son faisceau
   phare:
     [

@@ -169,16 +169,32 @@ $('opSw').addEventListener('click', e => {
   if (e.detail === 0) opChoose(opNext(OP())); // le doigt et la souris sont gérés au relâcher
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
-// l'onglet Jeux : La Pêche (? × ? = 36) sert pour la multiplication et la division
+// l'onglet Jeux : La Pêche (? × ? = 36) et Rectangles servent pour la multiplication et la division
 function renderGames() {
   const x = isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
   $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
-  // « Nouveau » sur Le Phare, jusqu'à la première partie
-  $('phareNew').hidden = localStorage.getItem('phare-v1') != null;
+  // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »
+  const d = memDiag(S, TODAY(), OP());
+  document.querySelectorAll('#games .tag.pour').forEach(t => t.remove());
+  const tile = d && document.querySelector(`#games [data-g="${d.g}"]`);
+  if (tile) tile.insertAdjacentHTML('beforeend', '<span class="tag pour">Pour toi</span>');
+  $('gamesFor').hidden = !tile;
+  if (tile)
+    $('gamesFor').innerHTML = `<b>Pour toi en ce moment : ${JEUX[d.g].n}</b><span>${diagText(d)}</span>`;
+  // « Nouveau » sur Le Phare et Rectangles, jusqu'à la première partie (et pas en même temps que « Pour toi »)
+  $('phareNew').hidden = localStorage.getItem('phare-v1') != null || (tile && d.g === 'phare');
+  $('rectNew').hidden = localStorage.getItem('rect-v1') != null || (tile && d.g === 'rect');
   $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
   raceArt($('raceArt'));
 }
+// ce qui coince, en une phrase : « Calcul miroir : 4 fois ces 2 dernières semaines. »
+const diagText = d =>
+  d.ty === 'paire'
+    ? `${d.n} paire${d.n > 1 ? 's' : ''} de calculs se mélange${d.n > 1 ? 'nt' : ''}.`
+    : d.ty === 'lent'
+      ? `${d.n} calculs justes, mais encore lents.`
+      : `${ERRT[d.ty].n} : ${d.n} fois ces 2 dernières semaines.`;
 // le dessin de Canard Race (tuile de l'onglet Jeux, accueil de la course, salon) : trois couloirs, la ligne d'arrivée, ton canard en tête devant deux bots
 function raceArt(el) {
   const dk = (k, x, y) => Duck.icon(k).replace('<svg ', `<svg x="${x}" y="${y}" width="46" height="58" `);

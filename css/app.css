@@ -3029,6 +3029,10 @@ button.unit:active {
   font-weight: 700;
   color: var(--mute);
 }
+/* lot D : le jeu qui aide pour ce qui coince en ce moment (même carte que sous le podium de Canard Race) */
+.les.gfor {
+  margin: -6px 0 16px;
+}
 /* chaque tuile reprend la bannière de son jeu : le même dessin, la même couleur, le nom dessous */
 .gtiles {
   display: grid;
@@ -3098,6 +3102,10 @@ button.unit:active {
 .gtile.gbig .gtx span {
   font-size: 15px;
   color: #c8d3f0;
+}
+.gtile .tag.pour {
+  background: var(--ink);
+  color: var(--bg);
 }
 .gtile .tag {
   position: absolute;
@@ -3350,6 +3358,20 @@ button.unit:active {
 }
 
 /* ---------- Canard Race : niveaux, salon et podium au style épuré ---------- */
+/* sous le podium : ce que la course a fait progresser (lot D, D2) */
+.les {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700;
+}
+.les b {
+  font-weight: 900;
+}
 .lvls button,
 .tsel button,
 .who div,

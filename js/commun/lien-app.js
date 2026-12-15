@@ -87,7 +87,9 @@ function appMissionUI(M, { after, hide = [], back }) {
   if (!M) return;
   const p = document.createElement('div');
   p.className = 'ac-mis';
-  p.innerHTML = `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.</span>`;
+  // D1 : le jeu a été choisi pour ce qui coince (M.ty, memoire.js) : on le dit
+  const why = M.ty && ERRT[M.ty] ? ` Ce jeu aide pour ce qui coince : ${ERRT[M.ty].n.toLowerCase()}.` : '';
+  p.innerHTML = `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.${why}</span>`;
   after.after(p);
   for (const el of hide) el.hidden = true;
   if (back) {
@@ -97,4 +99,20 @@ function appMissionUI(M, { after, hide = [], back }) {
     a.textContent = 'Suite du programme';
     back.replaceWith(a);
   }
+}
+
+// ---------- après une partie : ce qui a progressé (lot D, D2, memoire.js) ----------
+// appRunStart() au début de la partie (une photo de la mémoire), appLessonHTML() à la fin : un encadré
+// « Ce qui a progressé » ou « À retenir », ou rien s'il n'y a rien à dire.
+let APP_SNAP = null;
+const appRunStart = () => (APP_SNAP = memRunStart(appLoad()));
+function appLessonHTML() {
+  const l = APP_SNAP ? memLesson(APP_SNAP, appLoad()) : null;
+  APP_SNAP = null;
+  return l ? `<div class="rev les"><h3>${l.h}</h3><p>${l.t}</p></div>` : '';
+}
+// pose l'encadré juste avant el (la liste « À revoir » de la feuille de fin), à la place de celui d'avant
+function appShowLesson(html, el) {
+  el.parentNode.querySelectorAll('.les').forEach(e => e.remove());
+  if (html) el.insertAdjacentHTML('beforebegin', html);
 }

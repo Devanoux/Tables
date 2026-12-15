@@ -356,6 +356,49 @@ body:has(#menu.ac.on) {
   background: light-dark(#e3ebff, #1c2a40);
 }
 
+/* Rectangles : la tuile bleu papier ; dans la bannière, un rectangle coupé en deux et le même tourné */
+#menu.ac-rect {
+  --ac-tile: light-dark(#e9f0fb, #17233a);
+}
+#menu.ac-rect .ac-art .a1 {
+  fill: var(--op);
+}
+#menu.ac-rect .ac-art .a2 {
+  fill: #ff9f43;
+}
+#menu.ac-rect .ac-art text {
+  fill: var(--m-ink);
+  font:
+    900 14px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-rect .ac-art .cutl,
+#menu.ac-rect .ac-art .arr {
+  fill: none;
+  stroke: var(--m-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#menu.ac-rect .ac-art .cutl {
+  stroke-dasharray: 4 4;
+}
+#menu.ac-rect .ac-art .arr {
+  stroke-width: 3;
+}
+/* une phrase sous la bannière (Rectangles en + et − : « cette partie sera en multiplication ») */
+#menu .ac-note {
+  margin: 12px 0 0;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: var(--m-card);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--m-mute);
+}
+
 /* Clash : la page d'accueil remplace la feuille posée sur l'arène ; une tuile sable, la plage et ses deux châteaux */
 #menu.ov.ac {
   justify-content: flex-start;

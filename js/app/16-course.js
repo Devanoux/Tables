@@ -260,6 +260,7 @@ function go_race() {
   if (!R) return;
   R.status = 'run';
   R.start = Date.now();
+  R.snap = memRunStart(S); // D2 : pour dire à l'arrivée ce qui a progressé
   showRQ();
   renderTrack();
   rclockT = setInterval(() => {
@@ -366,6 +367,7 @@ function finishRace() {
   track('done');
   dayDone();
   playedGame('race'); // compte pour le programme du jour
+  R.les = memLesson(R.snap, S); // D2 : ce qui a progressé pendant la course (memoire.js)
   $('rfix').textContent = '';
   $('rq').textContent = 'Arrivé !';
   $('ra').textContent = '';
@@ -420,6 +422,8 @@ function showPodium() {
 // Podium en direct : il se met à jour à chaque arrivée, jusqu'à ce que tout le monde ait fini
 function renderPodium() {
   $('podCoins').innerHTML = R.coins ? `${Duck.coinSVG()} +${R.coins} pièces pour ton canard` : '';
+  $('podLes').hidden = !R.les;
+  if (R.les) $('podLes').innerHTML = `<b>${R.les.h}</b><span>${R.les.t}</span>`;
   const here = new Set(R.solo ? R.racers.map(p => p.id) : R.players.map(p => p.id));
   const rows = R.racers
     .map(p => ({ p, ms: R.fins[p.id], n: R.prog[p.id] || 0, gone: !here.has(p.id) }))
