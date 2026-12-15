@@ -1,0 +1,397 @@
+# Cahier des charges · Tables du jour
+
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 74 sur main). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+
+## Vision
+
+Tables du jour fait apprendre par cœur les tables (+, −, ×, et bientôt ÷) en quelques minutes par jour, avec un canard qui accompagne l'élève. Une fois finie, l'app doit tenir quatre promesses :
+
+- **Un geste par jour** : on ouvre l'app, le programme du jour dit quoi faire, on le finit en 10 minutes environ.
+- **Retenir pour de bon** : les erreurs reviennent au bon moment (révision espacée) jusqu'à être sues sans réfléchir.
+- **Comprendre ce qui coince** : l'app repère le genre d'erreur (table voisine, chiffres inversés, calcul miroir…) et propose l'exercice ou le jeu qui aide à comprendre, pas seulement à répéter.
+- **Donner envie de revenir** : la série de jours, les pièces, le canard à habiller et les jeux récompensent l'effort, jamais la chance.
+
+Public visé : un enfant d'école primaire sur un téléphone ou une tablette, seul ou avec un parent. L'app reste gratuite et marche hors ligne ; seul le jeu à plusieurs (Canard Race, Clash) passe par le serveur table.devanoux.fr, avec un compte créé tout seul à partir du pseudo.
+
+## État des lieux
+
+L'app compte 13 écrans dans `index.html` et 4 jeux à part (Bulles, Pêche, Phare, Clash) ; Radeau et Mosaïque ont été retirés. La version 74 est sur main.
+
+| Partie              | Ce qui marche                                                                                                                                               | Ce qui coince encore                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Accueil et parcours | Le canard de l'accueil (il parle selon la journée et ouvre Mon canard), programme du jour avec l'anneau, route en pointillés, leçons par table ou par étape | Pas de repère « où je suis » quand le parcours est long ; le coffre et le bilan de la semaine sont peu visibles |
+| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                             | L'erreur est comptée, mais son genre n'est pas compris (lot B)                                                  |
+| Réviser             | Même haut d'écran que les autres onglets, liste des calculs difficiles, étoiles, révision espacée                                                           | Haut de page très vide quand il n'y a rien à réviser                                                            |
+| Jeux                | Grille de tuiles dessinées, Phare mis en avant (pastille « Nouveau » qui s'en va après la première partie)                                                  | Les jeux n'aident pas encore à comprendre une erreur précise (lot D)                                            |
+| Progrès             | Carte des calculs, semaine, bilan façon stories                                                                                                             | Grille grisée peu lisible au début                                                                              |
+| Mon canard          | Bandeau au style des pages de jeux, onglets, prix en pilules, essayage, achat en bas d'écran, couleurs Arc-en-ciel et Or réparées                           | Le canard ne grandit pas et ne sert pas encore dans les jeux (idées X1, I10)                                    |
+| Réglages            | Pseudo, thème clair / sombre / auto (suivi par les jeux), sons, vibrations, tables pas encore vues                                                          | —                                                                                                               |
+| Canard Race         | Solo contre la montre, salons à plusieurs                                                                                                                   | Écrans salon et podium à revérifier sur téléphone                                                               |
+| En ligne            | Comptes par pseudo, SSE, 2 jeux                                                                                                                             | Code du serveur hors du dépôt, pas d'installation décrite (lot F)                                               |
+| Sons                | Moteur commun, gamme de do, touches muettes, son pour effacer                                                                                               | À valider à l'oreille sur iPhone et au casque                                                                   |
+| Code                | Fichiers rangés par page, README à jour, CSS nettoyé et fusionné (−730 lignes, rendu identique vérifié), npm test, relevé de style, npm run version         | Rien de connu (lot A terminé)                                                                                   |
+
+## Ligne directrice
+
+Chaque ajout suit ces règles ; un ajout qui en casse une se discute avant d'être fait.
+
+**Design**
+
+- Fond blanc (noir en mode sombre), cartes gris clair sans ombre ni bordure, grands titres de 34 px.
+- Une seule couleur d'action, celle de l'opération : jaune ×, vert +, bleu −. Le texte posé dessus reste sombre.
+- Un seul bouton principal par écran, en pilule pleine largeur.
+- Les jeux ont droit à leur décor plein écran ; leurs menus, eux, suivent le style de l'app.
+- Le canard est la mascotte : il vit sur l'accueil et revient aux moments forts (programme du jour, victoire), pas partout.
+
+**Textes**
+
+- On tutoie, phrases courtes, mots d'enfant ; pas de jargon (« révision espacée » reste dans le code).
+- Un écran dit ce qu'il faut faire en une phrase au plus.
+
+**Sons et vibrations**
+
+- Tout dans la gamme de do, sons doux type marimba, aucun son aigu ou grinçant.
+- Les chiffres du pavé sont muets ; effacer, juste et faux ont chacun leur son.
+- Une récompense chante plus qu'un geste ; rien ne sature, même au casque.
+
+**Accessibilité**
+
+- Touches d'au moins 44 px, contraste suffisant (texte gris #636366 au minimum sur blanc).
+- Tout se fait aussi au clavier et au lecteur d'écran ; le zoom reste permis.
+- Les animations s'arrêtent si le téléphone demande moins de mouvement.
+
+**Performance**
+
+- Rien ne s'anime en continu derrière un écran immobile.
+- Pas de flou d'arrière-plan sur une zone qui bouge.
+- Une touche répond dès que le doigt la touche.
+
+**Qualité**
+
+- Chaque changement passe les tests avant d'être poussé ; on pousse sur main seulement après accord.
+- Le numéro de version et le cache hors ligne montent à chaque version publiée.
+
+**Données et normes**
+
+- Tout reste sur l'appareil par défaut ; rien ne part sur le serveur sans raison écrite et, pour un enfant, sans l'accord du parent.
+- Aucune pub, aucun outil de mesure tiers, aucune ressource chargée depuis un autre site.
+- Viser WCAG 2.2 niveau AA ; chaque nouvel écran vérifié au clavier, au lecteur d'écran et en mode sombre.
+- Chaque lot terminé met sa page de documentation à jour.
+
+## Les grandes parties
+
+L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le bouton × + − sauf La Pêche.
+
+| Partie       | Son rôle                                                                                     | Où                                                                   |
+| ------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Parcours     | Apprendre : leçons dans l'ordre, une table ou une étape à la fois, programme du jour         | Onglet 1 (accueil)                                                   |
+| Réviser      | Retenir : les calculs ratés reviennent jusqu'à être sus                                      | Onglet 2                                                             |
+| Bouton × + − | Choisir l'opération : toucher pour changer, appui long pour glisser ; ÷ arrive avec le lot C | Milieu de la barre                                                   |
+| Jeux         | S'amuser en révisant : Le Phare, Clash, Canard Race, Bulles, La Pêche                        | Onglet 4 et pages à part                                             |
+| Progrès      | Voir ses progrès : carte des calculs, semaine, bilan                                         | Onglet 5                                                             |
+| Mon canard   | La récompense : pièces gagnées, habits à acheter                                             | Le canard de l'accueil, pastille des pièces en haut de chaque onglet |
+| Réglages     | Pseudo, sons, vibrations, options des jeux                                                   | Roue dans Progrès                                                    |
+| En ligne     | Jouer avec des amis (Canard Race, Clash)                                                     | Serveur table.devanoux.fr                                            |
+
+## Feuille de route
+
+Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque tâche a un code (A1, B3…) pour pouvoir dire « fais le lot B » ou « fais B2 et B3 ». Une tâche = une version publiée, cochée quand elle est vérifiée sur téléphone.
+
+| Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut  |
+| ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------- |
+| A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait    |
+| B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | À faire |
+| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire |
+| D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire |
+| E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire |
+| H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire |
+| F · En ligne sur le homelab   | Un serveur à toi, fiable, sauvegardé, surveillé                   | 3 · plus tard  | Gros                | H2                        | À faire |
+| J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire |
+| G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire |
+| I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire |
+
+Le lot A est terminé : la revue de l'app, le nouveau shop, le canard sur l'accueil, la cohérence du style et le nettoyage du CSS sont faits, ainsi que les tests, le thème, le script de version, les tuiles dessinées par le code et le retrait de Radeau et Mosaïque (versions 65 à 74, toutes sur main ; la 67 corrige aussi un blocage de Canard Race en + et −).
+
+### Lot A · Finir et fiabiliser
+
+But : une base propre, testée et publiée sur main, avant d'ajouter des fonctions.
+
+- [x] A0 · Revue complète, nouveau shop « Mon canard », canard sur l'accueil, cohérence du style, nettoyage du CSS
+- [x] A1 · Tester les versions 65 à 73 sur un vrai iPhone et un petit Android, puis les mettre sur main
+
+  Mis sur main le 15 décembre 2026 (versions 73, puis 74).
+
+- [x] A2 · Mettre les tests dans le dépôt (`npm test`) : le relevé de style écran par écran, un parcours de leçon complet, Clash, Canard Race solo, les 4 jeux qui s'ouvrent sans erreur
+- [x] A3 · Un script `npm run version` qui monte la version partout (sw.js, Réglages) et vérifie la liste FILES du cache
+- [x] A4 · Dessiner les tuiles Clash, Bulles et La Pêche par le code (comme Canard Race) au lieu des 900 lignes de SVG collées dans index.html
+- [x] A5 · Finir de fondre l'ancien style dans le nouveau, composant par composant (boutons, onglets, cartes), avec le relevé de style comme filet
+
+  Fait (v72 et v74) : 60 règles fusionnées, puis 36 composants fondus ; plus aucun composant n'est décrit dans les deux couches, rendu identique. Les règles groupées restantes portent l'aspect commun (`.card, .slist…`).
+
+- [x] A6 · Réglages : choix clair / sombre / automatique
+- [x] A7 · Ranger les textes qui ont vieilli (manifeste « avec un streak », README, descriptions)
+- [x] A8 · Décider du sort du Radeau et de la Mosaïque : les finir ou les retirer du dépôt
+
+  Tranché : retirés du dépôt (v73). L'app lit encore leurs anciennes sauvegardes.
+
+### Lot B · Comprendre l'élève : erreurs, relances, révision
+
+Aujourd'hui, chaque calcul a un niveau de 0 à 5 (boîtes de Leitner, revu après 1, 2, 4, 7, 14 jours) ; une erreur le remet à 0. L'app sait \*\*qu'\*\*on se trompe, pas **pourquoi**. Le lot B lui apprend le pourquoi, puis s'en sert partout.
+
+| Type d'erreur          | Exemple                  | Ce que l'app propose                                         |
+| ---------------------- | ------------------------ | ------------------------------------------------------------ |
+| Table voisine          | 7 × 8 = 63 (c'est 7 × 9) | Comparer 7 × 8 et 7 × 9 côte à côte, compter de 7 en 7       |
+| Opération confondue    | 7 × 8 = 15               | Rappeler le signe, un exercice « + ou × ? »                  |
+| Chiffres inversés      | 7 × 8 = 65               | Dire le nombre à voix haute, l'écrire en dizaines et unités  |
+| Calcul miroir pas fait | 7 × 8 su, 8 × 7 raté     | Montrer que c'est le même rectangle tourné                   |
+| Juste mais lent        | 7 × 8 = 56 en 9 s        | Pas d'erreur, mais on le revoit plus tôt, en défi chrono     |
+| Retenue oubliée        | 47 + 38 = 75             | Revoir l'étape de la retenue en Phare                        |
+| Paire qui se gêne      | 6 × 8 et 7 × 8 confondus | Les deux ensemble, en alternance, jusqu'à ne plus se tromper |
+
+- [ ] B1 · Classer chaque erreur (tableau ci-dessus) et la garder avec le calcul : type, réponse donnée, temps, jeu
+- [ ] B2 · Remplacer les boîtes par une mémoire par calcul : probabilité de s'en souvenir aujourd'hui, qui baisse avec le temps et remonte avec chaque réussite rapide (modèle de type FSRS, simple et local)
+- [ ] B3 · Relier les calculs : 7 × 8 et 8 × 7 partagent leur mémoire ; 56 ÷ 8 s'appuie sur 7 × 8
+- [ ] B4 · Le programme du jour se construit avec B1 et B2 : les calculs les plus près d'être oubliés, puis les paires qui se gênent, puis du neuf
+- [ ] B5 · Relances dans l'app : le canard de l'accueil dit ce qui coince (« 7 × 8 et 7 × 9 se mélangent, on les revoit ? ») ; un bouton, un exercice ciblé
+- [ ] B6 · Relances hors de l'app : une notification douce au plus par jour, à l'heure choisie par le parent (voir E4)
+- [ ] B7 · Après une absence : pas de punition ; un petit échauffement avant de reprendre le programme
+- [ ] B8 · Un test de placement au premier lancement (5 minutes) pour ne pas refaire ce qui est déjà su
+- [ ] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots d'enfant, et leur évolution
+- [ ] B10 · Tout reste sur l'appareil : aucun envoi de ces données sans l'accord du parent (voir H)
+
+### Lot C · Le programme complet, avec la division
+
+L'app couvre ×, + et −, chacun avec son parcours. Le lot C en fait un vrai programme d'école : quatre opérations, du CP au CM2, dans un ordre qui a du sens.
+
+| Étape | Âge (repère)    | Contenu                                                                                            |
+| ----- | --------------- | -------------------------------------------------------------------------------------------------- |
+| 1     | CP · 6-7 ans    | + et − jusqu'à 10, compléments à 10, doubles                                                       |
+| 2     | CE1 · 7-8 ans   | + et − jusqu'à 20, puis jusqu'à 100 sans retenue ; tables de × de 2, 5, 10                         |
+| 3     | CE2 · 8-9 ans   | Toutes les tables de × ; + et − avec retenue ; premières divisions « combien de fois 5 dans 35 ? » |
+| 4     | CM1 · 9-10 ans  | ÷ liée aux tables (56 ÷ 8) ; facteur manquant (7 × ? = 56) ; reste                                 |
+| 5     | CM2 · 10-11 ans | Tables de 11 et 12, calcul mental mélangé, défis de vitesse                                        |
+
+Les âges sont des repères à vérifier avec les attendus de fin d'année publiés par le ministère (Éduscol) avant de figer le programme.
+
+- [ ] C1 · Ajouter ÷ comme quatrième opération : bouton du milieu, couleur propre (violet ?), parcours, révision et jeux
+- [ ] C2 · Écrire le programme étape par étape (tableau ci-dessus) et le vérifier avec les attendus Éduscol
+- [ ] C3 · Un seul fil « Mon programme » qui passe d'une opération à l'autre au lieu de quatre parcours séparés (les parcours par opération restent accessibles)
+- [ ] C4 · Choisir la classe au premier lancement, puis affiner avec le test de placement (B8)
+- [ ] C5 · Révisions mélangées : une séance peut contenir +, −, × et ÷
+- [ ] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
+- [ ] C7 · Tables de 11 et 12 en bonus, débloquées à la fin des tables de 2 à 10
+- [ ] C8 · Revoir tous les textes d'astuce pour la division (« 56 ÷ 8, c'est chercher 8 × ? = 56 »)
+
+### Lot D · Des jeux qui font comprendre ses difficultés
+
+Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D leur donne un rôle de plus : chaque jeu vise un type d'erreur du lot B, et l'app propose le bon jeu au bon moment.
+
+| Jeu                  | Existe ?            | Ce qu'il fait comprendre                                                                                                        |
+| -------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Bulles               | Oui                 | Reconnaître vite le bon résultat parmi des voisins (table voisine)                                                              |
+| Pêche                | Oui                 | Viser juste sous la pression du temps (juste mais lent)                                                                         |
+| Phare                | Oui                 | Poser + et − en colonnes, la retenue                                                                                            |
+| Clash                | Oui                 | Vitesse en duel, motivation                                                                                                     |
+| Rectangles           | Nouveau             | 7 × 8 = un rectangle de 7 sur 8 ; on le tourne pour voir 8 × 7 ; on le coupe pour voir 7 × 8 = 7 × 5 + 7 × 3                    |
+| Le nombre caché      | Nouveau             | Facteur manquant : 7 × ? = 56, donc la division                                                                                 |
+| Vrai ou faux express | Nouveau             | Repérer une fausse réponse plausible (63 pour 7 × 8)                                                                            |
+| Le mur               | Nouveau             | Ranger des briques-résultats sur la bonne ligne de table ; voir les tables comme des suites                                     |
+| Tables du jour n° N  | Nouveau             | Un défi par jour, le même pour tout le monde, partageable sans données (façon Wordle)                                           |
+| La chasse au nombre  | Nouveau (plus tard) | Un nombre, toutes ses multiplications : 24 = 4 × 6 = 3 × 8 = 2 × 12. Un même résultat a plusieurs chemins ; prépare la division |
+
+- [ ] D1 · Relier chaque jeu à un ou plusieurs types d'erreur, et choisir le jeu proposé selon le diagnostic (B1)
+- [ ] D2 · Après un jeu, une phrase qui explique ce qu'on a mieux compris (« Tu ne confonds plus 7 × 8 et 7 × 9 »)
+- [ ] D3 · Jeu Rectangles (le plus utile pour comprendre ; priorité dans ce lot)
+- [ ] D4 · Jeu Le nombre caché (prépare la division, lot C)
+- [ ] D5 · Jeu Vrai ou faux express
+- [ ] D6 · Jeu Le mur
+- [ ] D7 · Défi du jour « Tables du jour n° N »
+- [ ] D8 · (sans objet : Radeau et Mosaïque retirés en A8)
+- [ ] D9 · Chaque jeu accepte les quatre opérations quand c'est possible, et le dit quand ce ne l'est pas
+- [ ] D10 · Jeu La chasse au nombre (plus tard, après D3 à D7) : un nombre s'affiche (24) et il faut trouver toutes les multiplications des tables qui le donnent (4 × 6, 3 × 8, 2 × 12). Un compteur dit combien il en reste (« 2 sur 3 trouvées ») ; chaque trouvaille dessine son rectangle de 24 cases ; 6 × 4 après 4 × 6 compte comme le miroir, avec un petit bonus. On commence par des nombres à 1 ou 2 chemins (21, 35), puis les nombres riches (12, 24, 36, 48). Indice si l'enfant bloque : « essaie la table de 3 ».
+
+### Lot E · Sur l'iPhone : installation, icône, notifications
+
+L'app est déjà une PWA : elle s'installe depuis Safari avec « Partager › Sur l'écran d'accueil » et marche hors ligne. Mais personne ne le sait, l'icône est provisoire et il n'y a pas de notifications.
+
+**Deux chemins pour l'iPhone**
+
+|               | PWA (recommandé d'abord)                          | App Store (plus tard, si besoin)                                                                      |
+| ------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Comment       | Safari › Partager › Sur l'écran d'accueil         | Emballer l'app web (Capacitor), publier via TestFlight puis l'App Store                               |
+| Coût          | Gratuit                                           | Compte développeur Apple, 99 $ par an                                                                 |
+| Notifications | Oui depuis iOS 16.4, seulement une fois installée | Oui                                                                                                   |
+| Mises à jour  | Immédiates                                        | Passent par la validation Apple                                                                       |
+| Risque        | Faible                                            | Refus possible (règles Apple pour les apps « enfants » : pas de pub, pas de suivi, contrôle parental) |
+
+- [ ] E1 · Nouvelle icône : le canard sur fond de l'app, lisible en petit ; versions 180 px (iPhone), 192 et 512 px, « maskable » (Android), favicon
+- [ ] E2 · Écrans de démarrage iPhone (apple-touch-startup-image) et couleur de barre d'état
+- [ ] E3 · Compléter le manifeste : id, description juste, catégories « education », raccourcis (Réviser, Jeux), captures d'écran
+- [ ] E4 · Notifications : demander l'accord au bon moment (jamais au premier lancement), une par jour au plus, heure choisie par le parent, texte doux (« Le canard t'attend pour 3 minutes ? »)
+- [ ] E5 · Les notifications sur iPhone ont besoin d'un serveur qui les envoie (clés VAPID) : à faire avec le lot F
+- [ ] E6 · Une fiche « Installer l'app » dans Réglages, avec les gestes illustrés pour iPhone et Android ; proposée une fois après 3 jours d'usage
+- [ ] E7 · Badge sur l'icône (nombre de calculs à revoir), là où c'est permis
+- [ ] E8 · Étudier l'App Store seulement si la PWA ne suffit pas (décision à prendre : voir Questions)
+
+### Lot F · Le jeu en ligne, solide et hébergé sur le homelab
+
+Canard Race et Clash jouent déjà en ligne via table.devanoux.fr (comptes par pseudo, messages en direct par SSE), mais le code de ce serveur n'est pas dans le dépôt, et rien n'écrit comment l'installer, le relancer ou le sauvegarder. Le lot F met le serveur dans le dépôt et l'installe sur ton homelab.
+
+**Architecture proposée**
+
+| Brique         | Choix                                                                | Pourquoi                                              |
+| -------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
+| Serveur de jeu | Node.js, petit, dans le dépôt (dossier server/)                      | Même langage que l'app                                |
+| Temps réel     | SSE + requêtes, comme aujourd'hui (WebSocket si un jeu le demande)   | Déjà en place dans les 2 jeux ; passe bien les proxys |
+| Données        | SQLite au début, Postgres si besoin                                  | Simple à sauvegarder                                  |
+| Exposition     | Caddy (HTTPS automatique) ou Cloudflare Tunnel (sans ouvrir de port) | Sécurité du homelab                                   |
+| Lancement      | Docker Compose                                                       | Une commande pour tout démarrer                       |
+| Surveillance   | Uptime Kuma + journaux                                               | Savoir quand ça tombe                                 |
+
+- [ ] F1 · Mettre le code du serveur dans le dépôt, avec son README
+- [ ] F2 · Docker Compose : serveur + base + proxy ; variables d'environnement, pas de secret dans le dépôt
+- [ ] F3 · Nom de domaine et HTTPS (Caddy ou Cloudflare Tunnel) ; choix à faire (voir Questions)
+- [ ] F4 · Reconnexion automatique : si le réseau coupe, la partie reprend ou se termine proprement, sans perdre les pièces
+- [ ] F5 · Le serveur vérifie les réponses et les temps (pas de triche par la console)
+- [ ] F6 · Pseudos : liste de mots autorisés ou générés (« Canard bleu 42 »), jamais de texte libre entre enfants
+- [ ] F7 · Limiter les requêtes, journaliser les erreurs, alerte si le serveur tombe
+- [ ] F8 · Sauvegarde quotidienne de la base, et test de restauration
+- [ ] F9 · Mode hors ligne clair : quand le serveur n'est pas joignable, l'app le dit et propose le Clash contre l'ordinateur
+- [ ] F10 · Envoi des notifications (E5) depuis ce même serveur
+- [ ] F11 · Plus tard : sauvegarde de la progression en ligne (changer d'appareil), avec l'accord du parent (voir H)
+
+### Lot G · La documentation
+
+Aujourd'hui : un README complet mais long, docs/equilibrage.md et docs/plan-prod.md. Le lot G range tout dans docs/, une page par partie, écrite pour être lue vite.
+
+| Page                 | Pour qui                     | Contenu                                                                                                       |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| docs/architecture.md | Toi, Claude, un contributeur | Les fichiers, l'ordre des scripts, la sauvegarde (clés localStorage), le service worker, le schéma d'ensemble |
+| docs/parcours.md     | Toi                          | Comment le parcours, les révisions et la mémoire des calculs marchent (lot B)                                 |
+| docs/jeux/\*.md      | Toi                          | Une page par jeu : règles, réglages, équilibrage, ce qu'il entraîne                                           |
+| docs/en-ligne.md     | Toi                          | Le serveur, l'API, l'installation sur le homelab, la sauvegarde (lot F)                                       |
+| docs/style.md        | Toi, Claude                  | Couleurs, variables CSS, composants, règles d'écriture des textes                                             |
+| docs/parents.md      | Les parents                  | Ce que fait l'app, ce qu'elle garde, comment l'installer, comment lire les progrès                            |
+| docs/decisions/      | Toi                          | Une fiche par décision importante (pourquoi PWA plutôt qu'App Store, pourquoi pas de compte obligatoire…)     |
+
+- [ ] G1 · docs/architecture.md avec un schéma (fichiers, données, réseau)
+- [ ] G2 · docs/style.md : les variables (--op, --card, --pg-tile…), les composants (bandeau, pilule, fiche), le ton des textes
+- [ ] G3 · Une page par jeu, en reprenant docs/equilibrage.md
+- [ ] G4 · docs/en-ligne.md en même temps que le lot F
+- [ ] G5 · Guide parents, aussi visible dans l'app (Réglages › À propos)
+- [ ] G6 · Raccourcir le README : à quoi sert l'app, comment la lancer, liens vers docs/
+- [ ] G7 · Règle : chaque lot terminé met sa page à jour (fait partie de « fini »)
+
+### Lot H · Légal et normes (conditions, données, accessibilité)
+
+L'app s'adresse à des enfants : c'est le public le plus protégé. Tant qu'elle reste entre amis, le risque est faible ; dès qu'elle est publique, et surtout avec le jeu en ligne, il faut des textes clairs. Ce qui suit est une liste de travail, **pas un avis juridique** : les textes finaux sont à faire relire par un professionnel.
+
+| Sujet                  | Ce qu'il faut                                                                              | Référence                                   |
+| ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| Données personnelles   | Ne garder que le nécessaire ; dire quoi, pourquoi, combien de temps ; pouvoir tout effacer | RGPD                                        |
+| Âge                    | En France, accord des parents pour les services en ligne avant 15 ans                      | RGPD art. 8 et loi française                |
+| Enfants                | Pas de pub, pas de suivi, pas de profil, réglages protecteurs par défaut                   | Recommandations de la CNIL pour les mineurs |
+| Qui édite l'app        | Nom ou pseudo de l'éditeur, hébergeur, contact                                             | Mentions légales (LCEN)                     |
+| Règles du jeu en ligne | Pseudos, comportement, suspension, responsabilité                                          | Conditions d'utilisation (CGU)              |
+| Accessibilité          | Lisible, utilisable au clavier et au lecteur d'écran, contrastes                           | WCAG 2.2 niveau AA, RGAA                    |
+| App Store (si E8)      | Règles « Kids Category » d'Apple                                                           | Règles de validation Apple                  |
+
+- [ ] H1 · Faire la liste exacte des données : sur l'appareil (progression, canard) et sur le serveur (pseudo, jeton, parties)
+- [ ] H2 · Politique de confidentialité courte, en mots simples, avec une version enfant de 3 lignes
+- [ ] H3 · Conditions d'utilisation du jeu en ligne (pseudos, comportement, fin de compte)
+- [ ] H4 · Mentions légales
+- [ ] H5 · Accord du parent avant le premier jeu en ligne (une case et un calcul « pour les grands », sans e-mail)
+- [ ] H6 · Boutons « Effacer ma progression » et « Supprimer mon compte en ligne », qui effacent vraiment (aussi sur le serveur)
+- [ ] H7 · Aucun outil de mesure d'audience tiers, aucune police ou ressource chargée depuis un autre site
+- [ ] H8 · Audit d'accessibilité : contrastes, tailles, focus clavier, libellés pour lecteur d'écran, « réduire les animations » respecté partout
+- [ ] H9 · Déclaration d'accessibilité (même courte) avec ce qui reste à faire
+- [ ] H10 · Faire relire H2 à H5 par un professionnel avant toute diffusion publique
+
+### Lot I · Plus fluide, plus rapide, plus beau (en continu)
+
+Pas un gros chantier : une petite tâche de ce lot à côté de chaque autre lot. Le but : l'app s'ouvre vite, chaque geste répond tout de suite, et tout se ressemble.
+
+- [ ] I1 · Transitions entre écrans (View Transitions) : l'écran suivant glisse au lieu d'apparaître d'un coup ; coupé si « réduire les animations »
+- [ ] I2 · Vibration légère à la bonne réponse et à l'achat (là où le téléphone le permet), coupable dans Réglages
+- [ ] I3 · Mesurer le démarrage (première image, premier tap possible) et fixer un objectif : moins d'une seconde sur un téléphone moyen
+- [ ] I4 · Précharger la police, alléger les SVG des tuiles, ne dessiner les écrans cachés qu'à l'ouverture
+- [ ] I5 · Choix du thème clair / sombre / automatique (voir A6)
+- [ ] I6 · Respecter la taille de texte du téléphone sans casser la mise en page
+- [ ] I7 · Sons : un seul jeu de sons cohérent, volume réglable, coupé par défaut en classe (voir J)
+- [ ] I8 · Écran de chargement des jeux : le canard qui nage, au lieu d'un écran vide
+- [ ] I9 · Revue de style à chaque lot : mêmes bandeaux, mêmes pilules, mêmes boutons retour (la règle de docs/style.md, G2)
+- [ ] I10 · Le canard réagit davantage : il saute à une série, il dort si on ne vient pas, il porte son habit dans les jeux
+
+### Lot J · Espace parent et classe
+
+L'enfant joue ; le parent (ou l'enseignant) veut savoir où il en est sans fouiller l'app. Le lot J leur donne leur coin à eux.
+
+- [ ] J1 · Espace parent protégé par un petit calcul ou un code : progrès de la semaine, ce qui coince (B9), temps passé
+- [ ] J2 · Réglages réservés au parent : heure de la notification, durée des séances, jeu en ligne autorisé ou non, sons
+- [ ] J3 · Un bilan de la semaine à partager (image ou PDF), sans compte ni serveur
+- [ ] J4 · Plusieurs enfants sur le même appareil (un canard chacun)
+- [ ] J5 · Mode classe : l'enseignant affiche un QR code, les élèves rejoignent un défi commun sans compte
+- [ ] J6 · Fiches à imprimer générées à partir de ce qui coince (une page d'exercices ciblés)
+- [ ] J7 · Tout reste sur l'appareil par défaut ; le partage se fait seulement à la demande du parent (voir H)
+
+## Idées en plus, carte blanche
+
+Des idées à piocher, pas encore rangées dans un lot. Coche celles qui te plaisent : je les placerai dans le bon lot. La colonne « Effort » est une estimation grossière.
+
+| Code | Idée                                                                                                           | Ce que ça apporte                           | Effort              |
+| ---- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------- |
+| X1   | Le canard grandit : caneton, puis canard, puis grand canard, au fil des tables sues                            | Un progrès qu'on voit sans lire de chiffre  | Moyen               |
+| X2   | La mare du canard : un petit décor à aménager avec les pièces (nénuphars, cabane, amis)                        | Un but à long terme pour les pièces         | Gros                |
+| X3   | Le canard parle (synthèse vocale) : il lit la question et félicite                                             | Aide les petits lecteurs et les enfants dys | Petit               |
+| X4   | Répondre à voix haute (reconnaissance vocale)                                                                  | Plus rapide que le pavé, très ludique       | Moyen               |
+| X5   | Écrire le chiffre au doigt sur l'écran                                                                         | Relie le geste d'écriture au calcul         | Gros                |
+| X6   | Mode visuel pour la dyscalculie : points, réglettes, rectangles à la place des chiffres seuls                  | Comprendre au lieu de mémoriser             | Moyen               |
+| X7   | Course contre son fantôme : rejouer contre son propre meilleur temps                                           | Se battre contre soi, pas contre les autres | Petit               |
+| X8   | Défi parent-enfant : même série, on compare                                                                    | Le parent joue avec l'enfant                | Petit               |
+| X9   | Boss de la semaine en coopération : toute la classe ou les amis tapent le même boss                            | Jouer ensemble, sans perdant                | Gros (lot F)        |
+| X10  | Cartes à collectionner : une carte par calcul maîtrisé, avec un petit dessin                                   | Voir tout ce qu'on sait                     | Moyen               |
+| X11  | Mode histoire : le canard voyage, chaque table est une île                                                     | Donne un sens au parcours                   | Gros                |
+| X12  | Événements de saison : chapeau de Noël, calendrier de l'Avent des tables, chasse aux œufs                      | Raisons de revenir                          | Petit par événement |
+| X13  | Mode zen : pas de chrono, pas de score, juste des calculs et de la musique douce                               | Pour les enfants que le temps stresse       | Petit               |
+| X14  | Fiches à imprimer et diplôme de fin de table                                                                   | Le papier compte aussi                      | Petit               |
+| X15  | L'enfant devient prof : il explique une astuce au canard (choisir la bonne explication)                        | On comprend mieux en expliquant             | Moyen               |
+| X16  | Le « pourquoi » de chaque table : une mini-animation (la table de 9 et les doigts, la table de 5 et l'horloge) | Des astuces qu'on retient                   | Moyen               |
+| X17  | Montre connectée ou widget : « 3 calculs du jour » sans ouvrir l'app                                           | Révision éclair                             | Gros                |
+| X18  | Pièces gagnées en vrai temps de réflexion, pas en nombre de parties                                            | Récompense l'effort, pas le jeu sans fin    | Petit               |
+| X19  | Album souvenirs : les grandes victoires de l'année, à montrer aux parents                                      | Fierté                                      | Petit               |
+| X20  | Langues : l'app en anglais ou en espagnol (les tables ne changent pas)                                         | Plus d'enfants, et réviser une langue       | Moyen               |
+
+- [ ] Choisir les idées à garder et me dire dans quel ordre
+
+## Mes conseils
+
+- **Finir avant d'ajouter.** Un nouveau jeu ne doit arriver que quand tous les écrans existants ont le nouveau style. Une app à moitié restylée paraît moins finie qu'une app avec moins de jeux.
+- **Tester sur un vrai téléphone à chaque version.** Les sons, le toucher et la fluidité ne se jugent pas sur ordinateur. Garde un petit Android d'entrée de gamme : si c'est fluide dessus, c'est fluide partout.
+- **Faire tester par un enfant.** Dix minutes à regarder un enfant de 8 ans sans l'aider valent plus que toutes mes vérifications : où il hésite, ce qu'il ne lit pas, ce qui l'ennuie.
+- **Garder le programme du jour au centre.** C'est ce qui fait revenir. Tout ajout doit répondre à : « est-ce que ça aide à faire sa séance du jour ? »
+- **Mesurer sans espionner.** Si on veut savoir ce qui marche, on compte en local (sur l'appareil) et on le montre au parent, sans rien envoyer ailleurs.
+- **Petites versions.** Une idée par version, testée, puis publiée. C'est plus facile de revenir en arrière si un changement déplaît.
+
+## Questions à trancher ensemble
+
+1. **Pour quel âge exactement ?** CE1–CM2 (7–11 ans) ? Cela fixe la taille des textes, le vocabulaire et jusqu'où vont les nombres (lot C).
+2. **Ajoute-t-on la division ?** Tranché : oui, comme 4e opération sur le bouton du milieu (lot C).
+3. **Tables au-delà de 10 ?** Tables de 11 et 12 en bonus (C7), ou additions et soustractions jusqu'à 1000 ?
+4. **Jusqu'où va le jeu en ligne ?** Seulement des parties entre amis, ou aussi des classements et une classe pour l'enseignant (J5) ?
+5. **Thème clair, sombre ou les deux au choix ?** Aujourd'hui il suit le téléphone (A6, I5).
+6. **Qui est le « client » : l'enfant, le parent ou l'enseignant ?** L'espace parent et la classe (lot J) n'ont pas la même priorité selon la réponse.
+7. **L'app reste-t-elle gratuite et sans pub pour toujours ?** Je le recommande ; cela écarte toute monnaie réelle dans la boutique du canard.
+8. **PWA seulement, ou aussi l'App Store ?** Je recommande la PWA d'abord (gratuite, mises à jour immédiates) ; l'App Store coûte 99 $ par an et passe par la validation Apple (E8).
+9. **Le homelab : quelle machine, quel nom de domaine, quelle exposition ?** Garder table.devanoux.fr ? Caddy avec un port ouvert, ou Cloudflare Tunnel sans port ouvert (F3) ?
+10. **Notifications : oui ou non, et qui les règle ?** Je propose : coupées par défaut, activées par le parent, une par jour au plus (E4).
+11. **Quel lot après le lot A ?** Ma recommandation : B (comprendre l'élève), parce que C et D s'appuient dessus.
+
+## Mis de côté pour l'instant
+
+Ces idées ne sont pas abandonnées : elles attendent que la priorité 1 soit finie.
+
+- **Radeau et Mosaïque** : retirés du dépôt (A8, v73) ; on les retrouve dans l'historique git si l'envie revient.
+- **Nouveaux jeux** : prévus dans le lot D, mais seulement après le lot A (tous les écrans au nouveau style) et le lot B (savoir quelle erreur viser).
+- **Comptes avec mot de passe** : le pseudo suffit tant que le jeu en ligne reste entre amis ; à revoir avec la sauvegarde en ligne (F11).
+- **Achats, pubs, abonnements** : hors périmètre.
+- **Version tablette dédiée** : l'app doit rester correcte sur tablette, sans mise en page spéciale.

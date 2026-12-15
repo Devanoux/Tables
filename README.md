@@ -67,7 +67,7 @@ img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
 tests/               ← run.js (npm test), style.js (relevé de style), equilibrage-histoire.js, serveur.js
-docs/                ← plan-prod.md (passer en prod), equilibrage.md (Clash)
+docs/                ← cahier-des-charges.md (lots et tâches à venir), plan-prod.md (passer en prod), equilibrage.md (Clash)
 manifest.webmanifest, icônes
 ```
 
