@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 4 jeux à part (Bulles, Pêche, Phare, Clash) ; Radeau et Mosaïque ont été retirés. La version 74 est sur main ; les versions suivantes attendent l'accord pour y passer.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 4 jeux à part (Bulles, Pêche, Phare, Clash) ; Radeau et Mosaïque ont été retirés. La version 78 est sur main.
 
 | Partie              | Ce qui marche                                                                                                                                               | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
