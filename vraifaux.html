@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Vrai ou faux express · Tables du jour</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/vraifaux.css" />
+    <link rel="stylesheet" href="css/menu-jeux.css" />
+    <script src="js/commun/theme.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ================= MENU ================= -->
+      <section class="screen on ac ac-vf" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
+          <h1>Vrai ou faux express</h1>
+          <p id="sub">Le calcul est-il juste ? Réponds vite, sans te faire piéger.</p>
+        </div>
+
+        <div class="ac-stats">
+          <div><b id="stTot">0</b><span id="stTotT">carte jouée</span></div>
+          <div><b id="stPerf">0</b><span id="stPerfT">piège repéré</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">partie cette semaine</span></div>
+        </div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li>
+            <i>1</i
+            ><span id="how1">Un calcul s'affiche avec un résultat : 7&nbsp;×&nbsp;8&nbsp;=&nbsp;63</span>
+          </li>
+          <li><i>2</i><span id="how2">Juste ou pas ? Touche Vrai ou Faux</span></li>
+          <li>
+            <i>3</i><span id="how3">Les faux résultats ressemblent au vrai : 63, c'est 7&nbsp;×&nbsp;9</span>
+          </li>
+        </ol>
+
+        <div class="ac-dock"><button class="btn" id="play">Jouer</button></div>
+      </section>
+
+      <!-- ================= LE JEU ================= -->
+      <section class="screen" id="game">
+        <h1 class="sr">Vrai ou faux express : partie en cours</h1>
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter la partie">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="ttl"><b id="mode">Vrai ou faux ?</b><span class="sr" id="cnt"></span></div>
+          <div class="flash" id="flash" aria-label="Éclairs">
+            <i aria-hidden="true">⚡</i><b id="nFlash">0</b>
+          </div>
+        </div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <div class="board">
+          <div class="duck" id="duck"></div>
+          <div class="card" id="card" aria-live="polite">
+            <span class="cq" id="cq"></span>
+            <span class="cr"><span class="eq">=</span> <b id="cr"></b><b class="fix" id="fix"></b></span>
+            <i class="stamp" id="stamp" aria-hidden="true"></i>
+          </div>
+          <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+        </div>
+        <div class="gsheet">
+          <p class="say" id="say" aria-live="polite"></p>
+          <div class="vf">
+            <button class="no" id="bNo" data-a="0">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M6 6l12 12M18 6L6 18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.4"
+                  stroke-linecap="round" />
+              </svg>
+              Faux
+            </button>
+            <button class="yes" id="bYes" data-a="1">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M4.5 12.5l5 5L19.5 7"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+              Vrai
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <div class="rstars" id="resStars"></div>
+        <h2 class="res" id="resT">Bien joué !</h2>
+        <p class="nrec" id="resR"></p>
+        <div class="stats">
+          <div><b id="stOk">0</b><span id="stOkT">réponses justes</span></div>
+          <div><b id="stFl">0</b><span id="stFlT">éclairs</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs</span></div>
+        </div>
+        <div class="rev" id="rev"></div>
+        <p class="coins" id="resC"></p>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/operations.js"></script>
+    <script src="js/commun/memoire.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/vraifaux.js"></script>
+  </body>
+</html>

@@ -18,7 +18,8 @@ const PAGES = [
   'peche.html',
   'phare.html',
   'rectangles.html',
-  'cache.html'
+  'cache.html',
+  'vraifaux.html'
 ];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 

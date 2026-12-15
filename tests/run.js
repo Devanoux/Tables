@@ -15,7 +15,8 @@
 //   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division) ;
 //   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, Rectangles (une partie confiée par le
 //     programme du jour, jouée jusqu'au bout) (lotd) ; Le nombre caché joué jusqu'au bout dans les quatre
-//     opérations, ses erreurs bien classées (cache).
+//     opérations, ses erreurs bien classées (cache) ; Vrai ou faux express joué jusqu'au bout dans les quatre
+//     opérations, un piège accepté classé comme la réponse fausse (vf).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -97,6 +98,7 @@ test('pages', async ({ b, url }) => {
       'phare.html',
       'rectangles.html',
       'cache.html',
+      'vraifaux.html',
       'clash.html'
     ]) {
       await p.goto(url + page);
@@ -186,7 +188,8 @@ test('jeux', async ({ b, url }) => {
       ['peche.html', 'start()'],
       ['phare.html', 'start()'],
       ['rectangles.html', 'start()'],
-      ['cache.html', 'start()']
+      ['cache.html', 'start()'],
+      ['vraifaux.html', 'start()']
     ]) {
       const p = await ctx.newPage();
       const errs = [];
@@ -297,8 +300,11 @@ test('programme', async ({ b, url }) => {
         throw new Error(`${op} : ${game} ne reçoit pas la mission (${JSON.stringify(g)})`);
       await evalMax(p, 'start()');
       await p.waitForTimeout(2800);
-      // Bulles et La Pêche : la liste des calculs (FACTS) ; Rectangles : ses 8 rectangles
-      const n = await p.evaluate(() => (typeof FACTS !== 'undefined' ? FACTS.length : G.rounds.length));
+      // Bulles et La Pêche : la liste des calculs (FACTS) ; Rectangles et Le nombre caché : leurs 8 manches ;
+      // Vrai ou faux : ses 12 cartes
+      const n = await p.evaluate(() =>
+        typeof FACTS !== 'undefined' ? FACTS.length : (G.rounds || G.cards).length
+      );
       await p.evaluate(() => {
         G.ok = G.score = 3;
         finish();
@@ -482,6 +488,12 @@ test('lotd', async ({ b, url }) => {
     opRecord(S4, ':', 42, 6, false, 1000, 'Test', false, 8);
     const d4 = memDiag(S4, TODAY(), ':');
     T.diagDiv = d4 && d4.ty + ':' + d4.g;
+    // les chiffres inversés (65 pour 7 × 8) se repèrent dans Vrai ou faux express
+    const S5 = { facts: {} };
+    opRecord(S5, 'x', 7, 8, false, 1000, 'Test', false, 65);
+    opRecord(S5, 'x', 6, 9, false, 1000, 'Test', false, 45);
+    const d5 = memDiag(S5, TODAY(), 'x');
+    T.diagInv = d5 && d5.ty + ':' + d5.g;
     // D2 : 8 × 7 juste pendant la partie → « dans les deux sens »
     let B = memRunStart(S1);
     opRecord(S1, 'x', 8, 7, true, 1500, 'Test');
@@ -507,6 +519,7 @@ test('lotd', async ({ b, url }) => {
     diag: 'miroir:rect',
     diagPlus: null,
     diagDiv: 'voisine:cache',
+    diagInv: 'inverse:vf',
     miroir: 'Tu sais 7 × 8 dans les deux sens maintenant.',
     paire: 'Tu ne confonds plus 6 × 8 et 7 × 8.',
     retenir: '7 × 8 = 56. 63, c’est 7 × 9 : la table voisine.',
@@ -606,6 +619,74 @@ test('cache', async ({ b, url }) => {
     const attendu = op === 'x' || op === ':' ? 'voisine' : 'unpres';
     if (r.ty !== attendu) throw new Error(`${op} : erreur classée « ${r.ty} » au lieu de « ${attendu} »`);
     if (errs.length) throw new Error(`${op} : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+});
+
+// lot D, D5 : Vrai ou faux express, une partie jouée jusqu'au bout dans chaque opération ; la 1re carte piège est
+// acceptée (« vrai ») : l'erreur est notée avec ce faux résultat et classée comme lui
+test('vf', async ({ b, url }) => {
+  for (const op of ['x', '+', '-', ':']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(op => {
+      // les pauses entre deux cartes, en accéléré
+      const st = window.setTimeout;
+      window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
+      if (sessionStorage.getItem('ok')) return;
+      sessionStorage.setItem('ok', 1);
+      localStorage.setItem('tables-du-jour-v1', JSON.stringify({ name: 'Test', op, facts: {}, path: {} }));
+    }, op);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + 'vraifaux.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    const piege = await p.evaluate(() => {
+      const c = G.cards.find(c => c.trap);
+      return c && { q: c.q, g: c.trap.g, ty: c.trap.ty };
+    });
+    if (!piege) throw new Error(`${op} : aucune carte piège`);
+    let faute = false;
+    for (let n = 0; n < 12; n++) {
+      await p.waitForFunction(() => G && !G.lock, null, { timeout: 5000 });
+      faute = await p.evaluate(faute => {
+        const c = cur();
+        // la première carte piège : « vrai » (une erreur) ; toutes les autres : la bonne réponse
+        answer(c.trap ? !faute : true);
+        return faute || !!c.trap;
+      }, faute);
+    }
+    await p.waitForSelector('#over.on', { timeout: 5000 });
+    const r = await p.evaluate(() => {
+      const A = appLoad();
+      return {
+        err: G.err,
+        ok: G.ok,
+        nb: Object.keys(A.facts).length,
+        e: (A.errs || []).map(e => `${e.q}=${e.g}:${e.ty}`).join()
+      };
+    });
+    if (r.err !== 1 || r.ok !== 11 || !r.nb)
+      throw new Error(`${op} : partie de Vrai ou faux ${JSON.stringify(r)}`);
+    const attendu = `${piege.q}=${piege.g}:${piege.ty}`;
+    if (r.e !== attendu) throw new Error(`${op} : erreur notée « ${r.e} » au lieu de « ${attendu} »`);
+    if (errs.length) throw new Error(`${op} : ${errs.join(' | ')}`);
+    // confié par le programme du jour : les cartes sont les calculs choisis
+    if (op === '+') {
+      await p.evaluate(() => {
+        const A = appLoad();
+        A.mis = { d: dkey(), pk: 'prog', i: 0, g: 'vf', op: '+', keys: ['6+7', '8+9'], t: 'Mélange' };
+        appSave(A);
+      });
+      await p.goto(url + 'vraifaux.html?prog=0');
+      await p.waitForTimeout(300);
+      await evalMax(p, 'start()');
+      const ks = await p.evaluate(() =>
+        [...new Set(G.cards.map(c => opKey('+', c.it.a, c.it.b)))].sort().join()
+      );
+      if (ks !== '6+7,8+9') throw new Error('Vrai ou faux : pas les calculs du programme : ' + ks);
+    }
     await ctx.close();
   }
 });

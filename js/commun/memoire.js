@@ -295,6 +295,13 @@ const JEUX = {
     mis: true,
     aide: 'Le nombre caché pose chaque calcul à l’envers : 7 × ? = 56, puis 56 ÷ 7.'
   },
+  vf: {
+    n: 'Vrai ou faux express',
+    href: 'vraifaux.html',
+    ops: ['x', '+', '-', ':'],
+    mis: true,
+    aide: 'Vrai ou faux express montre des résultats presque justes : tu apprends à repérer le piège.'
+  },
   race: {
     n: 'Canard Race',
     ops: ['x', '+', '-', ':'],
@@ -312,11 +319,11 @@ const JEU_POUR = {
   miroir: ['rect', 'peche'],
   voisine: ['rect', 'bulles'],
   paire: ['rect', 'bulles'],
-  inverse: ['bulles'],
-  signe: ['bulles'],
+  inverse: ['vf', 'bulles'],
+  signe: ['vf', 'bulles'],
   lent: ['race', 'peche', 'bulles'],
-  retenue: ['phare', 'bulles'],
-  unpres: ['bulles', 'phare'],
+  retenue: ['phare', 'vf', 'bulles'],
+  unpres: ['bulles', 'vf', 'phare'],
   reste: ['phare', 'bulles']
 };
 // dans une opération, un autre ordre quand un jeu y aide mieux : en division, Le nombre caché passe par la

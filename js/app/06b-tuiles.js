@@ -63,10 +63,22 @@ function tileCache() {
     `${Duck.DEFS}<g transform="translate(164 96) scale(.6)">${Duck.body(Duck.skin())}</g>`
   );
 }
+// Vrai ou faux express : une carte juste tamponnée ✓ et une carte piège tamponnée ✗ (la bannière du jeu, en petit)
+function tileVf() {
+  const ink = 'light-dark(#1c1c1e, #f5f5f7)',
+    card = (x, r, q, v, ok) =>
+      `<g transform="translate(${x} 52) rotate(${r})"><rect x="-46" y="0" width="92" height="66" rx="12" style="fill:light-dark(#ffffff, #000000)"/>` +
+      `<text x="0" y="27" font-size="16px" font-weight="900" text-anchor="middle" style="fill:${ink};display:block">${q}</text>` +
+      `<text x="0" y="54" font-size="20px" font-weight="900" text-anchor="middle" style="fill:${ink};display:block">= ${v}</text>` +
+      `<g transform="translate(36 2) rotate(-14)"><circle r="14" fill="${ok ? '#34c068' : '#ef5a4c'}"/>` +
+      `<path d="${ok ? 'M-6 0l4 4 8-9' : 'M-5-5l10 10M5-5l-10 10'}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
+  return card(126, -5, '7 × 8', 56, true) + card(234, 5, '7 × 8', 63, false);
+}
 
 const TILES = {
   rect: tileRect(),
   cache: tileCache(),
+  vf: tileVf(),
   // la nuit, des étoiles, le phare rayé et son faisceau
   phare:
     [

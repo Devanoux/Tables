@@ -421,6 +421,37 @@ body:has(#menu.ac.on) {
   stroke-width: 2.8;
   opacity: 0.85;
 }
+#menu.ac-vf {
+  --ac-tile: light-dark(#fde4ec, #3a1a26);
+}
+#menu.ac-vf .ac-art .cd {
+  fill: var(--m-card);
+  filter: drop-shadow(0 4px 8px #c0587a33);
+}
+#menu.ac-vf .ac-art text {
+  fill: var(--m-ink);
+  font:
+    900 18px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-vf .ac-art .cv {
+  font-size: 24px;
+}
+#menu.ac-vf .ac-art .st circle {
+  fill: #34c068;
+}
+#menu.ac-vf .ac-art .st.no circle {
+  fill: #ef5a4c;
+}
+#menu.ac-vf .ac-art .st path {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* une phrase sous la bannière (Rectangles en + et − : « cette partie sera en multiplication ») */
 #menu .ac-note {
