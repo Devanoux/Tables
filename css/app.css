@@ -6,10 +6,10 @@
    COLOUR and TYPE: une couleur d'action par opération (jaune ×, vert +, bleu −) sur les pilules et les bannières ;
      le bilan de la semaine en aplats francs, texte blanc ; Nunito partout
    LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées
-   Le fichier garde encore deux couches : la mise en page de base d'abord, puis le style épuré (plus bas)
-   qui en reprend couleurs et formes. Les règles entièrement recouvertes ont été retirées (version 68),
-   et les règles d'un même composant fusionnées en une seule, là où elle gagnait déjà (version 72) ;
-   avant d'ajouter une règle, cherche le même sélecteur plus bas : c'est souvent lui qui gagne. */
+   Le fichier se lit en deux parties : la mise en page de base d'abord, puis le style épuré (plus bas). Depuis la
+   version 74, aucun composant n'est décrit dans les deux : chacun a sa règle à un seul endroit, et les règles
+   groupées (« .card, .slist… ») ne portent que l'aspect commun à plusieurs composants.
+   Avant de toucher au CSS : npm run style:ref, puis npm run style:check pour voir ce qui a changé. */
 :root[data-theme='light'] {
   color-scheme: light;
 }
@@ -29,9 +29,7 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
-h1,
-h2,
-h3 {
+h1 {
   margin: 0;
   line-height: 1.1;
   font-family: Nunito, system-ui, sans-serif;
@@ -61,10 +59,6 @@ h3 {
     transform: none;
   }
 }
-.card {
-  border-radius: 28px;
-  padding: 20px;
-}
 .mute {
   color: var(--mute);
 }
@@ -87,33 +81,9 @@ h3 {
     transition: none !important;
   }
 }
-
-.streak {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-radius: 99px;
-  font-weight: 900;
-  flex: none;
-}
 .streak.off {
   filter: grayscale(1);
   opacity: 0.6;
-}
-.unit {
-  justify-content: space-between;
-}
-.unit.lock {
-  color: var(--mute);
-}
-.unit.lock p {
-  opacity: 1;
-}
-.node {
-  position: relative;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
 }
 .node.cp svg {
   width: 40px;
@@ -233,8 +203,7 @@ details ul {
   gap: 3px;
   margin-bottom: 10px;
 }
-.heat b,
-.heat button {
+.heat b {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
@@ -269,23 +238,9 @@ details ul {
   align-items: center;
   gap: 8px;
 }
-.gear {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  color: var(--ink);
-}
 .gear svg {
   width: 24px;
   height: 24px;
-}
-.slist {
-  border-radius: 22px;
-  margin-bottom: 22px;
-  overflow: hidden;
 }
 .slist > * {
   display: flex;
@@ -334,16 +289,6 @@ details ul {
   font-size: 13px;
   font-weight: 600;
   color: var(--mute);
-}
-
-.coins {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border-radius: 99px;
-  font-weight: 900;
-  flex: none;
-  color: var(--ink);
 }
 
 .coinwin {
@@ -479,21 +424,6 @@ details ul {
   margin: 0 4px 12px;
   min-height: 22px;
 }
-.qcard .q {
-  font-size: clamp(48px, 15vw, 64px);
-  font-weight: 900;
-}
-.qcard .a {
-  margin: 12px auto 0;
-  height: 76px;
-  display: grid;
-  place-items: center;
-  font-size: 46px;
-  font-weight: 900;
-}
-.qcard.bad {
-  animation: shake 0.35s;
-}
 @keyframes shake {
   25% {
     transform: translateX(-8px);
@@ -513,13 +443,6 @@ details ul {
   font-weight: 800;
   opacity: 0.8;
   margin-top: 4px;
-}
-.hintBtn {
-  display: block;
-  margin: -6px auto 12px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 99px;
 }
 .hintBtn[disabled] {
   opacity: 0.4;
@@ -664,20 +587,6 @@ details ul {
 }
 
 /* Canard Race : menu */
-.rhero {
-  position: relative;
-  margin-bottom: 18px;
-}
-.rhero::after {
-  content: '';
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 10px;
-  height: 9px;
-  background: var(--meander) repeat-x center/14px 9px;
-  opacity: 0.65;
-}
 .rhero > svg:not(.gart) {
   width: 120px;
   height: 120px;
@@ -690,23 +599,10 @@ details ul {
   gap: 12px;
   margin-bottom: 16px;
 }
-
-.room {
-  margin-bottom: 18px;
-}
 .who {
   display: grid;
   gap: 10px;
   margin-bottom: 20px;
-}
-.who div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--card);
-  border-radius: 18px;
-  padding: 8px 14px;
-  font-weight: 900;
 }
 .who svg {
   width: 46px;
@@ -769,16 +665,6 @@ details ul {
   height: 100%;
   overflow: visible;
 }
-.rcard {
-  position: relative;
-  overflow: hidden;
-  border-radius: 28px;
-  padding: 14px 16px 26px;
-  text-align: center;
-  margin-bottom: 12px;
-  color: var(--ink);
-  background: var(--card);
-}
 .rcard::after {
   content: '';
   position: absolute;
@@ -793,17 +679,6 @@ details ul {
   font-size: clamp(44px, 14vw, 58px);
   font-weight: 900;
   line-height: 1.1;
-}
-.rcard .a {
-  margin: 8px auto 0;
-  width: min(200px, 70%);
-  height: 64px;
-  border-radius: 20px;
-  display: grid;
-  place-items: center;
-  font-size: 40px;
-  font-weight: 900;
-  color: var(--ink);
 }
 .rcard.good {
   background: var(--mint);
@@ -871,14 +746,6 @@ details ul {
   display: grid;
   gap: 10px;
   margin: 8px 0 22px;
-}
-.podium div {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  border-radius: 20px;
-  padding: 10px 16px 10px 10px;
-  font-weight: 900;
 }
 .podium svg {
   width: 46px;
@@ -954,32 +821,10 @@ details ul {
   width: auto;
   flex: 1;
 }
-.tabs button {
-  display: grid;
-  justify-items: center;
-  flex: 1;
-  max-width: 120px;
-  border-radius: 16px;
-}
 .tabs.hide {
   display: none;
 }
 /* ---- Athènes : frises, médaillons et bandeaux ---- */
-.chap {
-  position: relative;
-  overflow: hidden;
-}
-.chap::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 9px;
-  height: 10px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 9h16M12 9V1H4v5h4V4' fill='none' stroke='%23F2C55C' stroke-width='1.4'/%3E%3C/svg%3E")
-    repeat-x center/16px 10px;
-  opacity: 0.9;
-}
 .chap.lock::after {
   opacity: 0.35;
 }
@@ -992,22 +837,6 @@ details ul {
   font-weight: 900;
   background: #ffffffcc;
   color: #1e2a3a;
-}
-.trainHero::after,
-.qcard::after,
-.room::after {
-  content: '';
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 10px;
-  height: 9px;
-  background: var(--meander) repeat-x center/14px 9px;
-  opacity: 0.6;
-}
-.qcard,
-.room {
-  position: relative;
 }
 .res h1 {
   margin-bottom: 6px;
@@ -1045,9 +874,6 @@ body.fit {
 }
 .fit .how {
   font-size: min(15px, 2vh);
-}
-.fit .hintBtn {
-  min-height: min(44px, 5.4vh);
 }
 .fit .pad button {
   min-height: 0;
@@ -1134,13 +960,6 @@ body.fit {
   gap: 8px;
   margin-bottom: 16px;
 }
-.lvls button {
-  background: var(--card);
-  border-radius: 16px;
-  padding: 9px 8px;
-  text-align: center;
-  min-height: 56px;
-}
 .lvls button:first-child {
   grid-column: span 2;
 }
@@ -1160,21 +979,8 @@ body.fit {
   gap: 7px;
   margin-bottom: 18px;
 }
-.tsel button {
-  min-height: 44px;
-  border-radius: 14px;
-  font-size: 17px;
-  font-weight: 900;
-  background: var(--card);
-  color: var(--ink);
-}
 .tsel button[disabled] {
   opacity: 1;
-}
-.tsel button.new {
-  background: none;
-  color: var(--mute);
-  box-shadow: none;
 }
 .tsel .all {
   font-size: 13px;
@@ -2300,14 +2106,6 @@ body.wrapping {
     opacity: 0;
   }
 }
-.ctoast .opt {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  font-size: 22px;
-}
 body[data-op='+'] .ctoast .opt {
   background: #9ed27f;
 }
@@ -2355,11 +2153,6 @@ body[data-op='-'] .ctoast .opt {
 }
 
 /* ---------- des options repliées : moins de boutons à l'écran ---------- */
-details.more {
-  margin: 16px 0 0;
-  border-radius: 18px;
-  padding: 0 14px;
-}
 details.more summary {
   list-style: none;
   cursor: pointer;
@@ -2457,6 +2250,20 @@ h2,
 h3 {
   letter-spacing: -0.01em;
 }
+h3 {
+  margin: 0;
+  line-height: 1.1;
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
+  text-wrap: balance;
+}
+h2 {
+  margin: 0;
+  line-height: 1.1;
+  font-family: Nunito, system-ui, sans-serif;
+  font-weight: 900;
+  text-wrap: balance;
+}
 .sec {
   margin: 6px 4px 12px;
   font-size: 22px;
@@ -2476,6 +2283,16 @@ details.more,
   box-shadow: none !important;
   border: 0;
 }
+.rcard {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  padding: 14px 16px 26px;
+  text-align: center;
+  margin-bottom: 12px;
+  color: var(--ink);
+  background: var(--card);
+}
 .card,
 .slist,
 details.more,
@@ -2486,12 +2303,77 @@ details.more,
   background: var(--card) !important;
   color: var(--ink);
 }
+details.more {
+  margin: 16px 0 0;
+  border-radius: 18px;
+  padding: 0 14px;
+}
+.slist {
+  border-radius: 22px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.card {
+  border-radius: 28px;
+  padding: 20px;
+}
 .trainHero::after,
 .qcard::after,
 .room::after,
 .chap::after,
 .rhero::after {
   display: none;
+}
+.room::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 9px;
+  background: var(--meander) repeat-x center/14px 9px;
+  opacity: 0.6;
+}
+.qcard::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 9px;
+  background: var(--meander) repeat-x center/14px 9px;
+  opacity: 0.6;
+}
+.trainHero::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 9px;
+  background: var(--meander) repeat-x center/14px 9px;
+  opacity: 0.6;
+}
+.chap::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 10px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M0 9h16M12 9V1H4v5h4V4' fill='none' stroke='%23F2C55C' stroke-width='1.4'/%3E%3C/svg%3E")
+    repeat-x center/16px 10px;
+  opacity: 0.9;
+}
+.rhero::after {
+  content: '';
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 10px;
+  height: 9px;
+  background: var(--meander) repeat-x center/14px 9px;
+  opacity: 0.65;
 }
 .trainHero,
 .qcard,
@@ -2552,6 +2434,15 @@ details.more,
   box-shadow: none !important;
   background: var(--card);
 }
+.gear {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--ink);
+}
 
 /* petites pastilles du haut : pièces et série */
 .coins,
@@ -2559,6 +2450,23 @@ details.more,
   font-size: 16px;
   padding: 6px 12px 6px 9px;
   min-height: 34px;
+}
+.coins {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 99px;
+  font-weight: 900;
+  flex: none;
+  color: var(--ink);
+}
+.streak {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 99px;
+  font-weight: 900;
+  flex: none;
 }
 .coins svg,
 .streak svg {
@@ -2591,6 +2499,13 @@ details.more,
   font-size: 11px;
   font-weight: 700;
   color: var(--tab);
+}
+.tabs button {
+  display: grid;
+  justify-items: center;
+  flex: 1;
+  max-width: 120px;
+  border-radius: 16px;
 }
 .tabs button.on {
   color: var(--ink);
@@ -2638,6 +2553,14 @@ details.more,
 body[data-op] .ctoast .opt {
   background: var(--op);
   color: var(--onop);
+}
+.ctoast .opt {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 22px;
 }
 
 /* le sélecteur qui s'ouvre au-dessus du bouton du milieu (appui long, on glisse, on relâche) */
@@ -2735,6 +2658,10 @@ body[data-op] .ctoast .opt {
   margin: 18px 0 0;
   border-radius: 0;
 }
+.chap {
+  position: relative;
+  overflow: hidden;
+}
 .chap h2 {
   font-size: 13px;
   font-weight: 800;
@@ -2800,6 +2727,12 @@ button.unit:active {
   color: var(--onop);
   box-shadow: none;
   transition: filter 0.15s;
+}
+.node {
+  position: relative;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
 }
 .node.cp {
   border-radius: 26px;
@@ -2894,20 +2827,22 @@ button.unit:active {
   transform: scale(0.94);
   box-shadow: none;
 }
-.qcard {
-  padding: 22px 16px;
-  text-align: center;
-  margin-bottom: 16px;
-  transition: background 0.2s;
-  color: var(--ink);
-  border: 0;
-  border-radius: 28px;
-}
 .qcard .a,
 .rcard .a {
   background: var(--bg);
   border: 0;
   box-shadow: none;
+}
+.rcard .a {
+  margin: 8px auto 0;
+  width: min(200px, 70%);
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--ink);
 }
 .pad button:active {
   transform: scale(0.95);
@@ -3173,6 +3108,19 @@ button.unit:active {
 .qcard.bad {
   background: none !important;
 }
+.qcard {
+  position: relative;
+  padding: 22px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+  transition: background 0.2s;
+  color: var(--ink);
+  border: 0;
+  border-radius: 28px;
+}
+.qcard.bad {
+  animation: shake 0.35s;
+}
 .fit .qcard {
   flex: 1 1 auto;
   display: flex;
@@ -3195,6 +3143,9 @@ button.unit:active {
   line-height: 1;
   letter-spacing: -0.02em;
 }
+.qcard .q {
+  font-weight: 900;
+}
 .qcard .a,
 .fit .qcard .a {
   width: auto;
@@ -3206,6 +3157,14 @@ button.unit:active {
   background: var(--card);
   font-size: min(44px, 5.6vh);
   transition: background 0.2s;
+}
+.qcard .a {
+  margin-right: auto;
+  margin-bottom: 0;
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
 }
 .qcard.good .a {
   background: light-dark(#d9f5e3, #183a26);
@@ -3220,6 +3179,15 @@ button.unit:active {
   font-size: 16px;
   font-weight: 800;
   margin: 0 auto min(14px, 1.6vh);
+}
+.fit .hintBtn {
+  min-height: min(44px, 5.4vh);
+}
+.hintBtn {
+  display: block;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 99px;
 }
 .fit .pad {
   flex: 1 1 0;
@@ -3286,13 +3254,48 @@ button.unit:active {
 .podium div {
   box-shadow: none;
 }
+.tsel button {
+  min-height: 44px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 900;
+  background: var(--card);
+  color: var(--ink);
+}
+.lvls button {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 9px 8px;
+  text-align: center;
+  min-height: 56px;
+}
+.who div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 8px 14px;
+  font-weight: 900;
+}
 .tsel button.new {
+  background: none;
+  color: var(--mute);
+  box-shadow: none;
   border: 1.5px dashed var(--dot);
 }
 .podium div,
 .podium div:first-child {
   background: var(--card);
   color: var(--ink);
+}
+.podium div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 20px;
+  padding: 10px 16px 10px 10px;
+  font-weight: 900;
 }
 .podium div.me {
   outline: 0;
@@ -3333,6 +3336,12 @@ button.unit:active {
 /* ---------- Progrès au style épuré ---------- */
 /* carte des calculs : les cases pas encore vues restent discrètes, les couleurs ressortent dès le début */
 .heat button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 900;
   background: var(--card);
   color: var(--mute);
 }
@@ -3666,6 +3675,9 @@ button.unit {
     color-mix(in srgb, var(--uc) 16%, #1c1c1e)
   ) !important;
 }
+.unit {
+  justify-content: space-between;
+}
 button.unit::after {
   content: '';
   position: absolute;
@@ -3719,12 +3731,18 @@ button.unit.lock {
   background: var(--card) !important;
   box-shadow: none;
 }
+.unit.lock {
+  color: var(--mute);
+}
 .unit.lock .uw {
   color: var(--card2);
 }
 .unit.lock h3,
 .unit.lock p {
   color: var(--mute);
+}
+.unit.lock p {
+  opacity: 1;
 }
 /* le chemin : un ruisseau clair sous les pastilles, quelques vaguelettes */
 .road path.river {
@@ -3905,6 +3923,14 @@ body[data-op='-'] {
   border-radius: 28px;
   background: light-dark(#e1ecff, #16264a) !important;
   text-align: left;
+}
+.room {
+  margin-bottom: 18px;
+  position: relative;
+}
+.rhero {
+  position: relative;
+  margin-bottom: 18px;
 }
 .rhero .gart,
 .room .gart {
