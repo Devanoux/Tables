@@ -51,12 +51,46 @@ const appName = () => appLoad().name || '';
 
 // un calcul joué dans un jeu : niveau du calcul (opRecord, js/commun/operations.js) et bilan de la semaine.
 // op = x, + ou - ; les multiplications hors des tables (au-delà de 15) ne sont pas suivies.
-function appRec(op, a, b, ok, ms, src) {
+// g : la réponse donnée, quand le jeu la connaît (pour comprendre l'erreur, memoire.js)
+function appRec(op, a, b, ok, ms, src, g = null) {
   if (op === 'x' && !(a >= 1 && b >= 1 && a <= 15 && b <= 15)) return;
   const S = appLoad();
   wkLog(S, a, b, ok, ms, op);
-  opRecord(S, op, a, b, ok, ms, src);
+  opRecord(S, op, a, b, ok, ms, src, false, g);
   appSave(S);
 }
 // l'opération choisie dans l'app (le bouton du milieu de la barre d'onglets)
 const appOp = () => opOf(appLoad());
+
+// ---------- le programme du jour confie une étape à un jeu (lot B) ----------
+// L'app range la mission dans sa sauvegarde (S.mis = { d, pk, i, g, op, keys, t }) puis ouvre le jeu avec « ?prog ».
+// Le programme choisit QUELS calculs travailler (keys), le jeu choisit COMMENT : il joue sa partie avec ces
+// calculs, puis coche l'étape du programme (appMissionDone). Sans « ?prog », le jeu reste libre.
+function appMission(game) {
+  if (!/[?&]prog\b/.test(location.search)) return null;
+  const S = appLoad(),
+    M = S.mis;
+  return M && M.d === dkey() && M.g === game && M.op === opOf(S) && M.keys && M.keys.length ? M : null;
+}
+function appMissionDone(M) {
+  const S = appLoad(),
+    P = S[M.pk];
+  if (P && P.d === M.d && P.steps && P.steps[M.i]) P.steps[M.i].done = true;
+  appSave(S);
+}
+// le bandeau « Programme du jour » sous le titre du menu, et « Suite du programme » à la place de « Menu »
+function appMissionUI(M, { after, hide = [], back }) {
+  if (!M) return;
+  const p = document.createElement('div');
+  p.className = 'ac-mis';
+  p.innerHTML = `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.</span>`;
+  after.after(p);
+  for (const el of hide) el.hidden = true;
+  if (back) {
+    const a = document.createElement('a');
+    a.className = back.className;
+    a.href = './';
+    a.textContent = 'Suite du programme';
+    back.replaceWith(a);
+  }
+}

@@ -31,6 +31,8 @@ function load() {
     S.v = 2;
     save();
   }
+  // lot B : chaque calcul reçoit sa mémoire (stabilité en jours), tirée de son ancien niveau (memoire.js)
+  for (const f of Object.values(S.facts)) memInit(f, TODAY());
 }
 function save() {
   try {

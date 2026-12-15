@@ -1,0 +1,182 @@
+// La mémoire de l'élève (lot B) : pour chaque calcul, combien de temps il tient en tête, et pourquoi on se trompe.
+// Chargé par l'app et par tous les jeux, juste après operations.js. opRecord (operations.js) appelle memNote.
+//
+// B2 · Une mémoire par calcul (modèle de type FSRS, simplifié et local) :
+//   - s (stabilité, en jours) : le temps au bout duquel on a encore 90 % de chances de retrouver le calcul ;
+//   - df (difficulté, 1 à 10) : monte à chaque erreur, baisse un peu à chaque réussite rapide ;
+//   - lr : le dernier jour où on l'a revu.
+//   La chance de s'en souvenir aujourd'hui (memR) baisse avec le temps : R = 1 / (1 + jours / (9 s)).
+//   Une réussite rapide un autre jour fait grandir s, d'autant plus que le calcul était près d'être oublié.
+//   Juste mais lent : s grandit peu (on le revoit plus tôt). Une erreur : s retombe, on le revoit aujourd'hui.
+//   On garde les anciens champs box (0 à 5) et next (jour de la prochaine révision), calculés à partir de s :
+//   le parcours, les étoiles, la carte des calculs et les jeux continuent de les lire.
+//
+// B1 · Chaque erreur est classée (memType) et gardée avec le calcul (f.et : nombre d'erreurs par type, f.lt :
+//   le dernier type) et dans le journal S.errs (calcul, réponse donnée, type, temps, jeu, jour ; 300 au plus).
+//
+// B3 · Les calculs liés : 7 × 8 et 8 × 7 ont la même clé (ck), donc la même mémoire ; 56 ÷ 8 est noté sur 7 × 8
+//   (Clash, La Pêche). On garde le sens de chaque réponse (f.or) pour repérer le calcul miroir pas fait,
+//   et les confusions entre deux calculs (S.conf) pour repérer les paires qui se gênent.
+
+const MEM = {
+  K: 2, // force de la croissance après une réussite rapide
+  GMAX: 4, // au plus ×4 d'un coup
+  SLOW: 0.3, // juste mais lent : 30 % de la croissance
+  SMAX: 180, // jours
+  PAIR: 2 // une paire se gêne à partir de 2 confusions
+};
+// les types d'erreur, en mots d'enfant (Progrès, atelier, canard)
+const ERRT = {
+  voisine: { n: 'Table voisine', kid: 'Tu prends le résultat juste à côté dans la table' },
+  signe: { n: 'Opération confondue', kid: 'Tu as fait une autre opération' },
+  inverse: { n: 'Chiffres inversés', kid: 'Les deux chiffres de la réponse sont échangés' },
+  miroir: { n: 'Calcul miroir', kid: 'Tu le sais dans un sens, pas encore dans l’autre' },
+  retenue: { n: 'Retenue oubliée', kid: 'La retenue est passée à la trappe' },
+  unpres: { n: 'À 1 près', kid: 'Tu t’arrêtes une case trop tôt ou trop tard' },
+  paire: { n: 'Paire qui se gêne', kid: 'Deux calculs se mélangent dans ta tête' },
+  autre: { n: 'Autre', kid: 'Pas encore su' }
+};
+
+const memDay = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
+const memDays = (a, b) => memDay(b) - memDay(a);
+const memClamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const memRev = v =>
+  v >= 10 && v < 100 && v % 10 && Math.floor(v / 10) !== v % 10 ? (v % 10) * 10 + Math.floor(v / 10) : -1;
+
+// niveau 0 à 5 à partir de la stabilité (mêmes paliers que les anciennes boîtes : 1, 2, 4, 7, 14 jours)
+const memBox = s => (s < 0.85 ? 0 : s < 1.8 ? 1 : s < 3.5 ? 2 : s < 6.5 ? 3 : s < 13 ? 4 : 5);
+
+// un calcul noté avec l'ancien système (boîtes) reçoit une mémoire qui lui correspond
+function memInit(f, T) {
+  if (f.s != null || f.box == null) return f;
+  f.s = [0.5, 1.2, 2.5, 5, 9, 16][f.box];
+  f.lr = f.up || (f.next ? wkAdd(f.next, -IV[f.box]) : T);
+  if (memDays(f.lr, T) < 0) f.lr = T;
+  f.df = memClamp(5 + Math.min(f.w || 0, 6) * 0.4, 1, 10);
+  return f;
+}
+// la chance de retrouver ce calcul aujourd'hui (0 à 1) ; 0 s'il n'a jamais été su
+function memR(f, T) {
+  if (!f || f.s == null) return 0;
+  const r = 1 / (1 + Math.max(0, memDays(f.lr || T, T)) / (9 * f.s));
+  return f.box === 0 ? Math.min(r, 0.3) : r;
+}
+// une révision : res = 'fast' (juste et rapide), 'slow' (juste mais lent, ou découverte guidée), 'err'
+function memReview(f, res, T) {
+  const D = f.df ?? 5;
+  if (res === 'err') {
+    f.df = memClamp(D + 1.2, 1, 10);
+    f.s = f.s == null ? 0.4 : memClamp(f.s * 0.25, 0.3, 0.8);
+    f.lr = T;
+    f.up = null; // une réussite plus tard dans la journée le remet en route
+    f.box = 0;
+    f.next = T;
+    return;
+  }
+  if (f.s == null) {
+    // première réussite
+    f.s = res === 'fast' ? 1.2 : 0.9;
+    f.df = res === 'fast' ? 4.5 : 5.5;
+  } else if (f.up === T)
+    return; // une seule révision compte par jour (c'est l'espacement qui fait retenir)
+  else if (memDays(f.lr || T, T) <= 0) {
+    f.s = Math.max(f.s, 0.9); // rattrapé le jour même de l'erreur : on le revoit demain
+  } else {
+    const R = memR(Object.assign({}, f, { box: 1 }), T),
+      g = Math.min(MEM.GMAX, MEM.K * (11 - D) * Math.pow(f.s, -0.15) * (Math.exp(1.06 * (1 - R)) - 1));
+    f.s = Math.min(MEM.SMAX, f.s * (1 + (res === 'fast' ? g : g * MEM.SLOW)));
+    f.df = memClamp(D + (res === 'fast' ? -0.3 : 0.3), 1, 10);
+  }
+  f.lr = T;
+  f.up = T;
+  f.box = memBox(f.s);
+  f.next = wkAdd(T, Math.max(1, Math.round(f.s)));
+}
+
+// ---------- B1 : le type d'une erreur ----------
+// op, a, b : le calcul dans le sens où il était affiché ; g : la réponse donnée (null si on ne la connaît pas) ;
+// ori : 0 si affiché petit × grand, 1 sinon (-1 : sans objet)
+function memType(op, a, b, g, f, ori) {
+  if (op === 'x' && f && f.or && ori >= 0 && f.or[1 - ori] === 1 && f.or[ori] !== 1 && f.ok > 0)
+    return 'miroir';
+  if (g == null || isNaN(g)) return 'autre';
+  const v = opCalc(op, a, b);
+  if (op === 'x') {
+    if (g === a + b || g === Math.abs(a - b)) return 'signe';
+    if (g === memRev(v)) return 'inverse';
+    if ([(a + 1) * b, (a - 1) * b, a * (b + 1), a * (b - 1)].includes(g)) return 'voisine';
+    return 'autre';
+  }
+  if ((op === '+' && g === Math.abs(a - b)) || (op === '-' && g === a + b)) return 'signe';
+  if (g === memRev(v)) return 'inverse';
+  if ([10, 100, 1000].includes(Math.abs(g - v))) return 'retenue';
+  if (Math.abs(g - v) === 1) return 'unpres';
+  return 'autre';
+}
+// la multiplication que l'élève a confondue avec a × b (même table, autre ligne), ou null
+function memOther(a, b, g) {
+  if (a < 2 || b < 2) return null; // × 1 : pas de vraie confusion entre deux lignes de table
+  for (const [x, y] of [
+    [a, b],
+    [b, a]
+  ])
+    if (x >= 2 && g % x === 0 && g / x !== y && g / x >= 2 && g / x <= 15) return ck(x, g / x);
+  return null;
+}
+const memPairKey = (k1, k2) => [k1, k2].sort().join('|');
+
+// ---------- noter une réponse : appelé par opRecord ----------
+function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T) {
+  memInit(f, T);
+  const ori = op === 'x' && a !== b ? (a < b ? 0 : 1) : -1,
+    slow = slowAll || ms > opSlow(k) * 1000;
+  if (ok) {
+    if (!slowAll && ms) f.sl = slow ? (f.sl || 0) + 1 : 0; // juste mais lent, plusieurs fois de suite
+    memReview(f, slow ? 'slow' : 'fast', T);
+    // une réussite rapide un autre jour que la confusion : la paire se démêle
+    if (!slow && S.conf)
+      for (const [pk, c] of Object.entries(S.conf))
+        if (c.d < T && pk.split('|').includes(k) && (c.n -= 0.5) <= 0) delete S.conf[pk];
+  } else {
+    let ty = memType(op, a, b, g, f, ori);
+    if (op === 'x' && g != null && !isNaN(g)) {
+      const o = memOther(a, b, g);
+      if (o) {
+        S.conf = S.conf || {};
+        const pk = memPairKey(k, o),
+          c = S.conf[pk] || (S.conf[pk] = { n: 0, d: T });
+        c.n++;
+        c.d = T;
+        if (c.n >= MEM.PAIR && ty === 'autre') ty = 'paire';
+      }
+    }
+    f.et = f.et || {};
+    f.et[ty] = (f.et[ty] || 0) + 1;
+    f.lt = ty;
+    S.errs = (S.errs || []).concat({
+      k,
+      g: g == null || isNaN(g) ? null : g,
+      ty,
+      ms: Math.round(ms || 0),
+      src,
+      d: T
+    });
+    if (S.errs.length > 300) S.errs = S.errs.slice(-300);
+    memReview(f, 'err', T);
+  }
+  if (ori >= 0) (f.or = f.or || [])[ori] = ok ? 1 : 0;
+}
+
+// ---------- pour le programme du jour ----------
+// les paires qui se gênent encore : [[clé1, clé2, n], …], les plus fréquentes d'abord
+const memPairs = S =>
+  Object.entries(S.conf || {})
+    .filter(([, c]) => c.n >= MEM.PAIR)
+    .sort((x, y) => y[1].n - x[1].n)
+    .map(([pk, c]) => [...pk.split('|'), c.n]);
+// les types d'erreur des 14 derniers jours : [[type, nombre], …], les plus fréquents d'abord
+function memTypes(S, T, days = 14) {
+  const n = {};
+  for (const e of S.errs || []) if (memDays(e.d, T) < days && e.ty !== 'autre') n[e.ty] = (n[e.ty] || 0) + 1;
+  return Object.entries(n).sort((x, y) => y[1] - x[1]);
+}

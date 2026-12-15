@@ -684,8 +684,9 @@ function opPick(S, op, units) {
 }
 
 // ---------- noter un calcul (les jeux, et la même règle dans l'app) ----------
-// juste et rapide = +1 niveau (une fois par jour), juste mais lent = niveau 1 au moins, erreur = niveau 0
-function opRecord(S, op, a, b, ok, ms, src, slowAll) {
+// a, b : le calcul dans le sens où il était affiché ; g : la réponse donnée (pour comprendre une erreur).
+// La mémoire du calcul et le type d'erreur sont dans memoire.js (memNote) ; box et next en sont tirés.
+function opRecord(S, op, a, b, ok, ms, src, slowAll, g) {
   const k = opKey(op, a, b),
     T = wkYmd(new Date());
   S.facts = S.facts || {};
@@ -693,21 +694,13 @@ function opRecord(S, op, a, b, ok, ms, src, slowAll) {
   if (ok) {
     f.ok++;
     f.w = Math.max(0, f.w - 1);
-    if (f.up !== T) {
-      const lv = slowAll || ms > opSlow(k) * 1000 ? Math.max(f.box ?? 0, 1) : Math.min(5, (f.box ?? 0) + 1);
-      f.box = lv;
-      f.up = T;
-      f.next = wkAdd(T, IV[lv]);
-    }
   } else {
     f.err++;
     f.w = Math.min(6, f.w + 2);
-    f.box = 0;
-    f.up = null;
-    f.next = T;
     f.src = src;
     f.eday = T;
     if (isSkill(k)) f.ex = a + ',' + b;
   }
+  memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T);
   return k;
 }

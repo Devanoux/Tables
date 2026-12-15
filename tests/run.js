@@ -7,7 +7,9 @@
 //   - Canard Race solo démarre dans les trois opérations, même avec beaucoup de calculs ratés
 //     (la liste des calculs a déjà bouclé à l'infini, version 67) ;
 //   - une partie de Clash, de Bulles, de La Pêche et du Phare démarre et tourne quelques secondes ;
-//   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu.
+//   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
+//   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
+//     qui reçoivent les calculs choisis et cochent leur étape (programme).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -178,6 +180,115 @@ test('jeux', async ({ b, url }) => {
     await p.close();
   }
   await ctx.close();
+});
+
+// lot B : chaque erreur est classée et la mémoire de chaque calcul suit les réussites
+test('memoire', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await app(ctx, url, 'x');
+  const r = await p.evaluate(() => {
+    const T = {},
+      typ = (op, a, b, g) => {
+        const S0 = { facts: {} };
+        const k = opRecord(S0, op, a, b, false, 3000, 'Test', false, g);
+        return S0.facts[k].lt;
+      };
+    T.voisine = typ('x', 7, 8, 63);
+    T.inverse = typ('x', 7, 8, 65);
+    T.signe = typ('x', 7, 8, 15);
+    T.retenue = typ('+', 47, 38, 75);
+    // miroir : 7 × 8 su, 8 × 7 raté
+    const S1 = { facts: {} };
+    opRecord(S1, 'x', 7, 8, true, 1000, 'Test');
+    opRecord(S1, 'x', 8, 7, false, 1000, 'Test', false, 54);
+    T.miroir = S1.facts['7x8'].lt;
+    // paire qui se gêne : 7 × 8 répondu 48 (6 × 8) deux fois
+    const S2 = { facts: {} };
+    opRecord(S2, 'x', 7, 8, false, 1000, 'Test', false, 48);
+    opRecord(S2, 'x', 7, 8, false, 1000, 'Test', false, 48);
+    T.paire = memPairs(S2)
+      .map(x => x.slice(0, 2).join('|'))
+      .join();
+    // une réussite rapide un nouveau calcul : niveau 1, revu demain ; une erreur : niveau 0, revu aujourd'hui
+    const S3 = { facts: {} };
+    opRecord(S3, 'x', 6, 7, true, 1000, 'Test');
+    T.neuf = [S3.facts['6x7'].box, S3.facts['6x7'].next === wkAdd(TODAY(), 1)].join();
+    opRecord(S3, 'x', 6, 7, false, 1000, 'Test', false, 48);
+    T.rate = [S3.facts['6x7'].box, S3.facts['6x7'].next === TODAY()].join();
+    T.journal = (S2.errs || []).length;
+    return T;
+  });
+  const attendu = {
+    voisine: 'voisine',
+    inverse: 'inverse',
+    signe: 'signe',
+    retenue: 'retenue',
+    miroir: 'miroir',
+    paire: '6x8|7x8',
+    neuf: '1,true',
+    rate: '0,true',
+    journal: 2
+  };
+  for (const [k, v] of Object.entries(attendu))
+    if (r[k] !== v) throw new Error(`${k} : ${JSON.stringify(r[k])} au lieu de ${JSON.stringify(v)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// lot B : le programme du jour se joue surtout en jeux, qui reçoivent les calculs choisis et cochent l'étape
+test('programme', async ({ b, url }) => {
+  for (const op of ['x', '+']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    const p = await app(ctx, url, op);
+    const st = await p.evaluate(() => {
+      S[PK()] = null;
+      return prog().steps.map(s => s.k + (s.play ? ':' + s.play : s.g ? ':' + s.g : ''));
+    });
+    const joues = st.filter(s => /:(race|bulles|peche|clash|phare)$/.test(s)).length;
+    if (joues < 2) throw new Error(`${op} : trop peu de jeux dans le programme (${st.join(', ')})`);
+    // la course des révisions : les calculs choisis, et l'étape cochée à l'arrivée
+    const iRev = st.findIndex(s => s.startsWith('rev'));
+    if (iRev < 0) throw new Error(`${op} : pas de révisions (${st.join(', ')})`);
+    await p.evaluate(i => runStep(prog().steps[i], i), iRev);
+    await p.waitForTimeout(300);
+    const rc = await p.evaluate(() => ({ mis: !!(R && R.mis), n: R && R.qs.length }));
+    if (!rc.mis || rc.n !== 80) throw new Error(`${op} : course du programme (${JSON.stringify(rc)})`);
+    await p.evaluate(() => {
+      R.start = Date.now() - 30000;
+      finishRace();
+    });
+    if (!(await p.evaluate(i => stepDone(prog().steps[i]), iRev)))
+      throw new Error(`${op} : la course ne coche pas l'étape des révisions`);
+    await p.evaluate(() => leaveRace(true));
+    // le mélange dans Bulles ou La Pêche : bandeau, calculs choisis, étape cochée à la fin
+    const iMix = await p.evaluate(() => prog().steps.findIndex(s => s.k === 'mix'));
+    if (iMix >= 0) {
+      const game = await p.evaluate(i => prog().steps[i].play, iMix);
+      await Promise.all([p.waitForNavigation(), p.evaluate(i => runStep(prog().steps[i], i), iMix)]);
+      await p.waitForTimeout(400);
+      const g = await p.evaluate(() => ({
+        ban: !!document.querySelector('.ac-mis'),
+        suite: [...document.querySelectorAll('#over a')].some(a => /Suite du programme/.test(a.textContent)),
+        mis: !!MIS
+      }));
+      if (!g.ban || !g.suite || !g.mis)
+        throw new Error(`${op} : ${game} ne reçoit pas la mission (${JSON.stringify(g)})`);
+      await evalMax(p, 'start()');
+      await p.waitForTimeout(2800);
+      const n = await p.evaluate(() => FACTS.length);
+      await p.evaluate(() => {
+        G.ok = G.score = 3;
+        finish();
+      });
+      const done = await p.evaluate(i => {
+        const A = appLoad();
+        return !!A[A.mis.pk].steps[i].done;
+      }, iMix);
+      if (!n || !done) throw new Error(`${op} : ${game} (${n} calculs) ne coche pas l'étape du mélange`);
+    }
+    sansErreur(p);
+    await ctx.close();
+  }
 });
 
 test('theme', async ({ b, url }) => {

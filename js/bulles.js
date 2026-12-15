@@ -28,7 +28,9 @@ const B = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
 
 // op : x, + ou - (l'opération choisie dans l'app, avec le bouton du milieu de la barre d'onglets)
 let OPB = 'x';
-const appRecord = (a, b, ok, ms) => appRec(OPB, a, b, ok, ms, 'Bulles');
+// une partie confiée par le programme du jour (lien-app.js) : les calculs choisis pour toi, et l'étape cochée à la fin
+const MIS = appMission('bulles');
+const appRecord = (a, b, ok, ms, g) => appRec(OPB, a, b, ok, ms, 'Bulles', g);
 
 // ---------- réglages du jeu ----------
 const SK = 'bulles-v1';
@@ -138,7 +140,7 @@ if (!reduce)
 function renderMenu() {
   OPB = appOp();
   document.documentElement.dataset.op = OPB; // le menu prend la couleur de l'opération
-  $('tabsBox').hidden = OPB !== 'x'; // addition, soustraction : les calculs suivent ton parcours
+  $('tabsBox').hidden = OPB !== 'x' || !!MIS; // addition, soustraction : les calculs suivent ton parcours
   $('sub').textContent =
     OPB === 'x'
       ? 'Trouve la bonne bulle, le plus vite possible.'
@@ -231,6 +233,7 @@ let FACTS = [],
   ASK = new Map(); // ASK : produit → calculs qui y mènent
 let VMAX = 144;
 function buildFacts() {
+  if (MIS) return buildMisFacts();
   if (OPB !== 'x') return buildOpFacts();
   const mx = gameMax(),
     T = okTabs(),
@@ -259,6 +262,31 @@ function buildFacts() {
   }
 }
 
+// programme du jour : seulement les calculs choisis par l'app ; les plus fragiles sortent plus souvent
+function buildMisFacts() {
+  const app = appLoad().facts || {},
+    m = new Map();
+  for (const k of MIS.keys) {
+    const f = app[k],
+      w = 1 + (f ? Math.max(0, 3 - (f.box ?? 0)) * 0.25 + Math.min(f.w || 0, 6) * 0.15 : 0.3);
+    if (OPB === 'x') {
+      const [a, b] = k.split('x').map(Number);
+      m.set(k, { a, b, v: a * b, k, w });
+    } else
+      for (let i = 0; i < (isSkill(k) ? 4 : 1); i++) {
+        const it = opItem(k, f),
+          q = opQ(it);
+        if (!m.has(q)) m.set(q, Object.assign(it, { k: q, v: opAns(it), w }));
+      }
+  }
+  FACTS = [...m.values()];
+  VMAX = Math.max(...FACTS.map(f => f.v)) + 12;
+  ASK = new Map();
+  for (const f of FACTS) {
+    if (!ASK.has(f.v)) ASK.set(f.v, []);
+    ASK.get(f.v).push(f);
+  }
+}
 // addition, soustraction : 50 calculs à ton niveau (les étapes vues dans le parcours, les fragiles d'abord)
 function buildOpFacts() {
   const S = appLoad(),
@@ -512,7 +540,7 @@ function tap(b) {
     G.bad++;
     G.streak = 0;
     setStreak();
-    appRecord(q.a, q.b, false, ms);
+    appRecord(q.a, q.b, false, ms, b.v); // b.v : la bulle touchée
     G.missed.set(q.f.k, q.f);
     G.miss.push({ f: q.f, due: G.n + 3 });
     sfx('bad');
@@ -650,11 +678,12 @@ function finish() {
   $('op').classList.add('long');
   const k = recKey(),
     old = ST.best[k] || 0,
-    isRec = G.score > old;
+    isRec = !MIS && G.score > old; // une partie du programme (calculs choisis) ne compte pas pour le record
   if (isRec) ST.best[k] = G.score;
   ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.ok) appDay('bulles');
+  if (MIS && G.ok) appMissionDone(MIS);
   // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
@@ -704,6 +733,7 @@ addEventListener('pageshow', () => {
   if ($('menu').classList.contains('on')) renderMenu(); // retour depuis l'app : son, opération, parties
 });
 renderMenu();
+appMissionUI(MIS, { after: document.querySelector('#menu .ac-ban'), back: $('toMenu') });
 raf = requestAnimationFrame(t => {
   last = t;
   loop(t);

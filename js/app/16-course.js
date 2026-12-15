@@ -1,7 +1,8 @@
 // Canard Race : la course elle-même (solo contre les bots ou en ligne) et le podium.
 
 let rbotT = null;
-function startSolo() {
+// mis : une course confiée par le programme du jour (les calculs choisis pour toi, l'étape cochée à l'arrivée)
+function startSolo(mis = null) {
   if (R) leaveRace(true);
   const color = Duck.flat(Duck.skin());
   R = {
@@ -25,7 +26,8 @@ function startSolo() {
     recorded: false,
     bt: {},
     lvl: rlvl().id,
-    tables: okTabs(S.raceTables),
+    mis,
+    tables: mis ? [] : okTabs(S.raceTables),
     players: [
       { id: 'me', pseudo: S.name || 'Toi', color, host: true },
       ...soloBots().map((b, i) => ({
@@ -175,6 +177,17 @@ function makeQs(seed, weak, tables, max = 12) {
   }
   return q;
 }
+// programme du jour : les calculs choisis, mélangés, chacun revenant le moins vite possible
+function misQs(keys) {
+  const q = [];
+  let last = [];
+  while (q.length < 80) {
+    const bag = shuffle([...keys]).sort((a, b) => last.includes(a) - last.includes(b));
+    for (const k of bag) q.push(opItem(k, S.facts[k]));
+    last = bag.slice(-Math.min(4, Math.floor(keys.length / 2)));
+  }
+  return q.slice(0, 80);
+}
 let rclockT = null;
 function countdown(seed, ids, tables, max, op = 'x') {
   R.tables = tables || [];
@@ -196,7 +209,11 @@ function countdown(seed, ids, tables, max, op = 'x') {
           })
           .slice(0, 12);
   R.status = 'count';
-  R.qs = op === 'x' ? makeQs(seed, weak, R.tables, R.max) : makeOpQs(seed, weak, op, R.max);
+  R.qs = R.mis
+    ? misQs(R.mis.keys)
+    : op === 'x'
+      ? makeQs(seed, weak, R.tables, R.max)
+      : makeOpQs(seed, weak, op, R.max);
   R.n = 0;
   R.i = 0;
   R.prog = {};
@@ -297,7 +314,7 @@ function rcheck() {
   R.lock = true;
   const q = R.qs[R.i % R.qs.length],
     good = +R.input === opAns(q);
-  record(q, good, false, 'Canard Race'); // la course compte aussi pour ton entraînement
+  record(q, good, false, 'Canard Race', +R.input); // la course compte aussi pour ton entraînement
   if (good) S.rh = (S.rh || 3) * 0.9 + Math.min(8, Math.max(0.6, (Date.now() - q.t0) / 1000)) * 0.1; // ton rythme, pour régler les bots
   save();
   if (good) {
@@ -352,7 +369,9 @@ function finishRace() {
   $('rq').textContent = 'Arrivé !';
   $('ra').textContent = '';
   const won = Object.keys(R.fins).length === 1; // premier arrivé = aucun autre temps reçu avant le mien
-  if (R.solo) {
+  if (R.mis)
+    progStepDone(R.mis.i); // une course du programme : l'étape est faite, pas de record (calculs choisis)
+  else if (R.solo) {
     const B = S.raceBests || (S.raceBests = {}),
       k = recKey(R.lvl, R.tables);
     R.prev = B[k];
@@ -411,7 +430,7 @@ function renderPodium() {
   const left = rows.filter(r => r.ms == null && !r.gone).length;
   $('podLaurel').style.visibility = myRank === 1 ? 'visible' : 'hidden';
   $('podTitle').textContent = myRank === 1 ? 'Victoire !' : `${myRank}e place`;
-  if (R.solo && R.lvl === 'chrono') {
+  if (R.solo && R.lvl === 'chrono' && !R.mis) {
     const t = x => (x / 1000).toFixed(1).replace('.', ',') + ' s',
       ms = R.fins[R.me];
     $('podLaurel').style.visibility = R.newRec ? 'visible' : 'hidden';
@@ -424,26 +443,35 @@ function renderPodium() {
   } else
     $('podSub').textContent = left
       ? `Encore ${left} canard${left > 1 ? 's' : ''} en course…`
-      : myRank === 1
-        ? 'Ton canard a été le plus rapide.'
-        : "Les calculs qui t'ont ralenti reviendront dans tes révisions.";
+      : R.mis
+        ? 'Révisions faites ! Ces calculs reviendront juste avant que tu les oublies.'
+        : myRank === 1
+          ? 'Ton canard a été le plus rapide.'
+          : "Les calculs qui t'ont ralenti reviendront dans tes révisions.";
   $('podList').innerHTML = rows
     .map(
       (r, i) =>
         `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}<span class="pn">${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}</span><span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + GOAL}</span></div>`
     )
     .join('');
-  $('podMain').textContent = R.solo
-    ? 'Rejouer'
-    : !R.host
-      ? "L'hôte peut lancer une revanche"
-      : left
-        ? 'Revanche (attends les autres)'
-        : 'Revanche';
+  $('podMain').textContent = R.mis
+    ? 'Suite du programme'
+    : R.solo
+      ? 'Rejouer'
+      : !R.host
+        ? "L'hôte peut lancer une revanche"
+        : left
+          ? 'Revanche (attends les autres)'
+          : 'Revanche';
   $('podMain').disabled = !R.solo && (!R.host || left > 0);
 }
 $('podMain').onclick = () => {
   if (!R) return;
+  if (R.mis) {
+    leaveRace(true);
+    go('home');
+    return;
+  }
   if (R.solo) {
     startSolo();
     return;

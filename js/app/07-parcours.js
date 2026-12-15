@@ -306,6 +306,10 @@ function nestSay() {
     jours = n => `${n} jour${n > 1 ? 's' : ''}`;
   if (!doneToday()) {
     if (!Object.keys(S.path).length) return 'On apprend nos tables ensemble&nbsp;?';
+    // ce qui coince (lot B, memoire.js) : deux calculs qui se mélangent, l'atelier du programme les démêle
+    const pr = pairsNow()[0];
+    if (pr)
+      return nbOp(`${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent. On les démêle aujourd’hui&nbsp;?`);
     if (st) return `Ta série de ${jours(st)} t’attend. Une petite leçon&nbsp;?`;
     return 'Coin&nbsp;! Une petite leçon aujourd’hui&nbsp;?';
   }

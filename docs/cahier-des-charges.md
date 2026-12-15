@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 74 sur main). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 75 : lot B commencé). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -20,7 +20,7 @@ L'app compte 13 écrans dans `index.html` et 4 jeux à part (Bulles, Pêche, Pha
 | Partie              | Ce qui marche                                                                                                                                               | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Accueil et parcours | Le canard de l'accueil (il parle selon la journée et ouvre Mon canard), programme du jour avec l'anneau, route en pointillés, leçons par table ou par étape | Pas de repère « où je suis » quand le parcours est long ; le coffre et le bilan de la semaine sont peu visibles |
-| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                             | L'erreur est comptée, mais son genre n'est pas compris (lot B)                                                  |
+| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                             | Le genre de l'erreur est compris (B1) ; l'écran reste austère (B11)                                             |
 | Réviser             | Même haut d'écran que les autres onglets, liste des calculs difficiles, étoiles, révision espacée                                                           | Haut de page très vide quand il n'y a rien à réviser                                                            |
 | Jeux                | Grille de tuiles dessinées, Phare mis en avant (pastille « Nouveau » qui s'en va après la première partie)                                                  | Les jeux n'aident pas encore à comprendre une erreur précise (lot D)                                            |
 | Progrès             | Carte des calculs, semaine, bilan façon stories                                                                                                             | Grille grisée peu lisible au début                                                                              |
@@ -97,18 +97,18 @@ L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le b
 
 Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque tâche a un code (A1, B3…) pour pouvoir dire « fais le lot B » ou « fais B2 et B3 ». Une tâche = une version publiée, cochée quand elle est vérifiée sur téléphone.
 
-| Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut  |
-| ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------- |
-| A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait    |
-| B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | À faire |
-| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire |
-| D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire |
-| E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire |
-| H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire |
-| F · En ligne sur le homelab   | Un serveur à toi, fiable, sauvegardé, surveillé                   | 3 · plus tard  | Gros                | H2                        | À faire |
-| J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire |
-| G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire |
-| I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire |
+| Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut   |
+| ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | -------- |
+| A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait     |
+| B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | En cours |
+| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire  |
+| D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire  |
+| E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire  |
+| H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire  |
+| F · En ligne sur le homelab   | Un serveur à toi, fiable, sauvegardé, surveillé                   | 3 · plus tard  | Gros                | H2                        | À faire  |
+| J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire  |
+| G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire  |
+| I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire  |
 
 Le lot A est terminé : la revue de l'app, le nouveau shop, le canard sur l'accueil, la cohérence du style et le nettoyage du CSS sont faits, ainsi que les tests, le thème, le script de version, les tuiles dessinées par le code et le retrait de Radeau et Mosaïque (versions 65 à 74, toutes sur main ; la 67 corrige aussi un blocage de Canard Race en + et −).
 
@@ -148,16 +148,48 @@ Aujourd'hui, chaque calcul a un niveau de 0 à 5 (boîtes de Leitner, revu aprè
 | Retenue oubliée        | 47 + 38 = 75             | Revoir l'étape de la retenue en Phare                        |
 | Paire qui se gêne      | 6 × 8 et 7 × 8 confondus | Les deux ensemble, en alternance, jusqu'à ne plus se tromper |
 
-- [ ] B1 · Classer chaque erreur (tableau ci-dessus) et la garder avec le calcul : type, réponse donnée, temps, jeu
-- [ ] B2 · Remplacer les boîtes par une mémoire par calcul : probabilité de s'en souvenir aujourd'hui, qui baisse avec le temps et remonte avec chaque réussite rapide (modèle de type FSRS, simple et local)
-- [ ] B3 · Relier les calculs : 7 × 8 et 8 × 7 partagent leur mémoire ; 56 ÷ 8 s'appuie sur 7 × 8
-- [ ] B4 · Le programme du jour se construit avec B1 et B2 : les calculs les plus près d'être oubliés, puis les paires qui se gênent, puis du neuf
+**Ce que tu as demandé (15 décembre 2026)** :
+
+- **Le programme du jour se joue surtout en jeux.** Ce matin, le programme n'a proposé qu'un jeu (Bulles), à la fin, après une longue suite de calculs sur fond blanc : c'est ennuyeux. Les jeux sont la meilleure façon d'apprendre parce qu'ils sont plus amusants. Règle : **le programme choisit _quels_ calculs travailler, le jeu choisit _comment_**. Les révisions et le mélange des tables passent par Canard Race, Bulles et La Pêche, chargés avec les calculs choisis pour l'élève. Le quiz simple ne sert plus qu'aux leçons du parcours et à l'atelier « ce qui coince », là où l'on explique.
+- **Le meilleur suivi possible.** L'app comprend vraiment les difficultés de l'élève et le conseille pour passer à la suite : une nouvelle table n'arrive que quand les précédentes sont bien comprises et tiennent en mémoire, et les nouveautés arrivent petit à petit.
+
+**La règle pour avancer (la porte d'une nouvelle table)**. Une nouvelle table s'ouvre seulement si tout est vrai :
+
+1. aucune paire de calculs ne se gêne encore (par exemple 6 × 8 et 7 × 8) ;
+2. au plus 2 calculs ratés récemment et pas encore rattrapés ;
+3. la table d'avant tient en mémoire : au moins 80 % de ses calculs ont été réussis vite un autre jour que celui où on les a appris ;
+4. ce qu'on sait déjà tient : au moins 85 % des calculs vus ont 80 % de chances ou plus d'être retrouvés aujourd'hui ;
+5. pas de retour de pause (3 jours ou plus sans jouer) : ce jour-là, on se remet en route.
+
+Sinon, la carte du programme dit ce qui manque en mots simples, et la séance travaille exactement cela.
+
+**Une journée type** (environ 15 minutes, 4 à 6 étapes) :
+
+| Étape                                    | Où                                                        | Ce qu'on y fait                                                                   |
+| ---------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Échauffement (après une pause seulement) | Bulles                                                    | Des calculs bien sus, pour reprendre confiance                                    |
+| Révisions                                | Canard Race (on tape la réponse : c'est le plus efficace) | Les calculs les plus près d'être oubliés                                          |
+| Leçon (si la porte est ouverte)          | Quiz du parcours                                          | Découvrir la nouvelle table, avec ses astuces                                     |
+| Atelier « ce qui coince »                | Quiz avec astuces                                         | Les erreurs du moment, présentées selon leur type (les deux calculs d'une paire…) |
+| Mélange                                  | Bulles ou La Pêche (une fois sur deux)                    | La table du moment mélangée avec les anciennes                                    |
+| Le jeu du jour                           | Clash le week-end, Le Phare, ou un jeu pour s'amuser      | Pour le plaisir, ça compte aussi                                                  |
+
+- [x] B1 · Classer chaque erreur (tableau ci-dessus) et la garder avec le calcul : type, réponse donnée, temps, jeu
+- [x] B2 · Remplacer les boîtes par une mémoire par calcul : probabilité de s'en souvenir aujourd'hui, qui baisse avec le temps et remonte avec chaque réussite rapide (modèle de type FSRS, simple et local)
+- [x] B3 · Relier les calculs : 7 × 8 et 8 × 7 partagent leur mémoire ; 56 ÷ 8 s'appuie sur 7 × 8
+- [x] B4 · Le programme du jour se construit avec B1 et B2 : les calculs les plus près d'être oubliés, puis les paires qui se gênent, puis du neuf
+- [x] B4b · Le programme du jour se joue surtout en jeux : Canard Race, Bulles et La Pêche reçoivent les calculs choisis par le programme (règle ci-dessus)
+- [x] B4c · La porte d'une nouvelle table suit la règle pour avancer ci-dessus, et la carte du programme dit ce qui manque
 - [ ] B5 · Relances dans l'app : le canard de l'accueil dit ce qui coince (« 7 × 8 et 7 × 9 se mélangent, on les revoit ? ») ; un bouton, un exercice ciblé
+
+  Commencé (v75) : le canard nomme la paire qui se mélange, et l'atelier du programme la travaille. Reste le bouton direct.
+
 - [ ] B6 · Relances hors de l'app : une notification douce au plus par jour, à l'heure choisie par le parent (voir E4)
-- [ ] B7 · Après une absence : pas de punition ; un petit échauffement avant de reprendre le programme
+- [x] B7 · Après une absence : pas de punition ; un petit échauffement avant de reprendre le programme
 - [ ] B8 · Un test de placement au premier lancement (5 minutes) pour ne pas refaire ce qui est déjà su
 - [ ] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots d'enfant, et leur évolution
-- [ ] B10 · Tout reste sur l'appareil : aucun envoi de ces données sans l'accord du parent (voir H)
+- [x] B10 · Tout reste sur l'appareil : aucun envoi de ces données sans l'accord du parent (voir H)
+- [ ] B11 · Rendre le quiz moins austère (décor, canard, animations) pour les leçons et l'atelier, qui restent des quiz
 
 ### Lot C · Le programme complet, avec la division
 

@@ -25,7 +25,9 @@ const W = {
 };
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même série de jours, erreurs dans l'entraînement ----------
-const appRecord = (a, b, ok, ms) => appRec('x', a, b, ok, ms, 'La Pêche'); // js/commun/lien-app.js
+const appRecord = (a, b, ok, ms, g) => appRec('x', a, b, ok, ms, 'La Pêche', g); // js/commun/lien-app.js
+// une partie confiée par le programme du jour : les calculs choisis pour toi, et l'étape cochée à la fin
+const MIS = appMission('peche');
 
 // ---------- réglages du jeu ----------
 // tables = tables choisies ; rec = records avec les poissons, par tables (best : les records de l'ancien jeu au pavé,
@@ -238,7 +240,7 @@ addEventListener('storage', e => e.key === THEME_KEY && themeBar());
 let FACTS = [],
   DIG = [];
 function buildFacts() {
-  const mx = gameMax(),
+  const mx = MIS ? Math.max(gameMax(), ...MIS.keys.flatMap(k => k.split('x').map(Number))) : gameMax(),
     T = okTabs(),
     app = appLoad().facts || {},
     m = new Map();
@@ -254,7 +256,14 @@ function buildFacts() {
       : 0.3;
     m.set(k, { a, b, v: a * b, k, w: base * (1 + weak) });
   };
-  if (T.length) {
+  if (MIS) {
+    // programme du jour : seulement les calculs choisis (sans les × 1, qui n'ont pas de poisson)
+    for (const k of MIS.keys) {
+      const [a, b] = k.split('x').map(Number);
+      if (a >= 2 && b >= 2) add(a, b, 1);
+    }
+    if (!m.size) for (const a of DIG) for (const b of DIG) if (a <= b && a <= 10) add(a, b, 1);
+  } else if (T.length) {
     for (const t of T) for (const b of DIG) add(t, b, b === 10 ? 0.3 : 1);
   } else for (const a of DIG) for (const b of DIG) if (a <= b) add(a, b, W[a] * W[b]);
   FACTS = [...m.values()];
@@ -687,11 +696,12 @@ function finish() {
   for (const f of FS) f.el.classList.remove('sel', 'no', 'hint');
   const k = recKey(),
     old = ST.rec[k] || 0,
-    isRec = G.score > old;
+    isRec = !MIS && G.score > old; // une partie du programme (calculs choisis) ne compte pas pour le record
   if (isRec) ST.rec[k] = G.score;
   ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.score) appDay('peche');
+  if (MIS && G.score) appMissionDone(MIS);
   // pièces pour ton canard : 1 pour 2 justes, +3 pour un record (comme Bulles)
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
@@ -742,6 +752,11 @@ addEventListener('pageshow', () => {
   if ($('menu').classList.contains('on')) renderMenu(); // retour depuis l'app : son, parties
 });
 renderMenu();
+appMissionUI(MIS, {
+  after: document.querySelector('#menu .ac-ban'),
+  hide: [$('tabsBox')],
+  back: $('toMenu')
+});
 themeBar();
 raf = requestAnimationFrame(t => {
   last = t;

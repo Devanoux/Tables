@@ -93,12 +93,14 @@ function key(k) {
 // Juste et rapide : +1 niveau (une fois par jour, révision espacée). Découverte guidée, ou juste mais lent :
 // niveau 1 au moins (pas encore par cœur). Erreur : retour à 0, une réussite plus tard dans la journée le remonte à 1.
 // Juste avec un indice : ni réussite, ni erreur. (La règle est dans opRecord, js/commun/operations.js.)
-function record(it, good, discover = false, src = 'Parcours') {
+// g : la réponse donnée (pour comprendre une erreur, memoire.js) ; le calcul est noté dans le sens affiché
+function record(it, good, discover = false, src = 'Parcours', g = null) {
   const op = it.op || 'x',
-    ms = it.t0 ? Date.now() - it.t0 : 0;
+    ms = it.t0 ? Date.now() - it.t0 : 0,
+    [a, b] = it.flip && op === 'x' ? [it.b, it.a] : [it.a, it.b];
   if (good && it.hinted) return;
   wkLog(S, it.a, it.b, good, ms, op); // pour le bilan de la semaine
-  opRecord(S, op, it.a, it.b, good, ms, src, discover);
+  opRecord(S, op, a, b, good, ms, src, discover, it.gap ? null : g);
 }
 function check() {
   Q.lock = true;
@@ -106,7 +108,7 @@ function check() {
     good = +Q.input === opAns(it),
     c = $('qcard');
   if (!it.retry) {
-    record(it, good, Q.discover, Q.src || 'Parcours');
+    record(it, good, Q.discover, Q.src || 'Parcours', +Q.input);
     if (good && !it.hinted) Q.first++;
     if (!good) Q.missed.add(opQ(it));
   }

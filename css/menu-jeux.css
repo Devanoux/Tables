@@ -523,6 +523,25 @@ body:has(#menu.ac.on) {
   }
 }
 
+/* le programme du jour a confié cette partie au jeu (lien-app.js, appMissionUI) */
+#menu .ac-mis {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--op);
+  color: #1c1c1e;
+}
+#menu .ac-mis b {
+  font-size: 17px;
+  font-weight: 900;
+}
+#menu .ac-mis span {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
 /* trois chiffres */
 #menu .ac-stats {
   display: grid;

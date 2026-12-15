@@ -460,7 +460,9 @@ function submit() {
     ok,
     ms
   });
-  if (!G.demo) q.qop ? appRecord(q.qa, q.qb, ok, ms, q.qop) : appRecord(fa, fb, ok, ms); // chaque calcul nourrit l'entraînement de l'app
+  // chaque calcul nourrit l'entraînement de l'app, avec la réponse tapée quand elle est un résultat (pas pour ÷)
+  const g = q.kind === 'mirror' ? null : q.qop ? (q.gap ? null : +q.in) : q.op === '×' ? +q.in : null;
+  if (!G.demo) q.qop ? appRecord(q.qa, q.qb, ok, ms, q.qop, g) : appRecord(fa, fb, ok, ms, 'x', g);
   if (ok && !G.demo) ST.rh = ST.rh * 0.85 + Math.min(8, Math.max(0.6, ms / 1000)) * 0.15; // ton rythme, retenu d'une partie à l'autre
   if (fk && ok) {
     if (ST.miss[fk]) {

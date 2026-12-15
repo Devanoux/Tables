@@ -53,10 +53,11 @@ js/
   duck.js            ← le canard perso (couleurs, chapeaux, pièces, garde-robe), partagé par toutes les pages
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
-    operations.js    ← les trois opérations : unités du parcours en + et −, tirage, astuces, niveaux (boîtes)
+    operations.js    ← les trois opérations : unités du parcours en + et −, tirage, astuces, noter un calcul
+    memoire.js       ← la mémoire de chaque calcul (stabilité, chance de s'en souvenir) et le type de chaque erreur
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
-    lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
+    lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
   app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 18-bilan.js : le bilan de la semaine, ouvert tout seul le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
@@ -120,6 +121,16 @@ Dans `S.facts`, la clé dit l'opération : `7x8` (multiplication), `3+8` (petite
 `+@32` ou `-@22r` (une compétence : « 3 chiffres + 2 chiffres », « 2 chiffres − 2 chiffres avec retenue »…). `S.op` est
 l'opération choisie ; le parcours garde les leçons des trois opérations dans `S.path` (`t7-d` en ×, `a3-p` en +, `s3-c`
 en −), et chaque opération a son programme du jour (`S.prog`, `S.proga`, `S.progs`).
+
+La mémoire de chaque calcul (lot B, `js/commun/memoire.js`) : `s` (stabilité en jours : le temps au bout duquel on a
+encore 90 % de chances de le retrouver), `df` (difficulté, 1 à 10) et `lr` (dernier jour revu). Les anciens champs
+`box` (niveau 0 à 5) et `next` (prochaine révision) en sont tirés, et tout le reste de l'app les lit encore. Chaque
+erreur est classée (`f.et`, `f.lt` ; journal `S.errs`) : table voisine, opération confondue, chiffres inversés, calcul
+miroir, retenue oubliée, à 1 près, paire qui se gêne (`S.conf`).
+
+Le programme du jour confie ses révisions et son mélange aux jeux : il range la liste des calculs choisis dans `S.mis`
+et ouvre le jeu avec `?prog` (Bulles, La Pêche) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
+l'étape à la fin. Sans `?prog`, un jeu reste libre.
 
 ## Jeu en ligne
 

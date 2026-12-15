@@ -15,12 +15,13 @@ const known = () => {
   return [...s];
 };
 
-// Priorité d'un calcul : niveau bas, « à revoir aujourd'hui », erreurs passées → passe devant
+// Priorité d'un calcul : près d'être oublié (memoire.js), raté et pas encore rattrapé, erreurs passées → passe devant
 function prio(k) {
   const f = S.facts[k];
-  if (!f || f.box == null) return 4 + Math.random() * 1.5;
-  const due = !f.next || f.next <= TODAY();
-  return (5 - f.box) * 2 + (due ? 3 : -4) + Math.min(f.w || 0, 6) * 0.5 + Math.random() * 1.5;
+  if (!f || f.s == null) return 4 + Math.random() * 1.5;
+  return (
+    (1 - memR(f, TODAY())) * 12 + (f.box === 0 ? 3 : 0) + Math.min(f.w || 0, 6) * 0.5 + Math.random() * 1.5
+  );
 }
 const pickWeak = (keys, n) =>
   keys
