@@ -7,11 +7,9 @@
      le bilan de la semaine en aplats francs, texte blanc ; Nunito partout
    LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées
    Le fichier garde encore deux couches : la mise en page de base d'abord, puis le style épuré (plus bas)
-   qui en reprend couleurs et formes. Les règles entièrement recouvertes ont été retirées (version 68) ;
+   qui en reprend couleurs et formes. Les règles entièrement recouvertes ont été retirées (version 68),
+   et les règles d'un même composant fusionnées en une seule, là où elle gagnait déjà (version 72) ;
    avant d'ajouter une règle, cherche le même sélecteur plus bas : c'est souvent lui qui gagne. */
-:root {
-  color-scheme: light dark;
-}
 :root[data-theme='light'] {
   color-scheme: light;
 }
@@ -23,19 +21,6 @@
   min-width: 0;
   -webkit-tap-highlight-color: transparent;
 }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--ink);
-  font:
-    500 17px/1.45 Nunito,
-    system-ui,
-    sans-serif;
-  overflow-x: clip;
-  touch-action: manipulation;
-  -webkit-user-select: none;
-  user-select: none;
-}
 button {
   font: inherit;
   color: inherit;
@@ -43,9 +28,6 @@ button {
   background: none;
   cursor: pointer;
   touch-action: manipulation;
-}
-button:focus-visible {
-  outline: 3px solid var(--lav2);
 }
 h1,
 h2,
@@ -78,12 +60,6 @@ h3 {
     opacity: 1;
     transform: none;
   }
-}
-.btn {
-  display: block;
-  width: 100%;
-  font-weight: 900;
-  font-size: 19px;
 }
 .card {
   border-radius: 28px;
@@ -127,28 +103,11 @@ h3 {
 .unit {
   justify-content: space-between;
 }
-.unit p {
-  margin: 2px 0 0;
-  font-size: 14px;
-}
-.unit button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 14px;
-  border-radius: 14px;
-  font-size: 14px;
-  font-weight: 900;
-}
 .unit.lock {
   color: var(--mute);
 }
 .unit.lock p {
   opacity: 1;
-}
-.path {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 .node {
   position: relative;
@@ -160,63 +119,20 @@ h3 {
   width: 40px;
   height: 40px;
 }
-.node.cur::before {
-  content: '';
-  position: absolute;
-  border-radius: inherit;
-  animation: ring 1.6s ease-in-out infinite;
-}
 @keyframes ring {
   50% {
     transform: scale(1.06);
     opacity: 0.5;
   }
 }
-.node .stars {
-  position: absolute;
-  display: flex;
-  gap: 1px;
-}
 .node .stars svg {
   width: 16px;
   height: 16px;
-}
-.bubble {
-  position: absolute;
-  bottom: calc(100% + 14px);
-  left: 50%;
-  transform: translateX(-50%);
-  font-weight: 900;
-  white-space: nowrap;
-  animation: bob 1.6s ease-in-out infinite;
-}
-.bubble::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  margin-left: -8px;
-  border: 8px solid transparent;
 }
 @keyframes bob {
   50% {
     transform: translate(-50%, -4px);
   }
-}
-.cplabel {
-  font-size: 14px;
-  font-weight: 900;
-  color: var(--mute);
-  margin-top: -8px;
-  text-align: center;
-}
-
-.trainHero {
-  margin-bottom: 20px;
-}
-
-.sec {
-  margin: 6px 4px 12px;
 }
 details.card {
   padding: 16px 18px;
@@ -304,11 +220,6 @@ details ul {
   gap: 8px;
   margin-bottom: 24px;
 }
-.tpick button {
-  aspect-ratio: 1;
-  font-size: 20px;
-  font-weight: 900;
-}
 .tpick button.wide {
   grid-column: span 3;
   aspect-ratio: auto;
@@ -351,12 +262,6 @@ details ul {
 }
 /* Accueil : la salutation est sous la barre du haut (elle défile avec la page, la barre reste fine).
    Le pseudo peut faire 16 caractères : coupé par « … » s'il ne tient pas */
-#hello {
-  line-height: 1.15;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .topr {
   margin-left: auto;
   flex: none;
@@ -460,27 +365,6 @@ details ul {
   height: 22px;
 }
 /* Bandeau « +N pièces » : en bas, juste au-dessus des onglets, pour ne jamais cacher un titre */
-.ctoast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 92px);
-  z-index: 40;
-  transform: translate(-50%, 0) scale(0.6);
-  opacity: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-radius: 99px;
-  padding: 8px 16px 8px 10px;
-  font-weight: 900;
-  font-size: 16px;
-  white-space: nowrap;
-  transition:
-    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
-    opacity 0.2s;
-  pointer-events: none;
-  max-width: 92vw;
-}
 .ctoast.on {
   transform: translate(-50%, 0);
   opacity: 1;
@@ -497,24 +381,6 @@ details ul {
   gap: 12px;
   margin-bottom: 16px;
   padding-top: calc(var(--safe) + 14px);
-}
-.back {
-  background: var(--card);
-  display: grid;
-  place-items: center;
-  flex: none;
-  font-weight: 900;
-}
-.tip {
-  border-radius: 22px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
-  font-size: 16px;
-}
-.tip b {
-  display: block;
-  font-size: 13px;
-  margin-bottom: 6px;
 }
 .tip ul {
   margin: 0;
@@ -582,10 +448,6 @@ details ul {
   justify-content: space-between;
   align-items: center;
 }
-.row .r {
-  font-weight: 900;
-  transition: filter 0.2s;
-}
 .row.hid .r {
   filter: blur(9px);
   opacity: 0.6;
@@ -610,38 +472,12 @@ details ul {
   margin-bottom: 10px;
   padding-top: calc(var(--safe) + 14px);
 }
-.prog {
-  flex: 1;
-  height: 16px;
-  border-radius: 99px;
-  overflow: hidden;
-}
-.prog i {
-  display: block;
-  height: 100%;
-  width: 0;
-  border-radius: 99px;
-  transition: width 0.3s;
-}
-.clock {
-  font-weight: 900;
-  font-size: 17px;
-  min-width: 48px;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
 .phase {
   font-size: 15px;
   font-weight: 800;
   color: var(--mute);
   margin: 0 4px 12px;
   min-height: 22px;
-}
-.qcard {
-  padding: 22px 16px;
-  text-align: center;
-  margin-bottom: 16px;
-  transition: background 0.2s;
 }
 .qcard .q {
   font-size: clamp(48px, 15vw, 64px);
@@ -693,9 +529,6 @@ details ul {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
-.pad button {
-  min-height: 64px;
-}
 .pad .del {
   color: var(--mute);
 }
@@ -730,9 +563,6 @@ details ul {
 .bigstars svg {
   width: 44px;
   height: 44px;
-}
-.res h1 {
-  margin-bottom: 6px;
 }
 .res .sub {
   font-size: 18px;
@@ -854,9 +684,6 @@ details ul {
   display: block;
   margin: 0 auto 4px;
 }
-.rhero b {
-  font-family: Nunito, system-ui, sans-serif;
-}
 .acts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -866,14 +693,6 @@ details ul {
 
 .room {
   margin-bottom: 18px;
-}
-.room .c {
-  line-height: 1;
-  font-family: Nunito, system-ui, sans-serif;
-}
-.room p {
-  margin: 6px 0 14px;
-  font-size: 15px;
 }
 .who {
   display: grid;
@@ -918,12 +737,6 @@ details ul {
 }
 
 /* Canard Race : une piscine à couloirs, claire même la nuit */
-.track {
-  position: relative;
-  border-radius: 24px;
-  padding: 16px 10px 18px;
-  margin-bottom: 12px;
-}
 .track::before,
 .track::after {
   content: '';
@@ -940,23 +753,8 @@ details ul {
 .track::after {
   bottom: 5px;
 }
-.lane {
-  position: relative;
-  height: 44px;
-}
 .lane:last-of-type {
   border-bottom: 0;
-}
-.lane .nm {
-  position: absolute;
-  right: 36px;
-  top: 50%;
-  font-size: 12px;
-  font-weight: 900;
-  white-space: nowrap;
-  max-width: 40%;
-  overflow: hidden;
-  text-align: right;
 }
 .lane .h {
   position: absolute;
@@ -970,38 +768,6 @@ details ul {
   width: 100%;
   height: 100%;
   overflow: visible;
-}
-.lane .nm b {
-  font-family: Nunito, system-ui, sans-serif;
-  font-size: 14px;
-  margin-right: 5px;
-}
-.gate {
-  position: absolute;
-  top: 14px;
-  bottom: 16px;
-  left: 6px;
-  width: 18px;
-  border-radius: 5px;
-}
-.finish {
-  position: absolute;
-  top: 10px;
-  bottom: 12px;
-  right: 14px;
-  border-radius: 6px;
-}
-.finish::before {
-  content: '';
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  width: 22px;
-  height: 22px;
-  margin-left: -11px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #fff 0 35%, #f2b53a 36% 60%, #c48619 61%);
-  box-shadow: 0 0 0 1.5px #fff;
 }
 .rcard {
   position: relative;
@@ -1075,13 +841,11 @@ details ul {
   color: var(--mute);
   font-size: 15px;
 }
-.count {
-  display: grid;
-}
 .count[hidden] {
   display: none;
 }
 .count {
+  display: grid;
   position: fixed;
   inset: 0;
   z-index: 25;
@@ -1116,22 +880,6 @@ details ul {
   padding: 10px 16px 10px 10px;
   font-weight: 900;
 }
-.podium .p {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-  flex: none;
-}
-.podium .p.m2 {
-  background: linear-gradient(#f4f6f8, #c3ccd4);
-}
-.podium .p.m3 {
-  background: linear-gradient(#f2c29a, #c98048);
-  color: #4a2408;
-}
 .podium svg {
   width: 46px;
   height: 32px;
@@ -1156,10 +904,6 @@ details ul {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.laurel {
-  display: block;
-  margin: 0 auto 4px;
-}
 
 .sheet {
   position: fixed;
@@ -1168,16 +912,6 @@ details ul {
   display: none;
   align-items: flex-end;
   z-index: 20;
-}
-.sheet.on {
-  display: flex;
-}
-.sheet .in {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  border-radius: 32px 32px 0 0;
-  padding: 22px 18px calc(env(safe-area-inset-bottom) + 22px);
 }
 @keyframes up {
   from {
@@ -1220,10 +954,6 @@ details ul {
   width: auto;
   flex: 1;
 }
-
-.tabs {
-  display: flex;
-}
 .tabs button {
   display: grid;
   justify-items: center;
@@ -1231,23 +961,10 @@ details ul {
   max-width: 120px;
   border-radius: 16px;
 }
-.tabs svg {
-  width: 26px;
-  height: 26px;
-}
 .tabs.hide {
   display: none;
 }
 /* ---- Athènes : frises, médaillons et bandeaux ---- */
-.tabs {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  justify-content: center;
-  gap: 6px;
-  z-index: 10;
-}
 .chap {
   position: relative;
   overflow: hidden;
@@ -1267,6 +984,12 @@ details ul {
   opacity: 0.35;
 }
 .unit button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 900;
   background: #ffffffcc;
   color: #1e2a3a;
 }
@@ -1287,6 +1010,7 @@ details ul {
   position: relative;
 }
 .res h1 {
+  margin-bottom: 6px;
   font-size: 38px;
 }
 /* ---- Quiz et course : l'écran entier, sans jamais défiler ---- */
@@ -1324,12 +1048,6 @@ body.fit {
 }
 .fit .hintBtn {
   min-height: min(44px, 5.4vh);
-}
-.fit .pad {
-  flex: 1 1 0;
-  min-height: min(150px, 20vh);
-  margin-top: auto;
-  gap: min(10px, 1.2vh) 10px;
 }
 .fit .pad button {
   min-height: 0;
@@ -1471,6 +1189,10 @@ body.fit {
   margin: 0 auto 4px;
 }
 .track {
+  position: relative;
+  border-radius: 24px;
+  padding: 16px 10px 18px;
+  margin-bottom: 12px;
   background: linear-gradient(#cdebfb, #9ed0f2);
   border: 0;
   box-shadow:
@@ -1478,6 +1200,8 @@ body.fit {
     var(--sh);
 }
 .lane {
+  position: relative;
+  height: 44px;
   border-bottom: 0;
   background: none;
 }
@@ -1499,11 +1223,23 @@ body.fit {
   background: linear-gradient(90deg, #ffffff00, #ffffff70);
 }
 .lane .nm {
+  position: absolute;
+  right: 36px;
+  top: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  max-width: 40%;
+  overflow: hidden;
+  text-align: right;
   transform: translateY(-50%);
   text-overflow: ellipsis;
   color: #1f4f7a;
 }
 .lane .nm b {
+  font-family: Nunito, system-ui, sans-serif;
+  font-size: 14px;
+  margin-right: 5px;
   color: #1f2430;
 }
 .lane.run .h svg {
@@ -1518,22 +1254,41 @@ body.fit {
   }
 }
 .gate {
+  position: absolute;
+  top: 14px;
+  bottom: 16px;
+  left: 6px;
+  width: 18px;
+  border-radius: 5px;
   background: #fff;
   box-shadow: 0 0 0 1px #9ccbee;
 }
 .finish {
+  position: absolute;
+  top: 10px;
+  bottom: 12px;
+  right: 14px;
+  border-radius: 6px;
   width: 10px;
   background: repeating-linear-gradient(#1f2430 0 6px, #fff 6px 12px);
   box-shadow: 0 0 0 1.5px #fff;
 }
 .finish::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 35%, #f2b53a 36% 60%, #c48619 61%);
+  box-shadow: 0 0 0 1.5px #fff;
   display: none;
 }
-.podium .p {
-  font-family: Nunito, system-ui, sans-serif;
-  border: 0;
-}
 .laurel {
+  display: block;
+  margin: 0 auto 4px;
   width: 120px;
   height: 110px;
 }
@@ -1570,10 +1325,8 @@ body.fit {
 }
 /* les fenêtres du bas : le fond s'assombrit en douceur, le panneau monte avec un petit rebond */
 .sheet.on {
+  display: flex;
   animation: shfade 0.22s ease-out;
-}
-.sheet .in {
-  animation: up 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.08);
 }
 @keyframes shfade {
   from {
@@ -1582,9 +1335,6 @@ body.fit {
 }
 
 /* ---------- Programme du jour (accueil) ---------- */
-.daily {
-  margin: 0 0 22px;
-}
 .daily:empty {
   display: none;
 }
@@ -2457,13 +2207,6 @@ body.wrapping {
 }
 
 /* la porte avant une nouvelle table */
-.daily .porte {
-  display: flex;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 16px;
-  background: light-dark(#f4efe3, #262b36);
-}
 .daily .porte.on {
   background: light-dark(#e6f4d8, #24331f);
 }
@@ -2582,19 +2325,8 @@ body[data-op='-'] .ctoast .opt {
   gap: 8px;
   margin-bottom: 12px;
 }
-.ulist button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: var(--card);
-}
 .ulist button.off {
   opacity: 0.5;
-}
-.ulist button.sel {
-  outline: 3px solid var(--lav2);
 }
 .ulist i {
   width: 14px;
@@ -2668,20 +2400,6 @@ details.more summary span {
 }
 
 /* l'en-tête d'une table (ou d'une étape) est lui-même le bouton : astuces, ou test pour sauter */
-button.unit {
-  width: 100%;
-}
-button.unit::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  border-top: 3px solid currentColor;
-  border-right: 3px solid currentColor;
-  transform: translateY(-50%) rotate(45deg);
-  opacity: 0.45;
-}
 
 /* texte lu par les lecteurs d'écran, invisible à l'œil */
 .sr {
@@ -2697,6 +2415,7 @@ button.unit::after {
 /* La couleur d'action suit le bouton du milieu : jaune canard (×), vert (+), bleu (−).
    Le texte posé dessus reste toujours sombre (#1c1c1e) : contraste suffisant sur les trois. */
 :root {
+  color-scheme: light dark;
   --lav: #ffc933;
   --mint: #cfe6b0;
   --mint2: light-dark(#4f8a3a, #9ed27f);
@@ -2722,6 +2441,7 @@ button.unit::after {
   --onop: #1c1c1e;
 }
 button:focus-visible {
+  outline: 3px solid var(--lav2);
   outline-offset: 3px;
   outline-color: light-dark(#0a64d8, #8db8ff);
 }
@@ -2738,6 +2458,7 @@ h3 {
   letter-spacing: -0.01em;
 }
 .sec {
+  margin: 6px 4px 12px;
   font-size: 22px;
 }
 
@@ -2778,6 +2499,12 @@ details.more,
   padding-bottom: 22px;
 }
 .sheet .in {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  border-radius: 32px 32px 0 0;
+  padding: 22px 18px calc(env(safe-area-inset-bottom) + 22px);
+  animation: up 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.08);
   background: var(--bg);
   border-top: 0;
 }
@@ -2792,6 +2519,10 @@ details.more,
   box-shadow: none;
 }
 .btn {
+  display: block;
+  width: 100%;
+  font-weight: 900;
+  font-size: 19px;
   border-radius: 999px;
   min-height: 54px;
   transition:
@@ -2837,6 +2568,14 @@ details.more,
 
 /* ---------- barre d'onglets en verre ---------- */
 .tabs {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-content: center;
+  gap: 6px;
+  z-index: 10;
   background: var(--bar);
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
@@ -2858,6 +2597,8 @@ details.more,
   font-weight: 900;
 }
 .tabs svg {
+  width: 26px;
+  height: 26px;
   stroke-width: 1.9;
 }
 .tabs button.on svg {
@@ -3024,14 +2765,13 @@ button.unit {
 .unit h3 {
   font-size: 19px;
 }
-.unit p {
-  color: var(--mute);
-  opacity: 1;
-}
 button.unit:active {
   transform: scale(0.98);
 }
 .path {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
   gap: 24px;
   padding: 40px 0 16px;
@@ -3083,10 +2823,6 @@ button.unit:active {
     0 0 0 5px var(--bg),
     0 0 0 9px var(--op);
 }
-.node.cur::before {
-  inset: -15px;
-  border: 2px solid var(--op);
-}
 .node svg {
   width: 28px;
   height: 28px;
@@ -3096,6 +2832,13 @@ button.unit:active {
   height: 32px;
 }
 .bubble {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 900;
+  white-space: nowrap;
+  animation: bob 1.6s ease-in-out infinite;
   font-family: Nunito, system-ui, sans-serif;
   background: var(--ink);
   color: var(--bg);
@@ -3105,6 +2848,12 @@ button.unit:active {
   border-radius: 12px;
 }
 .bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
   border-top-color: var(--ink);
 }
 .node.cur .bubble {
@@ -3114,15 +2863,27 @@ button.unit:active {
 /* ---------- programme du jour ---------- */
 
 .prog {
+  flex: 1;
+  height: 16px;
+  border-radius: 99px;
+  overflow: hidden;
   background: var(--card2);
 }
 
 .prog i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  transition: width 0.3s;
   background: var(--op);
 }
 
 /* ---------- entraînement, quiz, jeux ---------- */
 .tpick button {
+  aspect-ratio: 1;
+  font-size: 20px;
+  font-weight: 900;
   background: var(--card) !important;
   color: var(--ink);
   box-shadow: none;
@@ -3134,6 +2895,10 @@ button.unit:active {
   box-shadow: none;
 }
 .qcard {
+  padding: 22px 16px;
+  text-align: center;
+  margin-bottom: 16px;
+  transition: background 0.2s;
   color: var(--ink);
   border: 0;
   border-radius: 28px;
@@ -3144,38 +2909,57 @@ button.unit:active {
   border: 0;
   box-shadow: none;
 }
-.pad button {
-  background: var(--card);
-  box-shadow: none;
-  border-radius: 18px;
-  font-weight: 800;
-  transition:
-    transform 0.12s,
-    background 0.12s;
-}
 .pad button:active {
   transform: scale(0.95);
   box-shadow: none;
   background: var(--card2);
 }
 .clock {
+  font-weight: 900;
+  font-size: 17px;
+  min-width: 48px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
   color: var(--mute);
 }
 
 .ulist button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--card);
   text-align: left;
   box-shadow: none;
 }
 .ulist button.sel {
+  outline: 3px solid var(--lav2);
   outline-color: var(--ink);
 }
 .cplabel {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--mute);
+  margin-top: -8px;
+  text-align: center;
   position: relative;
 }
 .node.cur::before {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  animation: ring 1.6s ease-in-out infinite;
+  inset: -15px;
+  border: 2px solid var(--op);
   display: none;
 }
 .back {
+  background: var(--card);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 900;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -3202,10 +2986,15 @@ button.unit:active {
   color: var(--mute);
 }
 #hello {
+  line-height: 1.15;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   margin: 0 0 18px;
 }
 /* programme du jour : l'anneau autour du canard */
 .daily {
+  margin: 0 0 22px;
   border-radius: 28px;
   padding: 16px;
   display: grid;
@@ -3266,6 +3055,11 @@ button.unit:active {
   font-size: 18px;
 }
 .daily .porte {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: light-dark(#f4efe3, #262b36);
   margin: 0;
 }
 
@@ -3428,13 +3222,44 @@ button.unit:active {
   margin: 0 auto min(14px, 1.6vh);
 }
 .fit .pad {
+  flex: 1 1 0;
+  min-height: min(150px, 20vh);
+  margin-top: auto;
+  gap: min(10px, 1.2vh) 10px;
   grid-auto-rows: 1fr;
   max-height: 290px;
 }
 .pad button {
+  min-height: 64px;
+  background: var(--card);
+  box-shadow: none;
+  border-radius: 18px;
+  font-weight: 800;
+  transition:
+    transform 0.12s,
+    background 0.12s;
   font-size: 28px;
 }
 .ctoast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 92px);
+  z-index: 40;
+  transform: translate(-50%, 0) scale(0.6);
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 99px;
+  padding: 8px 16px 8px 10px;
+  font-weight: 900;
+  font-size: 16px;
+  white-space: nowrap;
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+    opacity 0.2s;
+  pointer-events: none;
+  max-width: 92vw;
   background: var(--ink);
   color: var(--bg);
   border: 0;
@@ -3474,6 +3299,15 @@ button.unit:active {
   background: var(--card2);
 }
 .podium .p {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  flex: none;
+  font-family: Nunito, system-ui, sans-serif;
+  border: 0;
   background: var(--bg);
   box-shadow: none;
 }
@@ -3833,25 +3667,25 @@ button.unit {
   ) !important;
 }
 button.unit::after {
-  right: 18px;
-}
-.unit .uw {
+  content: '';
   position: absolute;
-  right: 12px;
   top: 50%;
-  transform: translateY(-50%);
-  font-size: 96px;
-  font-weight: 900;
-  letter-spacing: -0.06em;
-  line-height: 1;
-  color: light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--uc) 22%, #1c1c1e));
-  pointer-events: none;
+  width: 10px;
+  height: 10px;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  transform: translateY(-50%) rotate(45deg);
+  opacity: 0.45;
+  right: 18px;
 }
 .unit .ut {
   position: relative;
   flex: 1;
 }
 .unit p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  opacity: 1;
   color: light-dark(#3a3a3f, #c7c7cc);
 }
 .unit .up {
@@ -3901,6 +3735,7 @@ button.unit.lock {
 }
 /* le ruisseau passe sous les en-têtes des tables */
 button.unit {
+  width: 100%;
   z-index: 1;
 }
 .node.cp .stars {
@@ -3944,6 +3779,9 @@ button.unit {
 }
 /* les leçons faites gardent leurs étoiles ; le canard attend à côté de la leçon en cours */
 .node .stars {
+  position: absolute;
+  display: flex;
+  gap: 1px;
   bottom: -18px;
 }
 .node.cur svg.ndk {
@@ -3995,6 +3833,17 @@ button.unit {
 /* ================= Cohérence : une bannière en haut, l'action principale dans la couleur de l'opération ================= */
 /* la teinte de bannière suit l'opération (jaune ×, vert +, bleu −) : Progrès, Réviser */
 body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    500 17px/1.45 Nunito,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
   -webkit-font-smoothing: antialiased;
   --pg-tile: light-dark(#fff3c4, #2e2714);
   --pg-acc: light-dark(#8a6d00, #e8c35a);
@@ -4011,6 +3860,7 @@ body[data-op='-'] {
 }
 /* Réviser : la bannière teintée, le canard, le bouton dans la couleur de l'opération */
 .trainHero {
+  margin-bottom: 20px;
   position: relative;
   overflow: hidden;
   border-radius: 28px;
@@ -4070,11 +3920,14 @@ body[data-op='-'] {
   color: light-dark(#3a3a3f, #d1d1d6);
 }
 .rhero b {
+  font-family: Nunito, system-ui, sans-serif;
   display: block;
   margin-top: 8px;
   font-size: 15px;
 }
 .room .c {
+  line-height: 1;
+  font-family: Nunito, system-ui, sans-serif;
   margin: 0;
   font-size: 52px;
   font-weight: 900;
@@ -4082,6 +3935,8 @@ body[data-op='-'] {
   text-align: center;
 }
 .room p {
+  margin: 6px 0 14px;
+  font-size: 15px;
   text-align: center;
   color: light-dark(#3a3a3f, #d1d1d6);
 }
@@ -4094,6 +3949,8 @@ body[data-op='-'] {
   background: var(--op);
 }
 .row .r {
+  font-weight: 900;
+  transition: filter 0.2s;
   color: var(--pg-acc);
 }
 
@@ -4471,6 +4328,10 @@ body[data-op='-'] {
 }
 /* l'encadré des astuces : la teinte de la table, comme son en-tête dans le parcours (et lisible la nuit) */
 .tip {
+  border-radius: 22px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  font-size: 16px;
   background: light-dark(
     color-mix(in srgb, var(--uc, #dde3ea) 55%, #fff),
     color-mix(in srgb, var(--uc, #dde3ea) 16%, #1c1c1e)
@@ -4478,6 +4339,9 @@ body[data-op='-'] {
   color: var(--ink);
 }
 .tip b {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 6px;
   color: light-dark(#3a3a3f, #c7c7cc);
   opacity: 1;
 }
@@ -4499,6 +4363,16 @@ body[data-op='-'] {
   text-wrap: pretty;
 }
 .unit .uw {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 96px;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: light-dark(rgba(255, 255, 255, 0.6), color-mix(in srgb, var(--uc) 22%, #1c1c1e));
+  pointer-events: none;
   opacity: 0.7;
 }
 
