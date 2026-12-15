@@ -9,7 +9,8 @@
 //   - une partie de Clash, de Bulles, de La Pêche et du Phare démarre et tourne quelques secondes ;
 //   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
 //   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
-//     qui reçoivent les calculs choisis et cochent leur étape (programme).
+//     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, « Ce qui coince »
+//     et l'atelier (depart).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -289,6 +290,60 @@ test('programme', async ({ b, url }) => {
     sansErreur(p);
     await ctx.close();
   }
+});
+
+// lot B8 : le test de départ s'adapte et valide les tables sues ; B9 et B5 : « Ce qui coince » et l'atelier
+test('depart', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(url + 'index.html');
+  await p.evaluate(() => {
+    localStorage.clear();
+    const S0 = blank();
+    S0.name = 'Test';
+    localStorage.setItem(KEY, JSON.stringify(S0));
+  });
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
+  await p.evaluate(() => startPlace());
+  // l'enfant connaît les tables jusqu'à 4, puis se trompe
+  for (let n = 0; n < 80; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock)
+      await p.evaluate(() => {
+        const it = Q.items[Q.i],
+          v = it.a <= 4 ? opAns(it) : opAns(it) + 1;
+        String(v).split('').forEach(key);
+        check();
+      });
+    await p.waitForTimeout(120);
+  }
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => ({ cur: L[curIdx()].id, again: placeable() }));
+  if (r.cur !== 't5-d' || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  // une erreur « table voisine » : elle apparaît dans « Ce qui coince », et l'atelier se lance
+  await p.evaluate(() => {
+    for (let i = 0; i < 3; i++)
+      record({ a: 7, b: 8, op: 'x', t0: Date.now() - 2000 }, false, false, 'Test', 63);
+    save();
+    go('stats');
+  });
+  const cc = await p.evaluate(() => $('coince').textContent);
+  if (!/Table voisine/.test(cc)) throw new Error('« Ce qui coince » ne montre pas la table voisine : ' + cc);
+  await p.evaluate(() => $('coinceGo').click());
+  if (!(await p.evaluate(() => $('quiz').classList.contains('on') && Q.items.length > 0)))
+    throw new Error("l'atelier ne démarre pas");
+  sansErreur(p);
+  await ctx.close();
 });
 
 test('theme', async ({ b, url }) => {

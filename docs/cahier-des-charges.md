@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 75 : lot B commencé). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 76 : lot B fait, sauf B6 qui attend le serveur de notifications). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -20,10 +20,10 @@ L'app compte 13 écrans dans `index.html` et 4 jeux à part (Bulles, Pêche, Pha
 | Partie              | Ce qui marche                                                                                                                                               | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Accueil et parcours | Le canard de l'accueil (il parle selon la journée et ouvre Mon canard), programme du jour avec l'anneau, route en pointillés, leçons par table ou par étape | Pas de repère « où je suis » quand le parcours est long ; le coffre et le bilan de la semaine sont peu visibles |
-| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                             | Le genre de l'erreur est compris (B1) ; l'écran reste austère (B11)                                             |
+| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                             | Le genre de l'erreur est compris et expliqué (B1, B11)                                                          |
 | Réviser             | Même haut d'écran que les autres onglets, liste des calculs difficiles, étoiles, révision espacée                                                           | Haut de page très vide quand il n'y a rien à réviser                                                            |
 | Jeux                | Grille de tuiles dessinées, Phare mis en avant (pastille « Nouveau » qui s'en va après la première partie)                                                  | Les jeux n'aident pas encore à comprendre une erreur précise (lot D)                                            |
-| Progrès             | Carte des calculs, semaine, bilan façon stories                                                                                                             | Grille grisée peu lisible au début                                                                              |
+| Progrès             | Carte des calculs, semaine, ce qui coince, bilan                                                                                                            | Grille grisée peu lisible au début                                                                              |
 | Mon canard          | Bandeau au style des pages de jeux, onglets, prix en pilules, essayage, achat en bas d'écran, couleurs Arc-en-ciel et Or réparées                           | Le canard ne grandit pas et ne sert pas encore dans les jeux (idées X1, I10)                                    |
 | Réglages            | Pseudo, thème clair / sombre / auto (suivi par les jeux), sons, vibrations, tables pas encore vues                                                          | —                                                                                                               |
 | Canard Race         | Solo contre la montre, salons à plusieurs                                                                                                                   | Écrans salon et podium à revérifier sur téléphone                                                               |
@@ -97,18 +97,20 @@ L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le b
 
 Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque tâche a un code (A1, B3…) pour pouvoir dire « fais le lot B » ou « fais B2 et B3 ». Une tâche = une version publiée, cochée quand elle est vérifiée sur téléphone.
 
-| Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut   |
-| ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | -------- |
-| A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait     |
-| B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | En cours |
-| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire  |
-| D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire  |
-| E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire  |
-| H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire  |
-| F · En ligne sur le homelab   | Un serveur à toi, fiable, sauvegardé, surveillé                   | 3 · plus tard  | Gros                | H2                        | À faire  |
-| J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire  |
-| G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire  |
-| I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire  |
+| Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut        |
+| ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------------- |
+| A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait          |
+| B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | Fait, sauf B6 |
+| C · Programme complet, avec ÷ | Un parcours du CP au CM2 sur les 4 opérations                     | 2 · ensuite    | Gros                | B1, B2                    | À faire       |
+| D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire       |
+| E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire       |
+| H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire       |
+| F · En ligne sur le homelab   | Un serveur à toi, fiable, sauvegardé, surveillé                   | 3 · plus tard  | Gros                | H2                        | À faire       |
+| J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire       |
+| G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire       |
+| I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire       |
+
+Le lot B est fait (versions 75 et 76), sauf B6 qui attend le serveur de notifications (E4, F2) : mémoire de chaque calcul, type de chaque erreur, programme du jour joué en jeux, porte des nouvelles tables, test de départ, « Ce qui coince » dans Progrès, atelier lancé par le canard, quiz en couleur.
 
 Le lot A est terminé : la revue de l'app, le nouveau shop, le canard sur l'accueil, la cohérence du style et le nettoyage du CSS sont faits, ainsi que les tests, le thème, le script de version, les tuiles dessinées par le code et le retrait de Radeau et Mosaïque (versions 65 à 74, toutes sur main ; la 67 corrige aussi un blocage de Canard Race en + et −).
 
@@ -180,16 +182,27 @@ Sinon, la carte du programme dit ce qui manque en mots simples, et la séance tr
 - [x] B4 · Le programme du jour se construit avec B1 et B2 : les calculs les plus près d'être oubliés, puis les paires qui se gênent, puis du neuf
 - [x] B4b · Le programme du jour se joue surtout en jeux : Canard Race, Bulles et La Pêche reçoivent les calculs choisis par le programme (règle ci-dessus)
 - [x] B4c · La porte d'une nouvelle table suit la règle pour avancer ci-dessus, et la carte du programme dit ce qui manque
-- [ ] B5 · Relances dans l'app : le canard de l'accueil dit ce qui coince (« 7 × 8 et 7 × 9 se mélangent, on les revoit ? ») ; un bouton, un exercice ciblé
+- [x] B5 · Relances dans l'app : le canard de l'accueil dit ce qui coince (« 7 × 8 et 7 × 9 se mélangent, on les revoit ? ») ; un bouton, un exercice ciblé
 
-  Commencé (v75) : le canard nomme la paire qui se mélange, et l'atelier du programme la travaille. Reste le bouton direct.
+  Fait (v76) : le canard nomme la paire qui se mélange, ou l'erreur qui revient le plus cette semaine, avec un bouton qui lance l'atelier (10 calculs ciblés, avec les astuces).
 
 - [ ] B6 · Relances hors de l'app : une notification douce au plus par jour, à l'heure choisie par le parent (voir E4)
+
+  Bloqué : quand l'app est fermée, une notification doit être envoyée par un serveur (Web Push), surtout sur iPhone où une page ne peut pas en programmer seule. À faire avec E4 (notifications) et F2 (le serveur) ; l'heure choisie par le parent viendra avec l'espace parent (lot J).
+
 - [x] B7 · Après une absence : pas de punition ; un petit échauffement avant de reprendre le programme
-- [ ] B8 · Un test de placement au premier lancement (5 minutes) pour ne pas refaire ce qui est déjà su
-- [ ] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots d'enfant, et leur évolution
+- [x] B8 · Un test de placement au premier lancement (5 minutes) pour ne pas refaire ce qui est déjà su
+
+  Fait (v76) : « Test de départ » proposé sur la carte du programme tant qu'aucune leçon de l'opération n'est faite. Il s'adapte : 4 calculs par table à partir de la table de 2 (3 par étape en + et −), on avance tant que tout est juste en moins de 10 secondes, on s'arrête au premier raté. Les tables réussies sont validées ; leurs calculs ont déjà leur mémoire et les révisions confirment les jours suivants.
+
+- [x] B9 · Écran « Ce qui coince » dans Progrès : les 5 erreurs les plus fréquentes, en mots d'enfant, et leur évolution
+
+  Fait (v76) : les calculs qui se mélangent, puis les 5 types d'erreur des 2 dernières semaines, chacun avec ce qui se passe, ce qui aide, le dernier exemple (« 7 × 8 : tu as dit 63, c'est 56 ») et l'évolution (moins qu'avant, plus qu'avant, nouveau) ; un bouton lance l'atelier.
+
 - [x] B10 · Tout reste sur l'appareil : aucun envoi de ces données sans l'accord du parent (voir H)
-- [ ] B11 · Rendre le quiz moins austère (décor, canard, animations) pour les leçons et l'atelier, qui restent des quiz
+- [x] B11 · Rendre le quiz moins austère (décor, canard, animations) pour les leçons et l'atelier, qui restent des quiz
+
+  Fait (v76) : le calcul est posé sur une mare de la couleur de sa table, avec deux vagues et ton canard, qui saute sur une bonne réponse et vacille sur une erreur (rien ne bouge pendant qu'on réfléchit) ; « Série de 5 ! » au-dessus du canard. Après une erreur, une phrase dit ce qu'elle veut dire (« 63, c'est 9 × 7. »), puis l'astuce ; la correction suit le sens affiché.
 
 ### Lot C · Le programme complet, avec la division
 

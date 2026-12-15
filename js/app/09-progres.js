@@ -11,8 +11,52 @@ function renderStats() {
   renderStatsX();
   renderHero();
   renderWeek();
+  renderCoince();
   renderWrapList();
 }
+// Ce qui coince (lot B9) : les types d'erreur des 14 derniers jours, en mots d'enfant, avec ce qui aide,
+// un exemple et l'évolution par rapport aux 14 jours d'avant ; les calculs qui se mélangent ; un bouton pour l'atelier
+function renderCoince() {
+  const T = TODAY(),
+    now = memTypes(S, T, 14, mine),
+    before = Object.fromEntries(memTypes(S, T, 14, mine, 14)),
+    pairs = pairsNow(),
+    last = ty => (S.errs || []).filter(e => e.ty === ty && mine(e.k)).pop(),
+    tot = now.reduce((a, x) => a + x[1], 0);
+  $('coinceN').textContent = tot ? `${tot} ${plur(tot, 'erreur')} en 2 semaines` : '';
+  if (!now.length && !pairs.length) {
+    $('coince').innerHTML =
+      `<p class="cc-ok"><b>Rien ne coince en ce moment.</b><span class="mute">Quand une erreur revient souvent, elle s'affiche ici avec ce qui aide.</span></p>`;
+    return;
+  }
+  const trend = (ty, n) => {
+    const b = before[ty] || 0;
+    if (!b) return '<i class="cc-t new">nouveau</i>';
+    if (n < b) return '<i class="cc-t down">moins qu’avant</i>';
+    if (n > b) return '<i class="cc-t up">plus qu’avant</i>';
+    return '<i class="cc-t">comme avant</i>';
+  };
+  const rows = now.slice(0, 5).map(([ty, n]) => {
+    const e = last(ty),
+      ex =
+        e && e.q && e.g != null
+          ? `<span class="cc-ex">${nbOp(e.q)} : tu as dit ${e.g}, c’est ${opAns(opParse(e.q))}</span>`
+          : '';
+    return `<li><span class="cc-h"><b>${ERRT[ty].n}</b><small>${n}&nbsp;fois</small>${trend(ty, n)}</span><span>${ERRT[ty].kid} ${ERRT[ty].aide}</span>${ex}</li>`;
+  });
+  if (pairs.length)
+    rows.unshift(
+      `<li><span class="cc-h"><b>${ERRT.paire.n}</b></span><span>${pairs
+        .slice(0, 3)
+        .map(([a, b]) => `${nbOp(opLabel(a))} et ${nbOp(opLabel(b))}`)
+        .join(' · ')}</span><span>${ERRT.paire.aide}</span></li>`
+    );
+  $('coince').innerHTML =
+    `<ul class="cc">${rows.join('')}</ul><button class="btn" id="coinceGo">On s’entraîne dessus</button>`;
+}
+$('coince').onclick = e => {
+  if (e.target.closest('#coinceGo')) startAtelier();
+};
 // en haut : combien de calculs sont sus par cœur, et une barre qui montre où en sont tous les autres
 const PG_C = [
   ['par cœur', LEVEL[5]],

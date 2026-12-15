@@ -37,10 +37,14 @@ function showQ() {
   $('hintBtn').style.visibility = isEasy(it) ? 'hidden' : 'visible'; // pas d'indice pour 7 × 1 ou 4 + 3
   const c = $('qcard');
   c.className = 'qcard';
-  c.style.background =
+  // la mare du calcul : la couleur de sa table (ou de son étape), avec ton canard qui réagit (lot B11)
+  c.style.setProperty(
+    '--qc',
     it.op === 'x'
       ? COLORS[Math.min(15, Math.max(it.a, it.b))]
-      : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c;
+      : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c
+  );
+  if (!Q.i) $('qDuck').innerHTML = Duck.icon(Duck.skin());
   $('phase').textContent = it.retry ? 'On retente celle-ci' : it.label;
   $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
   $('progWrap').setAttribute('aria-valuenow', Math.round((Q.i / Q.items.length) * 100));
@@ -107,6 +111,7 @@ function check() {
   const it = Q.items[Q.i],
     good = +Q.input === opAns(it),
     c = $('qcard');
+  if (Q.place) placeNext(good, it.t0 ? Date.now() - it.t0 : 0); // test de départ : il s'adapte (07-parcours.js)
   if (!it.retry) {
     record(it, good, Q.discover, Q.src || 'Parcours', +Q.input);
     if (good && !it.hinted) Q.first++;
@@ -117,19 +122,60 @@ function check() {
   Q.run = good ? (Q.run || 0) + 1 : 0;
   if (good) {
     c.classList.add('good');
+    if (Q.run % 5 === 0) cheer(`Série de ${Q.run}&nbsp;!`);
     sfx(Q.run % 5 === 0 ? 'series' : 'ok');
     setTimeout(next, it.hinted ? 1100 : 450);
   } else {
     c.classList.add('bad');
     sfx('bad');
     buzz(120);
-    $('fix').textContent = opFull(it);
-    $('how').textContent = tipOf(it).full;
+    // la correction, dans le sens affiché, et ce que l'erreur veut dire (memoire.js)
+    const shown = it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it;
+    $('fix').textContent = opFull(shown);
+    const why = errWhy(shown, +Q.input),
+      tip = tipOf(it).full;
+    $('how').innerHTML = (why ? `<b>${why}</b><br>` : '') + (tip ? cap(tip) : '');
     if (Q.retry)
       Q.items.push({ a: it.a, b: it.b, op: it.op, gap: it.gap, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
     $('pad').style.display = 'none';
     $('nextBtn').style.display = 'block';
   }
+}
+// ce que la réponse donnée veut dire : « 63, c'est 7 × 9. » (le type d'erreur de memoire.js, en une phrase)
+function errWhy(it, g) {
+  if (it.gap || isNaN(g)) return '';
+  const op = it.op || 'x',
+    a = it.a,
+    b = it.b,
+    f = S.facts[opKey(op, a, b)] || {},
+    ty = f.lt;
+  if (ty === 'miroir') return `C'est comme ${b} × ${a} : même réponse !`;
+  if (op === 'x') {
+    if (g === a + b) return `${g}, c'est ${a} + ${b} : ici, on multiplie.`;
+    if (g === memRev(a * b)) return `Attention, ${g} est à l'envers.`;
+    for (const [x, y] of [
+      [a, b + 1],
+      [a, b - 1],
+      [a + 1, b],
+      [a - 1, b]
+    ])
+      if (x * y === g && x > 0 && y > 0) return `${g}, c'est ${x} × ${y}.`;
+    return '';
+  }
+  const v = opCalc(op, a, b);
+  if (g === memRev(v)) return `Attention, ${g} est à l'envers.`;
+  if (Math.abs(g - v) === 10) return 'Pense à la retenue.';
+  if ((op === '+' && g === Math.abs(a - b)) || (op === '-' && g === a + b))
+    return `Regarde bien le signe : ${OPSYM[op]}.`;
+  return '';
+}
+// un petit mot au-dessus du canard (série de bonnes réponses)
+function cheer(txt) {
+  const e = $('qCheer');
+  e.innerHTML = txt;
+  e.classList.remove('on');
+  void e.offsetWidth;
+  e.classList.add('on');
 }
 $('hintBtn').onclick = () => {
   if (Q.lock) return;
@@ -198,6 +244,7 @@ function finish() {
     if (Q.timer && (!r.bestTime || secs < r.bestTime)) r.bestTime = secs;
     S.path[id] = r;
   }
+  const placed = Q.place ? placeDone() : null;
   progAfterQuiz(Q); // coche l'étape du programme du jour
   wkRoll(S).s++; // une séance de plus pour le bilan de la semaine
   // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
@@ -224,18 +271,24 @@ function finish() {
     : S.streak === 1
       ? ' Premier jour de ta série.'
       : ` ${S.streak} jours d'affilée.`;
-  $('resSub').textContent = !pass
-    ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
-    : Q.jump
-      ? (Q.jump[1] >= UMAX()
-          ? 'Test réussi : tout le parcours est validé !'
-          : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) +
-        streakTxt
-      : (newly && Q.lesson + 1 < L.length
-          ? 'Leçon terminée, la suivante est débloquée.'
-          : newly
-            ? 'Tu as terminé tout le parcours !'
-            : 'Séance terminée.') + streakTxt;
+  $('resSub').textContent = Q.place
+    ? placed >= UMAX()
+      ? 'Tu connais déjà tout ! Les révisions vont vérifier que ça tient.'
+      : placed
+        ? `Tu connais déjà ${isX() ? 'les tables jusqu’à ' + placed : 'les étapes jusqu’à « ' + uName(placed) + ' »'}. On commence ${isX() ? 'à la table de ' + (placed + 1) : 'à « ' + uName(placed + 1) + ' »'} !`
+        : 'On commence au début du parcours, tranquillement.'
+    : !pass
+      ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
+      : Q.jump
+        ? (Q.jump[1] >= UMAX()
+            ? 'Test réussi : tout le parcours est validé !'
+            : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) +
+          streakTxt
+        : (newly && Q.lesson + 1 < L.length
+            ? 'Leçon terminée, la suivante est débloquée.'
+            : newly
+              ? 'Tu as terminé tout le parcours !'
+              : 'Séance terminée.') + streakTxt;
   $('kScore').textContent = Q.first + '/' + Q.total;
   $('kTime').textContent = fmt(secs);
   $('kStreak').textContent = S.streak;

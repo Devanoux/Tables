@@ -25,16 +25,48 @@ const MEM = {
   SMAX: 180, // jours
   PAIR: 2 // une paire se gêne à partir de 2 confusions
 };
-// les types d'erreur, en mots d'enfant (Progrès, atelier, canard)
+// les types d'erreur, en mots d'enfant (Progrès, atelier, canard) : n = le nom, kid = ce qui se passe, aide = ce qui aide
 const ERRT = {
-  voisine: { n: 'Table voisine', kid: 'Tu prends le résultat juste à côté dans la table' },
-  signe: { n: 'Opération confondue', kid: 'Tu as fait une autre opération' },
-  inverse: { n: 'Chiffres inversés', kid: 'Les deux chiffres de la réponse sont échangés' },
-  miroir: { n: 'Calcul miroir', kid: 'Tu le sais dans un sens, pas encore dans l’autre' },
-  retenue: { n: 'Retenue oubliée', kid: 'La retenue est passée à la trappe' },
-  unpres: { n: 'À 1 près', kid: 'Tu t’arrêtes une case trop tôt ou trop tard' },
-  paire: { n: 'Paire qui se gêne', kid: 'Deux calculs se mélangent dans ta tête' },
-  autre: { n: 'Autre', kid: 'Pas encore su' }
+  voisine: {
+    n: 'Table voisine',
+    kid: 'Tu prends le résultat juste à côté dans la table.',
+    aide: 'Compare les deux calculs côte à côte : 7 × 9, c’est 7 × 8 plus 7.'
+  },
+  signe: {
+    n: 'Opération confondue',
+    kid: 'Tu as fait une autre opération.',
+    aide: 'Regarde bien le signe avant de répondre : ×, + ou −.'
+  },
+  inverse: {
+    n: 'Chiffres inversés',
+    kid: 'Les deux chiffres de la réponse sont échangés.',
+    aide: 'Dis le nombre dans ta tête : cinquante-six, c’est 5 dizaines et 6 unités.'
+  },
+  miroir: {
+    n: 'Calcul miroir',
+    kid: 'Tu le sais dans un sens, pas encore dans l’autre.',
+    aide: '7 × 8 et 8 × 7, c’est le même rectangle tourné : la réponse est la même.'
+  },
+  retenue: {
+    n: 'Retenue oubliée',
+    kid: 'La retenue est passée à la trappe.',
+    aide: 'Quand les unités dépassent 10, la dizaine bouge de 1.'
+  },
+  unpres: {
+    n: 'À 1 près',
+    kid: 'Tu t’arrêtes une case trop tôt ou trop tard.',
+    aide: 'Pars d’un calcul que tu connais bien, puis avance pas à pas.'
+  },
+  paire: {
+    n: 'Calculs qui se mélangent',
+    kid: 'Deux calculs se mélangent dans ta tête.',
+    aide: 'On les travaille ensemble, l’un après l’autre, jusqu’à bien les séparer.'
+  },
+  autre: {
+    n: 'Pas encore su',
+    kid: 'Ce calcul n’est pas encore bien rangé.',
+    aide: 'Il reviendra dans tes révisions.'
+  }
 };
 
 const memDay = d => Math.round(Date.parse(d + 'T12:00:00Z') / 864e5);
@@ -123,6 +155,11 @@ function memOther(a, b, g) {
     if (x >= 2 && g % x === 0 && g / x !== y && g / x >= 2 && g / x <= 15) return ck(x, g / x);
   return null;
 }
+// « 7 × 8 », « 47 + 38 », « 63 − 28 » → { a, b, op } (pour retrouver la bonne réponse d'une erreur du journal)
+function opParse(q) {
+  const m = String(q).match(/^(\d+) ([×+−]) (\d+)$/);
+  return m ? { a: +m[1], b: +m[3], op: { '×': 'x', '+': '+', '−': '-' }[m[2]] } : { a: 0, b: 0, op: 'x' };
+}
 const memPairKey = (k1, k2) => [k1, k2].sort().join('|');
 
 // ---------- noter une réponse : appelé par opRecord ----------
@@ -155,6 +192,7 @@ function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T) {
     f.lt = ty;
     S.errs = (S.errs || []).concat({
       k,
+      q: `${a} ${OPSYM[op]} ${b}`, // le calcul tel qu'il était affiché
       g: g == null || isNaN(g) ? null : g,
       ty,
       ms: Math.round(ms || 0),
@@ -174,9 +212,13 @@ const memPairs = S =>
     .filter(([, c]) => c.n >= MEM.PAIR)
     .sort((x, y) => y[1].n - x[1].n)
     .map(([pk, c]) => [...pk.split('|'), c.n]);
-// les types d'erreur des 14 derniers jours : [[type, nombre], …], les plus fréquents d'abord
-function memTypes(S, T, days = 14) {
+// les types d'erreur des 14 derniers jours (ou des 14 d'avant : from = 14) : [[type, nombre], …], les plus fréquents
+// d'abord ; keep(clé) choisit les calculs (ceux de l'opération choisie, par exemple)
+function memTypes(S, T, days = 14, keep = () => true, from = 0) {
   const n = {};
-  for (const e of S.errs || []) if (memDays(e.d, T) < days && e.ty !== 'autre') n[e.ty] = (n[e.ty] || 0) + 1;
+  for (const e of S.errs || []) {
+    const d = memDays(e.d, T);
+    if (d >= from && d < from + days && e.ty !== 'autre' && keep(e.k)) n[e.ty] = (n[e.ty] || 0) + 1;
+  }
   return Object.entries(n).sort((x, y) => y[1] - x[1]);
 }

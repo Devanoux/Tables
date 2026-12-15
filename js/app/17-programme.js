@@ -301,7 +301,11 @@ function renderProgram() {
         <b>${all ? 'Tout est fait&nbsp;!' : nbOp(f.t)}</b>
         <span>${all ? 'Ton coffre t’attend' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length}` : `${st.length} étapes`} · ${mins} min`}</span>
       </div>
-    </div>${gateHTML(P)}
+    </div>${gateHTML(P)}${
+      placeable()
+        ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu connais déjà ${isX() ? 'des tables' : 'des étapes'}&nbsp;?</b><small>Test de départ, 5 minutes : tu ne referas pas ce que tu sais.</small></span></button>`
+        : ''
+    }
     ${
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
@@ -351,6 +355,7 @@ const chestSVG = () =>
 
 $('prog').addEventListener('click', e => {
   if (e.target.closest('#progChest')) return openChest();
+  if (e.target.closest('#placeGo')) return startPlace();
   const b = e.target.closest('[data-ps]');
   if (!b) return;
   const i = +b.dataset.ps,
@@ -391,6 +396,13 @@ function atelierItems(n) {
       Math.max(0, n - out.length - hard.length)
     );
   return out.concat(shuffle(hard.map(k => item(k, lab(k))).concat(rest.map(k => item(k, 'Révision')))));
+}
+// l'atelier hors du programme (le canard de l'accueil, « Ce qui coince » dans Progrès) : 10 calculs ciblés
+function startAtelier() {
+  const items = atelierItems(10);
+  if (!items.length) return;
+  sfx('tap');
+  startQuiz({ title: 'Atelier', src: 'Atelier', items, hints: true, retry: true });
 }
 function runStep(s, i) {
   const pool = trainPool(),

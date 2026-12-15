@@ -297,6 +297,63 @@ function startJump(t0, t1) {
   });
 }
 
+// ================= Test de départ (lot B8) =================
+// Au tout début d'une opération (aucune leçon faite), un test de 5 minutes pour ne pas refaire ce qui est déjà su.
+// Il s'adapte : 4 calculs par table à partir de la table de 2 (3 par étape en + et −), et on avance tant que tout est
+// juste et assez rapide ; il s'arrête au premier raté. Les tables réussies sont validées dans le parcours ; leurs
+// calculs ont reçu leur mémoire pendant le test, et les révisions confirmeront les jours suivants.
+const PLACE = {
+  per: () => (isX() ? 4 : 3),
+  first: () => (isX() ? 2 : 1),
+  last: () => (isX() ? 10 : UMAX()),
+  ms: 10000
+};
+const placeable = () => !(S.place && S.place[OP()]) && L.every(l => !isDone(l.id));
+const placeItems = t => {
+  if (!isX()) return Array.from({ length: PLACE.per() }, () => uItem(t, 'Test de départ'));
+  return shuffle([2, 3, 4, 5, 6, 7, 8, 9])
+    .slice(0, PLACE.per())
+    .map(b => ({ a: t, b, op: 'x', label: `Test de départ · ${uName(t).toLowerCase()}` }));
+};
+function startPlace() {
+  sfx('tap');
+  startQuiz({
+    title: 'Test de départ',
+    items: placeItems(PLACE.first()),
+    hints: false,
+    retry: false,
+    timer: true,
+    place: { t: PLACE.first(), ok: 0, n: 0, best: 0 }
+  });
+}
+// après chaque réponse : la table continue, passe à la suivante, ou le test s'arrête
+function placeNext(good, ms) {
+  const P = Q.place;
+  P.n++;
+  if (good && ms < PLACE.ms) P.ok++;
+  else {
+    Q.items.length = Q.i + 1; // un raté : on s'arrête là
+    Q.total = Q.items.length;
+    return;
+  }
+  if (P.n < PLACE.per()) return;
+  P.best = P.t;
+  if (P.t >= PLACE.last()) return;
+  Object.assign(P, { t: P.t + 1, ok: 0, n: 0 });
+  Q.items.push(...placeItems(P.t));
+  Q.total = Q.items.length;
+}
+// à la fin : les tables réussies (et ce qui est avant) sont validées dans le parcours
+function placeDone() {
+  const t1 = Q.place.best;
+  (S.place = S.place || {})[OP()] = TODAY();
+  S[PK()] = null; // le programme du jour est refait avec ce qu'on vient d'apprendre de toi
+  if (t1)
+    for (const l of L)
+      if (l.type === 'cp' ? l.to <= t1 : l.t <= t1) S.path[l.id] = { done: true, best: 1, bestTime: null };
+  return t1;
+}
+
 // ================= Le canard de l'accueil =================
 // Il flotte en haut de l'accueil, habillé comme dans « Mon canard », et dit un mot selon ta journée.
 // Le toucher : il saute, fait coin-coin, puis ouvre « Mon canard ».
@@ -307,9 +364,12 @@ function nestSay() {
   if (!doneToday()) {
     if (!Object.keys(S.path).length) return 'On apprend nos tables ensemble&nbsp;?';
     // ce qui coince (lot B, memoire.js) : deux calculs qui se mélangent, l'atelier du programme les démêle
-    const pr = pairsNow()[0];
-    if (pr)
-      return nbOp(`${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent. On les démêle aujourd’hui&nbsp;?`);
+    // avec un bouton qui lance tout de suite l'atelier sur ce qui coince (B5)
+    const pr = pairsNow()[0],
+      go = txt => `<button class="nest-go" id="nestFix">${txt}</button>`;
+    if (pr) return nbOp(`${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent.`) + go('On les démêle');
+    const [ty, n] = memTypes(S, TODAY(), 7, mine)[0] || [];
+    if (n >= 3) return `${ERRT[ty].n}&nbsp;: ça t’arrive souvent ces jours-ci.${go('On s’entraîne')}`;
     if (st) return `Ta série de ${jours(st)} t’attend. Une petite leçon&nbsp;?`;
     return 'Coin&nbsp;! Une petite leçon aujourd’hui&nbsp;?';
   }
@@ -326,6 +386,9 @@ function renderNest() {
   $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
   $('nestSay').innerHTML = nestSay();
 }
+$('nestSay').onclick = e => {
+  if (e.target.closest('#nestFix')) startAtelier();
+};
 $('nestGo').onclick = () => {
   const b = $('nestGo').closest('.nest');
   if (b.classList.contains('hop')) return;
