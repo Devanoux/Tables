@@ -7,7 +7,7 @@
      le bilan de la semaine en aplats francs, texte blanc ; Nunito partout
    LAYOUT: une colonne de téléphone, onglets en bas, zones sûres de l'iPhone respectées
    Le fichier garde encore deux couches : la mise en page de base d'abord, puis le style épuré (plus bas)
-   qui en reprend couleurs et formes. Les règles entièrement recouvertes ont été retirées (version 67) ;
+   qui en reprend couleurs et formes. Les règles entièrement recouvertes ont été retirées (version 68) ;
    avant d'ajouter une règle, cherche le même sélecteur plus bas : c'est souvent lui qui gagne. */
 :root {
   color-scheme: light dark;
@@ -4500,4 +4500,25 @@ body[data-op='-'] {
 }
 .unit .uw {
   opacity: 0.7;
+}
+
+/* Réglages › Thème : trois choix côte à côte, le choix en cours dans la couleur de l'opération */
+.seg {
+  display: flex;
+  flex-shrink: 0;
+  padding: 3px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.seg button {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.seg button.on {
+  background: var(--op);
+  color: var(--onop);
 }

@@ -652,3 +652,13 @@ body:has(#menu.ac.on) {
     transition: none;
   }
 }
+
+/* thème choisi dans Réglages (js/commun/theme.js) : le menu ne suit plus le téléphone mais ce choix */
+[data-theme='light'] #menu,
+[data-theme='light'] body:has(#menu.ac.on) {
+  color-scheme: light;
+}
+[data-theme='dark'] #menu,
+[data-theme='dark'] body:has(#menu.ac.on) {
+  color-scheme: dark;
+}

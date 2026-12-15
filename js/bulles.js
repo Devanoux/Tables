@@ -213,16 +213,16 @@ const show = id => {
   themeBar();
 };
 // la barre du navigateur : blanche (ou noire) sur le menu, couleur de l'eau pendant la partie
-const DARK = matchMedia('(prefers-color-scheme: dark)');
 function themeBar() {
   const m = $('menu').classList.contains('on');
   document.querySelector('meta[name="theme-color"]').content = m
-    ? DARK.matches
+    ? themeDark()
       ? '#000000'
       : '#ffffff'
     : '#7FD0E6';
 }
-DARK.addEventListener?.('change', themeBar);
+DARK_MQ.addEventListener?.('change', themeBar);
+addEventListener('storage', e => e.key === THEME_KEY && themeBar());
 
 // ---------- calculs ----------
 // tables choisies : t × (2 à 9, 11, 12) ; « Toutes » : chiffres pondérés comme à l'Hippodrome.

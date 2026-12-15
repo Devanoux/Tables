@@ -79,8 +79,19 @@ function renderSnd() {
   document.querySelectorAll('[data-snd] .sw').forEach(w => w.classList.toggle('on', !S.muted));
   document.querySelectorAll('[data-vib] .sw').forEach(w => w.classList.toggle('on', !S.noVibe));
   document.querySelectorAll('[data-beyond] .sw').forEach(w => w.classList.toggle('on', !!S.beyond));
+  const t = themeGet();
+  document.querySelectorAll('[data-thm]').forEach(b => {
+    b.classList.toggle('on', b.dataset.thm === t);
+    b.setAttribute('aria-checked', b.dataset.thm === t);
+  });
 }
 document.addEventListener('click', e => {
+  const thm = e.target.closest('[data-thm]');
+  if (thm) {
+    themeSet(thm.dataset.thm);
+    renderSnd();
+    sfx('tap');
+  }
   if (e.target.closest('[data-beyond]')) {
     S.beyond = !S.beyond;
     save();

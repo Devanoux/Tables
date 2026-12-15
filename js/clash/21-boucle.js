@@ -47,7 +47,8 @@ function start() {
     renderDiff();
     themeBar();
   });
-  DARK.addEventListener('change', themeBar);
+  DARK_MQ.addEventListener('change', themeBar);
+  addEventListener('storage', e => e.key === THEME_KEY && themeBar());
   renderDiff();
   themeBar();
   newGame(true);

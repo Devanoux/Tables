@@ -1,9 +1,8 @@
 // Écrans : lancement d'une partie, retour au menu, écran de fin.
 
-const DARK = matchMedia('(prefers-color-scheme: dark)');
 // la barre du navigateur prend le fond de l'app, blanc ou noir, au menu comme en partie
 function themeBar() {
-  document.querySelector('meta[name="theme-color"]').content = DARK.matches ? '#000000' : '#ffffff';
+  document.querySelector('meta[name="theme-color"]').content = themeDark() ? '#000000' : '#ffffff';
 }
 function show(id, on) {
   $(id).classList.toggle('on', on);

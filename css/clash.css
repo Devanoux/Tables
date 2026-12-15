@@ -2403,3 +2403,12 @@ body {
   transform: scale(0.97);
   box-shadow: none;
 }
+
+/* thème choisi dans Réglages (js/commun/theme.js) : la partie et ses fenêtres suivent ce choix ;
+   l'arène garde sa plage claire (:root reste en clair, plus haut) */
+[data-theme='light'] :is(body, #jk, #over, #pause, #tuto) {
+  color-scheme: light;
+}
+[data-theme='dark'] :is(body, #jk, #over, #pause, #tuto) {
+  color-scheme: dark;
+}

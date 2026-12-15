@@ -19,6 +19,13 @@
   --redbg: light-dark(#fce3de, #4a1f1f);
   --op: #ffc933;
 }
+/* thème choisi dans Réglages (js/commun/theme.js) : sinon, la page suit le téléphone */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
 :root[data-op='+'] {
   --op: #7fd6a0;
 }

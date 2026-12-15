@@ -220,10 +220,9 @@ const show = id => {
   themeBar();
 };
 // la barre du navigateur : blanche (ou noire) sur le menu, couleur de l'eau pendant la partie
-const DARK = matchMedia('(prefers-color-scheme: dark)');
 function themeBar() {
   const m = $('menu').classList.contains('on');
-  document.querySelector('meta[name="theme-color"]').content = DARK.matches
+  document.querySelector('meta[name="theme-color"]').content = themeDark()
     ? m
       ? '#000000'
       : '#2b1810'
@@ -231,7 +230,8 @@ function themeBar() {
       ? '#ffffff'
       : '#fff3ea';
 }
-DARK.addEventListener?.('change', themeBar);
+DARK_MQ.addEventListener?.('change', themeBar);
+addEventListener('storage', e => e.key === THEME_KEY && themeBar());
 
 // ---------- les nombres ----------
 // FACTS : les calculs a × b dont le résultat peut être demandé ; DIG : les numéros des poissons (2 à la plus grande table permise).
