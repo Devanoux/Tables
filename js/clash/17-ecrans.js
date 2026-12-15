@@ -181,7 +181,7 @@ function showOver() {
   const bad = [...new Set(L.filter(x => !x.ok).map(x => x.txt))];
   $('resR').innerHTML = bad.length
     ? bad.map(t => `<span>${t}</span>`).join('') +
-      '<p style="width:100%">Ils reviendront dans ton entraînement et dans tes cartes.</p>'
+      '<p style="width:100%">Ils reviendront dans tes révisions et dans tes cartes.</p>'
     : '<p>Aucune erreur. Ces calculs reviendront moins souvent dans tes cartes.</p>';
   show('over', true);
 }

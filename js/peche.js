@@ -717,7 +717,7 @@ function finish() {
     $('stSer').textContent = G.bestS;
     const ms = [...G.missed.values()];
     $('rev').innerHTML = ms.length
-      ? `<h3>À revoir</h3><p>Ces calculs reviendront dans ton entraînement.</p><div class="chips">${ms.map(f => `<span>${f.v} = ${f.a} × ${f.b}</span>`).join('')}</div>`
+      ? `<h3>À revoir</h3><p>Ces calculs reviendront dans tes révisions.</p><div class="chips">${ms.map(f => `<span>${f.v} = ${f.a} × ${f.b}</span>`).join('')}</div>`
       : `<h3>Aucune erreur !</h3><p>Toutes tes réponses étaient justes. Bravo.</p>`;
     $('over').classList.add('on');
   }, 900);

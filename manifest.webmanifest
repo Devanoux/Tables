@@ -1,7 +1,7 @@
 {
   "name": "Tables du jour",
   "short_name": "Tables",
-  "description": "Réviser une table de multiplication par jour, avec un streak.",
+  "description": "Apprendre ses tables (+, −, ×) quelques minutes par jour, avec un canard et des jeux.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

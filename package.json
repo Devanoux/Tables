@@ -1,0 +1,14 @@
+{
+  "name": "tables-du-jour",
+  "private": true,
+  "description": "Apprendre ses tables quelques minutes par jour, avec un canard et des jeux.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "version": "node scripts/version.js",
+    "check:files": "node scripts/version.js --check",
+    "style:ref": "node tests/style.js ref",
+    "style:check": "node tests/style.js check",
+    "equilibrage": "node tests/equilibrage-histoire.js",
+    "format": "npx prettier@3 --write \"**/*.{html,css,js}\""
+  }
+}

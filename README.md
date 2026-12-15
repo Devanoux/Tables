@@ -3,10 +3,11 @@
 Une application web pour s'entraîner au calcul mental (multiplications, additions, soustractions), avec un canard à
 habiller et des jeux. Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 
-Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−**. Le parcours, l'entraînement, le
+Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−**. Le parcours, les révisions, le
 programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choix (La Pêche reste en multiplication).
 
-- **L'app** (`index.html`) : le parcours de leçons, l'entraînement personnalisé, les progrès, « Mon canard » et la course **Canard Race**.
+- **L'app** (`index.html`) : le canard de l'accueil, le parcours de leçons et le programme du jour, les révisions, les
+  progrès, « Mon canard » (la boutique d'habits) et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (? × ? = 36) et des poissons numérotés nagent ; touche les deux
@@ -17,12 +18,27 @@ programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choi
 Le Radeau (`radeau.html`) et La Mosaïque (`mosaique.html`) sont mis de côté pour l'instant : leurs fichiers restent
 dans le dépôt, mais l'app n'y mène plus et ils ne sont plus gardés hors ligne.
 
-Aucune installation ni compilation : ce sont des pages HTML, du CSS et du JavaScript simples.
+Aucune compilation : ce sont des pages HTML, du CSS et du JavaScript simples. Node.js ne sert qu'aux outils
+(tests, version, mise en forme).
 
 ## Lancer l'app
 
 Ouvre `index.html` dans un navigateur, ou sers le dossier avec n'importe quel serveur de fichiers.
-Le mode hors ligne (service worker) ne s'active qu'en `https`.
+Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost`).
+
+## Outils
+
+| Commande              | Ce qu'elle fait                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + −, Canard Race, thème (1 min) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)       |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                 |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                      |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                      |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                    |
+
+Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 
 ## Organisation des fichiers
 
@@ -30,6 +46,7 @@ Le mode hors ligne (service worker) ne s'active qu'en `https`.
 index.html  clash.html  radeau.html  bulles.html  peche.html  mosaique.html  phare.html   ← les pages : seulement le HTML
 css/
   app.css  clash.css  radeau.css  bulles.css  peche.css  mosaique.css  phare.css   ← les styles, un fichier par page
+  menu-jeux.css      ← les menus des 4 jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
@@ -40,6 +57,7 @@ js/
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours
+    theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
   app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 18-bilan.js : le bilan de la semaine, ouvert tout seul le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
@@ -49,7 +67,9 @@ js/
   phare.js           ← Le Phare (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
-docs/plan-prod.md    ← le plan pour passer en prod
+scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
+tests/               ← run.js (npm test), style.js (relevé de style), equilibrage-histoire.js, serveur.js
+docs/                ← plan-prod.md (passer en prod), equilibrage.md (Clash)
 manifest.webmanifest, icônes
 ```
 
@@ -77,10 +97,11 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 - **L'ordre des `<script>` compte.** Les fichiers d'une page se partagent leurs variables : ils sont chargés dans l'ordre de leur numéro.
   Un fichier peut utiliser au chargement ce que déclarent les fichiers d'avant ; dans une fonction, il peut tout utiliser.
 - **Ajouter un fichier** : l'ajouter dans la page HTML (au bon rang) **et** dans la liste `FILES` de `sw.js`.
-- **À chaque mise à jour** : changer `VERSION` dans `sw.js` (et le numéro de version affiché dans les réglages de `index.html`),
-  sinon les téléphones gardent l'ancienne version en cache.
+- **À chaque mise à jour** : `npm run version` (monte `VERSION` dans `sw.js` après avoir vérifié `FILES`), sinon les
+  téléphones gardent l'ancienne version en cache. Le numéro affiché dans Réglages vient du cache : rien d'autre à changer.
+- **Avant de pousser** : `npm test`. Avant et après un changement de CSS : `npm run style:ref` puis `npm run style:check`.
 - **Mise en forme** : le code est formaté avec [Prettier](https://prettier.io) (réglages dans `.prettierrc.json`) :
-  `npx prettier --write "**/*.{html,css,js}"`.
+  `npm run format`.
 
 ## Sauvegardes (dans le téléphone, `localStorage`)
 
@@ -91,6 +112,8 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
 | `mosaique-v1`       | La Mosaïque : l'album (étoiles et meilleur temps de chaque image)                          |
 | `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué       |
+| `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)            |
+| `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                          |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
