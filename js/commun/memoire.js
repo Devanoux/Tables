@@ -295,6 +295,13 @@ const JEUX = {
     mis: true,
     aide: 'Le nombre caché pose chaque calcul à l’envers : 7 × ? = 56, puis 56 ÷ 7.'
   },
+  mur: {
+    n: 'Le mur',
+    href: 'mur.html',
+    ops: ['x', ':'],
+    mis: true,
+    aide: 'Le mur range chaque résultat à sa place dans sa table : on voit la table comme une suite.'
+  },
   vf: {
     n: 'Vrai ou faux express',
     href: 'vraifaux.html',
@@ -317,8 +324,8 @@ const JEUX = {
 // pour chaque type d'erreur, les jeux qui aident, du plus utile au moins utile
 const JEU_POUR = {
   miroir: ['rect', 'peche'],
-  voisine: ['rect', 'bulles'],
-  paire: ['rect', 'bulles'],
+  voisine: ['rect', 'mur', 'bulles'],
+  paire: ['mur', 'rect', 'bulles'],
   inverse: ['vf', 'bulles'],
   signe: ['vf', 'bulles'],
   lent: ['race', 'peche', 'bulles'],
@@ -329,7 +336,7 @@ const JEU_POUR = {
 // dans une opération, un autre ordre quand un jeu y aide mieux : en division, Le nombre caché passe par la
 // multiplication (56 ÷ 8, c'est 8 × ? = 56) ; en + et −, il montre le bond et le relie à l'opération inverse
 const JEU_POUR_OP = {
-  ':': { voisine: ['cache', 'rect', 'bulles'], signe: ['cache', 'bulles'] },
+  ':': { voisine: ['cache', 'mur', 'rect', 'bulles'], signe: ['cache', 'bulles'] },
   '+': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] },
   '-': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] }
 };

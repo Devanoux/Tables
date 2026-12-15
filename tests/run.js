@@ -16,7 +16,8 @@
 //   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, Rectangles (une partie confiée par le
 //     programme du jour, jouée jusqu'au bout) (lotd) ; Le nombre caché joué jusqu'au bout dans les quatre
 //     opérations, ses erreurs bien classées (cache) ; Vrai ou faux express joué jusqu'au bout dans les quatre
-//     opérations, un piège accepté classé comme la réponse fausse (vf).
+//     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
+//     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -99,6 +100,7 @@ test('pages', async ({ b, url }) => {
       'rectangles.html',
       'cache.html',
       'vraifaux.html',
+      'mur.html',
       'clash.html'
     ]) {
       await p.goto(url + page);
@@ -189,7 +191,8 @@ test('jeux', async ({ b, url }) => {
       ['phare.html', 'start()'],
       ['rectangles.html', 'start()'],
       ['cache.html', 'start()'],
-      ['vraifaux.html', 'start()']
+      ['vraifaux.html', 'start()'],
+      ['mur.html', 'start()']
     ]) {
       const p = await ctx.newPage();
       const errs = [];
@@ -269,7 +272,7 @@ test('programme', async ({ b, url }) => {
       S[PK()] = null;
       return prog().steps.map(s => s.k + (s.play ? ':' + s.play : s.g ? ':' + s.g : ''));
     });
-    const joues = st.filter(s => /:(race|bulles|peche|clash|phare)$/.test(s)).length;
+    const joues = st.filter(s => /:(race|bulles|peche|clash|phare|rect|cache|vf|mur)$/.test(s)).length;
     if (joues < 2) throw new Error(`${op} : trop peu de jeux dans le programme (${st.join(', ')})`);
     // la course des révisions : les calculs choisis, et l'étape cochée à l'arrivée
     const iRev = st.findIndex(s => s.startsWith('rev'));
@@ -301,9 +304,9 @@ test('programme', async ({ b, url }) => {
       await evalMax(p, 'start()');
       await p.waitForTimeout(2800);
       // Bulles et La Pêche : la liste des calculs (FACTS) ; Rectangles et Le nombre caché : leurs 8 manches ;
-      // Vrai ou faux : ses 12 cartes
+      // Vrai ou faux : ses 12 cartes ; Le mur : ses 12 briques
       const n = await p.evaluate(() =>
-        typeof FACTS !== 'undefined' ? FACTS.length : (G.rounds || G.cards).length
+        typeof FACTS !== 'undefined' ? FACTS.length : (G.rounds || G.cards || G.wall.bricks).length
       );
       await p.evaluate(() => {
         G.ok = G.score = 3;
@@ -494,6 +497,12 @@ test('lotd', async ({ b, url }) => {
     opRecord(S5, 'x', 6, 9, false, 1000, 'Test', false, 45);
     const d5 = memDiag(S5, TODAY(), 'x');
     T.diagInv = d5 && d5.ty + ':' + d5.g;
+    // deux calculs qui se mélangent (7 × 8 répondu 48, c'est 6 × 8) : Le mur les range chacun dans sa ligne
+    const S6 = { facts: {} };
+    opRecord(S6, 'x', 7, 8, false, 1000, 'Test', false, 48);
+    opRecord(S6, 'x', 7, 8, false, 1000, 'Test', false, 48);
+    const d6 = memDiag(S6, TODAY(), 'x');
+    T.diagPaire = d6 && d6.ty + ':' + d6.g;
     // D2 : 8 × 7 juste pendant la partie → « dans les deux sens »
     let B = memRunStart(S1);
     opRecord(S1, 'x', 8, 7, true, 1500, 'Test');
@@ -520,6 +529,7 @@ test('lotd', async ({ b, url }) => {
     diagPlus: null,
     diagDiv: 'voisine:cache',
     diagInv: 'inverse:vf',
+    diagPaire: 'paire:mur',
     miroir: 'Tu sais 7 × 8 dans les deux sens maintenant.',
     paire: 'Tu ne confonds plus 6 × 8 et 7 × 8.',
     retenir: '7 × 8 = 56. 63, c’est 7 × 9 : la table voisine.',
@@ -575,6 +585,9 @@ test('cache', async ({ b, url }) => {
   for (const op of ['x', '+', '-', ':']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addInitScript(op => {
+      // les pauses (bonds du canard, fin de manche), en accéléré
+      const st = window.setTimeout;
+      window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
       if (sessionStorage.getItem('ok')) return;
       sessionStorage.setItem('ok', 1);
       localStorage.setItem('tables-du-jour-v1', JSON.stringify({ name: 'Test', op, facts: {}, path: {} }));
@@ -686,6 +699,82 @@ test('vf', async ({ b, url }) => {
         [...new Set(G.cards.map(c => opKey('+', c.it.a, c.it.b)))].sort().join()
       );
       if (ks !== '6+7,8+9') throw new Error('Vrai ou faux : pas les calculs du programme : ' + ks);
+    }
+    await ctx.close();
+  }
+});
+
+// lot D, D6 : Le mur, une partie jouée jusqu'au bout en × et en ÷ ; une brique posée sur la case d'à côté
+// (42 sur 6 × 8) est notée comme cette réponse (« 6 × 8 = 42 », « 42 ÷ 6 = 8 ») : la table voisine
+test('mur', async ({ b, url }) => {
+  for (const op of ['x', ':']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(op => {
+      const st = window.setTimeout;
+      window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
+      if (sessionStorage.getItem('ok')) return;
+      sessionStorage.setItem('ok', 1);
+      const A = { name: 'Test', op, facts: {}, path: {} };
+      for (const t of [2, 3, 4, 5, 6, 7, 8]) A.path[`t${t}-d`] = { done: 1 };
+      localStorage.setItem('tables-du-jour-v1', JSON.stringify(A));
+    }, op);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + 'mur.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    let faute = false;
+    for (let n = 0; n < 12; n++) {
+      await p.waitForFunction(() => G && !G.lock, null, { timeout: 5000 });
+      faute = await p.evaluate(faute => {
+        const v = cur(),
+          H = homes(v);
+        // une seule erreur : la case vide juste à côté d'une bonne case, dans la même ligne
+        if (!faute)
+          for (const [r, c] of H)
+            for (const d of [1, -1]) {
+              const e = slot(r, c + d);
+              if (!faute && e && e.classList.contains('hole')) {
+                e.click();
+                faute = true;
+              }
+            }
+        slot(...H[0]).click();
+        return faute;
+      }, faute);
+    }
+    await p.waitForSelector('#over.on', { timeout: 5000 });
+    const r = await p.evaluate(() => {
+      const A = appLoad();
+      return {
+        err: G.err,
+        ok: G.ok,
+        lignes: document.querySelectorAll('#wall .ln.full').length,
+        ty: (A.errs || []).map(e => e.ty).join(),
+        mur: JSON.parse(localStorage.getItem('mur-v1')).tot
+      };
+    });
+    if (r.err !== 1 || r.ok !== 11 || r.lignes !== 3 || r.mur !== 12)
+      throw new Error(`${op} : partie du mur ${JSON.stringify(r)}`);
+    if (r.ty !== 'voisine') throw new Error(`${op} : erreur classée « ${r.ty} » au lieu de « voisine »`);
+    if (errs.length) throw new Error(`${op} : ${errs.join(' | ')}`);
+    // confié par le programme du jour : les lignes sont les tables de ses calculs, et ses cases sont à remplir
+    if (op === 'x') {
+      await p.evaluate(() => {
+        const A = appLoad();
+        A.mis = { d: dkey(), pk: 'prog', i: 0, g: 'mur', op: 'x', keys: ['7x8', '7x9', '6x7'], t: 'Mélange' };
+        appSave(A);
+      });
+      await p.goto(url + 'mur.html?prog=0');
+      await p.waitForTimeout(300);
+      await evalMax(p, 'start()');
+      const w = await p.evaluate(() => ({
+        rows: G.wall.rows.join(),
+        vides: ['7,8', '7,9', '7,6'].every(rc => G.wall.empty.some(e => e.join() === rc))
+      }));
+      if (!w.rows.includes('7') || !w.vides)
+        throw new Error('Le mur : pas les calculs du programme ' + JSON.stringify(w));
     }
     await ctx.close();
   }

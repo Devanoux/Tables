@@ -452,6 +452,33 @@ body:has(#menu.ac.on) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+#menu.ac-mur {
+  --ac-tile: light-dark(#fbe9d7, #3a2718);
+}
+#menu.ac-mur .ac-art .bk {
+  fill: light-dark(#f6c6a8, #6b4330);
+}
+#menu.ac-mur .ac-art .bk.on {
+  fill: #ffc933;
+  filter: drop-shadow(0 4px 6px #0000002e);
+}
+#menu.ac-mur .ac-art .hole {
+  fill: none;
+  stroke: light-dark(#d9a37f, #a0704f);
+  stroke-width: 2.4;
+  stroke-dasharray: 5 4;
+}
+#menu.ac-mur .ac-art text {
+  fill: light-dark(#5a2e14, #f7dcc8);
+  font:
+    900 16px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-mur .ac-art .on + text {
+  fill: #1c1c1e;
+}
 
 /* une phrase sous la bannière (Rectangles en + et − : « cette partie sera en multiplication ») */
 #menu .ac-note {

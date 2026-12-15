@@ -74,8 +74,30 @@ function tileVf() {
       `<path d="${ok ? 'M-6 0l4 4 8-9' : 'M-5-5l10 10M5-5l-10 10'}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g></g>`;
   return card(126, -5, '7 × 8', 56, true) + card(234, 5, '7 × 8', 63, false);
 }
+// Le mur : deux lignes de briques (les tables de 6 et de 7), une case vide et la brique 35 qui arrive
+function tileMur() {
+  let o = '';
+  const v = [
+    [12, 18, 24, 30],
+    [14, 21, 28, 35]
+  ];
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 4; c++) {
+      const x = 70 + c * 42,
+        y = 56 + r * 36;
+      o +=
+        r === 1 && c === 3
+          ? `<rect x="${x}" y="${y}" width="38" height="31" rx="6" fill="none" stroke-width="2.4" stroke-dasharray="5 4" style="stroke:light-dark(#d9a37f, #a0704f)"/>`
+          : `<rect x="${x}" y="${y}" width="38" height="31" rx="6" style="fill:light-dark(#f6c6a8, #6b4330)"/><text x="${x + 19}" y="${y + 21}" font-size="15px" font-weight="900" text-anchor="middle" style="fill:light-dark(#5a2e14, #f7dcc8);display:block">${v[r][c]}</text>`;
+    }
+  return (
+    o +
+    `<g transform="translate(240 22) rotate(-10)"><rect x="0" y="0" width="38" height="31" rx="6" fill="#ffc933"/><text x="19" y="21" font-size="15px" font-weight="900" text-anchor="middle" fill="#1c1c1e">35</text></g>`
+  );
+}
 
 const TILES = {
+  mur: tileMur(),
   rect: tileRect(),
   cache: tileCache(),
   vf: tileVf(),

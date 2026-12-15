@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 81 : lot D commencé, D1 à D5 faits ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 82 : lot D commencé, D1 à D6 faits ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -15,21 +15,21 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 7 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Clash) ; Radeau et Mosaïque ont été retirés. La version 81 (début du lot D) est sur main ; elle attend d'être essayée sur téléphone.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 81 (début du lot D) est sur main ; elle attend d'être essayée sur téléphone. La 82 (Le mur) est sur la branche.
 
-| Partie              | Ce qui marche                                                                                                                                                                                 | Ce qui coince encore                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Accueil et parcours | Le canard de l'accueil (il parle selon la journée et ouvre Mon canard), programme du jour avec l'anneau, route en pointillés, leçons par table ou par étape                                   | Pas de repère « où je suis » quand le parcours est long ; le coffre et le bilan de la semaine sont peu visibles |
-| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                                                               | Le genre de l'erreur est compris et expliqué (B1, B11)                                                          |
-| Réviser             | Même haut d'écran que les autres onglets, liste des calculs difficiles, étoiles, révision espacée                                                                                             | Haut de page très vide quand il n'y a rien à réviser                                                            |
-| Jeux                | Grille de tuiles dessinées, Phare mis en avant, Rectangles, Le nombre caché et Vrai ou faux (nouveaux), pastille « Pour toi » sur le jeu qui aide pour ce qui coince, phrase de fin de partie | Pas encore de jeu du mur ni de défi du jour (D6 et D7)                                                          |
-| Progrès             | Carte des calculs, semaine, ce qui coince, bilan                                                                                                                                              | Grille grisée peu lisible au début                                                                              |
-| Mon canard          | Bandeau au style des pages de jeux, onglets, prix en pilules, essayage, achat en bas d'écran, couleurs Arc-en-ciel et Or réparées                                                             | Le canard ne grandit pas et ne sert pas encore dans les jeux (idées X1, I10)                                    |
-| Réglages            | Pseudo, thème clair / sombre / auto (suivi par les jeux), sons, vibrations, tables pas encore vues                                                                                            | —                                                                                                               |
-| Canard Race         | Solo contre la montre, salons à plusieurs                                                                                                                                                     | Écrans salon et podium à revérifier sur téléphone                                                               |
-| En ligne            | Comptes par pseudo, SSE, 2 jeux                                                                                                                                                               | Code du serveur hors du dépôt, pas d'installation décrite (lot F)                                               |
-| Sons                | Moteur commun, gamme de do, touches muettes, son pour effacer                                                                                                                                 | À valider à l'oreille sur iPhone et au casque                                                                   |
-| Code                | Fichiers rangés par page, README à jour, CSS nettoyé et fusionné (−730 lignes, rendu identique vérifié), npm test, relevé de style, npm run version                                           | Rien de connu (lot A terminé)                                                                                   |
+| Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Accueil et parcours | Le canard de l'accueil (il parle selon la journée et ouvre Mon canard), programme du jour avec l'anneau, route en pointillés, leçons par table ou par étape                                           | Pas de repère « où je suis » quand le parcours est long ; le coffre et le bilan de la semaine sont peu visibles |
+| Quiz (leçons)       | Grand calcul au centre, grand pavé, indice caché si trop simple                                                                                                                                       | Le genre de l'erreur est compris et expliqué (B1, B11)                                                          |
+| Réviser             | Même haut d'écran que les autres onglets, liste des calculs difficiles, étoiles, révision espacée                                                                                                     | Haut de page très vide quand il n'y a rien à réviser                                                            |
+| Jeux                | Grille de tuiles dessinées, Phare mis en avant, Rectangles, Le nombre caché, Vrai ou faux et Le mur (nouveaux), pastille « Pour toi » sur le jeu qui aide pour ce qui coince, phrase de fin de partie | Pas encore de défi du jour (D7)                                                                                 |
+| Progrès             | Carte des calculs, semaine, ce qui coince, bilan                                                                                                                                                      | Grille grisée peu lisible au début                                                                              |
+| Mon canard          | Bandeau au style des pages de jeux, onglets, prix en pilules, essayage, achat en bas d'écran, couleurs Arc-en-ciel et Or réparées                                                                     | Le canard ne grandit pas et ne sert pas encore dans les jeux (idées X1, I10)                                    |
+| Réglages            | Pseudo, thème clair / sombre / auto (suivi par les jeux), sons, vibrations, tables pas encore vues                                                                                                    | —                                                                                                               |
+| Canard Race         | Solo contre la montre, salons à plusieurs                                                                                                                                                             | Écrans salon et podium à revérifier sur téléphone                                                               |
+| En ligne            | Comptes par pseudo, SSE, 2 jeux                                                                                                                                                                       | Code du serveur hors du dépôt, pas d'installation décrite (lot F)                                               |
+| Sons                | Moteur commun, gamme de do, touches muettes, son pour effacer                                                                                                                                         | À valider à l'oreille sur iPhone et au casque                                                                   |
+| Code                | Fichiers rangés par page, README à jour, CSS nettoyé et fusionné (−730 lignes, rendu identique vérifié), npm test, relevé de style, npm run version                                                   | Rien de connu (lot A terminé)                                                                                   |
 
 ## Ligne directrice
 
@@ -84,16 +84,16 @@ Chaque ajout suit ces règles ; un ajout qui en casse une se discute avant d'êt
 
 L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le bouton × + − sauf La Pêche.
 
-| Partie         | Son rôle                                                                                                                 | Où                                                                   |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| Parcours       | Apprendre : leçons dans l'ordre, une table ou une étape à la fois, programme du jour                                     | Onglet 1 (accueil)                                                   |
-| Réviser        | Retenir : les calculs ratés reviennent jusqu'à être sus                                                                  | Onglet 2                                                             |
-| Bouton × + − ÷ | Choisir l'opération : toucher pour changer, appui long pour glisser (÷ en violet, lot C)                                 | Milieu de la barre                                                   |
-| Jeux           | S'amuser en révisant : Le Phare, Rectangles, Le nombre caché, Vrai ou faux express, Clash, Canard Race, Bulles, La Pêche | Onglet 4 et pages à part                                             |
-| Progrès        | Voir ses progrès : carte des calculs, semaine, bilan                                                                     | Onglet 5                                                             |
-| Mon canard     | La récompense : pièces gagnées, habits à acheter                                                                         | Le canard de l'accueil, pastille des pièces en haut de chaque onglet |
-| Réglages       | Pseudo, sons, vibrations, options des jeux                                                                               | Roue dans Progrès                                                    |
-| En ligne       | Jouer avec des amis (Canard Race, Clash)                                                                                 | Serveur table.devanoux.fr                                            |
+| Partie         | Son rôle                                                                                                                         | Où                                                                   |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Parcours       | Apprendre : leçons dans l'ordre, une table ou une étape à la fois, programme du jour                                             | Onglet 1 (accueil)                                                   |
+| Réviser        | Retenir : les calculs ratés reviennent jusqu'à être sus                                                                          | Onglet 2                                                             |
+| Bouton × + − ÷ | Choisir l'opération : toucher pour changer, appui long pour glisser (÷ en violet, lot C)                                         | Milieu de la barre                                                   |
+| Jeux           | S'amuser en révisant : Le Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash, Canard Race, Bulles, La Pêche | Onglet 4 et pages à part                                             |
+| Progrès        | Voir ses progrès : carte des calculs, semaine, bilan                                                                             | Onglet 5                                                             |
+| Mon canard     | La récompense : pièces gagnées, habits à acheter                                                                                 | Le canard de l'accueil, pastille des pièces en haut de chaque onglet |
+| Réglages       | Pseudo, sons, vibrations, options des jeux                                                                                       | Roue dans Progrès                                                    |
+| En ligne       | Jouer avec des amis (Canard Race, Clash)                                                                                         | Serveur table.devanoux.fr                                            |
 
 ## Feuille de route
 
@@ -112,7 +112,7 @@ Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque
 | G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire                              |
 | I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire                              |
 
-Le lot D est commencé (version 79) : chaque jeu est relié aux types d'erreur qu'il travaille, l'onglet Jeux et le programme du jour proposent le jeu qui aide pour ce qui coince, une phrase de fin de partie dit ce qui a progressé, et les jeux Rectangles, Le nombre caché (version 80) et Vrai ou faux express (version 81) sont arrivés.
+Le lot D est commencé (version 79) : chaque jeu est relié aux types d'erreur qu'il travaille, l'onglet Jeux et le programme du jour proposent le jeu qui aide pour ce qui coince, une phrase de fin de partie dit ce qui a progressé, et les jeux Rectangles, Le nombre caché (version 80), Vrai ou faux express (version 81) et Le mur (version 82) sont arrivés.
 
 Le lot C est fait (version 78) : la division comme 4e opération (violet, 9 étapes, tous les jeux), Mon programme (un fil de 5 niveaux qui passe d'une opération à l'autre, suivi par le programme du jour), le test de départ toutes opérations, la révision mélangée, le nombre caché et la division avec un reste, les tables de 11 et 12 en bonus, les astuces de division. Reste à vérifier le programme avec les attendus publiés par Éduscol (le site n'était pas joignable depuis l'environnement de travail).
 
@@ -308,7 +308,7 @@ Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D
 | Rectangles           | Oui (v79)           | 7 × 8 = un rectangle de 7 sur 8 ; on le tourne pour voir 8 × 7 ; on le coupe pour voir 7 × 8 = 7 × 5 + 7 × 3                    |
 | Le nombre caché      | Oui (v80)           | Facteur manquant : 7 × ? = 56, donc la division                                                                                 |
 | Vrai ou faux express | Oui (v81)           | Repérer une fausse réponse plausible (63 pour 7 × 8)                                                                            |
-| Le mur               | Nouveau             | Ranger des briques-résultats sur la bonne ligne de table ; voir les tables comme des suites                                     |
+| Le mur               | Oui (v82)           | Ranger des briques-résultats sur la bonne ligne de table ; voir les tables comme des suites                                     |
 | Tables du jour n° N  | Nouveau             | Un défi par jour, le même pour tout le monde, partageable sans données (façon Wordle)                                           |
 | La chasse au nombre  | Nouveau (plus tard) | Un nombre, toutes ses multiplications : 24 = 4 × 6 = 3 × 8 = 2 × 12. Un même résultat a plusieurs chemins ; prépare la division |
 
@@ -318,7 +318,7 @@ Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D
   - Chaque jeu a ses types d'erreur (`JEUX` et `JEU_POUR`, `js/commun/memoire.js`) : Rectangles pour le calcul miroir, la table voisine et les paires qui se mélangent ; Bulles pour la table voisine, les chiffres inversés et l'opération confondue (ses pièges sont ces réponses-là) ; La Pêche et Canard Race pour le « juste mais lent » ; Le Phare pour la retenue et le reste.
   - Le diagnostic (`memDiag`) : d'abord les paires qui se mélangent, puis le type d'erreur le plus fréquent des 2 dernières semaines (2 fois au moins), puis les calculs justes mais lents.
   - L'onglet Jeux met « Pour toi » sur le jeu qui aide, avec une carte qui dit ce qui coince (« Calcul miroir : 3 fois ces 2 dernières semaines »).
-  - Le programme du jour joue son mélange dans ce jeu (s'il sait recevoir les calculs choisis) et le bandeau du jeu dit pourquoi ; sans diagnostic, Bulles, La Pêche et Rectangles tournent d'un jour à l'autre (Le nombre caché et Vrai ou faux express s'y ajoutent en v80 et v81).
+  - Le programme du jour joue son mélange dans ce jeu (s'il sait recevoir les calculs choisis) et le bandeau du jeu dit pourquoi ; sans diagnostic, Bulles, La Pêche et Rectangles tournent d'un jour à l'autre (Le nombre caché, Vrai ou faux express et Le mur s'y ajoutent en v80, v81 et v82).
 
 - [x] D2 · Après un jeu, une phrase qui explique ce qu'on a mieux compris (« Tu ne confonds plus 7 × 8 et 7 × 9 »)
 
@@ -357,12 +357,24 @@ Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D
   - Le diagnostic (D1) le propose d'abord pour les chiffres inversés et l'opération confondue, après Le Phare pour la retenue, après Bulles pour l'erreur à 1 près. Le programme du jour peut lui confier ses calculs (`?prog`), sauf la division avec un reste.
   - Reste à essayer sur un vrai téléphone, avec un enfant et un adulte.
 
-- [ ] D6 · Jeu Le mur
+- [x] D6 · Jeu Le mur
+
+  Fait (v82), `mur.html` :
+  - Un mur de 3 lignes : chaque ligne est une table (× 6 : 12, 18, 24…), de la case 2 à la case 10. Des briques sont déjà posées, 12 manquent. Une brique arrive (42) : on touche sa case. Les numéros des cases sont écrits au-dessus du mur.
+  - Les lignes : la table la plus fragile et ses voisines (6, 7 et 8 : celles qui se mélangent). Les cases vides : les calculs les plus fragiles de ces tables. Le programme du jour peut lui confier ses calculs (`?prog`) : leurs tables deviennent les lignes, leurs cases sont à remplir.
+  - Une brique qui va dans deux lignes (24 : 6 × 4 et 8 × 3) est juste aux deux endroits.
+  - Une erreur : la case touchée dit le calcul qui s'est trompé (42 posé sur 6 × 8 : « 6 × 8 = 42 »), noté comme cette réponse, donc classé « table voisine » pour la case d'à côté ou la ligne d'à côté. Les bonnes cases s'allument, la phrase compte de 6 en 6 jusqu'à 42, et on pose la brique soi-même.
+  - Une ligne finie brille et se lit comme une suite (« 6, 12, 18… de 6 en 6 »).
+  - En division : la même question à l'envers (42 ÷ 6 = 7, c'est la case 7 de la ligne de 6), notée en division. En + et −, le menu dit que la partie sera en multiplication (D9).
+  - Le diagnostic (D1) le propose d'abord pour les paires qui se mélangent, et après Rectangles pour la table voisine (après Le nombre caché en division).
+  - Fin de partie : l'encadré « Ce qui a progressé » (D2), les calculs à revoir, des pièces.
+  - Reste à essayer sur un vrai téléphone, avec un enfant et un adulte.
+
 - [ ] D7 · Défi du jour « Tables du jour n° N »
 - [ ] D8 · (sans objet : Radeau et Mosaïque retirés en A8)
 - [ ] D9 · Chaque jeu accepte les quatre opérations quand c'est possible, et le dit quand ce ne l'est pas
 
-  Commencé (v79) : Rectangles se joue en × et en ÷ ; en + et −, son menu dit que la partie sera en multiplication. Le nombre caché (v80) et Vrai ou faux express (v81) se jouent dans les quatre opérations. Reste La Pêche : elle ne sert qu'en × et ÷, et son menu ne le dit pas quand on vient de + ou de −.
+  Commencé (v79) : Rectangles se joue en × et en ÷ ; en + et −, son menu dit que la partie sera en multiplication. Le nombre caché (v80) et Vrai ou faux express (v81) se jouent dans les quatre opérations. Le mur (v82) fait comme Rectangles. Reste La Pêche : elle ne sert qu'en × et ÷, et son menu ne le dit pas quand on vient de + ou de −.
 
 - [ ] D10 · Jeu La chasse au nombre (plus tard, après D3 à D7) : un nombre s'affiche (24) et il faut trouver toutes les multiplications des tables qui le donnent (4 × 6, 3 × 8, 2 × 12). Un compteur dit combien il en reste (« 2 sur 3 trouvées ») ; chaque trouvaille dessine son rectangle de 24 cases ; 6 × 4 après 4 × 6 compte comme le miroir, avec un petit bonus. On commence par des nombres à 1 ou 2 chemins (21, 35), puis les nombres riches (12, 24, 36, 48). Indice si l'enfant bloque : « essaie la table de 3 ».
 

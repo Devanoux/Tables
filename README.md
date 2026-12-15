@@ -30,9 +30,14 @@ Le test de départ place chacun au bon niveau, toutes opérations confondues.
 - **Vrai ou faux express** (`vraifaux.html`, lot D) : 12 cartes, un calcul et un résultat (7 × 8 = 63) ; Vrai ou Faux ?
   Les faux résultats sont des pièges plausibles (table voisine, chiffres inversés, autre opération, à 1 près, dizaine
   oubliée), d'abord ceux qui t'ont déjà eu. Dire « vrai » à un piège est noté comme cette réponse fausse.
+- **Le mur** (`mur.html`, lot D) : 3 lignes, chacune une table (× 6 : 12, 18, 24…) ; des briques manquent. Une brique
+  arrive (42) : touche sa case (ligne de 6, case 7). Une brique posée sur la mauvaise case est notée comme cette
+  réponse (« 6 × 8 = 42 » : la table voisine). En ÷ : 42 ÷ 6 = 7, la case de 42 dans la ligne de 6. En + et −, la
+  partie se joue en multiplication (le menu le dit).
 
 **Chaque jeu vise un type d'erreur** (lot D, `JEUX` et `JEU_POUR` dans `js/commun/memoire.js`) : Rectangles le
-calcul miroir, la table voisine et les paires qui se mélangent ; Bulles la table voisine, les chiffres inversés et
+calcul miroir, la table voisine et les paires qui se mélangent ; Le mur les paires qui se mélangent (puis la table
+voisine) ; Bulles la table voisine, les chiffres inversés et
 l'opération confondue ; Le nombre caché la table voisine et l'opération confondue en division, l'erreur à 1 près et
 l'opération confondue en + et − (`JEU_POUR_OP`) ; Vrai ou faux express les chiffres inversés et l'opération confondue
 (puis la retenue et l'erreur à 1 près) ; La Pêche et Canard Race les calculs justes mais lents ; Le Phare la retenue et le reste.
@@ -53,24 +58,24 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 
 ## Outils
 
-| Commande              | Ce qu'elle fait                                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, thème (5 min) |
-| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                    |
-| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                              |
-| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                             |
-| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                   |
-| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                   |
-| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                 |
+| Commande              | Ce qu'elle fait                                                                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, thème (4 min) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                            |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                      |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                     |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                           |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                           |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                         |
 
 Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html  cache.html  vraifaux.html   ← les pages : seulement le HTML
+index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html  cache.html  vraifaux.html  mur.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css  cache.css  vraifaux.css   ← les styles, un fichier par page
+  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css  cache.css  vraifaux.css  mur.css   ← les styles, un fichier par page
   menu-jeux.css      ← les menus des jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
@@ -92,6 +97,7 @@ js/
   rectangles.js      ← Rectangles (un seul fichier)
   cache.js           ← Le nombre caché (un seul fichier)
   vraifaux.js        ← Vrai ou faux express (un seul fichier)
+  mur.js             ← Le mur (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
@@ -141,6 +147,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `rect-v1`           | Rectangles : nombre de rectangles faits et de parties sans erreur                           |
 | `cache-v1`          | Le nombre caché : nombre de nombres trouvés et de parties sans erreur                       |
 | `vf-v1`             | Vrai ou faux express : nombre de cartes jouées et de pièges repérés                         |
+| `mur-v1`            | Le mur : nombre de briques posées et de murs sans erreur                                    |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
 | `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
 
@@ -165,7 +172,7 @@ erreur est classée (`f.et`, `f.lt` ; journal `S.errs`) : table voisine, opérat
 miroir, retenue oubliée, à 1 près, reste trop grand (division), paire qui se gêne (`S.conf`).
 
 Le programme du jour confie ses révisions et son mélange aux jeux : il range la liste des calculs choisis dans `S.mis`
-et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles, Le nombre caché, Vrai ou faux express) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
+et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles, Le nombre caché, Vrai ou faux express, Le mur) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
 l'étape à la fin. Sans `?prog`, un jeu reste libre.
 
 ## Jeu en ligne

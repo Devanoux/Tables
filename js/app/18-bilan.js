@@ -27,6 +27,7 @@ const GNAME = {
   rect: 'Rectangles',
   cache: 'Le nombre caché',
   vf: 'Vrai ou faux express',
+  mur: 'Le mur',
   clash: 'Clash des Tables',
   radeau: 'Le Radeau'
 };
