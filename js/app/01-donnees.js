@@ -130,7 +130,8 @@ function tipFor(a, b) {
 // Multiplication : 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15.
 // Addition et soustraction : 3 leçons par étape (OPU, js/commun/operations.js) + une révision par chapitre.
 // L est le parcours de l'opération choisie : il est refait quand on change d'opération (setOp).
-const CP = { 3: [1, 3], 6: [1, 6], 10: [1, 10], 12: [1, 12], 15: [1, 15] },
+// (C7 : après la révision des tables 1 à 10, les tables de 11 et 12 en bonus, avec leur propre révision)
+const CP = { 3: [1, 3], 6: [1, 6], 10: [1, 10], 12: [11, 12], 15: [13, 15] },
   TMAX = 15;
 function buildL(op) {
   const r = [];
@@ -162,25 +163,33 @@ function buildL(op) {
   return r;
 }
 let L = buildL('x');
+// les parcours des quatre opérations (Mon programme passe de l'un à l'autre, 17b-mon-programme.js)
+const LOF = Object.fromEntries(OPLIST.map(o => [o, buildL(o)]));
 const OP = () => opOf(S); // l'opération choisie
 const isX = () => OP() === 'x';
-const UMAX = () => (isX() ? TMAX : OPU[OP()].length);
-// une « unité » du parcours : une table (×) ou une étape (+, −)
-const uName = t => (isX() ? `Table de ${t}` : OPU[OP()][t - 1].n);
-const uColor = t => (isX() ? COLORS[t] : OPU[OP()][t - 1].c);
-const uTips = t => (isX() ? TIPS[t] : OPU[OP()][t - 1].tips);
-const uKeys = t =>
-  isX() ? Array.from({ length: 12 }, (_, n) => ck(t, n + 1)) : opUnitKeys(OP(), OPU[OP()][t - 1]);
+// une « unité » du parcours : une table (×) ou une étape (+, −, ÷) ; les fonctions …Of prennent l'opération
+const umaxOf = op => (op === 'x' ? TMAX : OPU[op].length);
+const uNameOf = (op, t) => (op === 'x' ? `Table de ${t}` : OPU[op][t - 1].n);
+const uColorOf = (op, t) => (op === 'x' ? COLORS[t] : OPU[op][t - 1].c);
+const uKeysOf = (op, t) =>
+  op === 'x' ? Array.from({ length: 12 }, (_, n) => ck(t, n + 1)) : opUnitKeys(op, OPU[op][t - 1]);
 // un calcul de l'unité t (pour les leçons, les tests et l'entraînement)
-const uItem = (t, label) =>
+const uItemOf = (op, t, label) =>
   Object.assign(
-    isX()
+    op === 'x'
       ? { a: t, b: pickOne([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]), op: 'x' }
-      : opUnitItem(OP(), OPU[OP()][t - 1], S.facts),
+      : opUnitItem(op, OPU[op][t - 1], S.facts),
     { label }
   );
+const UMAX = () => umaxOf(OP());
+const uName = t => uNameOf(OP(), t);
+const uColor = t => uColorOf(OP(), t);
+const uTips = t => (isX() ? TIPS[t] : OPU[OP()][t - 1].tips);
+const uKeys = t => uKeysOf(OP(), t);
+const uItem = (t, label) => uItemOf(OP(), t, label);
 // les astuces d'un calcul, quelle que soit l'opération
-const tipOf = it => (!it.op || it.op === 'x' ? tipFor(it.a, it.b) : opTip(it.op, it.a, it.b, it.gap));
+const tipOf = it =>
+  !it.op || it.op === 'x' ? tipFor(it.a, it.b) : opTip(it.op, it.a, it.b, it.gap, it.rest);
 const KIND = {
   d: {
     name: 'Découverte',

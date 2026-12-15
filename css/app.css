@@ -2103,6 +2103,12 @@ body.wrapping {
     0 4px 0 #4a7fd0,
     0 0 0 5px var(--card);
 }
+.tabs .opsw[data-op=':'] b {
+  background: #c7a6f7;
+  box-shadow:
+    0 4px 0 #8a5fd0,
+    0 0 0 5px var(--card);
+}
 .tabs .opsw.spin b {
   animation: opspin 0.35s ease;
 }
@@ -2118,9 +2124,15 @@ body[data-op='+'] .ctoast .opt {
 body[data-op='-'] .ctoast .opt {
   background: #8db8ff;
 }
+body[data-op=':'] .ctoast .opt {
+  background: #c7a6f7;
+}
 #qText.long {
   font-size: min(10.5vw, 46px, 7vh);
   white-space: nowrap;
+}
+#qText.xlong {
+  font-size: min(7.6vw, 34px, 5.4vh);
 }
 
 /* ---------- Progrès : les étapes (addition, soustraction) ---------- */
@@ -2156,6 +2168,9 @@ body[data-op='-'] .ctoast .opt {
 #race #rq.long {
   font-size: min(10.5vw, 46px, 7vh);
   white-space: nowrap;
+}
+#race #rq.xlong {
+  font-size: min(7.6vw, 34px, 5.4vh);
 }
 
 /* ---------- des options repliées : moins de boutons à l'écran ---------- */
@@ -2638,6 +2653,9 @@ body[data-op] .ctoast .opt {
 }
 .opsl [data-op='-'] {
   --c: #9cc2ff;
+}
+.opsl [data-op=':'] {
+  --c: #c7a6f7;
 }
 .opsl .cur,
 .opsl .hv {
@@ -4015,6 +4033,11 @@ body[data-op='-'] {
   --pg-tile: light-dark(#e1ecff, #16264a);
   --pg-acc: light-dark(#2456a8, #a9c8ff);
 }
+body[data-op=':'] {
+  --op: #c7a6f7;
+  --pg-tile: light-dark(#efe5ff, #261a40);
+  --pg-acc: light-dark(#5a2ea6, #cdb2ff);
+}
 /* Réviser : la bannière teintée, le canard, le bouton dans la couleur de l'opération */
 .trainHero {
   margin-bottom: 20px;
@@ -4572,4 +4595,282 @@ body[data-op='-'] {
 .seg button.on {
   background: var(--op);
   color: var(--onop);
+}
+
+/* ---------- Mon programme (lot C) : la carte de l'accueil et l'écran des niveaux ---------- */
+.filcard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: -8px 0 22px;
+  padding: 14px 14px 14px 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.filcard .fn {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 56px;
+  height: 56px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--card2);
+}
+.filcard .fn b {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+}
+.filcard .fn b svg {
+  width: 28px;
+  height: 28px;
+}
+.filcard .fn small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.filcard .ft {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.filcard .ft small {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.filcard .ft b {
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.filcard .ft > span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.filcard .fbar {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--card2);
+  overflow: hidden;
+}
+.filcard .fbar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--op);
+}
+.filcard .chev,
+.fil .chev {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--mute);
+}
+.filtx {
+  margin: 0 0 18px;
+  font-size: 15px;
+}
+.niv {
+  margin: 0 0 16px;
+  padding: 16px;
+  border-radius: 24px;
+  background: var(--card);
+}
+.niv .nh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.niv .nh > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.niv h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.niv .nh small {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.niv .nn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--card2);
+  font-size: 18px;
+  font-weight: 900;
+}
+.niv .nn svg {
+  width: 22px;
+  height: 22px;
+}
+.niv.cur .nn,
+.niv.ok .nn {
+  background: var(--op);
+  color: var(--onop);
+}
+.niv .np {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.niv .nu {
+  display: grid;
+  gap: 8px;
+}
+.fu {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 12px 6px 6px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.fu > b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--fc);
+  color: #1c1c1e;
+  font-size: 22px;
+  font-weight: 900;
+}
+.fu[data-fo='x'] {
+  --fc: #ffc933;
+}
+.fu[data-fo='+'] {
+  --fc: #7fd6a0;
+}
+.fu[data-fo='-'] {
+  --fc: #9cc2ff;
+}
+.fu[data-fo=':'] {
+  --fc: #c7a6f7;
+}
+.fu > span {
+  flex: 1;
+  min-width: 0;
+}
+.fu small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.fu > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--mute);
+}
+.fu.cur {
+  box-shadow: inset 0 0 0 2px var(--fc);
+}
+.fu .fnow {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background: var(--fc);
+  color: #1c1c1e;
+}
+.fu.lock {
+  color: var(--mute);
+}
+.fu.lock > b {
+  background: var(--card2);
+  color: var(--mute);
+}
+/* Réviser : la séance qui mélange les quatre opérations (C5) */
+.mixrev {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: -6px 0 20px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mixrev[hidden] {
+  display: none;
+}
+.mixrev .ms {
+  display: grid;
+  grid-template-columns: repeat(2, 22px);
+  gap: 3px;
+  flex: none;
+}
+.mixrev .ms b {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 15px;
+  font-weight: 900;
+  color: #1c1c1e;
+  background: #ffc933;
+}
+.mixrev .ms b:nth-child(2) {
+  background: #7fd6a0;
+}
+.mixrev .ms b:nth-child(3) {
+  background: #9cc2ff;
+}
+.mixrev .ms b:nth-child(4) {
+  background: #c7a6f7;
+}
+.mixrev > span:last-child {
+  display: grid;
+  gap: 2px;
+}
+.mixrev > span:last-child b {
+  font-size: 17px;
+  font-weight: 900;
+}
+.mixrev small {
+  font-size: 14px;
+  color: var(--mute);
 }

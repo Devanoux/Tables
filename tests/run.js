@@ -3,14 +3,15 @@
 // Ce que ça vérifie, en une minute environ :
 //   - FILES (sw.js) contient bien tous les fichiers que chargent les pages ;
 //   - l'app et les 4 jeux s'ouvrent sans erreur JavaScript, en clair et en sombre ;
-//   - une leçon complète se joue jusqu'à l'écran de fin, en ×, en + et en − ;
-//   - Canard Race solo démarre dans les trois opérations, même avec beaucoup de calculs ratés
+//   - une leçon complète se joue jusqu'à l'écran de fin, en ×, en +, en − et en ÷ ;
+//   - Canard Race solo démarre dans les quatre opérations, même avec beaucoup de calculs ratés
 //     (la liste des calculs a déjà bouclé à l'infini, version 67) ;
-//   - une partie de Clash, de Bulles, de La Pêche et du Phare démarre et tourne quelques secondes ;
+//   - une partie de Clash, de Bulles, de La Pêche et du Phare démarre et tourne quelques secondes, en × et en ÷ ;
 //   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
 //   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
 //     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, « Ce qui coince »
-//     et l'atelier (depart).
+//     et l'atelier (depart) ;
+//   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -101,7 +102,7 @@ test('pages', async ({ b, url }) => {
 });
 
 test('lecon', async ({ b, url }) => {
-  for (const op of ['x', '+', '-']) {
+  for (const op of ['x', '+', '-', ':']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await app(ctx, url, op);
     // la première leçon à faire qui n'est pas une découverte
@@ -134,7 +135,7 @@ test('lecon', async ({ b, url }) => {
 });
 
 test('course', async ({ b, url }) => {
-  for (const op of ['x', '+', '-']) {
+  for (const op of ['x', '+', '-', ':']) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     const p = await app(ctx, url, op);
     // 300 courses différentes avec tes calculs fragiles : la liste doit toujours se construire
@@ -155,32 +156,38 @@ test('course', async ({ b, url }) => {
 });
 
 test('jeux', async ({ b, url }) => {
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await ctx.addInitScript(() =>
-    localStorage.setItem(
-      'clash-tables-v1',
-      JSON.stringify({ tuto: 1, v: 2, diff: 'adapt', story: { top: 1, stars: {} } })
-    )
-  );
-  for (const [page, code] of [
-    ['clash.html', `$('playBtn').click()`],
-    ['bulles.html', 'start()'],
-    ['peche.html', 'start()'],
-    ['phare.html', 'start()']
-  ]) {
-    const p = await ctx.newPage();
-    const errs = [];
-    p.on('pageerror', e => errs.push(e.message));
-    await p.goto(url + page);
-    await p.waitForTimeout(400);
-    await evalMax(p, code);
-    await p.waitForTimeout(2500);
-    const g = await p.evaluate(() => typeof G === 'object' && G !== null);
-    if (!g) throw new Error(`${page} : la partie n'a pas démarré`);
-    if (errs.length) throw new Error(`${page} : ${errs.join(' | ')}`);
-    await p.close();
+  // les jeux en multiplication, puis en division (lot C) : l'opération est lue au chargement de la page
+  for (const op of ['x', ':']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(op => {
+      localStorage.setItem(
+        'clash-tables-v1',
+        JSON.stringify({ tuto: 1, v: 2, diff: 'adapt', story: { top: 1, stars: {} } })
+      );
+      const A = JSON.parse(localStorage.getItem('tables-du-jour-v1') || '{}');
+      A.op = op;
+      localStorage.setItem('tables-du-jour-v1', JSON.stringify(A));
+    }, op);
+    for (const [page, code] of [
+      ['clash.html', `$('playBtn').click()`],
+      ['bulles.html', 'start()'],
+      ['peche.html', 'start()'],
+      ['phare.html', 'start()']
+    ]) {
+      const p = await ctx.newPage();
+      const errs = [];
+      p.on('pageerror', e => errs.push(e.message));
+      await p.goto(url + page);
+      await p.waitForTimeout(400);
+      await evalMax(p, code);
+      await p.waitForTimeout(2500);
+      const g = await p.evaluate(() => typeof G === 'object' && G !== null);
+      if (!g) throw new Error(`${page} (${op}) : la partie n'a pas démarré`);
+      if (errs.length) throw new Error(`${page} (${op}) : ${errs.join(' | ')}`);
+      await p.close();
+    }
+    await ctx.close();
   }
-  await ctx.close();
 });
 
 // lot B : chaque erreur est classée et la mémoire de chaque calcul suit les réussites
@@ -292,7 +299,7 @@ test('programme', async ({ b, url }) => {
   }
 });
 
-// lot B8 : le test de départ s'adapte et valide les tables sues ; B9 et B5 : « Ce qui coince » et l'atelier
+// lots B8 et C4 : le test de départ, toutes opérations, place au bon niveau ; B9 et B5 : « Ce qui coince » et l'atelier
 test('depart', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
@@ -309,8 +316,8 @@ test('depart', async ({ b, url }) => {
   await p.waitForTimeout(300);
   if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
   await p.evaluate(() => startPlace());
-  // l'enfant connaît les tables jusqu'à 4, puis se trompe
-  for (let n = 0; n < 80; n++) {
+  // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3
+  for (let n = 0; n < 120; n++) {
     const st = await p.evaluate(() => ({
       quiz: $('quiz').classList.contains('on'),
       lock: Q.lock,
@@ -321,15 +328,16 @@ test('depart', async ({ b, url }) => {
     else if (!st.lock)
       await p.evaluate(() => {
         const it = Q.items[Q.i],
-          v = it.a <= 4 ? opAns(it) : opAns(it) + 1;
+          v = Q.place.niv <= 1 ? opAns(it) : opAns(it) + 1;
         String(v).split('').forEach(key);
         check();
       });
     await p.waitForTimeout(120);
   }
   await p.waitForTimeout(600);
-  const r = await p.evaluate(() => ({ cur: L[curIdx()].id, again: placeable() }));
-  if (r.cur !== 't5-d' || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  const r = await p.evaluate(() => ({ cur: FIL[filCur()].id, niv: filNiv(), again: placeable() }));
+  if (r.cur !== 't6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  await p.evaluate(() => switchOp('x'));
   // une erreur « table voisine » : elle apparaît dans « Ce qui coince », et l'atelier se lance
   await p.evaluate(() => {
     for (let i = 0; i < 3; i++)
@@ -342,6 +350,95 @@ test('depart', async ({ b, url }) => {
   await p.evaluate(() => $('coinceGo').click());
   if (!(await p.evaluate(() => $('quiz').classList.contains('on') && Q.items.length > 0)))
     throw new Error("l'atelier ne démarre pas");
+  sansErreur(p);
+  await ctx.close();
+});
+
+// lot C : la division (types d'erreur, reste en deux questions), Mon programme (le fil passe d'une opération
+// à l'autre) et la révision mélangée
+test('division', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await app(ctx, url, ':');
+  const r = await p.evaluate(() => {
+    const T = {},
+      typ = (a, b, g, it) => {
+        const S0 = { facts: {} };
+        const k = opRecord(S0, ':', a, b, false, 3000, 'Test', false, g, it && it.gap, it);
+        return k + ' ' + S0.facts[k].lt;
+      };
+    T.voisine = typ(56, 8, 6);
+    T.reste = typ(38, 7, 9, { rest: true, rp: 1 });
+    T.cache = typ(56, 8, 6, { gap: true });
+    T.cles = [opKey(':', 240, 6), opKey(':', 84, 4), opKey(':', 132, 12)].join();
+    // B3 : 56 ÷ 8 démarre plus solide quand 7 × 8 est bien su
+    const S1 = { facts: { '7x8': { box: 4, s: 9, ok: 5, err: 0 } } };
+    opRecord(S1, ':', 56, 8, true, 1500, 'Test');
+    T.lien = S1.facts['56:8'].box >= 2;
+    T.ops = OPLIST.join('');
+    return T;
+  });
+  const attendu = {
+    voisine: '56:8 voisine',
+    reste: ':@r reste',
+    cache: ':@mf voisine',
+    cles: ':@dz,:@g,132:12',
+    lien: true,
+    ops: 'x+-:'
+  };
+  for (const [k, v] of Object.entries(attendu))
+    if (r[k] !== v) throw new Error(`${k} : ${JSON.stringify(r[k])} au lieu de ${JSON.stringify(v)}`);
+  // la division avec un reste : le nombre de fois, puis le reste
+  await p.evaluate(() =>
+    startQuiz({ title: 'Test', items: [{ a: 38, b: 7, op: ':', rest: true, label: 'x' }], retry: false })
+  );
+  const q1 = await p.evaluate(() => $('qText').textContent);
+  await p.evaluate(() => {
+    key('5');
+    check();
+  });
+  const q2 = await p.evaluate(() => $('qText').textContent);
+  await p.evaluate(() => {
+    key('3');
+    check();
+  });
+  const fin = await p.evaluate(() => Q.first);
+  if (q1 !== '38 ÷ 7 = ? reste ?' || q2 !== '38 ÷ 7 = 5 reste ?' || fin !== 1)
+    throw new Error(`reste : ${q1} / ${q2} / ${fin}`);
+  // C5 : la révision mélangée
+  await p.evaluate(() => {
+    for (const [a, b] of [
+      [7, 8],
+      [6, 9],
+      [4, 7]
+    ])
+      record({ a, b, op: 'x', t0: Date.now() - 2000 }, false, false, 'Test', 50);
+    go('train');
+    if ($('trainMix').hidden) throw new Error('le bouton « Tout mélanger » est caché');
+    $('trainMix').click();
+  });
+  const mx = await p.evaluate(() => new Set(Q.items.map(it => it.op)).size);
+  if (mx < 2) throw new Error(`révision mélangée : ${mx} opération(s)`);
+  // Mon programme : le programme du jour prend sa leçon dans le fil, et la joue dans la bonne opération
+  const pg = await p.evaluate(() => {
+    Object.assign(S, { prog: null, path: {}, facts: {}, errs: [], conf: {} });
+    const P = prog(),
+      i = P.steps.findIndex(s => s.k === 'lesson');
+    if (i < 0) return { les: 'aucune' };
+    const s = P.steps[i];
+    runStep(s, i);
+    return {
+      les: s.op + s.id,
+      fil: FIL[filCur()].op + FIL[filCur()].id,
+      op: OP(),
+      quiz: $('quiz').classList.contains('on') || $('learn').classList.contains('on')
+    };
+  });
+  if (pg.les !== pg.fil || pg.op !== pg.les[0] || !pg.quiz)
+    throw new Error(`leçon du programme : ${JSON.stringify(pg)}`);
+  // l'écran Mon programme et la révision mélangée
+  await p.evaluate(() => go('fil'));
+  const nv = await p.evaluate(() => document.querySelectorAll('#filList .niv').length);
+  if (nv !== 5) throw new Error(`Mon programme : ${nv} niveaux`);
   sansErreur(p);
   await ctx.close();
 });

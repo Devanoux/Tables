@@ -36,6 +36,9 @@
 :root[data-op='-'] {
   --op: #9cc2ff;
 }
+:root[data-op=':'] {
+  --op: #c7a6f7;
+}
 * {
   box-sizing: border-box;
   min-width: 0;
@@ -861,6 +864,9 @@ details.more[open] summary {
 #op.long {
   font-size: min(9vw, 40px);
   white-space: nowrap;
+}
+#op.xlong {
+  font-size: min(6.6vw, 30px);
 }
 
 /* texte lu par les lecteurs d'écran, invisible à l'œil */

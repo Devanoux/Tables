@@ -276,6 +276,7 @@ function showRQ() {
   q.t0 = Date.now();
   $('rq').textContent = opQ(q);
   $('rq').classList.toggle('long', opQ(q).length > 9);
+  $('rq').classList.toggle('xlong', opQ(q).length > 14);
   R.input = '';
   $('ra').textContent = '';
   $('rfix').textContent = '';

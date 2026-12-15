@@ -51,6 +51,10 @@ const HOW = {
   '-': [
     'Touche deux cartes : elles donnent la force du canard',
     "Réussis le calcul de soustraction qui s'affiche"
+  ],
+  ':': [
+    'Touche deux cartes : elles donnent la force du canard',
+    "Réussis le calcul de division qui s'affiche"
   ]
 };
 const nb = t =>
@@ -83,7 +87,7 @@ function renderDiff() {
   $('how2').textContent = nb(H[1]);
   if (CL_OP !== 'x')
     $('tagTxt').textContent =
-      `Pose deux cartes, réussis un calcul ${CL_OP === '+' ? "d'addition" : 'de soustraction'} pour créer un soldat et fais tomber le château du roi ennemi.`;
+      `Pose deux cartes, réussis un calcul ${{ '+': "d'addition", '-': 'de soustraction', ':': 'de division' }[CL_OP]} pour créer un soldat et fais tomber le château du roi ennemi.`;
   $('snd').setAttribute('aria-pressed', String(!ST.muted));
   $('snd').setAttribute('aria-label', ST.muted ? 'Son coupé' : 'Son activé');
   drawArt();
@@ -380,7 +384,7 @@ function openPad(q) {
   if (CL_OP !== 'x' && (q.kind === 'troop' || q.kind === 'prep')) {
     // addition, soustraction : les cartes restent la force du canard, le calcul vient de ton parcours
     const it = opPick(appLoad(), CL_OP);
-    Object.assign(q, { qa: it.a, qb: it.b, qop: it.op, gap: it.gap, ans: opAns(it) });
+    Object.assign(q, { qa: it.a, qb: it.b, qop: it.op, gap: it.gap, rest: it.rest, ans: opAns(it) });
   }
   if (q.kind === 'troop') think(q);
   $('pad').classList.add('on');
@@ -406,10 +410,9 @@ function showQ(extra) {
     return;
   }
   const v = `<i>${extra != null ? q.ans : q.in || '?'}</i>`;
+  const it = q.qop && { a: q.qa, b: q.qb, op: q.qop, gap: q.gap, rest: q.rest };
   $('qtxt').innerHTML = q.qop
-    ? (q.gap
-        ? `${q.qa} ${OPSYM[q.qop]} ${v} = ${opCalc(q.qop, q.qa, q.qb)}`
-        : `${q.qa} ${OPSYM[q.qop]} ${q.qb} = ${v}`) + (extra || sub)
+    ? (q.gap || q.rest ? opQv(it, v) : `${opQ(it)} = ${v}`) + (extra || sub)
     : `${q.a} ${q.op} ${q.b} = ${v}${extra || sub}`;
 }
 function closePad() {
@@ -455,14 +458,26 @@ function submit() {
       q.kind === 'mirror'
         ? `${fa} × ${fb} = ${q.N}`
         : q.qop
-          ? opFull({ a: q.qa, b: q.qb, op: q.qop, gap: q.gap })
+          ? opFull({ a: q.qa, b: q.qb, op: q.qop, gap: q.gap, rest: q.rest })
           : `${q.a} ${q.op} ${q.b} = ${q.ans}`,
     ok,
     ms
   });
   // chaque calcul nourrit l'entraînement de l'app, avec la réponse tapée quand elle est un résultat (pas pour ÷)
-  const g = q.kind === 'mirror' ? null : q.qop ? (q.gap ? null : +q.in) : q.op === '×' ? +q.in : null;
-  if (!G.demo) q.qop ? appRecord(q.qa, q.qb, ok, ms, q.qop, g) : appRecord(fa, fb, ok, ms, 'x', g);
+  const g =
+    q.kind === 'mirror'
+      ? null
+      : q.qop
+        ? q.gap && q.qop !== ':'
+          ? null
+          : +q.in
+        : q.op === '×'
+          ? +q.in
+          : null;
+  if (!G.demo)
+    q.qop
+      ? appRecord(q.qa, q.qb, ok, ms, q.qop, g, { gap: q.gap, rest: q.rest })
+      : appRecord(fa, fb, ok, ms, 'x', g);
   if (ok && !G.demo) ST.rh = ST.rh * 0.85 + Math.min(8, Math.max(0.6, ms / 1000)) * 0.15; // ton rythme, retenu d'une partie à l'autre
   if (fk && ok) {
     if (ST.miss[fk]) {

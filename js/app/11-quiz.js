@@ -26,9 +26,10 @@ function startQuiz(cfg) {
 function showQ() {
   const it = Q.queue ? Q.queue[Q.i] : Q.items[Q.i];
   it.op = it.op || 'x';
-  it.flip = it.flip ?? (it.op !== '-' && !it.gap && Math.random() < 0.5); // une fois sur deux, 8 × 7 au lieu de 7 × 8
-  $('qText').textContent = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
-  $('qText').classList.toggle('long', $('qText').textContent.length > 9);
+  it.flip = it.flip ?? (opComm(it.op) && !it.gap && Math.random() < 0.5); // une fois sur deux, 8 × 7 au lieu de 7 × 8
+  // division avec un reste : d'abord le nombre de fois (38 ÷ 7 = ? reste ?), puis le reste (rp)
+  if (it.rest) Object.assign(it, { ask: true, rp: 0 });
+  showText(it);
   Q.input = '';
   $('aText').textContent = '';
   $('fix').textContent = '';
@@ -42,10 +43,14 @@ function showQ() {
     '--qc',
     it.op === 'x'
       ? COLORS[Math.min(15, Math.max(it.a, it.b))]
-      : OPU[it.op][Math.max(0, opUnitOfSkill(it.op, opSkill(it.op, it.a, it.b)) - 1)].c
+      : OPU[it.op][Math.max(0, opUnitOf(it.op, it.a, it.b, it.gap) - 1)].c
   );
   if (!Q.i) $('qDuck').innerHTML = Duck.icon(Duck.skin());
-  $('phase').textContent = it.retry ? 'On retente celle-ci' : it.label;
+  $('phase').textContent = it.retry
+    ? 'On retente celle-ci'
+    : it.rest
+      ? `D'abord : combien de fois ${it.b} dans ${it.a} ?`
+      : it.label;
   $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
   $('progWrap').setAttribute('aria-valuenow', Math.round((Q.i / Q.items.length) * 100));
   $('progWrap').setAttribute('aria-valuetext', `Calcul ${Q.i + 1} sur ${Q.items.length}`);
@@ -53,6 +58,13 @@ function showQ() {
   $('nextBtn').style.display = 'none';
   Q.lock = false;
   it.t0 = Date.now();
+}
+// le calcul en grand (la taille baisse pour les longs : 38 ÷ 7 = 5 reste ?)
+function showText(it) {
+  const t = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
+  $('qText').textContent = t;
+  $('qText').classList.toggle('long', t.length > 9);
+  $('qText').classList.toggle('xlong', t.length > 14);
 }
 $('pad').innerHTML =
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
@@ -103,19 +115,44 @@ function record(it, good, discover = false, src = 'Parcours', g = null) {
     ms = it.t0 ? Date.now() - it.t0 : 0,
     [a, b] = it.flip && op === 'x' ? [it.b, it.a] : [it.a, it.b];
   if (good && it.hinted) return;
-  wkLog(S, it.a, it.b, good, ms, op); // pour le bilan de la semaine
-  opRecord(S, op, a, b, good, ms, src, discover, it.gap ? null : g);
+  wkLog(S, it.a, it.b, good, ms, op, it.gap); // pour le bilan de la semaine
+  opRecord(
+    S,
+    op,
+    a,
+    b,
+    good,
+    ms,
+    src,
+    discover,
+    it.gap && op !== ':' ? null : g,
+    it.gap,
+    it.rest ? it : null
+  );
 }
 function check() {
   Q.lock = true;
   const it = Q.items[Q.i],
     good = +Q.input === opAns(it),
     c = $('qcard');
-  if (Q.place) placeNext(good, it.t0 ? Date.now() - it.t0 : 0); // test de départ : il s'adapte (07-parcours.js)
+  // division avec un reste : le nombre de fois est juste, on demande maintenant le reste
+  if (it.rest && !it.rp && good) {
+    it.rp = 1;
+    it.ask = false;
+    Q.input = '';
+    $('aText').textContent = '';
+    showText(it);
+    $('phase').textContent =
+      `Et ce qui reste ? ${it.b} × ${opCalc(':', it.a, it.b)} = ${it.b * opCalc(':', it.a, it.b)}`;
+    sfx('ok');
+    Q.lock = false;
+    return;
+  }
+  if (Q.place) placeNext(good, it.t0 ? Date.now() - it.t0 : 0, it); // test de départ : il s'adapte (17b-mon-programme.js)
   if (!it.retry) {
     record(it, good, Q.discover, Q.src || 'Parcours', +Q.input);
     if (good && !it.hinted) Q.first++;
-    if (!good) Q.missed.add(opQ(it));
+    if (!good) Q.missed.add(it.rest ? `${it.a} ÷ ${it.b}` : opQ(it));
   }
   save();
   $('hintBtn').style.visibility = 'hidden';
@@ -136,18 +173,36 @@ function check() {
       tip = tipOf(it).full;
     $('how').innerHTML = (why ? `<b>${why}</b><br>` : '') + (tip ? cap(tip) : '');
     if (Q.retry)
-      Q.items.push({ a: it.a, b: it.b, op: it.op, gap: it.gap, label: it.label, retry: true, flip: it.flip }); // revient à la fin jusqu'à être juste
+      Q.items.push({
+        a: it.a,
+        b: it.b,
+        op: it.op,
+        gap: it.gap,
+        rest: it.rest,
+        label: it.label,
+        retry: true,
+        flip: it.flip
+      }); // revient à la fin jusqu'à être juste
     $('pad').style.display = 'none';
     $('nextBtn').style.display = 'block';
   }
 }
 // ce que la réponse donnée veut dire : « 63, c'est 7 × 9. » (le type d'erreur de memoire.js, en une phrase)
 function errWhy(it, g) {
-  if (it.gap || isNaN(g)) return '';
+  if (isNaN(g)) return '';
   const op = it.op || 'x',
     a = it.a,
-    b = it.b,
-    f = S.facts[opKey(op, a, b)] || {},
+    b = it.b;
+  if (op === ':') {
+    const q = opCalc(op, a, b);
+    if (it.rest && it.rp) return g >= b ? `Le reste doit être plus petit que ${b}.` : '';
+    if (it.rest && g > q) return `${b} × ${g} = ${b * g} : c'est plus que ${a}.`;
+    if (it.rest && g < q) return `${b} × ${g + 1} = ${b * (g + 1)} rentre encore dans ${a}.`;
+    if (g > 0 && Math.abs(g - q) <= 2) return `${b} × ${g} = ${b * g}, pas ${a}.`;
+    return '';
+  }
+  if (it.gap) return '';
+  const f = S.facts[opKey(op, a, b)] || {},
     ty = f.lt;
   if (ty === 'miroir') return `C'est comme ${b} × ${a} : même réponse !`;
   if (op === 'x') {
@@ -194,6 +249,7 @@ function isEasy(it) {
   if (op === '+')
     return a + b <= 10 || Math.min(a, b) <= 2 || (a % 10 === 0 && b < 10) || (b % 10 === 0 && a < 10);
   if (op === '-') return a <= 10 || b <= 2 || b === a || b % 10 === 0 || (b < 10 && a % 10 === b);
+  if (op === ':') return !it.rest && (b <= 2 || b === 10 || a === b);
   return false;
 }
 function next() {
@@ -271,12 +327,13 @@ function finish() {
     : S.streak === 1
       ? ' Premier jour de ta série.'
       : ` ${S.streak} jours d'affilée.`;
+  const nv = filNiv();
   $('resSub').textContent = Q.place
-    ? placed >= UMAX()
+    ? nv >= NIV.length
       ? 'Tu connais déjà tout ! Les révisions vont vérifier que ça tient.'
       : placed
-        ? `Tu connais déjà ${isX() ? 'les tables jusqu’à ' + placed : 'les étapes jusqu’à « ' + uName(placed) + ' »'}. On commence ${isX() ? 'à la table de ' + (placed + 1) : 'à « ' + uName(placed + 1) + ' »'} !`
-        : 'On commence au début du parcours, tranquillement.'
+        ? `Ce que tu sais déjà est validé. Tu commences au niveau ${nv + 1} : ${NIV[nv].n.toLowerCase()}.`
+        : 'On commence au niveau 1, tranquillement.'
     : !pass
       ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
       : Q.jump
@@ -285,7 +342,9 @@ function finish() {
             : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) +
           streakTxt
         : (newly && Q.lesson + 1 < L.length
-            ? 'Leçon terminée, la suivante est débloquée.'
+            ? L[Q.lesson].id === 'cp10'
+              ? 'Bonus débloqué : les tables de 11 et 12 !'
+              : 'Leçon terminée, la suivante est débloquée.'
             : newly
               ? 'Tu as terminé tout le parcours !'
               : 'Séance terminée.') + streakTxt;

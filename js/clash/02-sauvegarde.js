@@ -41,14 +41,15 @@ const saveST = () => {
 };
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs et même streak ----------
 
-// mêmes règles que l'app (opRecord, js/commun/operations.js). op = x, + ou - (le bouton du milieu dans l'app) :
-// en addition et en soustraction, les cartes donnent toujours la force des canards, mais le calcul à faire
-// pour les invoquer est un calcul de ton niveau (47 + 8, 63 − 28…).
+// mêmes règles que l'app (opRecord, js/commun/operations.js). op = x, +, - ou : (le bouton du milieu dans l'app) :
+// en addition, en soustraction et en division, les cartes donnent toujours la force des canards, mais le calcul
+// à faire pour les invoquer est un calcul de ton niveau (47 + 8, 63 − 28, 56 ÷ 8…).
 const CL_OP = appOp();
 document.documentElement.dataset.op = CL_OP; // le menu prend la couleur de l'opération
 // en addition et soustraction, les cartes ne servent qu'à la force : on n'affiche pas de multiplication
 const clMul = (a, b, end = '') => (CL_OP === 'x' ? `${a} × ${b}${end}` : end === ' = ?' ? '?' : `${a * b}`);
-const appRecord = (a, b, ok, ms, op = 'x', g = null) => appRec(op, a, b, ok, ms, 'Clash des Tables', g);
+const appRecord = (a, b, ok, ms, op = 'x', g = null, it = {}) =>
+  appRec(op, a, b, ok, ms, 'Clash des Tables', g, it);
 
 // Les cartes tombent plus souvent sur les chiffres de tes calculs fragiles
 function weights(flat, cmax = 9) {

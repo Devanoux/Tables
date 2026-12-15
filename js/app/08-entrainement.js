@@ -9,11 +9,12 @@ const DAYTXT = d =>
       : d
         ? 'le ' + d.slice(8, 10) + '/' + d.slice(5, 7)
         : '';
-function hardFacts() {
+// op « * » : les calculs difficiles des quatre opérations
+function hardFacts(op = OP()) {
   return Object.entries(S.facts)
     .filter(
       ([k, f]) =>
-        mine(k) &&
+        mine(k, op) &&
         ((f.err > 0 && (f.box ?? 0) < 3 && !/^(1x|10x)|x(1|10)$/.test(k)) ||
           (f.err > 0 && (f.box ?? 0) === 0))
     )
@@ -33,8 +34,7 @@ const hardItem = (k, f) => {
       [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
     return { a, b, op };
   }
-  const [a, b] = (f.ex || '0,0').split(',').map(Number);
-  return f.ex ? { a, b, op: keyOp(k), gap: k === '+@c100' } : opGen(keyOp(k), k.split('@')[1]);
+  return f.ex ? opExItem(k, f) : opGen(keyOp(k), k.split('@')[1]);
 };
 function renderTrain() {
   $('trainDk').innerHTML = Duck.icon(Duck.skin());
@@ -48,6 +48,13 @@ function renderTrain() {
       : ''
   ).join('');
   $('trainPickT').hidden = !$('trainTables').innerHTML;
+  // C5 : une séance qui mélange les opérations, dès qu'on en a vu au moins deux
+  const ops = new Set(trainPool('*').map(keyOp));
+  $('trainMix').hidden = ops.size < 2;
+  $('trainMixTxt').textContent = `15 calculs : ${OPLIST.filter(o => ops.has(o))
+    .map(o => OPNAME[o].toLowerCase())
+    .join(', ')
+    .replace(/, ([^,]*)$/, ' et $1')}, les plus fragiles d'abord`;
   $('trainPickT').textContent = isX() ? 'Réviser une table' : 'Réviser une étape';
   if (!pool.length) {
     $('trainN').textContent = '0';
@@ -120,13 +127,24 @@ $('trainTables').onclick = e => {
     retry: true
   });
 };
-$('trainGo').onclick = () => {
-  const hard = hardFacts(),
+// les calculs à réviser d'une opération : les difficiles, puis les plus fragiles
+function revKeys(op) {
+  const hard = hardFacts(op),
     rest = pickWeak(
-      trainPool().filter(k => !hard.includes(k)),
+      trainPool(op).filter(k => !hard.includes(k)),
       15
     );
-  let keys = [...hard.slice(0, 15), ...rest].slice(0, 15);
+  return [...hard.slice(0, 15), ...rest].slice(0, 15);
+}
+// op « * » : la révision mélangée des quatre opérations (C5), chacune à tour de rôle
+function startRevision(op = OP()) {
+  const hard = hardFacts(op);
+  let keys = op !== '*' ? revKeys(op) : [];
+  if (op === '*') {
+    const per = OPLIST.map(revKeys).filter(l => l.length);
+    for (let i = 0; keys.length < 15 && per.some(l => l[i]); i++)
+      for (const l of per) if (l[i] && keys.length < 15) keys.push(l[i]);
+  }
   // peu de calculs (des compétences surtout) : elles reviennent plusieurs fois, avec de nouveaux nombres
   while (keys.length && keys.length < 15) keys = keys.concat(keys).slice(0, 15);
   if (keys.length)
@@ -137,4 +155,9 @@ $('trainGo').onclick = () => {
       hints: true,
       retry: true
     });
+}
+$('trainGo').onclick = () => startRevision();
+$('trainMix').onclick = () => {
+  sfx('tap');
+  startRevision('*');
 };

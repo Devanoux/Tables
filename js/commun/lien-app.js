@@ -50,13 +50,14 @@ function appDay(game) {
 const appName = () => appLoad().name || '';
 
 // un calcul joué dans un jeu : niveau du calcul (opRecord, js/commun/operations.js) et bilan de la semaine.
-// op = x, + ou - ; les multiplications hors des tables (au-delà de 15) ne sont pas suivies.
+// op = x, +, - ou : ; les multiplications hors des tables (au-delà de 15) ne sont pas suivies.
 // g : la réponse donnée, quand le jeu la connaît (pour comprendre l'erreur, memoire.js)
-function appRec(op, a, b, ok, ms, src, g = null) {
+// it : comment le calcul était montré ({ gap, rest }), pour la division et les compléments à 100
+function appRec(op, a, b, ok, ms, src, g = null, it = {}) {
   if (op === 'x' && !(a >= 1 && b >= 1 && a <= 15 && b <= 15)) return;
   const S = appLoad();
-  wkLog(S, a, b, ok, ms, op);
-  opRecord(S, op, a, b, ok, ms, src, false, g);
+  wkLog(S, a, b, ok, ms, op, it.gap);
+  opRecord(S, op, a, b, ok, ms, src, false, it.gap && op !== ':' ? null : g, it.gap, it.rest ? it : null);
   appSave(S);
 }
 // l'opération choisie dans l'app (le bouton du milieu de la barre d'onglets)
@@ -70,7 +71,10 @@ function appMission(game) {
   if (!/[?&]prog\b/.test(location.search)) return null;
   const S = appLoad(),
     M = S.mis;
-  return M && M.d === dkey() && M.g === game && M.op === opOf(S) && M.keys && M.keys.length ? M : null;
+  // op « * » : une mission qui mélange les opérations (révisions, échauffement du programme du jour)
+  return M && M.d === dkey() && M.g === game && (M.op === '*' || M.op === opOf(S)) && M.keys && M.keys.length
+    ? M
+    : null;
 }
 function appMissionDone(M) {
   const S = appLoad(),

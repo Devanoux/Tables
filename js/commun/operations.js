@@ -1,26 +1,41 @@
-// Les trois opérations du calcul mental : multiplication (x), addition (+) et soustraction (-).
+// Les quatre opérations du calcul mental : multiplication (x), addition (+), soustraction (-) et division (:).
 // Chargé par l'app et par les jeux, juste après outils.js. L'opération choisie avec le bouton du milieu
 // de la barre d'onglets est rangée dans la sauvegarde de l'app (S.op, « x » par défaut).
 //
-// Les calculs suivis (S.facts, mêmes niveaux 0 à 5 pour les trois opérations) :
+// Les calculs suivis (S.facts, mêmes niveaux 0 à 5 pour les quatre opérations) :
 //  - multiplication : une clé par calcul, « 7x8 » ;
+//  - division liée aux tables : une clé par calcul, « 56:8 » (56 ÷ 8) ; au-delà (reste, nombre caché, grands
+//    nombres), une clé par compétence (« :@r », « :@mf »…) ;
 //  - addition et soustraction jusqu'à 20 : une clé par calcul, « 7+8 », « 13-5 » ;
 //  - au-delà, une clé par COMPÉTENCE (« +@21r » = 2 chiffres + 1 chiffre avec retenue) : on n'apprend pas
 //    47 + 8 par cœur, on apprend la méthode. Le dernier calcul raté (ex) revient pour être retravaillé.
 //
 // Le parcours de l'addition et de la soustraction : 12 étapes en 3 chapitres (OPU), du plus simple
 // (jusqu'à 10) aux milliers (2450 + 1375), avec une révision à la fin de chaque chapitre.
+// La division (lot C) : 9 étapes en 2 chapitres, du nombre caché (5 × ? = 35) à la division avec un reste.
 
 const IV = [0, 1, 2, 4, 7, 14]; // jours avant de revoir un calcul selon son niveau
-const OPSYM = { x: '×', '+': '+', '-': '−' };
-const OPNAME = { x: 'Multiplication', '+': 'Addition', '-': 'Soustraction' };
-const OPLIST = ['x', '+', '-'];
-const OPPRE = { x: 't', '+': 'a', '-': 's' }; // début des identifiants de leçons (t7-d, a3-p, s5-c)
+const OPSYM = { x: '×', '+': '+', '-': '−', ':': '÷' };
+const OPNAME = { x: 'Multiplication', '+': 'Addition', '-': 'Soustraction', ':': 'Division' };
+const OPLIST = ['x', '+', '-', ':'];
+const OPPRE = { x: 't', '+': 'a', '-': 's', ':': 'd' }; // début des identifiants de leçons (t7-d, a3-p, s5-c, d2-d)
 const opNext = op => OPLIST[(OPLIST.indexOf(op) + 1) % OPLIST.length];
 const opOf = S => (S && OPSYM[S.op] ? S.op : 'x');
-const opCalc = (op, a, b) => (op === '+' ? a + b : op === '-' ? a - b : a * b);
-const keyOp = k => (/^\d+x\d+$/.test(k) ? 'x' : k[0] === '+' || k.includes('+') ? '+' : '-');
+// la division donne le quotient (38 ÷ 7 → 5 ; le reste est demandé à part, voir opAns)
+const opCalc = (op, a, b) =>
+  op === '+' ? a + b : op === '-' ? a - b : op === ':' ? (b ? Math.floor(a / b) : 0) : a * b;
+const keyOp = k =>
+  /^\d+x\d+$/.test(k)
+    ? 'x'
+    : k[0] === ':' || /^\d+:\d+$/.test(k)
+      ? ':'
+      : k[0] === '+' || k.includes('+')
+        ? '+'
+        : '-';
 const isSkill = k => k.includes('@');
+const opSplit = k => k.split(keyOp(k) === 'x' ? 'x' : keyOp(k)).map(Number); // « 56:8 » → [56, 8]
+// l'ordre compte (on ne montre pas 8 − 13 ni 8 ÷ 56)
+const opComm = op => op === 'x' || op === '+';
 
 // ---------- les étapes du parcours (addition et soustraction) ----------
 // f : liste des calculs de base (clés) ; sk : la compétence entraînée ; t : secondes pour « rapide »
@@ -364,20 +379,168 @@ const OPU = {
         'Ou complète : 1250 → 2000 (+ 750) → 5000 (+ 3000), donc 3750.'
       ]
     }
+  ],
+  // la division (lot C) : d'abord le nombre caché (la multiplication à l'envers), puis les tables à l'envers,
+  // puis plus loin (le reste, les dizaines, les grands nombres, ÷ 11 et 12)
+  ':': [
+    {
+      id: 'mf',
+      ch: 1,
+      n: 'Le nombre caché',
+      ex: '5 × ? = 35',
+      c: '#F5E1A4',
+      sk: 'mf',
+      t: 8,
+      tips: [
+        'Cherche dans la table : 5 × 6 = 30, 5 × 7 = 35. Le nombre caché, c’est 7.',
+        'Pars d’un calcul que tu connais : 5 × 10 = 50, c’est trop ; recule de 5 en 5 jusqu’à 35.',
+        '5 × ? = 35, c’est la même chose que 35 ÷ 5 : la division, c’est la multiplication à l’envers.'
+      ]
+    },
+    {
+      id: 'd25',
+      ch: 1,
+      n: 'Diviser par 2, 5 et 10',
+      ex: '35 ÷ 5',
+      c: '#BEE7F2',
+      f: () => divFacts([2, 5, 10]),
+      tips: [
+        '35 ÷ 5, c’est chercher 5 × ? = 35. La table de 5 donne la réponse : 7.',
+        '÷ 2, c’est la moitié : 18 ÷ 2 = 9.',
+        '÷ 10 : on enlève le 0, 70 ÷ 10 = 7.'
+      ]
+    },
+    {
+      id: 'd34',
+      ch: 1,
+      n: 'Diviser par 3 et 4',
+      ex: '24 ÷ 4',
+      c: '#F8D2B4',
+      f: () => divFacts([3, 4]),
+      tips: [
+        '24 ÷ 4, c’est chercher 4 × ? = 24 : 4 × 6 = 24, donc 6.',
+        '÷ 4, c’est la moitié de la moitié : 24 → 12 → 6.',
+        '÷ 3 : compte de 3 en 3 jusqu’au nombre, 3, 6, 9… et compte tes bonds.'
+      ]
+    },
+    {
+      id: 'd67',
+      ch: 1,
+      n: 'Diviser par 6 et 7',
+      ex: '42 ÷ 7',
+      c: '#D5E5B4',
+      f: () => divFacts([6, 7]),
+      tips: [
+        '42 ÷ 7, c’est chercher 7 × ? = 42 : 7 × 6 = 42, donc 6.',
+        'Pars de 7 × 5 = 35 : il manque 7, donc 7 × 6 = 42.',
+        '÷ 6, c’est ÷ 2 puis ÷ 3 : 48 → 24 → 8.'
+      ]
+    },
+    {
+      id: 'd89',
+      ch: 1,
+      n: 'Diviser par 8 et 9',
+      ex: '72 ÷ 9',
+      c: '#CCD3F5',
+      f: () => divFacts([8, 9]),
+      tips: [
+        '72 ÷ 9, c’est chercher 9 × ? = 72 : 9 × 8 = 72, donc 8.',
+        '÷ 8, c’est la moitié trois fois : 56 → 28 → 14 → 7.',
+        'Avec 9, les chiffres du nombre font 9 : 72 → 7 + 2 = 9, et la réponse vaut le chiffre des dizaines + 1.'
+      ]
+    },
+    {
+      id: 'r',
+      ch: 2,
+      n: 'Avec un reste',
+      ex: '38 ÷ 7',
+      c: '#F6C9D2',
+      sk: 'r',
+      t: 12,
+      tips: [
+        'Cherche le plus grand nombre de la table qui rentre : dans 38, 7 × 5 = 35 (7 × 6 = 42, c’est trop).',
+        'Ce qui dépasse, c’est le reste : 38 − 35 = 3. Donc 38 ÷ 7 = 5, reste 3.',
+        'Le reste est toujours plus petit que le nombre qui divise : sinon, il rentre encore une fois.'
+      ]
+    },
+    {
+      id: 'dz',
+      ch: 2,
+      n: 'Les dizaines',
+      ex: '240 ÷ 6',
+      c: '#BFE6D9',
+      sk: 'dz',
+      t: 9,
+      tips: [
+        '240 ÷ 6 : 24 dizaines ÷ 6 = 4 dizaines, donc 40.',
+        'Cache les zéros, divise, puis remets-les : 800 ÷ 4 → 8 ÷ 4 = 2 → 200.'
+      ]
+    },
+    {
+      id: 'g',
+      ch: 2,
+      n: 'Les grands nombres',
+      ex: '84 ÷ 4',
+      c: '#DCCBF0',
+      sk: 'g',
+      t: 14,
+      tips: [
+        'Découpe le nombre en morceaux faciles : 84 = 80 + 4, 80 ÷ 4 = 20, 4 ÷ 4 = 1, donc 21.',
+        'Choisis des morceaux de la table : 96 ÷ 4 = (80 + 16) ÷ 4 = 20 + 4 = 24.',
+        'Vérifie en multipliant : 4 × 24 = 96.'
+      ]
+    },
+    {
+      id: 'd1112',
+      ch: 2,
+      n: 'Diviser par 11 et 12',
+      ex: '132 ÷ 12',
+      c: '#F3D2BE',
+      f: () => divFacts([11, 12], 12),
+      tips: [
+        '132 ÷ 12, c’est chercher 12 × ? = 132 : 12 × 11 = 132, donc 11.',
+        'Pars de × 10 : 12 × 10 = 120, il reste 12, encore une fois : 11.',
+        '÷ 11 jusqu’à 99 : 77 ÷ 11 = 7, le chiffre répété.'
+      ]
+    }
   ]
 };
+// les divisions des tables : 56 ÷ 8 pour chaque diviseur, quotient de 2 à qmax
+function divFacts(ds, qmax = 10) {
+  const r = [];
+  for (const d of ds) for (let q = 2; q <= qmax; q++) r.push(d * q + ':' + d);
+  return r;
+}
 const OPCH = {
   '+': ['', 'Les bases', 'Les nombres à 2 chiffres', 'Les grands nombres'],
-  '-': ['', 'Les bases', 'Les nombres à 2 chiffres', 'Les grands nombres']
+  '-': ['', 'Les bases', 'Les nombres à 2 chiffres', 'Les grands nombres'],
+  ':': ['', 'Les tables à l’envers', 'Plus loin']
 };
 const OPCHX = {
   '+': ['', 'Additions jusqu’à 20', 'De 10 à 100', 'Centaines et milliers'],
-  '-': ['', 'Soustractions jusqu’à 20', 'De 10 à 100', 'Centaines et milliers']
+  '-': ['', 'Soustractions jusqu’à 20', 'De 10 à 100', 'Centaines et milliers'],
+  ':': ['', 'Le nombre caché et les divisions des tables', 'Le reste, les dizaines, les grands nombres']
 };
 const opUnitOfSkill = (op, sk) => (OPU[op] || []).findIndex(u => u.sk === sk) + 1; // numéro d'étape (1 à 12)
+// l'étape d'un calcul (0 si on ne la trouve pas) : pour lui donner la couleur de son étape
+function opUnitOf(op, a, b, gap) {
+  const U = OPU[op] || [],
+    sk = opSkill(op, a, b, gap);
+  if (sk) return opUnitOfSkill(op, sk);
+  const k = opKey(op, a, b, gap);
+  return U.findIndex(u => u.f && u.f().includes(k)) + 1;
+}
 
 // ---------- à quelle compétence appartient un calcul ----------
-function opSkill(op, a, b) {
+// gap : le calcul est montré « à trou » (37 + ? = 100, 5 × ? = 35)
+function opSkill(op, a, b, gap) {
+  if (op === ':') {
+    if (gap) return 'mf'; // le nombre caché
+    if (!b || a % b) return 'r'; // avec un reste
+    const q = a / b;
+    if (b <= 12 && q <= 12) return null; // une division des tables : son propre calcul (56:8)
+    return a % 10 === 0 && q % 10 === 0 ? 'dz' : 'g';
+  }
   if (op === '+') {
     const s = Math.min(a, b),
       g = Math.max(a, b);
@@ -404,16 +567,42 @@ function opSkill(op, a, b) {
   return a % 10 >= b % 10 ? '22s' : '22r';
 }
 // la clé d'un calcul dans S.facts
-function opKey(op, a, b) {
+function opKey(op, a, b, gap) {
   if (op === 'x') return ck(a, b);
-  const sk = opSkill(op, a, b);
+  const sk = opSkill(op, a, b, gap);
   if (sk) return op + '@' + sk;
-  return op === '+' ? Math.min(a, b) + '+' + Math.max(a, b) : a + '-' + b;
+  return op === '+' ? Math.min(a, b) + '+' + Math.max(a, b) : a + op + b;
 }
 // un calcul au hasard pour une compétence (de quoi s'entraîner sans fin)
 function opGen(op, sk) {
   const R = Math.random;
   let a, b, gap;
+  if (op === ':') {
+    if (sk === 'mf') {
+      // 5 × ? = 35 : on garde la division (35 ÷ 5) et on la montre à l'envers
+      b = ri(2, 10);
+      a = b * ri(2, 10);
+      return { a, b, op, gap: true };
+    }
+    if (sk === 'r') {
+      b = ri(2, 9);
+      a = b * ri(1, 9) + ri(1, b - 1);
+      return { a, b, op, rest: true };
+    }
+    if (sk === 'dz') {
+      b = ri(2, 9);
+      const q = ri(2, 9) * (R() < 0.7 ? 10 : 100);
+      return { a: b * q, b, op };
+    }
+    // grands nombres : un nombre à 2 ou 3 chiffres qui se découpe en morceaux de la table (84 ÷ 4 = 21)
+    b = ri(2, 9);
+    const small = Math.floor(99 / b),
+      hi = R() < 0.75 && small >= 14 ? small : Math.min(99, Math.floor(999 / b));
+    let q;
+    do q = ri(13, hi);
+    while (q % 10 === 0);
+    return { a: b * q, b, op };
+  }
   if (op === '+') {
     if (sk === 'dz') {
       if (R() < 0.4) {
@@ -520,19 +709,26 @@ function opGen(op, sk) {
   }
   return gap ? { a, b, op, gap: true } : { a, b, op };
 }
+// le dernier calcul raté d'une compétence (f.ex = « 47,38 »), avec sa façon d'être montré
+function opExItem(k, f) {
+  const op = keyOp(k),
+    sk = k.split('@')[1],
+    [a, b] = f.ex.split(',').map(Number),
+    it = { a, b, op };
+  if ((sk === 'c100' && op === '+') || (sk === 'mf' && op === ':')) it.gap = true;
+  if (sk === 'r' && op === ':') it.rest = true;
+  return it;
+}
 // un calcul à partir de sa clé (pour une compétence : souvent le dernier raté, sinon un nouveau)
 function opItem(k, f) {
   const op = keyOp(k);
   if (isSkill(k)) {
     const sk = k.split('@')[1];
-    if (f && f.ex && (f.box ?? 0) <= 1 && Math.random() < 0.5) {
-      const [a, b] = f.ex.split(',').map(Number);
-      return Object.assign({ a, b, op }, sk === 'c100' && op === '+' ? { gap: true } : {});
-    }
+    if (f && f.ex && (f.box ?? 0) <= 1 && Math.random() < 0.5) return opExItem(k, f);
     return opGen(op, sk);
   }
-  const [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
-  return op === '-' || Math.random() < 0.5 ? { a, b, op } : { a: b, b: a, op };
+  const [a, b] = opSplit(k);
+  return !opComm(op) || Math.random() < 0.5 ? { a, b, op } : { a: b, b: a, op };
 }
 // les clés d'une étape du parcours (les calculs de base, ou la compétence)
 const opUnitKeys = (op, u) => (u.f ? u.f() : [op + '@' + u.sk]);
@@ -543,13 +739,43 @@ function opUnitItem(op, u, facts) {
 }
 
 // ---------- affichage ----------
-const opQ = it => {
-  const s = OPSYM[it.op || 'x'];
-  return it.gap ? `${it.a} ${s} ? = ${opCalc(it.op, it.a, it.b)}` : `${it.a} ${s} ${it.b}`;
+// La division a trois façons d'être montrée :
+//  - 56 ÷ 8 (la réponse est 7) ;
+//  - le nombre caché, 8 × ? = 56 (gap : la réponse est 7) ;
+//  - avec un reste (rest) : 38 ÷ 7 = ? reste … (le quotient, 5) ; dans le quiz, une 2e question demande
+//    ensuite le reste (rp : 38 ÷ 7 = 5 reste ?, la réponse est 3). Dans les jeux, le reste est donné.
+// opQv : le calcul avec la case à remplir (v : ce que la personne a tapé, ou « ? »)
+function opQv(it, v = '?') {
+  const op = it.op || 'x',
+    s = OPSYM[op];
+  if (op === ':') {
+    if (it.gap) return `${it.b} × ${v} = ${it.a}`;
+    if (it.rest)
+      return it.rp
+        ? `${it.a} ÷ ${it.b} = ${opCalc(op, it.a, it.b)} reste ${v}`
+        : `${it.a} ÷ ${it.b} = ${v} reste ${it.ask ? '?' : it.a % it.b}`;
+  }
+  return it.gap ? `${it.a} ${s} ${v} = ${opCalc(op, it.a, it.b)}` : `${it.a} ${s} ${it.b}`;
+}
+const opQ = it => opQv(it);
+const opAns = it =>
+  it.op === ':'
+    ? it.rest && it.rp
+      ? it.a % it.b
+      : opCalc(':', it.a, it.b)
+    : it.gap
+      ? it.b
+      : opCalc(it.op || 'x', it.a, it.b);
+const opFull = it => {
+  if (it.op === ':') {
+    const q = opCalc(':', it.a, it.b);
+    if (it.gap) return `${it.b} × ${q} = ${it.a}`;
+    return `${it.a} ÷ ${it.b} = ${q}${it.a % it.b ? ' reste ' + (it.a % it.b) : ''}`;
+  }
+  return it.gap
+    ? `${it.a} ${OPSYM[it.op]} ${it.b} = ${opCalc(it.op, it.a, it.b)}`
+    : `${opQ(it)} = ${opAns(it)}`;
 };
-const opAns = it => (it.gap ? it.b : opCalc(it.op || 'x', it.a, it.b));
-const opFull = it =>
-  it.gap ? `${it.a} ${OPSYM[it.op]} ${it.b} = ${opCalc(it.op, it.a, it.b)}` : `${opQ(it)} = ${opAns(it)}`;
 const opSkName = (op, sk) => ((OPU[op] || []).find(u => u.sk === sk) || {}).n || '';
 // ce qu'on affiche pour une clé : « 7 × 8 », « 13 − 5 », ou le dernier calcul raté d'une compétence
 function opLabel(k, f) {
@@ -557,17 +783,17 @@ function opLabel(k, f) {
   if (isSkill(k)) {
     const sk = k.split('@')[1];
     if (f && f.ex) {
-      const [a, b] = f.ex.split(',').map(Number);
-      return opQ({ a, b, op, gap: sk === 'c100' && op === '+' });
+      const it = opExItem(k, f);
+      return it.rest ? `${it.a} ÷ ${it.b}` : opQ(it);
     }
     return ((OPU[op] || []).find(u => u.sk === sk) || {}).ex || opSkName(op, sk);
   }
-  const [a, b] = k.split(op === 'x' ? 'x' : op).map(Number);
+  const [a, b] = opSplit(k);
   return `${a} ${OPSYM[op]} ${b}`;
 }
 // secondes au-delà desquelles une bonne réponse est « lente » (pas encore automatique)
 const opSlow = k => {
-  if (!isSkill(k)) return 6;
+  if (!isSkill(k)) return keyOp(k) === ':' ? 7 : 6;
   const op = keyOp(k),
     sk = k.split('@')[1];
   return ((OPU[op] || []).find(u => u.sk === sk) || {}).t || 10;
@@ -599,7 +825,43 @@ function chain(start, ps, sgn) {
   });
   return s;
 }
-function opTip(op, a, b, gap) {
+// les astuces pour une division (lot C8) : on passe toujours par la table (« 56 ÷ 8, c'est chercher 8 × ? = 56 »)
+function divTip(a, b, gap, rest) {
+  const q = Math.floor(a / b),
+    r = a % b;
+  let hint, full;
+  if (rest) {
+    hint = `cherche le plus grand nombre de la table de ${b} qui rentre dans ${a} : ${b} × ${q + 1} = ${b * (q + 1)}, c'est trop`;
+    full = `${b} × ${q} = ${b * q}, et ${a} − ${b * q} = ${r} : ${a} ÷ ${b} = ${q} reste ${r}`;
+    return { hint, full };
+  }
+  if (gap) {
+    hint = `cherche dans la table de ${b} : ${b} × 5 = ${b * 5}, puis avance ou recule de ${b} en ${b}`;
+    return { hint, full: `${b} × ${q} = ${a}` };
+  }
+  if (b <= 12 && q <= 12) {
+    hint =
+      b === 10
+        ? `÷ 10 : on enlève le 0 de ${a}`
+        : b === 2
+          ? `÷ 2, c'est la moitié de ${a}`
+          : `${a} ÷ ${b}, c'est chercher ${b} × ? = ${a}`;
+    return { hint, full: `${b} × ${q} = ${a}, donc ${a} ÷ ${b} = ${q}` };
+  }
+  if (a % 10 === 0 && q % 10 === 0) {
+    const z = String(q).match(/0+$/)[0].length,
+      p = 10 ** z;
+    hint = `cache ${z === 1 ? 'le zéro' : 'les zéros'} : ${a / p} ÷ ${b} = ${a / p / b}, puis remets ${z === 1 ? 'le zéro' : 'les zéros'}`;
+    return { hint, full: hint + ` : ${q}` };
+  }
+  // grands nombres : découper en un morceau rond de la table, puis le reste
+  const big = Math.floor(q / 10) * 10 * b,
+    small = a - big;
+  hint = `découpe : ${a} = ${big} + ${small} ; ${big} ÷ ${b} = ${big / b}, puis ${small} ÷ ${b}`;
+  return { hint, full: `${big} ÷ ${b} = ${big / b}, ${small} ÷ ${b} = ${small / b}, donc ${q}` };
+}
+function opTip(op, a, b, gap, rest) {
+  if (op === ':') return divTip(a, b, gap, rest);
   let hint;
   const r = opCalc(op, a, b);
   if (op === '+') {
@@ -682,8 +944,9 @@ function opPick(S, op, units) {
 // ---------- noter un calcul (les jeux, et la même règle dans l'app) ----------
 // a, b : le calcul dans le sens où il était affiché ; g : la réponse donnée (pour comprendre une erreur).
 // La mémoire du calcul et le type d'erreur sont dans memoire.js (memNote) ; box et next en sont tirés.
-function opRecord(S, op, a, b, ok, ms, src, slowAll, g) {
-  const k = opKey(op, a, b),
+// gap : le calcul était montré à trou (37 + ? = 100, 5 × ? = 35) ; rest : { rest, rp } pour une division avec un reste
+function opRecord(S, op, a, b, ok, ms, src, slowAll, g, gap, rest) {
+  const k = opKey(op, a, b, gap),
     T = wkYmd(new Date());
   S.facts = S.facts || {};
   const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
@@ -697,6 +960,6 @@ function opRecord(S, op, a, b, ok, ms, src, slowAll, g) {
     f.eday = T;
     if (isSkill(k)) f.ex = a + ',' + b;
   }
-  memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T);
+  memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T, rest || {});
   return k;
 }

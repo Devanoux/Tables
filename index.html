@@ -57,6 +57,7 @@
         </div>
         <div id="wrapCard"></div>
         <div class="daily" id="prog"></div>
+        <div id="filCard"></div>
         <div id="pathBox"></div>
       </section>
 
@@ -75,6 +76,12 @@
           <p id="trainTxt"></p>
           <button class="btn" id="trainGo">Réviser mes erreurs</button>
         </div>
+        <button class="mixrev" id="trainMix" hidden>
+          <span class="ms" aria-hidden="true"><b>×</b><b>+</b><b>−</b><b>÷</b></span
+          ><span
+            ><b>Tout mélanger</b><small id="trainMixTxt">15 calculs de toutes tes opérations</small></span
+          >
+        </button>
         <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
         <div class="hard" id="hardList"></div>
         <h2 class="sec" id="trainPickT">Réviser une table</h2>
@@ -304,6 +311,29 @@
         </button>
         <div class="wslide" id="wSlide"></div>
       </div>
+
+      <!-- ================= MON PROGRAMME (lot C) ================= -->
+      <section class="screen" id="fil">
+        <div class="head">
+          <button class="back" data-go="home" aria-label="Retour">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <h1>Mon programme</h1>
+        </div>
+        <p class="filtx mute">
+          Un seul chemin pour les quatre opérations, niveau par niveau. Ton programme du jour le suit. Touche
+          une étape pour la voir dans son parcours.
+        </p>
+        <div id="filList"></div>
+      </section>
 
       <!-- ================= APPRENDRE ================= -->
       <section class="screen" id="learn">
@@ -634,7 +664,10 @@
     </nav>
     <div class="opsl" id="opSl" aria-hidden="true">
       <p id="opSlName">Multiplication</p>
-      <div><span data-op="x">×</span><span data-op="+">+</span><span data-op="-">−</span></div>
+      <div>
+        <span data-op="x">×</span><span data-op="+">+</span><span data-op="-">−</span
+        ><span data-op=":">÷</span>
+      </div>
     </div>
 
     <script src="js/duck.js"></script>
@@ -661,6 +694,7 @@
     <script src="js/app/15-course-menu.js"></script>
     <script src="js/app/16-course.js"></script>
     <script src="js/app/17-programme.js"></script>
+    <script src="js/app/17b-mon-programme.js"></script>
     <script src="js/app/18-bilan.js"></script>
     <script src="js/app/19-demarrage.js"></script>
   </body>

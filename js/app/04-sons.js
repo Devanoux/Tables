@@ -56,15 +56,17 @@ const SFX = {
   }, // coin-coin : le canard est bloqué
   line: () => bell(NT.C6, 0.4, 0.05),
   lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
-  // le bouton du milieu : chaque opération a sa petite mélodie de deux notes (×, +, − montent l'une après l'autre)
+  // le bouton du milieu : chaque opération a sa petite mélodie de deux notes (×, +, −, ÷ montent l'une après l'autre)
   op: o => {
-    const [a, b] = { x: [NT.G4, NT.C5], '+': [NT.A4, NT.D5], '-': [NT.C5, NT.E5] }[o] || [NT.G4, NT.C5];
+    const [a, b] = { x: [NT.G4, NT.C5], '+': [NT.A4, NT.D5], '-': [NT.C5, NT.E5], ':': [NT.D5, NT.G5] }[
+      o
+    ] || [NT.G4, NT.C5];
     bell(a, 0.18, 0.07);
     bell(b, 0.3, 0.07, 0.06);
   },
   // le sélecteur s'ouvre (appui long) : une petite bulle ; on glisse : un tic à la hauteur de chaque opération
   opOpen: () => sDrop(330, 0.07),
-  opHover: o => bell({ x: NT.C5, '+': NT.D5, '-': NT.E5 }[o] || NT.C5, 0.12, 0.07)
+  opHover: o => bell({ x: NT.C5, '+': NT.D5, '-': NT.E5, ':': NT.G5 }[o] || NT.C5, 0.12, 0.07)
 };
 function sfx(n, ...a) {
   if (!soundReady(S.muted)) return;

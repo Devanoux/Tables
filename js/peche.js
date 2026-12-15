@@ -239,8 +239,15 @@ addEventListener('storage', e => e.key === THEME_KEY && themeBar());
 // FACTS : les calculs a × b dont le résultat peut être demandé ; DIG : les numéros des poissons (2 à la plus grande table permise).
 let FACTS = [],
   DIG = [];
+// les calculs d'une mission : 7 × 8 tel quel ; une division des tables (56 ÷ 8) devient sa multiplication (7 × 8)
+const misKeys = () =>
+  MIS.keys
+    .map(k =>
+      /^\d+x\d+$/.test(k) ? k : /^\d+:\d+$/.test(k) ? ck(...(([a, b]) => [b, a / b])(opSplit(k))) : null
+    )
+    .filter(Boolean);
 function buildFacts() {
-  const mx = MIS ? Math.max(gameMax(), ...MIS.keys.flatMap(k => k.split('x').map(Number))) : gameMax(),
+  const mx = MIS ? Math.max(gameMax(), ...misKeys().flatMap(k => k.split('x').map(Number))) : gameMax(),
     T = okTabs(),
     app = appLoad().facts || {},
     m = new Map();
@@ -258,7 +265,7 @@ function buildFacts() {
   };
   if (MIS) {
     // programme du jour : seulement les calculs choisis (sans les × 1, qui n'ont pas de poisson)
-    for (const k of MIS.keys) {
+    for (const k of misKeys()) {
       const [a, b] = k.split('x').map(Number);
       if (a >= 2 && b >= 2) add(a, b, 1);
     }

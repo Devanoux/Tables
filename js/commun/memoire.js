@@ -14,8 +14,9 @@
 // B1 · Chaque erreur est classée (memType) et gardée avec le calcul (f.et : nombre d'erreurs par type, f.lt :
 //   le dernier type) et dans le journal S.errs (calcul, réponse donnée, type, temps, jeu, jour ; 300 au plus).
 //
-// B3 · Les calculs liés : 7 × 8 et 8 × 7 ont la même clé (ck), donc la même mémoire ; 56 ÷ 8 est noté sur 7 × 8
-//   (Clash, La Pêche). On garde le sens de chaque réponse (f.or) pour repérer le calcul miroir pas fait,
+// B3 · Les calculs liés : 7 × 8 et 8 × 7 ont la même clé (ck), donc la même mémoire ; dans La Pêche, 56 ÷ 8 est
+//   noté sur 7 × 8. La division (lot C) a ses propres calculs (« 56:8 ») : celui dont la multiplication est déjà
+//   bien sue démarre avec une meilleure mémoire (memNote). On garde le sens de chaque réponse (f.or) pour repérer le calcul miroir pas fait,
 //   et les confusions entre deux calculs (S.conf) pour repérer les paires qui se gênent.
 
 const MEM = {
@@ -56,6 +57,11 @@ const ERRT = {
     n: 'À 1 près',
     kid: 'Tu t’arrêtes une case trop tôt ou trop tard.',
     aide: 'Pars d’un calcul que tu connais bien, puis avance pas à pas.'
+  },
+  reste: {
+    n: 'Le reste',
+    kid: 'Le reste est trop grand, ou le nombre de fois est faux.',
+    aide: 'Le reste est toujours plus petit que le nombre qui divise : sinon, il rentre encore une fois.'
   },
   paire: {
     n: 'Calculs qui se mélangent',
@@ -128,11 +134,22 @@ function memReview(f, res, T) {
 // ---------- B1 : le type d'une erreur ----------
 // op, a, b : le calcul dans le sens où il était affiché ; g : la réponse donnée (null si on ne la connaît pas) ;
 // ori : 0 si affiché petit × grand, 1 sinon (-1 : sans objet)
-function memType(op, a, b, g, f, ori) {
+// rest : la division avec un reste (rp : c'est le reste qui était demandé)
+function memType(op, a, b, g, f, ori, rest, rp) {
   if (op === 'x' && f && f.or && ori >= 0 && f.or[1 - ori] === 1 && f.or[ori] !== 1 && f.ok > 0)
     return 'miroir';
   if (g == null || isNaN(g)) return 'autre';
   const v = opCalc(op, a, b);
+  if (op === ':') {
+    if (rest) {
+      if (rp) return g >= b ? 'reste' : Math.abs(g - (a % b)) === 1 ? 'unpres' : 'autre';
+      return g === v - 1 || g === v + 1 ? 'reste' : 'autre';
+    }
+    if (g === v - 1 || g === v + 1) return 'voisine'; // 56 ÷ 8 = 6 : c'est 48 ÷ 8
+    if (g === a - b || g === a + b || g === a * b) return 'signe';
+    if (g === memRev(v)) return 'inverse';
+    return 'autre';
+  }
   if (op === 'x') {
     if (g === a + b || g === Math.abs(a - b)) return 'signe';
     if (g === memRev(v)) return 'inverse';
@@ -157,25 +174,38 @@ function memOther(a, b, g) {
 }
 // « 7 × 8 », « 47 + 38 », « 63 − 28 » → { a, b, op } (pour retrouver la bonne réponse d'une erreur du journal)
 function opParse(q) {
-  const m = String(q).match(/^(\d+) ([×+−]) (\d+)$/);
-  return m ? { a: +m[1], b: +m[3], op: { '×': 'x', '+': '+', '−': '-' }[m[2]] } : { a: 0, b: 0, op: 'x' };
+  const m = String(q).match(/^(\d+) ([×+−÷]) (\d+)$/);
+  return m
+    ? { a: +m[1], b: +m[3], op: { '×': 'x', '+': '+', '−': '-', '÷': ':' }[m[2]] }
+    : { a: 0, b: 0, op: 'x' };
 }
 const memPairKey = (k1, k2) => [k1, k2].sort().join('|');
 
 // ---------- noter une réponse : appelé par opRecord ----------
-function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T) {
+// it : comment le calcul était montré ({ rest, rp } pour une division avec un reste)
+function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T, it = {}) {
   memInit(f, T);
+  const fresh = f.s == null;
   const ori = op === 'x' && a !== b ? (a < b ? 0 : 1) : -1,
     slow = slowAll || ms > opSlow(k) * 1000;
   if (ok) {
     if (!slowAll && ms) f.sl = slow ? (f.sl || 0) + 1 : 0; // juste mais lent, plusieurs fois de suite
     memReview(f, slow ? 'slow' : 'fast', T);
+    // B3 : 56 ÷ 8 s'appuie sur 7 × 8 ; si la multiplication est bien sue, la division démarre plus solide
+    if (fresh && !slow && op === ':' && !isSkill(k)) {
+      const m = S.facts[ck(b, a / b)];
+      if (m && m.box >= 3) {
+        f.s = 2;
+        f.box = memBox(f.s);
+        f.next = wkAdd(T, 2);
+      }
+    }
     // une réussite rapide un autre jour que la confusion : la paire se démêle
     if (!slow && S.conf)
       for (const [pk, c] of Object.entries(S.conf))
         if (c.d < T && pk.split('|').includes(k) && (c.n -= 0.5) <= 0) delete S.conf[pk];
   } else {
-    let ty = memType(op, a, b, g, f, ori);
+    let ty = memType(op, a, b, g, f, ori, it.rest, it.rp);
     if (op === 'x' && g != null && !isNaN(g)) {
       const o = memOther(a, b, g);
       if (o) {
@@ -194,6 +224,7 @@ function memNote(S, f, k, op, a, b, ok, ms, src, slowAll, g, T) {
       k,
       q: `${a} ${OPSYM[op]} ${b}`, // le calcul tel qu'il était affiché
       g: g == null || isNaN(g) ? null : g,
+      v: it.rp ? a % b : opCalc(op, a, b), // la bonne réponse
       ty,
       ms: Math.round(ms || 0),
       src,

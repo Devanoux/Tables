@@ -23,6 +23,7 @@ function renderHome(jump = false) {
     if (!$('pathBox').querySelector('.road')) drawRoads();
     renderWrapCard();
     renderProgram();
+    renderFilCard();
     if (jump) window.scrollTo(0, 0);
     return;
   }
@@ -41,7 +42,15 @@ function renderHome(jump = false) {
     U = x ? null : OPU[OP()];
   // chaque chapitre : combien de leçons sont faites (une fine barre sous son titre)
   const chOf = l =>
-      x ? ((l.type === 'cp' ? l.to : l.t) <= 10 ? 1 : 2) : l.type === 'cp' ? l.ch : U[l.t - 1].ch,
+      x
+        ? (l.type === 'cp' ? l.to : l.t) <= 10
+          ? 1
+          : (l.type === 'cp' ? l.to : l.t) <= 12
+            ? 2
+            : 3
+        : l.type === 'cp'
+          ? l.ch
+          : U[l.t - 1].ch,
     chN = {},
     chD = {};
   L.forEach(l => {
@@ -57,8 +66,11 @@ function renderHome(jump = false) {
       const open = unlocked(i);
       if (x && l.t === 1)
         html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p>${chBar(1)}</div>`;
+      // C7 : les tables de 11 et 12 en bonus, ouvertes par la révision des tables 1 à 10 ; 13 à 15 pour aller plus loin
       if (x && l.t === 11)
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre 2</h2><p>${open ? 'Les tables de 11 à 15' : 'Après la révision des tables 1 à 10'}</p>${open ? chBar(2) : ''}</div>`;
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Bonus · les tables de 11 et 12</h2><p>${open ? 'Débloquées : tu as fini les tables de 1 à 10.' : 'Débloquées après la révision des tables 1 à 10.'}</p>${open ? chBar(2) : ''}</div>`;
+      if (x && l.t === 13)
+        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Pour aller plus loin</h2><p>${open ? 'Les tables de 13 à 15' : 'Après la révision des tables 11 et 12'}</p>${open ? chBar(3) : ''}</div>`;
       if (!x && (l.t === 1 || U[l.t - 2].ch !== U[l.t - 1].ch)) {
         const c = U[l.t - 1].ch;
         html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p>${open ? chBar(c) : ''}</div>`;
@@ -87,6 +99,7 @@ function renderHome(jump = false) {
   drawRoads();
   renderWrapCard();
   renderProgram();
+  renderFilCard();
   // à l'ouverture seulement : programme fini → on va à la leçon en cours ; sinon l'écran ne bouge pas tout seul
   const c = $('pathBox').querySelector('.node.cur');
   if (jump && c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
@@ -297,62 +310,7 @@ function startJump(t0, t1) {
   });
 }
 
-// ================= Test de départ (lot B8) =================
-// Au tout début d'une opération (aucune leçon faite), un test de 5 minutes pour ne pas refaire ce qui est déjà su.
-// Il s'adapte : 4 calculs par table à partir de la table de 2 (3 par étape en + et −), et on avance tant que tout est
-// juste et assez rapide ; il s'arrête au premier raté. Les tables réussies sont validées dans le parcours ; leurs
-// calculs ont reçu leur mémoire pendant le test, et les révisions confirmeront les jours suivants.
-const PLACE = {
-  per: () => (isX() ? 4 : 3),
-  first: () => (isX() ? 2 : 1),
-  last: () => (isX() ? 10 : UMAX()),
-  ms: 10000
-};
-const placeable = () => !(S.place && S.place[OP()]) && L.every(l => !isDone(l.id));
-const placeItems = t => {
-  if (!isX()) return Array.from({ length: PLACE.per() }, () => uItem(t, 'Test de départ'));
-  return shuffle([2, 3, 4, 5, 6, 7, 8, 9])
-    .slice(0, PLACE.per())
-    .map(b => ({ a: t, b, op: 'x', label: `Test de départ · ${uName(t).toLowerCase()}` }));
-};
-function startPlace() {
-  sfx('tap');
-  startQuiz({
-    title: 'Test de départ',
-    items: placeItems(PLACE.first()),
-    hints: false,
-    retry: false,
-    timer: true,
-    place: { t: PLACE.first(), ok: 0, n: 0, best: 0 }
-  });
-}
-// après chaque réponse : la table continue, passe à la suivante, ou le test s'arrête
-function placeNext(good, ms) {
-  const P = Q.place;
-  P.n++;
-  if (good && ms < PLACE.ms) P.ok++;
-  else {
-    Q.items.length = Q.i + 1; // un raté : on s'arrête là
-    Q.total = Q.items.length;
-    return;
-  }
-  if (P.n < PLACE.per()) return;
-  P.best = P.t;
-  if (P.t >= PLACE.last()) return;
-  Object.assign(P, { t: P.t + 1, ok: 0, n: 0 });
-  Q.items.push(...placeItems(P.t));
-  Q.total = Q.items.length;
-}
-// à la fin : les tables réussies (et ce qui est avant) sont validées dans le parcours
-function placeDone() {
-  const t1 = Q.place.best;
-  (S.place = S.place || {})[OP()] = TODAY();
-  S[PK()] = null; // le programme du jour est refait avec ce qu'on vient d'apprendre de toi
-  if (t1)
-    for (const l of L)
-      if (l.type === 'cp' ? l.to <= t1 : l.t <= t1) S.path[l.id] = { done: true, best: 1, bestTime: null };
-  return t1;
-}
+// Le test de départ (lots B8 et C4) est dans 17b-mon-programme.js : il place au bon niveau, toutes opérations.
 
 // ================= Le canard de l'accueil =================
 // Il flotte en haut de l'accueil, habillé comme dans « Mon canard », et dit un mot selon ta journée.

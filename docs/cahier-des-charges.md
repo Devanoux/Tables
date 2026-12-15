@@ -1,10 +1,10 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 77 : lot B fait sauf B6 ; ton neutre pour tous les âges). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 78 : lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
-Tables du jour fait apprendre par cœur les tables (+, −, ×, et bientôt ÷) en quelques minutes par jour, avec un canard qui accompagne la personne qui apprend. Une fois finie, l'app doit tenir quatre promesses :
+Tables du jour fait apprendre par cœur les tables (+, −, × et ÷) en quelques minutes par jour, avec un canard qui accompagne la personne qui apprend. Une fois finie, l'app doit tenir quatre promesses :
 
 - **Un geste par jour** : on ouvre l'app, le programme du jour dit quoi faire, on le finit en 10 minutes environ.
 - **Retenir pour de bon** : les erreurs reviennent au bon moment (révision espacée) jusqu'à être sues sans réfléchir.
@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 13 écrans dans `index.html` et 4 jeux à part (Bulles, Pêche, Phare, Clash) ; Radeau et Mosaïque ont été retirés. La version 74 est sur main.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 4 jeux à part (Bulles, Pêche, Phare, Clash) ; Radeau et Mosaïque ont été retirés. La version 74 est sur main ; les versions suivantes attendent l'accord pour y passer.
 
 | Partie              | Ce qui marche                                                                                                                                               | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -88,7 +88,7 @@ L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le b
 | ------------ | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Parcours     | Apprendre : leçons dans l'ordre, une table ou une étape à la fois, programme du jour         | Onglet 1 (accueil)                                                   |
 | Réviser      | Retenir : les calculs ratés reviennent jusqu'à être sus                                      | Onglet 2                                                             |
-| Bouton × + − | Choisir l'opération : toucher pour changer, appui long pour glisser ; ÷ arrive avec le lot C | Milieu de la barre                                                   |
+| Bouton × + − ÷ | Choisir l'opération : toucher pour changer, appui long pour glisser (÷ en violet, lot C) | Milieu de la barre                                                   |
 | Jeux         | S'amuser en révisant : Le Phare, Clash, Canard Race, Bulles, La Pêche                        | Onglet 4 et pages à part                                             |
 | Progrès      | Voir ses progrès : carte des calculs, semaine, bilan                                         | Onglet 5                                                             |
 | Mon canard   | La récompense : pièces gagnées, habits à acheter                                             | Le canard de l'accueil, pastille des pièces en haut de chaque onglet |
@@ -103,7 +103,7 @@ Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque
 | ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------------- |
 | A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait          |
 | B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | Fait, sauf B6 |
-| C · Programme complet, avec ÷ | Un parcours par niveaux sur les 4 opérations, à tout âge          | 2 · ensuite    | Gros                | B1, B2                    | À faire       |
+| C · Programme complet, avec ÷ | Un parcours par niveaux sur les 4 opérations, à tout âge          | 2 · ensuite    | Gros                | B1, B2                    | Fait, sauf vérification Éduscol (C2) |
 | D · Jeux qui font comprendre  | Chaque jeu vise un type d'erreur ; de nouveaux concepts           | 2 · ensuite    | Gros                | B1                        | À faire       |
 | E · Sur l'iPhone              | Nouvelle icône, installation guidée, notifications                | 2 · ensuite    | Moyen               | F2 pour les notifications | À faire       |
 | H · Légal et normes           | CGU, confidentialité, accessibilité : prêt à être partagé         | 2 · ensuite    | Moyen               | —                         | À faire       |
@@ -111,6 +111,8 @@ Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque
 | J · Espace parent et classe   | Le parent et l'enseignant voient ce qui coince                    | 3 · plus tard  | Gros                | B, F                      | À faire       |
 | G · Documentation             | Chaque partie expliquée, pour toi et pour moi                     | En continu     | Petit, à chaque lot | —                         | À faire       |
 | I · Fluide, rapide, beau      | Finitions, vitesse, animations, thème                             | En continu     | Petit, à chaque lot | —                         | À faire       |
+
+Le lot C est fait (version 78) : la division comme 4e opération (violet, 9 étapes, tous les jeux), Mon programme (un fil de 5 niveaux qui passe d'une opération à l'autre, suivi par le programme du jour), le test de départ toutes opérations, la révision mélangée, le nombre caché et la division avec un reste, les tables de 11 et 12 en bonus, les astuces de division. Reste à vérifier le programme avec les attendus publiés par Éduscol (le site n'était pas joignable depuis l'environnement de travail).
 
 Le lot B est fait (versions 75 et 76), sauf B6 qui attend le serveur de notifications (E4, F2) : mémoire de chaque calcul, type de chaque erreur, programme du jour joué en jeux, porte des nouvelles tables, test de départ, « Ce qui coince » dans Progrès, atelier lancé par le canard, quiz en couleur.
 
@@ -220,14 +222,81 @@ L'app couvre ×, + et −, chacun avec son parcours. Le lot C en fait un program
 
 Les repères scolaires servent seulement à construire le programme ; ils sont à vérifier avec les attendus de fin d'année publiés par le ministère (Éduscol) avant de le figer.
 
-- [ ] C1 · Ajouter ÷ comme quatrième opération : bouton du milieu, couleur propre (violet ?), parcours, révision et jeux
+**Ce qui est en place (version 78)** : le programme ci-dessous est écrit dans `js/app/17b-mon-programme.js` (NIV). Chaque niveau enchaîne des unités de plusieurs opérations, et chaque opération garde l'ordre de son parcours. Le programme du jour prend sa leçon dans ce fil.
+
+| Niveau | Nom affiché              | Unités, dans l'ordre du fil                                                                                                                                                          |
+| ------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1      | Les bases                | + jusqu'à 10, − jusqu'à 10                                                                                                                                                           |
+| 2      | Jusqu'à 100              | + et − passer la dizaine, × 1 et 2, + et − les dizaines, × 3 et 4, + et − 2 chiffres et 1 chiffre sans retenue, × 5                                                                  |
+| 3      | Les tables et la retenue | × 6, + et − avec retenue, × 7, compléments à 100 (+, −), × 8, + et − 2 chiffres sans retenue, × 9, + et − 2 chiffres avec retenue, × 10, ÷ le nombre caché (5 × ? = 35), ÷ 2, 5, 10 |
+| 4      | La division              | ÷ 3 et 4, + les centaines, ÷ 6 et 7, − les centaines, ÷ 8 et 9, + et − 3 chiffres et 2 chiffres, ÷ avec un reste                                                                     |
+| 5      | Calcul mental expert     | × 11, ÷ les dizaines (240 ÷ 6), + 3 chiffres, × 12, ÷ les grands nombres (84 ÷ 4), − 3 chiffres, ÷ 11 et 12, + et − les milliers                                                     |
+
+Écarts avec le premier tableau :
+
+- Les tables de × arrivent dans l'ordre du parcours : 1 à 5 au niveau 2 (les repères de CE1 citent les tables de 2, 3, 4 et 5), 6 à 10 au niveau 3.
+- Les nombres à 2 chiffres sans retenue (47 + 32) passent au niveau 3, car le parcours de l'addition les place après la retenue simple (47 + 8).
+- Les tables de 13 à 15 restent dans le parcours de la multiplication, hors du fil.
+
+- [x] C1 · Ajouter ÷ comme quatrième opération : bouton du milieu, couleur propre (violet ?), parcours, révision et jeux
+
+  Fait (v78) :
+
+  - ÷ est en violet sur le bouton du milieu (× → + → − → ÷).
+  - Son parcours a 9 étapes en 2 chapitres : le nombre caché, ÷ 2-5-10, ÷ 3-4, ÷ 6-7, ÷ 8-9, puis avec un reste, les dizaines, les grands nombres, ÷ 11-12.
+  - Chaque division des tables a sa propre mémoire (« 56:8 »). Elle démarre plus solide quand la multiplication est déjà sue (B3).
+  - Les erreurs sont classées : table voisine, opération confondue, reste trop grand.
+  - Jeux :
+    - Canard Race, Bulles et Clash.
+    - La Pêche (« ? × ? = 36 », la division à l'envers).
+    - Le Phare : 6 niveaux, de 84 ÷ 4 à 9856 ÷ 7, découpés en morceaux de la table.
+
 - [ ] C2 · Écrire le programme niveau par niveau (tableau ci-dessus) et le vérifier avec les attendus Éduscol
-- [ ] C3 · Un seul fil « Mon programme » qui passe d'une opération à l'autre au lieu de quatre parcours séparés (les parcours par opération restent accessibles)
-- [ ] C4 · Au premier lancement, le test de départ (B8) propose directement le bon niveau, toutes opérations confondues ; jamais de « choisis ta classe »
-- [ ] C5 · Révisions mélangées : une séance peut contenir +, −, × et ÷
-- [ ] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
-- [ ] C7 · Tables de 11 et 12 en bonus, débloquées à la fin des tables de 2 à 10
-- [ ] C8 · Revoir tous les textes d'astuce pour la division (« 56 ÷ 8, c'est chercher 8 × ? = 56 »)
+
+  Écrit (v78, tableau ci-dessus). Il reste à le vérifier avec les attendus de fin d'année d'Éduscol : le site n'était pas joignable depuis l'environnement de travail (domaine non autorisé). Pour le faire, ouvrir les « Repères annuels de progression » du cycle 2 et du cycle 3.
+
+- [x] C3 · Un seul fil « Mon programme » qui passe d'une opération à l'autre au lieu de quatre parcours séparés (les parcours par opération restent accessibles)
+
+  Fait (v78) :
+
+  - Une carte « Mon programme » sur l'accueil montre le niveau, la prochaine étape et l'avancée. Elle ouvre l'écran des 5 niveaux.
+  - Toucher une étape ouvre son parcours.
+  - Le programme du jour est le même pour les quatre opérations. Sa leçon est la prochaine du fil, et l'app passe toute seule dans la bonne opération.
+  - La porte d'une nouvelle unité (B4c) compare avec l'unité d'avant de la même opération.
+
+- [x] C4 · Au premier lancement, le test de départ (B8) propose directement le bon niveau, toutes opérations confondues ; jamais de « choisis ta classe »
+
+  Fait (v78) :
+
+  - Le test avance niveau par niveau : 2 calculs par unité au niveau 1, 1 ensuite.
+  - Une erreur est permise par niveau long. Le test s'arrête à la fin du premier niveau raté.
+  - Sont validés les niveaux réussis et, dans le niveau raté, les unités réussies, sans sauter d'étape dans une opération.
+  - Au tout premier lancement, l'app s'ouvre sur l'addition, première étape du fil.
+
+- [x] C5 · Révisions mélangées : une séance peut contenir +, −, × et ÷
+
+  Fait (v78) : les révisions, l'échauffement et l'atelier du programme du jour mélangent les quatre opérations. Dans Réviser, « Tout mélanger » lance 15 calculs, en prenant chaque opération à tour de rôle.
+
+- [x] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
+
+  Fait (v78) :
+
+  - Deux étapes : « Le nombre caché » (8 × ? = 56) et « Avec un reste ».
+  - Dans le quiz, la division avec un reste se fait en deux questions : d'abord le nombre de fois, puis le reste.
+  - Les deux formes passent aussi dans Canard Race, Bulles et Clash.
+  - Le jeu dédié reste à faire (D4, Le nombre caché).
+
+- [x] C7 · Tables de 11 et 12 en bonus, débloquées à la fin des tables de 2 à 10
+
+  Fait (v78) : dans le parcours de ×, le chapitre « Bonus · les tables de 11 et 12 » s'ouvre après la révision des tables 1 à 10 (« Bonus débloqué ! ») et a sa propre révision. Les tables de 13 à 15 deviennent « Pour aller plus loin ».
+
+- [x] C8 · Revoir tous les textes d'astuce pour la division (« 56 ÷ 8, c'est chercher 8 × ? = 56 »)
+
+  Fait (v78) :
+
+  - Une astuce pour chaque étape.
+  - Une astuce pour chaque calcul : passer par la table, la moitié, cacher les zéros, découper en morceaux, chercher le plus grand multiple pour le reste.
+  - Une phrase après une erreur, par exemple « 8 × 6 = 48, pas 56. » ou « Le reste doit être plus petit que 7. ».
 
 ### Lot D · Des jeux qui font comprendre ses difficultés
 
@@ -422,8 +491,8 @@ Des idées à piocher, pas encore rangées dans un lot. Coche celles qui te plai
 ## Questions à trancher ensemble
 
 1. **Pour quel âge exactement ?** Tranché : pour tout le monde, enfants et adultes. Ton neutre, niveaux nommés par ce qu'on apprend, jamais de classe ni d'âge à l'écran.
-2. **Ajoute-t-on la division ?** Tranché : oui, comme 4e opération sur le bouton du milieu (lot C).
-3. **Tables au-delà de 10 ?** Tables de 11 et 12 en bonus (C7), ou additions et soustractions jusqu'à 1000 ?
+2. **Ajoute-t-on la division ?** Tranché : oui, comme 4e opération sur le bouton du milieu (lot C, fait en v78).
+3. **Tables au-delà de 10 ?** Tranché : les tables de 11 et 12 en bonus (C7, v78) ; 13 à 15 restent « pour aller plus loin » ; les additions et soustractions vont jusqu'aux milliers.
 4. **Jusqu'où va le jeu en ligne ?** Seulement des parties entre amis, ou aussi des classements et une classe pour l'enseignant (J5) ?
 5. **Thème clair, sombre ou les deux au choix ?** Aujourd'hui il suit le téléphone (A6, I5).
 6. **Qui est le « client » : l'enfant, le parent ou l'enseignant ?** L'espace parent et la classe (lot J) n'ont pas la même priorité selon la réponse.

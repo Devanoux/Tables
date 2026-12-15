@@ -20,6 +20,9 @@
 :root[data-op='-'] #menu {
   --op: #9cc2ff;
 }
+:root[data-op=':'] #menu {
+  --op: #c7a6f7;
+}
 #menu button:focus-visible,
 #menu a:focus-visible,
 #menu summary:focus-visible {

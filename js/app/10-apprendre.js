@@ -38,7 +38,7 @@ function renderRows() {
   $('learnRows').innerHTML = learnRows
     .map(
       it =>
-        `<button class="row ${hide ? 'hid' : ''}"><span class="l"><span>${opQ(it).replace(' = ', '&nbsp;=&nbsp;')}</span><span class="r">${opAns(it)}</span></span><small class="ft">${tipOf(it).full}</small></button>`
+        `<button class="row ${hide ? 'hid' : ''}"><span class="l"><span>${(it.rest ? `${it.a} ÷ ${it.b}` : opQ(it)).replace(' = ', '&nbsp;=&nbsp;')}</span><span class="r">${opAns(it)}${it.rest ? '&nbsp;reste&nbsp;' + (it.a % it.b) : ''}</span></span><small class="ft">${tipOf(it).full}</small></button>`
     )
     .join('');
 }

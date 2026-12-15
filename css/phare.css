@@ -32,6 +32,9 @@
 :root[data-op='-'] {
   --op: #9cc2ff;
 }
+:root[data-op=':'] {
+  --op: #c7a6f7;
+}
 * {
   box-sizing: border-box;
   min-width: 0;

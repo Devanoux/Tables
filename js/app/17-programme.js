@@ -1,4 +1,6 @@
 // Le programme du jour : environ 15 minutes, choisies chaque matin selon ce que ta mémoire dit de toi (lot B).
+// Un seul programme pour les quatre opérations (lot C) : sa leçon est la prochaine étape de « Mon programme »
+// (le fil par niveaux, 17b-mon-programme.js), quelle que soit son opération ; les révisions mélangent ×, +, − et ÷.
 //
 // Deux règles :
 //  - le programme choisit QUELS calculs travailler (la mémoire de chaque calcul, memoire.js), le jeu choisit COMMENT.
@@ -17,9 +19,8 @@
 // 6. Le jeu du jour : Clash le week-end, sinon un jeu pas encore joué dans la séance.
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
-// Un programme par opération : S.prog (×), S.proga (+), S.progs (−).
 
-const PV = 4, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
+const PV = 5, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
   SEC = 6; // secondes par calcul, en comptant la correction : pour estimer la durée
 const GAMES = {
   race: { n: 'Canard Race', why: n => `${n} courses en solo : 20 calculs le plus vite possible.` },
@@ -44,49 +45,62 @@ const GAMES = {
     href: 'phare.html'
   }
 };
-const PK = () => (isX() ? 'prog' : 'prog' + OPPRE[OP()]); // où est rangé le programme de l'opération
-const uIs = t => (isX() ? `la table de ${t}` : `« ${uName(t)} »`);
-const tablesSeen = () =>
-  Array.from({ length: UMAX() }, (_, i) => i + 1).filter(t => isDone(`${OPPRE[OP()]}${t}-d`)).length;
+const PK = () => 'prog'; // où est rangé le programme du jour (le même pour les quatre opérations)
+const uIsOf = (op, t) => (op === 'x' ? `la table de ${t}` : `« ${uNameOf(op, t)} »`);
+const uIs = t => uIsOf(OP(), t);
+// le nom court d'une unité, avec son opération quand ce n'est pas une table : « passer la dizaine (addition) »
+const uShort = (op, t) =>
+  op === 'x' ? `table de ${t}` : `${uNameOf(op, t).toLowerCase()} (${OPNAME[op].toLowerCase()})`;
+// les unités découvertes, toutes opérations confondues
+const unitsSeen = () =>
+  OPLIST.reduce(
+    (n, o) =>
+      n + Array.from({ length: umaxOf(o) }, (_, i) => i + 1).filter(t => isDone(`${OPPRE[o]}${t}-d`)).length,
+    0
+  );
 const daysSince = d => (d ? Math.round((new Date(TODAY()) - new Date(d)) / 864e5) : null);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const dayNo = () => memDay(TODAY()); // un numéro par jour : pour faire tourner les jeux d'un jour à l'autre
 const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul aujourd'hui (memoire.js)
 
-// le jeu du mélange : Bulles ou La Pêche, un jour sur deux (La Pêche : multiplication seulement)
-const mixGame = () => (isX() && dayNo() % 2 ? 'peche' : 'bulles');
+// le jeu du mélange : Bulles ou La Pêche, un jour sur deux (La Pêche, ? × ? = 36 : les tables de × et de ÷)
+const mixGame = (op, t) =>
+  dayNo() % 2 && ((op === 'x' && t > 1) || (op === ':' && OPU[':'][t - 1].f)) ? 'peche' : 'bulles';
 // le jeu du jour, pour le plaisir : Clash le week-end, sinon un jeu que la séance n'a pas encore utilisé
 function pickGame(used) {
   const day = new Date().getDay(); // 0 = dimanche
-  if (tablesSeen() < (isX() ? 3 : 2)) return 'race'; // débutant : la course n'utilise que les tables choisies
+  if (unitsSeen() < 3) return 'race'; // débutant : la course n'utilise que ce qu'on a vu
   if (day === 0 || day === 6) return 'clash';
-  // Le Phare (grands calculs en étapes) en multiplication : seulement une fois les tables jusqu'à 10 vues
-  const list = (isX() ? ['phare', 'peche', 'bulles', 'race'] : ['phare', 'bulles', 'race']).filter(
-    g => !used.includes(g) && !(g === 'phare' && isX() && tablesSeen() < 10)
+  // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
+  // La Pêche : une fois quelques tables de × vues
+  const list = ['phare', 'peche', 'bulles', 'race'].filter(
+    g => !used.includes(g) && !(g === 'phare' && filNiv() < 2) && !(g === 'peche' && !isDone('t3-d'))
   );
-  return list[dayNo() % list.length] || 'phare';
+  return list[dayNo() % list.length] || 'bulles';
 }
-// la table la plus fragile parmi celles vues (chance moyenne de s'en souvenir la plus basse)
-function weakTable() {
+// l'unité la plus fragile parmi celles vues, toutes opérations (chance moyenne de s'en souvenir la plus basse)
+function weakUnit() {
   let best = null,
     low = 2;
-  for (let t = isX() ? 2 : 1; t <= UMAX(); t++) {
-    if (!isDone(`${OPPRE[OP()]}${t}-d`)) continue;
-    const ks = (isX() ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeys(t)).filter(
-      k => S.facts[k] && S.facts[k].s != null
-    );
-    if (!ks.length) continue;
-    const m = ks.reduce((a, k) => a + recall(k), 0) / ks.length;
-    if (m < low) {
-      low = m;
-      best = t;
+  for (const op of OPLIST)
+    for (let t = op === 'x' ? 2 : 1; t <= umaxOf(op); t++) {
+      if (!isDone(`${OPPRE[op]}${t}-d`)) continue;
+      const ks = (op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t)).filter(
+        k => S.facts[k] && S.facts[k].s != null
+      );
+      if (!ks.length) continue;
+      const m = ks.reduce((a, k) => a + recall(k), 0) / ks.length;
+      if (m < low) {
+        low = m;
+        best = { op, t };
+      }
     }
-  }
   return best;
 }
-// les paires de calculs qui se mélangent encore (de l'opération choisie)
-const pairsNow = () => (isX() ? memPairs(S).filter(([a, b]) => mine(a) && mine(b)) : []);
+// les paires de calculs qui se mélangent encore (des multiplications : op x, ou « * » pour le programme)
+const pairsNow = (op = OP()) =>
+  op === 'x' || op === '*' ? memPairs(S).filter(([a, b]) => mine(a, 'x') && mine(b, 'x')) : [];
 
 // La porte avant une nouvelle table : on n'apprend pas du nouveau sur des bases fragiles.
 // Elle s'ouvre quand tout est vrai (cahier des charges, lot B) :
@@ -99,18 +113,27 @@ const GATE_DIFF = 2,
   GATE_SOLID = 0.8,
   GATE_KEEP = 0.85,
   GATE_R = 0.8;
-const bigDiffs = () => hardFacts().filter(k => (S.facts[k].box ?? 0) <= 1);
-function gateFor(T) {
+const bigDiffs = () => hardFacts('*').filter(k => (S.facts[k].box ?? 0) <= 1);
+// op, T : la nouvelle unité (la table d'avant est celle de la même opération)
+function gateFor(op, T) {
   const diff = bigDiffs().length,
-    pairs = pairsNow(),
+    pairs = pairsNow('*'),
     prev = T - 1,
-    keys = isX() ? (prev >= 2 ? Array.from({ length: 9 }, (_, n) => ck(prev, n + 2)) : []) : uKeys(prev),
+    keys =
+      op === 'x'
+        ? prev >= 2
+          ? Array.from({ length: 9 }, (_, n) => ck(prev, n + 2))
+          : []
+        : prev >= 1
+          ? uKeysOf(op, prev)
+          : [],
     solid = keys.filter(k => S.facts[k] && S.facts[k].box >= 2).length,
     need = Math.ceil(keys.length * GATE_SOLID),
-    seen = trainPool().filter(k => S.facts[k] && S.facts[k].s != null),
+    seen = trainPool('*').filter(k => S.facts[k] && S.facts[k].s != null),
     held = seen.filter(k => recall(k) >= GATE_R).length,
     keep = seen.length ? held / seen.length : 1;
   return {
+    op,
     T,
     prev,
     diff,
@@ -123,17 +146,17 @@ function gateFor(T) {
   };
 }
 function buildProgram() {
-  const pool = trainPool(),
-    hard = hardFacts(),
-    pairs = pairsNow(),
-    cur = curIdx(),
+  const pool = trainPool('*'),
+    hard = hardFacts('*'),
+    pairs = pairsNow('*'),
+    cur = filCur(),
     gap = daysSince(S.lastDay),
     weak = pool.filter(k => S.facts[k] && S.facts[k].box === 0).length,
     known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
     heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant tout, même la table en cours
     back = gap != null && gap >= 3, // retour après une pause
-    next = cur < L.length ? L[cur] : null,
-    gate = next && next.type === 'd' && next.t > 1 ? gateFor(next.t) : null, // la prochaine leçon ouvre une nouvelle table
+    next = cur < FIL.length ? FIL[cur] : null, // la prochaine leçon de Mon programme
+    gate = next && next.type === 'd' && cur > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
     steps = [];
   const newTable = gate && gate.ok && !heavy && !back,
@@ -148,28 +171,35 @@ function buildProgram() {
   if (heavy) {
     steps.push({ k: 'hard', n: 20, heavy: true });
   } else if (shut) {
-    steps.push({ k: 'hard', n: clamp(bigDiffs().length + 2 * pairs.length, 8, 16), gate: gate.T });
-    if (gate.tot && gate.solid < gate.need) [mixT, mixKind] = [gate.prev, 'fix'];
+    steps.push({ k: 'hard', n: clamp(bigDiffs().length + 2 * pairs.length, 8, 16), gate: [gate.op, gate.T] });
+    if (gate.tot && gate.solid < gate.need) [mixT, mixKind] = [{ op: gate.op, t: gate.prev }, 'fix'];
   } else if (next && !(back && next.type === 'd')) {
-    steps.push({ k: 'lesson', i: cur });
+    steps.push({ k: 'lesson', op: next.op, id: next.id });
     if (pool.length < 6 || newTable) {
-      // débutant, ou nouvelle table : découverte puis pratique le même jour (sans entamer la table suivante)
-      for (let j = cur + 1; j < Math.min(L.length, cur + (pool.length < 6 ? 3 : 2)) && L[j].type !== 'd'; j++)
-        steps.push({ k: 'lesson', i: j });
+      // débutant, ou nouvelle unité : découverte puis pratique le même jour (sans entamer l'unité suivante)
+      for (
+        let j = cur + 1;
+        j < Math.min(FIL.length, cur + (pool.length < 6 ? 3 : 2)) &&
+        FIL[j].type !== 'd' &&
+        FIL[j].op === next.op;
+        j++
+      )
+        steps.push({ k: 'lesson', op: FIL[j].op, id: FIL[j].id });
     }
-    if (next.type !== 'cp') [mixT, mixKind] = [next.t, pool.length < 6 ? 'first' : 'own'];
+    if (next.type !== 'cp') [mixT, mixKind] = [{ op: next.op, t: next.t }, pool.length < 6 ? 'first' : 'own'];
   }
   // 4. l'atelier : ce qui coince (pas besoin s'il vient déjà d'être fait au 3)
   if (!heavy && !shut && (hard.length >= 3 || pairs.length))
     steps.push({ k: 'hard', n: clamp(Math.min(hard.length, 8) + 2 * pairs.length, 4, 12) });
   // 5. le mélange, en jeu
-  if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakTable(), 'weak'];
+  if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakUnit(), 'weak'];
   // (la table de 1 n'a pas de poisson dans La Pêche : elle se joue dans Bulles)
   if (mixT)
     steps.push({
       k: 'mix',
-      t: mixT,
-      play: isX() && mixT === 1 ? 'bulles' : mixGame(),
+      op: mixT.op,
+      t: mixT.t,
+      play: mixGame(mixT.op, mixT.t),
       n: 14,
       fix: mixKind === 'fix',
       weak: mixKind === 'weak',
@@ -178,12 +208,14 @@ function buildProgram() {
   // 6. le jeu du jour, pour le plaisir
   const g = pickGame(steps.map(s => s.play).filter(Boolean));
   steps.push({ k: 'game', g, n: 1 });
-  return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { T: gate.T, ok: !!newTable } };
+  return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { op: gate.op, T: gate.T, ok: !!newTable } };
 }
 function prog() {
   const k = PK();
   if (!S[k] || S[k].d !== TODAY() || (S[k].v !== PV && !S[k].chest)) {
     S[k] = buildProgram();
+    delete S.proga; // les anciens programmes par opération (avant le lot C)
+    delete S.progs;
     save();
   }
   // jeux retirés (La Mosaïque, Le Radeau) : un programme déjà fixé aujourd'hui passe à Bulles
@@ -194,7 +226,7 @@ function prog() {
 // le jeu du jour si on y a joué aujourd'hui
 function stepDone(s) {
   if (s.done) return true;
-  if (s.k === 'lesson' && isDone(L[s.i].id)) return (s.done = true);
+  if (s.k === 'lesson' && isDone(s.id)) return (s.done = true);
   if (s.k === 'game' && S.gd && S.gd.d === TODAY() && S.gd.g && (S.gd.g[s.g] || 0) >= (s.n || 1))
     return (s.done = true);
   return false;
@@ -225,15 +257,18 @@ function stepInfo(s) {
       min: 2
     };
   if (s.k === 'lesson') {
-    const l = L[s.i];
+    const l = filEntry(s.op, s.id);
     return {
       t:
         l.type === 'cp'
-          ? isX()
+          ? l.op === 'x'
             ? `Révision des tables ${l.from} à ${l.to}`
-            : `Révision du chapitre ${l.ch}`
-          : `${KIND[l.type].name} · ${isX() ? 'table de ' + l.t : uName(l.t).toLowerCase()}`,
-      x: stepDone(s) || unlocked(s.i) ? 'Ta prochaine leçon du parcours.' : "Après la leçon d'avant.",
+            : `Révision · ${OPCH[l.op][l.ch].toLowerCase()} (${OPNAME[l.op].toLowerCase()})`
+          : `${KIND[l.type].name} · ${uShort(l.op, l.t)}`,
+      x:
+        stepDone(s) || unlockedOf(s.op, s.id)
+          ? `Niveau ${l.niv + 1} de Mon programme : ${NIV[l.niv].n.toLowerCase()}.`
+          : "Après la leçon d'avant.",
       min: 3
     };
   }
@@ -241,23 +276,23 @@ function stepInfo(s) {
     return {
       t:
         (s.fix ? 'Consolidation · ' : s.weak ? 'Renfort · ' : s.first ? 'On joue · ' : 'Mélange · ') +
-        (isX() ? 'table de ' + s.t : uName(s.t).toLowerCase()) +
+        uShort(s.op, s.t) +
         inGame(s),
       x: s.fix
-        ? `${cap(uIs(s.t))} doit bien tenir avant d'apprendre du nouveau : une partie avec elle et les anciennes.`
+        ? `${cap(uIsOf(s.op, s.t))} doit bien tenir avant d'apprendre du nouveau : une partie avec elle et les anciennes.`
         : s.weak
-          ? `${isX() ? 'Ta table la plus fragile' : 'Ton étape la plus fragile'}, mélangée avec les autres, en jeu.`
+          ? `Ce qui est le plus fragile en ce moment, mélangé avec le reste, en jeu.`
           : s.first
-            ? `${cap(uIs(s.t))} en jeu, pour la retenir en t'amusant.`
-            : `${cap(uIs(s.t))} mélangée avec les anciennes : c'est ce qui la fait tenir.`,
+            ? `${cap(uIsOf(s.op, s.t))} en jeu, pour la retenir en t'amusant.`
+            : `${cap(uIsOf(s.op, s.t))} mélangée avec les anciennes : c'est ce qui la fait tenir.`,
       min: 2
     };
   if (s.k === 'hard') {
-    const pr = pairsNow()[0];
+    const pr = pairsNow('*')[0];
     return {
       t: s.heavy ? 'Rattrapage' : s.gate ? 'Atelier · ce qui bloque' : 'Atelier · ce qui coince',
       x: s.gate
-        ? `On règle ce qui coince avant ${uIs(s.gate)}, avec les astuces.`
+        ? `On règle ce qui coince avant ${uIsOf(...s.gate)}, avec les astuces.`
         : s.heavy
           ? `Beaucoup de calculs sont encore fragiles : on les consolide avant d'apprendre du nouveau.`
           : pr
@@ -303,7 +338,7 @@ function renderProgram() {
       </div>
     </div>${gateHTML(P)}${
       placeable()
-        ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu connais déjà ${isX() ? 'des tables' : 'des étapes'}&nbsp;?</b><small>Test de départ, 5 minutes : tu ne referas pas ce que tu sais.</small></span></button>`
+        ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Test de départ, 5 minutes : il te place au bon niveau, pour ne pas refaire ce que tu sais.</small></span></button>`
         : ''
     }
     ${
@@ -315,15 +350,16 @@ function renderProgram() {
 }
 // la porte de la nouvelle table : ce qu'il reste à faire pour l'ouvrir, ou « nouvelle table aujourd'hui »
 function gateHTML(P) {
-  if (!P.gate) return '';
-  const T = P.gate.T;
+  if (!P.gate || !P.gate.op) return '';
+  const { op, T } = P.gate,
+    uIs = t => uIsOf(op, t);
   if (P.gate.ok)
     return `<div class="porte on"><span class="gi">${star(true)}</span><span><b>Nouveau aujourd'hui : ${uIs(T)}&nbsp;!</b><small>Tes bases sont solides, on avance.</small></span></div>`;
-  const g = gateFor(T),
+  const g = gateFor(op, T),
     li = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${svg(ok ? 'ok' : 'lock')}<span>${txt}</span></li>`,
     pr = g.pairs[0];
   return `<div class="porte"><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince.</small><ul>${
-    isX()
+    g.pairs.length || isDone('t3-d')
       ? li(
           !pr,
           pr
@@ -360,7 +396,7 @@ $('prog').addEventListener('click', e => {
   if (!b) return;
   const i = +b.dataset.ps,
     s = prog().steps[i];
-  if (!s || (stepDone(s) && s.k !== 'game') || (s.k === 'lesson' && !unlocked(s.i))) return;
+  if (!s || (stepDone(s) && s.k !== 'game') || (s.k === 'lesson' && !unlockedOf(s.op, s.id))) return;
   sfx('tap');
   runStep(s, i);
 });
@@ -371,41 +407,53 @@ const byForget = keys =>
     .sort((a, b) => a[1] - b[1])
     .map(x => x[0]);
 // une étape jouée dans un jeu : le programme choisit les calculs, le jeu les fait jouer
-function playStep(s, i, keys, title) {
+// op : l'opération de l'étape (le jeu s'ouvre dans cette opération), ou « * » pour un mélange des quatre
+function playStep(s, i, keys, title, op = '*') {
   keys = [...new Set(keys)];
   if (keys.length < 4)
-    keys = [...new Set([...keys, ...trainPool(), ...uKeys(Math.max(1, s.t || 1))])].slice(0, 14);
+    keys = [
+      ...new Set([...keys, ...trainPool(op), ...(s.op ? uKeysOf(s.op, Math.max(1, s.t || 1)) : [])])
+    ].slice(0, 14);
+  if (op !== '*') switchOp(op);
   if (s.play === 'race') return startSolo({ i, keys });
-  S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op: OP(), keys, t: title };
+  S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op, keys, t: title };
   save();
   location.href = GAMES[s.play].href + '?prog=' + i;
 }
+// change d'opération sans quitter l'écran (le programme du jour passe d'une opération à l'autre)
+function switchOp(op) {
+  if (op === OP()) return;
+  S.op = op;
+  L = buildL(op);
+  save();
+  renderOpSw();
+}
 // l'atelier : les paires qui se gênent en alternance (7 × 8, 7 × 9, 7 × 8, 7 × 9), puis les erreurs récentes,
-// chacune annoncée par son type d'erreur (memoire.js)
-function atelierItems(n) {
+// chacune annoncée par son type d'erreur (memoire.js) ; op « * » : les quatre opérations (programme du jour)
+function atelierItems(n, op = '*') {
   const out = [],
     lab = k => {
       const f = S.facts[k];
       return f && f.lt && f.lt !== 'autre' ? ERRT[f.lt].n : 'Calcul difficile';
     };
-  for (const [a, b] of pairsNow().slice(0, 2))
+  for (const [a, b] of pairsNow(op).slice(0, 2))
     for (const k of [a, b, a, b]) out.push(item(k, 'Paire qui se mélange'));
-  const hard = hardFacts().slice(0, Math.max(0, n - out.length)),
+  const hard = hardFacts(op).slice(0, Math.max(0, n - out.length)),
     rest = pickWeak(
-      trainPool().filter(k => !hard.includes(k)),
+      trainPool(op).filter(k => !hard.includes(k)),
       Math.max(0, n - out.length - hard.length)
     );
   return out.concat(shuffle(hard.map(k => item(k, lab(k))).concat(rest.map(k => item(k, 'Révision')))));
 }
 // l'atelier hors du programme (le canard de l'accueil, « Ce qui coince » dans Progrès) : 10 calculs ciblés
 function startAtelier() {
-  const items = atelierItems(10);
+  const items = atelierItems(10, OP());
   if (!items.length) return;
   sfx('tap');
   startQuiz({ title: 'Atelier', src: 'Atelier', items, hints: true, retry: true });
 }
 function runStep(s, i) {
-  const pool = trainPool(),
+  const pool = trainPool('*'),
     seen = pool.filter(k => S.facts[k] && S.facts[k].s != null);
   if (s.k === 'warm') {
     const ok = seen.filter(k => S.facts[k].box >= 3 && recall(k) >= 0.8);
@@ -424,11 +472,19 @@ function runStep(s, i) {
     return playStep(s, i, keys, 'Révisions');
   }
   if (s.k === 'mix') {
-    // la table du jour (6 calculs) mélangée avec les plus fragiles des autres tables
-    const own = isX() ? uKeys(s.t).filter(k => !/^1x/.test(k)) : uKeys(s.t),
+    // la table du jour (6 calculs) mélangée avec les plus fragiles des autres tables de la même opération
+    const own = s.op === 'x' ? uKeysOf(s.op, s.t).filter(k => !/^1x/.test(k)) : uKeysOf(s.op, s.t),
       mineK = own.length > 1 ? pickWeak(own, s.first ? own.length : 6) : own,
-      rest = s.first ? [] : byForget(seen.filter(k => !mineK.includes(k))).slice(0, s.n - mineK.length);
-    return playStep(s, i, [...mineK, ...rest], s.fix ? 'Consolidation' : s.weak ? 'Renfort' : 'Mélange');
+      rest = s.first
+        ? []
+        : byForget(seen.filter(k => !mineK.includes(k) && keyOp(k) === s.op)).slice(0, s.n - mineK.length);
+    return playStep(
+      s,
+      i,
+      [...mineK, ...rest],
+      s.fix ? 'Consolidation' : s.weak ? 'Renfort' : 'Mélange',
+      s.op
+    );
   }
   if (s.k === 'hard')
     return startQuiz({
@@ -439,7 +495,11 @@ function runStep(s, i) {
       hints: true,
       retry: true
     });
-  if (s.k === 'lesson') return startLesson(s.i);
+  if (s.k === 'lesson') {
+    // une leçon de Mon programme : on passe dans son opération, puis elle se joue comme dans le parcours
+    switchOp(s.op);
+    return startLesson(L.findIndex(l => l.id === s.id));
+  }
   const g = GAMES[s.g] || GAMES.bulles;
   if (g.href) location.href = g.href;
   else go('raceHome');
@@ -449,7 +509,11 @@ function progAfterQuiz(q) {
   const P = S[PK()];
   if (!P || P.d !== TODAY()) return;
   for (const [i, s] of P.steps.entries()) {
-    if ((q.prog === i && s.k !== 'lesson') || (s.k === 'lesson' && q.lesson === s.i)) s.done = true;
+    if (
+      (q.prog === i && s.k !== 'lesson') ||
+      (s.k === 'lesson' && q.lesson != null && L[q.lesson].id === s.id)
+    )
+      s.done = true;
   }
   save();
 }

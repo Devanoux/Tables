@@ -26,6 +26,7 @@ function go(id) {
   }
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
+  if (id === 'fil') renderFil();
   if (id === 'raceHome') renderRaceHome();
   if (id === 'raceHome' || id === 'lobby') raceArt($(id === 'lobby' ? 'raceArt3' : 'raceArt2'));
   if (id === 'games') renderGames();
@@ -70,8 +71,8 @@ function confirmBox(t, x, ok) {
   $('confirmSheet').classList.add('on');
 }
 
-// ================= Le bouton du milieu : multiplication → addition → soustraction =================
-const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins' };
+// ================= Le bouton du milieu : multiplication → addition → soustraction → division =================
+const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins', ':': 'Divisé' };
 function renderOpSw() {
   const op = OP();
   $('opSym').textContent = OPSYM[op];
@@ -168,9 +169,9 @@ $('opSw').addEventListener('click', e => {
   if (e.detail === 0) opChoose(opNext(OP())); // le doigt et la souris sont gérés au relâcher
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
-// l'onglet Jeux : La Pêche ne sert que pour la multiplication
+// l'onglet Jeux : La Pêche (? × ? = 36) sert pour la multiplication et la division
 function renderGames() {
-  const x = isX();
+  const x = isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
   $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
   // « Nouveau » sur Le Phare, jusqu'à la première partie

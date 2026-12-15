@@ -1,6 +1,6 @@
 // Bilan de la semaine : ce qu'on note pendant la semaine, dans la sauvegarde de l'app (tables-du-jour-v1).
 // Chargé par l'app et par tous les jeux, qui appellent wkLog à chaque calcul et wkGame à chaque partie.
-// Les trois opérations comptent (clés de js/commun/operations.js : « 7x8 », « 7+8 », « +@21r »…).
+// Les quatre opérations comptent (clés de js/commun/operations.js : « 7x8 », « 7+8 », « +@21r »…).
 //   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances,
 //            d: calculs répondus chaque jour, du lundi au dimanche }
 //   S.semH = les 12 dernières semaines terminées, résumées par wkClose (c'est ce que le canard raconte dans le bilan)
@@ -36,10 +36,10 @@ function wkRoll(S) {
 
 // un calcul répondu (avant de changer son niveau). ms = temps de réponse, 0 si inconnu ; op = x, + ou -
 // (les grandes multiplications du Phare comptent dans le total, sans être suivies une à une)
-function wkLog(S, a, b, ok, ms, op = 'x') {
+function wkLog(S, a, b, ok, ms, op = 'x', gap) {
   const W = wkRoll(S),
     big = op === 'x' && (a > 15 || b > 15),
-    k = opKey(op, a, b),
+    k = opKey(op, a, b, gap),
     r = big ? [0, 0] : W.f[k] || (W.f[k] = [0, 0]);
   W.n++;
   const dd = W.d || (W.d = [0, 0, 0, 0, 0, 0, 0]);

@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v77';
+const VERSION = 'tables-v78';
 // Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
 // À compléter si on ajoute un fichier.
 const FILES = [
@@ -53,6 +53,7 @@ const FILES = [
   './js/app/15-course-menu.js',
   './js/app/16-course.js',
   './js/app/17-programme.js',
+  './js/app/17b-mon-programme.js',
   './js/app/18-bilan.js',
   './js/app/19-demarrage.js',
   './js/clash/01-reglages.js',

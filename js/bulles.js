@@ -26,11 +26,12 @@ const B = [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15],
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même streak, erreurs dans l'entraînement ----------
 
-// op : x, + ou - (l'opération choisie dans l'app, avec le bouton du milieu de la barre d'onglets)
+// op : x, +, - ou : (l'opération choisie dans l'app, avec le bouton du milieu de la barre d'onglets)
 let OPB = 'x';
 // une partie confiée par le programme du jour (lien-app.js) : les calculs choisis pour toi, et l'étape cochée à la fin
 const MIS = appMission('bulles');
-const appRecord = (a, b, ok, ms, g) => appRec(OPB, a, b, ok, ms, 'Bulles', g);
+// q : le calcul montré (son opération : une partie du programme peut mélanger les opérations)
+const appRecord = (q, ok, ms, g) => appRec(q.op || OPB, q.a, q.b, ok, ms, 'Bulles', g, q);
 
 // ---------- réglages du jeu ----------
 const SK = 'bulles-v1';
@@ -104,7 +105,8 @@ function buzz(ms) {
 const EX = {
   x: ['7 × 8', [48, 54, 56, 63, 42]],
   '+': ['27 + 8', [34, 45, 35, 36, 53]],
-  '-': ['42 − 7', [36, 45, 35, 25, 34]]
+  '-': ['42 − 7', [36, 45, 35, 25, 34]],
+  ':': ['56 ÷ 8', [6, 9, 7, 8, 5]]
 };
 function drawArt() {
   const n = EX[OPB][1],
@@ -269,9 +271,9 @@ function buildMisFacts() {
   for (const k of MIS.keys) {
     const f = app[k],
       w = 1 + (f ? Math.max(0, 3 - (f.box ?? 0)) * 0.25 + Math.min(f.w || 0, 6) * 0.15 : 0.3);
-    if (OPB === 'x') {
+    if (keyOp(k) === 'x') {
       const [a, b] = k.split('x').map(Number);
-      m.set(k, { a, b, v: a * b, k, w });
+      m.set(k, { a, b, v: a * b, k, w, op: 'x' });
     } else
       for (let i = 0; i < (isSkill(k) ? 4 : 1); i++) {
         const it = opItem(k, f),
@@ -312,7 +314,7 @@ const near = f =>
   (f.op && f.op !== 'x'
     ? [f.v + 1, f.v - 1, f.v + 10, f.v - 10, rev(f.v), f.v + 2, f.v - 2, f.v + 100, f.v - 100]
     : [(f.a + 1) * f.b, (f.a - 1) * f.b, f.a * (f.b + 1), f.a * (f.b - 1), rev(f.v), f.v + 10, f.v - 10]
-  ).filter(x => x >= (f.op && f.op !== 'x' ? 0 : 4) && x <= VMAX && x !== f.v);
+  ).filter(x => x >= (f.op === ':' ? 1 : f.op && f.op !== 'x' ? 0 : 4) && x <= VMAX && x !== f.v);
 
 // ---------- partie ----------
 let G = null,
@@ -489,11 +491,20 @@ function ask() {
   G.n++;
   G.recent.push(f.k);
   if (G.recent.length > 4) G.recent.shift();
-  const sw = f.op !== '-' && !f.gap && Math.random() < 0.5;
-  G.q = { f, a: sw ? f.b : f.a, b: sw ? f.a : f.b, op: f.op || 'x', gap: f.gap, t0: performance.now() };
+  const sw = opComm(f.op || 'x') && !f.gap && Math.random() < 0.5;
+  G.q = {
+    f,
+    a: sw ? f.b : f.a,
+    b: sw ? f.a : f.b,
+    op: f.op || 'x',
+    gap: f.gap,
+    rest: f.rest,
+    t0: performance.now()
+  };
   const op = $('op');
   op.textContent = opQ(G.q);
   op.classList.toggle('long', op.textContent.length > 9);
+  op.classList.toggle('xlong', op.textContent.length > 14);
   op.classList.remove('in');
   void op.offsetWidth;
   op.classList.add('in');
@@ -513,7 +524,7 @@ function tap(b) {
     G.ok++;
     G.streak++;
     G.bestS = Math.max(G.bestS, G.streak);
-    appRecord(q.a, q.b, true, ms);
+    appRecord(q, true, ms);
     sfx('pop', G.streak);
     buzz(15);
     const s = pop(b, true);
@@ -540,7 +551,7 @@ function tap(b) {
     G.bad++;
     G.streak = 0;
     setStreak();
-    appRecord(q.a, q.b, false, ms, b.v); // b.v : la bulle touchée
+    appRecord(q, false, ms, b.v); // b.v : la bulle touchée
     G.missed.set(q.f.k, q.f);
     G.miss.push({ f: q.f, due: G.n + 3 });
     sfx('bad');

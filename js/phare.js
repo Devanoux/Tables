@@ -1,6 +1,7 @@
 // Le Phare : un grand calcul découpé en étapes (4370 × 43 = 4370 × 40, puis 4370 × 3, puis la somme).
 // Chaque grand calcul trouvé fait monter ton canard d'un étage ; 5 calculs, et le phare s'allume.
-// L'opération suit le bouton du milieu de l'app (×, +, −). 6 phares par opération, de plus en plus grands.
+// L'opération suit le bouton du milieu de l'app (×, +, −, ÷). 6 phares par opération, de plus en plus grands.
+// En division, on découpe le grand nombre en morceaux de la table : 864 ÷ 4 = 800 ÷ 4, 40 ÷ 4, 24 ÷ 4, puis la somme.
 // Les étapes d'addition et de soustraction comptent pour ton parcours (mêmes niveaux que l'app) ;
 // les grandes multiplications comptent dans ton bilan de la semaine.
 
@@ -55,8 +56,21 @@ const LVLS = {
     { ex: '4370 − 845', g: () => sub(1200, 9899, 112, 989) },
     { ex: '6370 − 2845', g: () => sub(3200, 9899, 1120) },
     { ex: '24370 − 8845', g: () => sub(12000, 89999, 1200, 9999) }
+  ],
+  ':': [
+    { ex: '84 ÷ 4', g: () => dv([2, 3, 4], 11, 24) },
+    { ex: '156 ÷ 6', g: () => dv([3, 4, 5, 6, 7, 8, 9], 12, 33) },
+    { ex: '672 ÷ 6', g: () => dv([2, 3, 4, 5, 6, 7, 8, 9], 102, 199) },
+    { ex: '3648 ÷ 8', g: () => dv([3, 4, 5, 6, 7, 8, 9], 211, 999) },
+    { ex: '864 ÷ 12', g: () => dv([11, 12, 15, 20, 25], 12, 79) },
+    { ex: '9856 ÷ 7', g: () => dv([3, 4, 5, 6, 7, 8, 9], 1012, 3333) }
   ]
 };
+// une division qui tombe juste : un diviseur de la liste, un quotient sans zéro final
+function dv(ds, q0, q1) {
+  const b = pickOne(ds);
+  return [b * nz(q0, q1), b];
+}
 function sub(a0, a1, b0, b1) {
   const a = nz(a0, a1),
     b = nz(b0, Math.min(b1 || a - 10, a - 10));
@@ -66,7 +80,13 @@ function sub(a0, a1, b0, b1) {
 function makeCalc(lv) {
   const [a, b] = LVLS[OP][lv - 1].g(),
     st = [];
-  if (OP === 'x') {
+  if (OP === ':') {
+    // on découpe le grand nombre en morceaux de la table : 864 ÷ 4 → 800 ÷ 4, 40 ÷ 4, 24 ÷ 4
+    for (const p of parts(a / b)) st.push({ t: `${fmt(p * b)} ÷ ${fmt(b)}`, v: p, a: p * b, b, op: ':' });
+    const vs = st.map(s => s.v);
+    if (vs.length > 1)
+      st.push({ t: vs.map(fmt).join(' + '), v: a / b, sum: true, op: '+', a: vs[0], b: vs[1] });
+  } else if (OP === 'x') {
     // on découpe le nombre à 2 chiffres (ou le seul nombre à découper) par dizaines et unités
     const split = b >= 10 ? parts(b).map(p => [a, p]) : parts(a).map(p => [p, b]);
     for (const [x, y] of split) st.push({ t: `${fmt(x)} × ${fmt(y)}`, v: x * y, a: x, b: y, op: 'x' });
@@ -87,6 +107,7 @@ const fmt = n => (n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
 // l'astuce d'une étape, montrée après une erreur
 function stepTip(s) {
   if (s.sum) return 'Additionne les résultats des étapes, morceau par morceau.';
+  if (s.op === ':') return opTip(':', s.a, s.b).full;
   if (s.op === 'x') {
     const z = String(s.b).match(/0+$/) || String(s.a).match(/0+$/),
       zs = z ? z[0].length : 0;
@@ -246,7 +267,8 @@ let LV = 1;
 const HOW = {
   x: ['49 × 3', '40 × 3, puis 9 × 3, puis on additionne'],
   '+': ['47 + 38', '47 + 30, puis 77 + 8'],
-  '-': ['83 − 47', '83 − 40, puis 43 − 7']
+  '-': ['83 − 47', '83 − 40, puis 43 − 7'],
+  ':': ['84 ÷ 4', '80 ÷ 4, puis 4 ÷ 4, puis on additionne']
 };
 const nb = t => t.replace(/ /g, '&nbsp;');
 const LOCK = `<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="2" fill="currentColor"/><path d="M7 9V7a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none"/></svg>`;
@@ -352,7 +374,11 @@ function renderSteps() {
         // une étape dont on ne connaît pas encore les nombres (la somme) reste cachée
         // (et on ne montre pas le résultat de l'étape en cours dans la suivante)
         txt =
-          s.sum && i > G.si ? 'on additionne' : i > G.si && OP !== 'x' ? `… ${OPSYM[OP]} ${fmt(s.b)}` : s.t,
+          s.sum && i > G.si
+            ? 'on additionne'
+            : i > G.si && OP !== 'x' && OP !== ':'
+              ? `… ${OPSYM[OP]} ${fmt(s.b)}`
+              : s.t,
         v = i < G.si ? fmt(s.v) : i === G.si ? G.inp || '' : '';
       return `<li class="${st}"><span class="t">${txt}</span><span class="eq">=</span><span class="v">${v}</span></li>`;
     })

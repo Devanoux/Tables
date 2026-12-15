@@ -40,7 +40,7 @@ function renderCoince() {
     const e = last(ty),
       ex =
         e && e.q && e.g != null
-          ? `<span class="cc-ex">${nbOp(e.q)} : tu as dit ${e.g}, c’est ${opAns(opParse(e.q))}</span>`
+          ? `<span class="cc-ex">${nbOp(e.q)} : tu as dit ${e.g}, c’est ${e.v ?? opAns(opParse(e.q))}</span>`
           : '';
     return `<li><span class="cc-h"><b>${ERRT[ty].n}</b><small>${n}&nbsp;fois</small>${trend(ty, n)}</span><span>${ERRT[ty].kid} ${ERRT[ty].aide}</span>${ex}</li>`;
   });
