@@ -169,11 +169,11 @@ $('opSw').addEventListener('click', e => {
   if (e.detail === 0) opChoose(opNext(OP())); // le doigt et la souris sont gérés au relâcher
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
-// l'onglet Jeux : La Pêche (? × ? = 36) et Rectangles servent pour la multiplication et la division
+// l'onglet Jeux : La Pêche (? × ? = 36) et Rectangles servent pour la multiplication et la division ;
+// sans eux (+ et −), il reste 4 tuiles : la grille garde des lignes pleines
 function renderGames() {
   const x = isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
-  $('gBub').classList.toggle('wide', !x); // sans La Pêche, Bulles prend toute la ligne
   // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »
   const d = memDiag(S, TODAY(), OP());
   document.querySelectorAll('#games .tag.pour').forEach(t => t.remove());
@@ -182,9 +182,14 @@ function renderGames() {
   $('gamesFor').hidden = !tile;
   if (tile)
     $('gamesFor').innerHTML = `<b>Pour toi en ce moment : ${JEUX[d.g].n}</b><span>${diagText(d)}</span>`;
-  // « Nouveau » sur Le Phare et Rectangles, jusqu'à la première partie (et pas en même temps que « Pour toi »)
-  $('phareNew').hidden = localStorage.getItem('phare-v1') != null || (tile && d.g === 'phare');
-  $('rectNew').hidden = localStorage.getItem('rect-v1') != null || (tile && d.g === 'rect');
+  // « Nouveau » sur Le Phare, Rectangles et Le nombre caché, jusqu'à la première partie (et pas en même temps que
+  // « Pour toi »)
+  for (const [id, g, k] of [
+    ['phareNew', 'phare', 'phare-v1'],
+    ['rectNew', 'rect', 'rect-v1'],
+    ['cacheNew', 'cache', 'cache-v1']
+  ])
+    $(id).hidden = localStorage.getItem(k) != null || !!(tile && d.g === g);
   $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
   raceArt($('raceArt'));
 }

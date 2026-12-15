@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v79';
+const VERSION = 'tables-v80';
 // Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
 // À compléter si on ajoute un fichier.
 const FILES = [
@@ -11,6 +11,7 @@ const FILES = [
   './peche.html',
   './phare.html',
   './rectangles.html',
+  './cache.html',
   './manifest.webmanifest',
   './apple-touch-icon.png',
   './icon-192.png',
@@ -29,6 +30,7 @@ const FILES = [
   './css/menu-jeux.css',
   './css/phare.css',
   './css/rectangles.css',
+  './css/cache.css',
   './js/duck.js',
   './js/commun/theme.js',
   './js/commun/outils.js',
@@ -83,7 +85,8 @@ const FILES = [
   './js/bulles.js',
   './js/peche.js',
   './js/phare.js',
-  './js/rectangles.js'
+  './js/rectangles.js',
+  './js/cache.js'
 ];
 
 self.addEventListener('install', e => {

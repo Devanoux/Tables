@@ -6,15 +6,16 @@
 //   - une leçon complète se joue jusqu'à l'écran de fin, en ×, en +, en − et en ÷ ;
 //   - Canard Race solo démarre dans les quatre opérations, même avec beaucoup de calculs ratés
 //     (la liste des calculs a déjà bouclé à l'infini, version 67) ;
-//   - une partie de Clash, de Bulles, de La Pêche, du Phare et de Rectangles démarre et tourne quelques secondes,
-//     en × et en ÷ ;
+//   - une partie de Clash, de Bulles, de La Pêche, du Phare, de Rectangles et du Nombre caché démarre et tourne
+//     quelques secondes, en × et en ÷ ;
 //   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
 //   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
 //     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, « Ce qui coince »
 //     et l'atelier (depart) ;
 //   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division) ;
-//   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, et Rectangles (une partie jouée
-//     jusqu'au bout, et une partie confiée par le programme du jour) (lotd).
+//   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, Rectangles (une partie confiée par le
+//     programme du jour, jouée jusqu'au bout) (lotd) ; Le nombre caché joué jusqu'au bout dans les quatre
+//     opérations, ses erreurs bien classées (cache).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -95,6 +96,7 @@ test('pages', async ({ b, url }) => {
       'peche.html',
       'phare.html',
       'rectangles.html',
+      'cache.html',
       'clash.html'
     ]) {
       await p.goto(url + page);
@@ -183,7 +185,8 @@ test('jeux', async ({ b, url }) => {
       ['bulles.html', 'start()'],
       ['peche.html', 'start()'],
       ['phare.html', 'start()'],
-      ['rectangles.html', 'start()']
+      ['rectangles.html', 'start()'],
+      ['cache.html', 'start()']
     ]) {
       const p = await ctx.newPage();
       const errs = [];
@@ -473,6 +476,12 @@ test('lotd', async ({ b, url }) => {
     const d = memDiag(S1, TODAY(), 'x');
     T.diag = d && d.ty + ':' + d.g;
     T.diagPlus = memDiag(S1, TODAY(), '+'); // rien ne coince en addition
+    // en division, la table voisine (56 ÷ 8 = 6) se travaille dans Le nombre caché (8 × ? = 56)
+    const S4 = { facts: {} };
+    opRecord(S4, ':', 56, 8, false, 1000, 'Test', false, 6);
+    opRecord(S4, ':', 42, 6, false, 1000, 'Test', false, 8);
+    const d4 = memDiag(S4, TODAY(), ':');
+    T.diagDiv = d4 && d4.ty + ':' + d4.g;
     // D2 : 8 × 7 juste pendant la partie → « dans les deux sens »
     let B = memRunStart(S1);
     opRecord(S1, 'x', 8, 7, true, 1500, 'Test');
@@ -497,6 +506,7 @@ test('lotd', async ({ b, url }) => {
   const attendu = {
     diag: 'miroir:rect',
     diagPlus: null,
+    diagDiv: 'voisine:cache',
     miroir: 'Tu sais 7 × 8 dans les deux sens maintenant.',
     paire: 'Tu ne confonds plus 6 × 8 et 7 × 8.',
     retenir: '7 × 8 = 56. 63, c’est 7 × 9 : la table voisine.',
@@ -545,6 +555,59 @@ test('lotd', async ({ b, url }) => {
     throw new Error('Rectangles : partie du programme ' + JSON.stringify(fin));
   sansErreur(p);
   await ctx.close();
+});
+
+// lot D, D4 : Le nombre caché, une partie jouée jusqu'au bout dans chaque opération (avec une erreur au 1er calcul)
+test('cache', async ({ b, url }) => {
+  for (const op of ['x', '+', '-', ':']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(op => {
+      if (sessionStorage.getItem('ok')) return;
+      sessionStorage.setItem('ok', 1);
+      localStorage.setItem('tables-du-jour-v1', JSON.stringify({ name: 'Test', op, facts: {}, path: {} }));
+    }, op);
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    await p.goto(url + 'cache.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    let faute = false;
+    for (let n = 0; n < 400; n++) {
+      if (await p.evaluate(() => $('over').classList.contains('on'))) break;
+      faute = await p.evaluate(faute => {
+        if (!G || G.lock || G.n >= G.rounds.length) return faute;
+        const v = cur().steps[G.si].v;
+        // la première réponse est fausse d'une unité : 7 × ? = 56 répondu 9 (soit 7 × 9 = 63)
+        String(faute ? v : v + 1)
+          .split('')
+          .forEach(key);
+        if (!faute) key('ok');
+        return true;
+      }, faute);
+      await p.waitForTimeout(100);
+    }
+    await p
+      .waitForFunction(() => $('over').classList.contains('on'), null, { timeout: 8000 })
+      .catch(() => {});
+    const r = await p.evaluate(() => {
+      const A = appLoad();
+      return {
+        over: $('over').classList.contains('on'),
+        err: G && G.err,
+        ok: G && G.ok,
+        nb: Object.keys(A.facts).length,
+        ty: (A.errs || []).map(e => e.ty).join()
+      };
+    });
+    if (!r.over || r.err !== 1 || r.ok !== 15 || !r.nb)
+      throw new Error(`${op} : partie du Nombre caché ${JSON.stringify(r)}`);
+    // l'erreur d'une unité est bien comprise : table voisine en × et ÷, à 1 près en + et −
+    const attendu = op === 'x' || op === ':' ? 'voisine' : 'unpres';
+    if (r.ty !== attendu) throw new Error(`${op} : erreur classée « ${r.ty} » au lieu de « ${attendu} »`);
+    if (errs.length) throw new Error(`${op} : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
 });
 
 test('theme', async ({ b, url }) => {

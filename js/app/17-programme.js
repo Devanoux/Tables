@@ -48,6 +48,11 @@ const GAMES = {
     n: 'Rectangles',
     why: () => '1 partie : 8 calculs vus en rectangles.',
     href: 'rectangles.html'
+  },
+  cache: {
+    n: 'Le nombre caché',
+    why: () => '1 partie : 8 nombres cachés à retrouver.',
+    href: 'cache.html'
   }
 };
 const PK = () => 'prog'; // où est rangé le programme du jour (le même pour les quatre opérations)
@@ -70,14 +75,18 @@ const dayNo = () => memDay(TODAY()); // un numéro par jour : pour faire tourner
 const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul aujourd'hui (memoire.js)
 
 // le jeu du mélange (lot D, D1) : celui qui aide pour ce qui coince en ce moment (memDiag, memoire.js), s'il sait
-// jouer les calculs choisis par le programme ; sinon Bulles, La Pêche et Rectangles à tour de rôle.
-// La Pêche (? × ? = 36) et Rectangles ne jouent que des tables de × et de ÷ (pas une compétence comme « avec un reste »).
+// jouer les calculs choisis par le programme ; sinon Bulles, La Pêche, Rectangles et Le nombre caché à tour de rôle.
+// La Pêche (? × ? = 36) et Rectangles ne jouent que des tables de × et de ÷ (pas une compétence comme « avec un reste ») ;
+// Le nombre caché joue aussi les additions et soustractions jusqu'à 20 (les étapes qui ont une liste de calculs).
 // { g : le jeu, ty : le type d'erreur visé, s'il y en a un }
 function mixGame(op, t) {
   const tab = (op === 'x' && t > 1) || (op === ':' && !!OPU[':'][t - 1].f),
-    d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && (g === 'bulles' || tab));
+    small = tab || ((op === '+' || op === '-') && !!OPU[op][t - 1].f),
+    can = g => g === 'bulles' || (g === 'cache' ? small : tab),
+    d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && can(g));
   if (d) return { g: d.g, ty: d.ty };
-  return { g: tab ? ['bulles', 'peche', 'rect'][dayNo() % 3] : 'bulles' };
+  const l = ['bulles', 'peche', 'rect', 'cache'].filter(can);
+  return { g: l[dayNo() % l.length] };
 }
 // le jeu du jour, pour le plaisir : Clash le week-end, sinon un jeu que la séance n'a pas encore utilisé
 function pickGame(used) {
@@ -86,11 +95,11 @@ function pickGame(used) {
   if (day === 0 || day === 6) return 'clash';
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
-  const list = ['phare', 'peche', 'rect', 'bulles', 'race'].filter(
+  const list = ['phare', 'peche', 'rect', 'cache', 'bulles', 'race'].filter(
     g =>
       !used.includes(g) &&
       !(g === 'phare' && filNiv() < 2) &&
-      !((g === 'peche' || g === 'rect') && !isDone('t3-d'))
+      !((g === 'peche' || g === 'rect' || g === 'cache') && !isDone('t3-d'))
   );
   return list[dayNo() % list.length] || 'bulles';
 }

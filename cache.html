@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Le nombre caché · Tables du jour</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/cache.css" />
+    <link rel="stylesheet" href="css/menu-jeux.css" />
+    <script src="js/commun/theme.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ================= MENU ================= -->
+      <section class="screen on ac ac-cache" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
+          <h1>Le nombre caché</h1>
+          <p id="sub">Combien de bonds pour arriver au bout ? Trouve le nombre caché.</p>
+        </div>
+
+        <div class="ac-stats">
+          <div><b id="stTot">0</b><span id="stTotT">nombre trouvé</span></div>
+          <div><b id="stPerf">0</b><span id="stPerfT">partie sans erreur</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">partie cette semaine</span></div>
+        </div>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li>
+            <i>1</i
+            ><span id="how1">7&nbsp;×&nbsp;?&nbsp;=&nbsp;56 : ton canard saute de 7 en 7 jusqu'à 56</span>
+          </li>
+          <li><i>2</i><span id="how2">Combien de bonds ? C'est le nombre caché</span></li>
+          <li><i>3</i><span id="how3">Puis la même question à l'envers : 56&nbsp;÷&nbsp;7</span></li>
+        </ol>
+
+        <div class="ac-dock"><button class="btn" id="play">Jouer</button></div>
+      </section>
+
+      <!-- ================= LE JEU ================= -->
+      <section class="screen" id="game">
+        <h1 class="sr">Le nombre caché : partie en cours</h1>
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter la partie">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="ttl"><b id="mode"></b><span class="sr" id="cnt"></span></div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+        </div>
+        <div class="board">
+          <svg id="board" viewBox="0 0 360 170" role="img" aria-label=""></svg>
+        </div>
+        <div class="gsheet">
+          <p class="say" id="say" aria-live="polite"></p>
+          <ol class="steps" id="steps"></ol>
+          <div class="pad" id="pad"></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <div class="rstars" id="resStars"></div>
+        <h2 class="res" id="resT">Bien trouvé !</h2>
+        <p class="nrec" id="resR"></p>
+        <div class="stats">
+          <div><b id="stCalc">8</b><span>nombres cachés</span></div>
+          <div><b id="stOk">0</b><span id="stOkT">étapes justes</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs</span></div>
+        </div>
+        <div class="rev" id="rev"></div>
+        <p class="coins" id="resC"></p>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/operations.js"></script>
+    <script src="js/commun/memoire.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/cache.js"></script>
+  </body>
+</html>

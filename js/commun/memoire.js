@@ -288,6 +288,13 @@ const JEUX = {
     mis: true,
     aide: 'La Pêche fait retrouver vite les deux nombres d’un résultat, dans un sens comme dans l’autre.'
   },
+  cache: {
+    n: 'Le nombre caché',
+    href: 'cache.html',
+    ops: ['x', '+', '-', ':'],
+    mis: true,
+    aide: 'Le nombre caché pose chaque calcul à l’envers : 7 × ? = 56, puis 56 ÷ 7.'
+  },
   race: {
     n: 'Canard Race',
     ops: ['x', '+', '-', ':'],
@@ -312,6 +319,13 @@ const JEU_POUR = {
   unpres: ['bulles', 'phare'],
   reste: ['phare', 'bulles']
 };
+// dans une opération, un autre ordre quand un jeu y aide mieux : en division, Le nombre caché passe par la
+// multiplication (56 ÷ 8, c'est 8 × ? = 56) ; en + et −, il montre le bond et le relie à l'opération inverse
+const JEU_POUR_OP = {
+  ':': { voisine: ['cache', 'rect', 'bulles'], signe: ['cache', 'bulles'] },
+  '+': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] },
+  '-': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] }
+};
 // ce qui coince le plus en ce moment, pour l'opération op (« * » : toutes) : { ty, n, g } ou null.
 // Dans l'ordre : les paires qui se mélangent, puis le type d'erreur le plus fréquent des 14 derniers jours
 // (2 fois au moins), puis les calculs justes mais lents. g : le premier jeu qui aide et qui marche dans cette opération.
@@ -331,7 +345,9 @@ function memDiag(S, T, op = '*', ok = () => true) {
     }
   }
   if (!ty) return null;
-  const g = (JEU_POUR[ty] || []).find(g => (op === '*' || JEUX[g].ops.includes(op)) && ok(g));
+  const g = ((JEU_POUR_OP[op] || {})[ty] || JEU_POUR[ty] || []).find(
+    g => (op === '*' || JEUX[g].ops.includes(op)) && ok(g)
+  );
   return g ? { ty, n, g } : null;
 }
 

@@ -25,6 +25,7 @@ const GNAME = {
   mosaique: 'La Mosaïque',
   phare: 'Le Phare',
   rect: 'Rectangles',
+  cache: 'Le nombre caché',
   clash: 'Clash des Tables',
   radeau: 'Le Radeau'
 };

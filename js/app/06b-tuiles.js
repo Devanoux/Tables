@@ -20,8 +20,8 @@ function tileBubble(cx, cy, r, n, on) {
   return ring + shine + num;
 }
 
-// Rectangles : 3 rangées de 7 coupées en 5 + 2, et le même rectangle tourné (7 rangées de 3) ; même dessin que
-// la bannière du jeu (js/rectangles.js, drawArt)
+// Rectangles : 3 rangées de 7 coupées en 5 + 2, et le même rectangle tourné (7 rangées de 3) ; le dessin de la
+// bannière du jeu (js/rectangles.js, drawArt), resserré pour tenir dans une petite tuile
 function tileRect() {
   const ink = 'light-dark(#1c1c1e, #f5f5f7)',
     cells = (x0, y0, rows, cols, cut) => {
@@ -34,18 +34,39 @@ function tileRect() {
     t = (x, y, v) =>
       `<text x="${x}" y="${y}" font-size="14px" font-weight="900" text-anchor="middle" style="fill:${ink};display:block">${v}</text>`;
   return (
-    cells(120, 52, 3, 7, 5) +
-    t(156, 44, 5) +
-    t(215.8, 44, 2) +
-    t(108, 78, 3) +
-    `<path d="M197.3 40v62" stroke-dasharray="4 4" stroke-width="2.5" style="stroke:${ink}" stroke-linecap="round"/>` +
-    `<path d="M238 88q24-30 50-6M285.3 73.4L288 82 279.2 80" fill="none" stroke-width="3" style="stroke:${ink}" stroke-linecap="round" stroke-linejoin="round"/>` +
-    cells(300, 16, 7, 3)
+    cells(84, 52, 3, 7, 5) +
+    t(120, 44, 5) +
+    t(179.8, 44, 2) +
+    t(72, 78, 3) +
+    `<path d="M161.3 40v62" stroke-dasharray="4 4" stroke-width="2.5" style="stroke:${ink}" stroke-linecap="round"/>` +
+    `<path d="M200 84q12-22 28-6M227.5 69.6L228 78 220 76.5" fill="none" stroke-width="3" style="stroke:${ink}" stroke-linecap="round" stroke-linejoin="round"/>` +
+    cells(240, 16, 7, 3)
+  );
+}
+// Le nombre caché : la mare, des nénuphars de 7 en 7, ton canard en route et un « ? » sur le grand bond caché
+function tileCache() {
+  const ink = 'light-dark(#1c1c1e, #f5f5f7)',
+    t = (x, y, v, fs = 14) =>
+      `<text x="${x}" y="${y}" font-size="${fs}px" font-weight="900" text-anchor="middle" style="fill:${ink};display:block">${v}</text>`,
+    arc = (d, w) =>
+      `<path d="${d}" fill="none" stroke-width="${w}" stroke-dasharray="3 4" stroke-linecap="round" style="stroke:${ink}" opacity=".7"/>`;
+  return (
+    `<path d="M0 96q30-8 60 0t60 0 60 0 60 0 60 0 60 0V134H0z" style="fill:light-dark(#a9e0d3, #1d4a44)"/>` +
+    [80, 122, 164, 280].map(x => `<ellipse cx="${x}" cy="100" rx="15" ry="5.5" fill="#5cbf6a"/>`).join('') +
+    t(80, 122, 0) +
+    t(122, 122, 7) +
+    t(164, 122, 14) +
+    t(280, 122, 56) +
+    arc('M80 92Q101 64 122 92M122 92Q143 64 164 92', 2.2) +
+    arc('M164 92Q222 22 280 92', 2.8) +
+    t(222, 50, '?', 26) +
+    `${Duck.DEFS}<g transform="translate(164 96) scale(.6)">${Duck.body(Duck.skin())}</g>`
   );
 }
 
 const TILES = {
   rect: tileRect(),
+  cache: tileCache(),
   // la nuit, des étoiles, le phare rayé et son faisceau
   phare:
     [

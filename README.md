@@ -24,10 +24,14 @@ Le test de départ place chacun au bon niveau, toutes opérations confondues.
   de 8). On le tourne (8 × 7, le calcul miroir), on lui ajoute une rangée (6 × 8 + 8, la table voisine) ou on le
   coupe (7 × 5 + 7 × 3), selon l'erreur faite sur ce calcul. En division : 56 cases en rangées de 8, combien de
   rangées ? En + et −, la partie se joue en multiplication (le menu le dit).
+- **Le nombre caché** (`cache.html`, lot D) : le canard saute de 7 en 7 de 0 jusqu'à 56, combien de bonds ?
+  (7 × ? = 56), puis la division pose la même question (56 ÷ 7). En + et −, de combien est le bond de 6 à 13 ?
+  (6 + ? = 13, puis 13 − 6). Les quatre opérations ; prépare la division.
 
 **Chaque jeu vise un type d'erreur** (lot D, `JEUX` et `JEU_POUR` dans `js/commun/memoire.js`) : Rectangles le
 calcul miroir, la table voisine et les paires qui se mélangent ; Bulles la table voisine, les chiffres inversés et
-l'opération confondue ; La Pêche et Canard Race les calculs justes mais lents ; Le Phare la retenue et le reste.
+l'opération confondue ; Le nombre caché la table voisine et l'opération confondue en division, l'erreur à 1 près et
+l'opération confondue en + et − (`JEU_POUR_OP`) ; La Pêche et Canard Race les calculs justes mais lents ; Le Phare la retenue et le reste.
 `memDiag` dit ce qui coince le plus en ce moment : l'onglet Jeux met « Pour toi » sur le jeu qui aide, et le
 programme du jour choisit ce jeu pour son mélange. Après une partie, une phrase dit ce qui a progressé (« Tu ne
 confonds plus 7 × 8 et 7 × 9 ») ou ce qu'il faut retenir de l'erreur la plus fréquente (`memLesson`).
@@ -45,24 +49,24 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 
 ## Outils
 
-| Commande              | Ce qu'elle fait                                                                                            |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, thème (3 min) |
-| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)       |
-| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                 |
-| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                |
-| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                      |
-| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                      |
-| `npm run format`      | met en forme tout le code avec Prettier                                                                    |
+| Commande              | Ce qu'elle fait                                                                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, thème (5 min) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                      |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                               |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                     |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                     |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                                                   |
 
 Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html   ← les pages : seulement le HTML
+index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html  cache.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css   ← les styles, un fichier par page
+  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css  cache.css   ← les styles, un fichier par page
   menu-jeux.css      ← les menus des jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
@@ -82,6 +86,7 @@ js/
   peche.js           ← La Pêche (un seul fichier)
   phare.js           ← Le Phare (un seul fichier)
   rectangles.js      ← Rectangles (un seul fichier)
+  cache.js           ← Le nombre caché (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
@@ -129,6 +134,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `radeau-v1`         | ancienne sauvegarde du Radeau (jeu retiré) : lue une fois pour reprendre pièces et chapeaux |
 | `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué        |
 | `rect-v1`           | Rectangles : nombre de rectangles faits et de parties sans erreur                           |
+| `cache-v1`          | Le nombre caché : nombre de nombres trouvés et de parties sans erreur                       |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
 | `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
 
@@ -153,7 +159,7 @@ erreur est classée (`f.et`, `f.lt` ; journal `S.errs`) : table voisine, opérat
 miroir, retenue oubliée, à 1 près, reste trop grand (division), paire qui se gêne (`S.conf`).
 
 Le programme du jour confie ses révisions et son mélange aux jeux : il range la liste des calculs choisis dans `S.mis`
-et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
+et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles, Le nombre caché) ou lance Canard Race en solo ; le jeu joue ces calculs et coche
 l'étape à la fin. Sans `?prog`, un jeu reste libre.
 
 ## Jeu en ligne

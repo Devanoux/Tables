@@ -388,6 +388,40 @@ body:has(#menu.ac.on) {
 #menu.ac-rect .ac-art .arr {
   stroke-width: 3;
 }
+/* Le nombre caché : la tuile vert d'eau ; dans la bannière, la mare, les nénuphars de 7 en 7, un bond caché */
+#menu.ac-cache {
+  --ac-tile: light-dark(#dcf3ec, #14302c);
+}
+#menu.ac-cache .ac-art .water {
+  fill: light-dark(#a9e0d3, #1d4a44);
+}
+#menu.ac-cache .ac-art .lily {
+  fill: #5cbf6a;
+}
+#menu.ac-cache .ac-art text {
+  fill: var(--m-ink);
+  font:
+    900 14px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-cache .ac-art .q {
+  font-size: 26px;
+}
+#menu.ac-cache .ac-art .arc {
+  fill: none;
+  stroke: var(--m-ink);
+  stroke-width: 2.2;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+#menu.ac-cache .ac-art .arc.ask {
+  stroke-width: 2.8;
+  opacity: 0.85;
+}
+
 /* une phrase sous la bannière (Rectangles en + et − : « cette partie sera en multiplication ») */
 #menu .ac-note {
   margin: 12px 0 0;
