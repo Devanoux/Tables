@@ -5,7 +5,14 @@
 // - Le réglage « Son » est celui de l'app (muted dans tables-du-jour-v1) : le même dans tous les jeux.
 
 let AC = null;
-function audioOn() {
+// un toucher sur un lien qui change de page (une tuile de jeu, le retour) : la page s'en va, inutile d'allumer
+// le son ici, ça retarderait l'ouverture de la suivante
+const leaving = e => {
+  const a = e && e.target && e.target.closest && e.target.closest('a[href]');
+  return !!a && !a.getAttribute('href').startsWith('#') && !a.target;
+};
+function audioOn(e) {
+  if (leaving(e)) return;
   try {
     if (!AC) {
       AC = new (window.AudioContext || window.webkitAudioContext)();

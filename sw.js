@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche sans réseau.
 // Change VERSION à chaque mise à jour de index.html pour forcer le rafraîchissement.
-const VERSION = 'tables-v83';
+const VERSION = 'tables-v84';
 // Tous les fichiers de l'app, gardés en cache pour qu'elle marche hors ligne.
 // À compléter si on ajoute un fichier.
 const FILES = [
@@ -114,21 +114,28 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Réseau d'abord (pour récupérer les mises à jour), cache si hors-ligne.
-// « no-cache » : le navigateur redemande toujours au serveur si le fichier a changé ; sinon, juste après
-// une mise à jour, il pouvait mélanger une page neuve avec un vieux CSS gardé en mémoire quelques minutes.
+// Le cache d'abord : un jeu s'ouvre tout de suite, sans attendre le réseau (avant, chaque fichier était redemandé
+// au serveur à chaque ouverture, une douzaine par jeu : c'était le délai au premier toucher).
+// Les mises à jour arrivent quand même : le navigateur vérifie sw.js à chaque ouverture de page ; une nouvelle
+// VERSION télécharge tous les FILES d'un coup dans un cache neuf (install), puis remplace l'ancien (activate).
+// Les fichiers d'une même version restent donc ensemble : jamais une page neuve avec un vieux CSS.
+// ignoreSearch : « peche.html?prog=0 » (le programme du jour) est servi par « peche.html ».
 self.addEventListener('fetch', e => {
-  // On ne gère que les fichiers de l'app : Supabase et le CDN passent directement par le réseau
+  // On ne gère que les fichiers de l'app : Supabase, le serveur de jeu et le CDN passent directement par le réseau
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })
-      .then(res => {
-        if (res.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = res.clone();
-          caches.open(VERSION).then(c => c.put(e.request, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html')))
+    caches
+      .open(VERSION)
+      .then(c =>
+        c.match(e.request, { ignoreSearch: true }).then(
+          hit =>
+            hit ||
+            fetch(e.request).then(res => {
+              if (res.ok) c.put(e.request, res.clone());
+              return res;
+            })
+        )
+      )
+      .catch(() => caches.match('./index.html'))
   );
 });

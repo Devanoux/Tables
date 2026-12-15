@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 83 : lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 84 : les jeux s'ouvrent sans attendre le réseau ; lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 83 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché) est sur main ; elle attend d'être essayée sur téléphone.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 83 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché) est sur main ; elle attend d'être essayée sur téléphone. La 84 (les jeux s'ouvrent sans attendre le réseau) est sur la branche.
 
 | Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -484,6 +484,9 @@ Pas un gros chantier : une petite tâche de ce lot à côté de chaque autre lot
 - [ ] I1 · Transitions entre écrans (View Transitions) : l'écran suivant glisse au lieu d'apparaître d'un coup ; coupé si « réduire les animations »
 - [ ] I2 · Vibration légère à la bonne réponse et à l'achat (là où le téléphone le permet), coupable dans Réglages
 - [ ] I3 · Mesurer le démarrage (première image, premier tap possible) et fixer un objectif : moins d'une seconde sur un téléphone moyen
+
+  Commencé (v84) : l'ouverture des jeux. Elle attendait le réseau : le service worker redemandait au serveur chaque fichier (une douzaine par jeu, près de 40 pour Clash), même déjà gardé dans le téléphone. Il sert maintenant le cache d'abord ; l'onglet Jeux fait préparer le jeu dès qu'on pose le doigt sur sa tuile (Chrome, Edge) ; un toucher qui quitte la page n'allume plus le son. Mesuré avec un téléphone simulé (processeur ×4, 150 ms par fichier) : de 0,45–0,75 s à 0,25–0,45 s, et plus aucune attente du réseau. Le test `horsligne` vérifie qu'aucun fichier n'est redemandé. Reste : le démarrage de l'accueil (son script de départ prend ~110 ms sur ce téléphone simulé), à essayer sur un vrai téléphone.
+
 - [ ] I4 · Précharger la police, alléger les SVG des tuiles, ne dessiner les écrans cachés qu'à l'ouverture
 - [ ] I5 · Choix du thème clair / sombre / automatique (voir A6)
 - [ ] I6 · Respecter la taille de texte du téléphone sans casser la mise en page

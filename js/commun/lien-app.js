@@ -3,6 +3,19 @@
 
 const AK = 'tables-du-jour-v1';
 
+// Le jeu peut être préparé à l'avance (l'onglet Jeux le demande au navigateur dès qu'on pose le doigt sur la
+// tuile) : il s'affiche alors tout de suite. Si la sauvegarde a changé entre-temps (autre opération choisie…),
+// on recharge le jeu pour qu'il parte de la bonne.
+// (La sauvegarde est relevée une fois le jeu construit : ce que le jeu y écrit lui-même au départ ne compte pas.)
+if (document.prerendering) {
+  const etat = () => localStorage.getItem(AK) + '|' + localStorage.getItem('tables-theme');
+  let vu = null;
+  document.addEventListener('DOMContentLoaded', () => (vu = etat()));
+  document.addEventListener('prerenderingchange', () => {
+    if (vu !== null && etat() !== vu) location.reload();
+  });
+}
+
 const p2 = n => String(n).padStart(2, '0');
 
 const dkey = (n = 0) => {

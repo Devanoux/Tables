@@ -61,17 +61,27 @@ Aucune compilation : ce sont des pages HTML, du CSS et du JavaScript simples. No
 Ouvre `index.html` dans un navigateur, ou sers le dossier avec n'importe quel serveur de fichiers.
 Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost`).
 
+**Ouverture instantanée des jeux** :
+
+- `sw.js` sert les fichiers depuis le cache du téléphone, sans attendre le réseau. Le navigateur vérifie `sw.js` à
+  chaque ouverture de page ; une nouvelle `VERSION` télécharge tous les `FILES` en arrière-plan, et la page ouverte
+  ensuite est à jour (une ouverture de décalage).
+- L'onglet Jeux demande au navigateur de préparer un jeu dès qu'on pose le doigt sur sa tuile (`speculationrules`
+  dans `index.html` ; Chrome et Edge) : il s'affiche alors tout de suite. Si la sauvegarde a changé entre-temps, le
+  jeu se recharge (`js/commun/lien-app.js`).
+- Un toucher sur un lien qui change de page n'allume pas le son (`js/commun/son.js`).
+
 ## Outils
 
-| Commande              | Ce qu'elle fait                                                                                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, thème (4 min) |
-| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                            |
-| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                      |
-| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                     |
-| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                           |
-| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                           |
-| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                         |
+| Commande              | Ce qu'elle fait                                                                                                                                                                           |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, thème, jeux ouverts sans réseau (4 min) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                                                      |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                               |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                     |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                     |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                   |
 
 Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 
@@ -136,7 +146,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
   Un fichier peut utiliser au chargement ce que déclarent les fichiers d'avant ; dans une fonction, il peut tout utiliser.
 - **Ajouter un fichier** : l'ajouter dans la page HTML (au bon rang) **et** dans la liste `FILES` de `sw.js`.
 - **À chaque mise à jour** : `npm run version` (monte `VERSION` dans `sw.js` après avoir vérifié `FILES`), sinon les
-  téléphones gardent l'ancienne version en cache. Le numéro affiché dans Réglages vient du cache : rien d'autre à changer.
+  téléphones gardent l'ancienne version en cache, pour toujours (le cache passe avant le réseau). Le numéro affiché dans Réglages vient du cache : rien d'autre à changer.
 - **Avant de pousser** : `npm test`. Avant et après un changement de CSS : `npm run style:ref` puis `npm run style:check`.
 - **Mise en forme** : le code est formaté avec [Prettier](https://prettier.io) (réglages dans `.prettierrc.json`) :
   `npm run format`.

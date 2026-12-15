@@ -18,7 +18,8 @@
 //     opérations, ses erreurs bien classées (cache) ; ses niveaux 2 et 3 et ceux de Rectangles, choisis dans le
 //     menu et joués jusqu'au bout (niveaux) ; Vrai ou faux express joué jusqu'au bout dans les quatre
 //     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
-//     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur).
+//     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
+//   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -835,6 +836,55 @@ test('mur', async ({ b, url }) => {
     }
     await ctx.close();
   }
+});
+
+// le service worker : une fois l'app ouverte, chaque jeu s'ouvre depuis le téléphone, sans le réseau (c'est ce qui
+// les rend instantanés), y compris « ?prog=0 » du programme du jour
+test('horsligne', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() =>
+    localStorage.setItem(
+      'tables-du-jour-v1',
+      localStorage.getItem('tables-du-jour-v1') ||
+        JSON.stringify({ name: 'Test', op: 'x', facts: {}, path: {} })
+    )
+  );
+  const p = await ctx.newPage();
+  const errs = [],
+    rates = [];
+  p.on('pageerror', e => errs.push(e.message));
+  p.on('requestfailed', r => rates.push(r.url().replace(url, '')));
+  await p.goto(url + 'index.html');
+  await p.evaluate(() => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready));
+  await p.reload();
+  await p.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  // réseau branché : le service worker ne redemande rien au serveur (sauf sw.js, la recherche de mise à jour)
+  const demandes = [];
+  ctx.on(
+    'request',
+    r => r.serviceWorker() && !/sw\.js$/.test(r.url()) && demandes.push(r.url().replace(url, ''))
+  );
+  const pages = ['index.html', 'phare.html', 'peche.html?prog=0', 'bulles.html', 'rectangles.html'];
+  for (const page of pages.concat('cache.html', 'vraifaux.html', 'mur.html', 'clash.html')) {
+    await p.goto(url + page);
+    await p.waitForTimeout(250);
+  }
+  if (demandes.length) throw new Error('redemandé au serveur : ' + [...new Set(demandes)].join(', '));
+  // sans réseau : tout s'ouvre quand même
+  await ctx.setOffline(true);
+  for (const page of pages) {
+    await p.goto(url + page);
+    await p.waitForTimeout(250);
+    const r = await p.evaluate(() => ({
+      sw: performance.getEntriesByType('navigation')[0].workerStart > 0,
+      css: getComputedStyle(document.body).fontFamily
+    }));
+    if (!r.sw || !/Nunito/.test(r.css)) throw new Error(`${page} hors ligne : ${JSON.stringify(r)}`);
+  }
+  const vides = rates.filter(u => !/sw\.js$/.test(u));
+  if (vides.length) throw new Error('fichiers pas gardés sur le téléphone : ' + vides.join(', '));
+  if (errs.length) throw new Error(errs.join(' | '));
+  await ctx.close();
 });
 
 test('theme', async ({ b, url }) => {

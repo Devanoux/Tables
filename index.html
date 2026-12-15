@@ -748,5 +748,13 @@
     <script src="js/app/17b-mon-programme.js"></script>
     <script src="js/app/18-bilan.js"></script>
     <script src="js/app/19-demarrage.js"></script>
+    <!-- les jeux se préparent dès qu'on pose le doigt sur leur tuile : ils s'ouvrent tout de suite (Chrome, Edge) -->
+    <script type="speculationrules">
+      {
+        "prerender": [
+          { "where": { "selector_matches": "#games a.gtile[href$='.html']" }, "eagerness": "moderate" }
+        ]
+      }
+    </script>
   </body>
 </html>
