@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 84 : les jeux s'ouvrent sans attendre le réseau ; lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 85 : ton canard te félicite, le programme reste dans l'opération choisie ; les jeux s'ouvrent sans attendre le réseau ; lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 84 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché, jeux ouverts sans attendre le réseau) est sur main ; elle attend d'être essayée sur téléphone.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 84 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché, jeux ouverts sans attendre le réseau) est sur main ; elle attend d'être essayée sur téléphone. La 85 (ton canard en fin de séance, programme dans l'opération choisie) est sur la branche.
 
 | Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -276,6 +276,8 @@ Les repères scolaires servent seulement à construire le programme ; ils sont �
 
   Fait (v78) : les révisions, l'échauffement et l'atelier du programme du jour mélangent les quatre opérations. Dans Réviser, « Tout mélanger » lance 15 calculs, en prenant chaque opération à tour de rôle.
 
+  Changé (v85) : en − on voulait des soustractions, et la course des révisions montrait surtout des ×. Les révisions, l'échauffement et l'atelier du programme du jour se jouent désormais dans l'opération choisie ; ils ne mélangent les quatre que s'il n'y a encore rien à revoir dans celle-ci. Le mélange reste au choix dans Réviser (« Tout mélanger »).
+
 - [x] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
 
   Fait (v78) :
@@ -494,6 +496,8 @@ Pas un gros chantier : une petite tâche de ce lot à côté de chaque autre lot
 - [ ] I8 · Écran de chargement des jeux : le canard qui nage, au lieu d'un écran vide
 - [ ] I9 · Revue de style à chaque lot : mêmes bandeaux, mêmes pilules, mêmes boutons retour (la règle de docs/style.md, G2)
 - [ ] I10 · Le canard réagit davantage : il saute à une série, il dort si on ne vient pas, il porte son habit dans les jeux
+
+  Commencé (v85) : à la fin d'une séance (Réviser, l'atelier de Progrès, une leçon), sur le podium de Canard Race et dans la fiche du pseudo, c'est ton canard, avec sa couleur et ses accessoires, qui te félicite (les yeux plissés de bonheur quand c'est réussi), et plus un canard jaune générique.
 
 ### Lot J · Espace parent et classe
 

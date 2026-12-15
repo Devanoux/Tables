@@ -5,6 +5,7 @@ function showName() {
   $('setName').innerHTML = `<span>${esc(S.name || '?')}</span>`;
 }
 function askName(change) {
+  paintLogos();
   $('nsTitle').textContent = change ? 'Ton pseudo' : 'Bienvenue !';
   $('nsText').textContent = change
     ? "C'est le nom que tes amis voient en ligne."

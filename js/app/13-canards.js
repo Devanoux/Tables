@@ -26,7 +26,6 @@ const DUCK = (c = '#FFC933', d = '#F2B200') =>
   `<path d="M8 41q-3-11 6-13 2 7 5 11z" fill="${c}"/><ellipse cx="31" cy="44" rx="23" ry="13" fill="${c}"/><circle cx="40" cy="25" r="13" fill="${c}"/><path d="M51 25q9-2 10 2-4 5-11 2z" fill="#FF8A3D"/><circle cx="43" cy="22" r="2.3" fill="#1F2430"/><path d="M20 43q10-7 18 1-8 8-18-1z" fill="${d}"/><ellipse cx="35" cy="18" rx="3" ry="2" fill="#fff" opacity=".7"/>`;
 const LOGO = {
   duck: `<g transform="translate(8 6)">${DUCK()}</g>`,
-  happy: `<path d="M4 64q9-5 18 0t18 0 18 0 18 0" fill="none" stroke="#7FB2F0" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="14" r="4" fill="none" stroke="#7FB2F0" stroke-width="1.8"/><circle cx="24" cy="6" r="2.6" fill="none" stroke="#7FB2F0" stroke-width="1.6"/><g transform="translate(8 8)">${DUCK().replace('<circle cx="43" cy="22" r="2.3" fill="#1F2430"/>', '<path d="M40.5 22q2.5-3 5 0" fill="none" stroke="#1F2430" stroke-width="1.8" stroke-linecap="round"/>')}</g>`,
   bulles: `<circle cx="40" cy="40" r="36" fill="#4FA3E3"/>
     <path d="M4 46q9-5 18 0t18 0 18 0 18-1v2a36 36 0 0 1-72 0z" fill="#2F6FD0"/>
     <circle cx="36" cy="43" r="15" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.6"/><path d="M27 37a10 10 0 0 1 7-5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
@@ -46,11 +45,36 @@ const LOGO = {
     <circle cx="40" cy="41" r="8" fill="#FF8A3D" stroke="#fff" stroke-width="2.4"/>`,
   race: `<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
     <path d="M58 14v24" stroke="#1F2430" stroke-width="2" stroke-linecap="round"/><path d="M58 14h12v9H58z" fill="#fff" stroke="#1F2430" stroke-width="1.4"/><path d="M58 14h4v3h-4zM66 14h4v3h-4zM62 17h4v3h-4zM58 20h4v3h-4zM66 20h4v3h-4z" fill="#1F2430"/>
-    <g transform="translate(8 14) scale(.78)">${DUCK()}</g>`
+`
 };
-function paintLogos() {
-  document.querySelectorAll('[data-logo]').forEach(s => (s.innerHTML = LOGO[s.dataset.logo]));
-  $('podLaurel').innerHTML = LOGO.happy;
+// la bienvenue : la ligne d'arrivée, avec ton canard
+const raceLogo = () =>
+  LOGO.race + Duck.icon(Duck.skin()).replace('<svg ', '<svg x="9" y="12" width="40" height="50" ');
+// ton canard (sa couleur, son chapeau…) sur l'eau, pour féliciter : la fin d'une séance, le podium, la bienvenue.
+// joy : les yeux plissés de bonheur (sinon ses yeux habituels)
+function happyDuck(joy = true) {
+  let d = Duck.icon(Duck.skin());
+  if (joy)
+    d = d.replace(
+      /<ellipse cx="6\.5" cy="-23\.1"[^>]*\/><ellipse cx="7\.1" cy="-22\.8"[^>]*fill="([^"]+)"\/><circle cx="6\.6"[^>]*\/><circle cx="7\.7"[^>]*\/>/,
+      (m, c) =>
+        `<path d="M4.2-22.3q2.6-3.6 5.2 0" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`
+    );
+  return `<path d="M4 66q9-5 18 0t18 0 18 0 18 0" fill="none" stroke="#7FB2F0" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16" r="4" fill="none" stroke="#7FB2F0" stroke-width="1.8"/><circle cx="21" cy="7" r="2.6" fill="none" stroke="#7FB2F0" stroke-width="1.6"/>${d.replace('<svg ', '<svg x="15" y="3" width="52" height="65" ')}`;
+}
+function paintLogos(joy = true) {
+  document
+    .querySelectorAll('[data-logo]')
+    .forEach(
+      s =>
+        (s.innerHTML =
+          s.dataset.logo === 'happy'
+            ? happyDuck(joy)
+            : s.dataset.logo === 'race'
+              ? raceLogo()
+              : LOGO[s.dataset.logo])
+    );
+  $('podLaurel').innerHTML = happyDuck();
 }
 paintLogos();
 

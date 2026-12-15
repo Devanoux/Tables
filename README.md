@@ -9,7 +9,9 @@ pour la division).
 
 **Mon programme** (lot C) relie les quatre parcours en un seul fil de 5 niveaux (Les bases, Jusqu'à 100, Les tables
 et la retenue, La division, Calcul mental expert) qui passe d'une opération à l'autre. Le programme du jour est le
-même pour toutes les opérations : sa leçon est la prochaine étape du fil, et ses révisions mélangent ×, +, − et ÷.
+même pour toutes les opérations : sa leçon est la prochaine étape du fil. Ses révisions, son échauffement et son
+atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
+encore rien à revoir dans celle-ci. « Tout mélanger », dans Réviser, mélange les quatre.
 Le test de départ place chacun au bon niveau, toutes opérations confondues.
 
 - **L'app** (`index.html`) : le canard de l'accueil, le programme du jour, Mon programme et le parcours de leçons de

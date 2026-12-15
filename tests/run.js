@@ -19,7 +19,8 @@
 //     menu et joués jusqu'au bout (niveaux) ; Vrai ou faux express joué jusqu'au bout dans les quatre
 //     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
-//   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne).
+//   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
+//   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -836,6 +837,69 @@ test('mur', async ({ b, url }) => {
     }
     await ctx.close();
   }
+});
+
+// en −, les révisions du programme du jour (la course) et son atelier restent en soustraction, même avec beaucoup
+// de × déjà joués ; la fin d'une séance montre ton canard (sa couleur, son chapeau), pas un canard tout jaune
+test('moncanard', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await app(ctx, url, 'x');
+  await p.evaluate(() => {
+    for (let i = 0; i < 120; i++) {
+      const it = uItem(2 + (i % 8), 'x');
+      it.t0 = Date.now() - 3000;
+      record(it, i % 4 !== 0, false, 'Parcours');
+    }
+    switchOp('-');
+    L.slice(0, 3).forEach(l => (S.path[l.id] = { done: 1, best: 1, bestTime: 40 }));
+    for (let i = 0; i < 30; i++) {
+      const it = uItem(1 + (i % 2), '-');
+      it.t0 = Date.now() - 3000;
+      record(it, i % 3 !== 0, false, 'Parcours');
+    }
+    S.duck = { c: 'violet', h: 'pirate', e: '', n: '' };
+    S.own = ['violet', 'pirate'];
+    delete S.prog;
+    save();
+  });
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  const r = await p.evaluate(() => {
+    const steps = prog().steps,
+      i = steps.findIndex(s => s.play === 'race'),
+      j = steps.findIndex(s => s.k === 'hard');
+    const out = {};
+    if (i >= 0) {
+      runStep(steps[i], i);
+      out.course = [...new Set(R.qs.map(q => q.op))].join();
+      leaveRace(true);
+    }
+    if (j >= 0) {
+      runStep(steps[j], j);
+      out.atelier = [...new Set(Q.items.map(q => q.op))].join();
+    }
+    return out;
+  });
+  if (r.course !== '-' || (r.atelier && r.atelier !== '-'))
+    throw new Error('en −, le programme mélange les opérations : ' + JSON.stringify(r));
+  // une révision réussie : ton canard, content
+  await p.evaluate(() =>
+    startQuiz({ title: 'Révision', src: 'Révision', items: ['7-3', '9-4'].map(k => opItem(k, S.facts[k])) })
+  );
+  for (let n = 0; n < 2; n++) {
+    await p.evaluate(() => {
+      String(opAns(Q.items[Q.i])).split('').forEach(key);
+      key('ok');
+    });
+    await p.waitForTimeout(1700);
+  }
+  await p.waitForFunction(() => $('result').classList.contains('on'), null, { timeout: 8000 });
+  const dk = await p.evaluate(() =>
+    document.querySelector('.resduck').innerHTML.includes(Duck.COLORS.violet.c)
+  );
+  if (!dk) throw new Error('la fin de séance ne montre pas ton canard');
+  sansErreur(p);
+  await ctx.close();
 });
 
 // le service worker : une fois l'app ouverte, chaque jeu s'ouvre depuis le téléphone, sans le réseau (c'est ce qui

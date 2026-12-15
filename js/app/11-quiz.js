@@ -371,6 +371,7 @@ function finish() {
           `<i style="left:${Math.random() * 100}%;background:${['#2E6FD8', '#F2B53A', '#D2463A', '#4F8A3A', '#FFFFFF', '#8A57C8'][(Math.random() * 6) | 0]};animation-delay:${Math.random() * 0.8}s"></i>`
       ).join('')
     : '';
+  paintLogos(pass); // ton canard te félicite (content si c'est réussi)
   go('result');
   sfx(!pass ? 'fail' : score === 1 ? 'perfect' : 'win');
   if (pass && !wasDone) setTimeout(() => sfx('flame'), 900);

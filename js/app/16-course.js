@@ -416,6 +416,7 @@ function checkDone() {
 function showPodium() {
   if (!R || R.status !== 'done') return;
   R.status = 'podium';
+  paintLogos();
   renderPodium();
   go('podium');
 }

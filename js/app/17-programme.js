@@ -495,12 +495,16 @@ function startAtelier() {
   sfx('tap');
   startQuiz({ title: 'Atelier', src: 'Atelier', items, hints: true, retry: true });
 }
+// L'échauffement, les révisions et l'atelier se jouent dans l'opération choisie (en − : des soustractions) ;
+// ils ne mélangent les quatre opérations que s'il n'y a encore rien à revoir dans celle-ci.
+const stepOp = () => (trainPool(OP()).some(k => S.facts[k] && S.facts[k].s != null) ? OP() : '*');
 function runStep(s, i) {
-  const pool = trainPool('*'),
+  const op = stepOp(),
+    pool = trainPool(op),
     seen = pool.filter(k => S.facts[k] && S.facts[k].s != null);
   if (s.k === 'warm') {
     const ok = seen.filter(k => S.facts[k].box >= 3 && recall(k) >= 0.8);
-    return playStep(s, i, shuffle(ok.length >= 6 ? ok : seen).slice(0, s.n), 'Échauffement');
+    return playStep(s, i, shuffle(ok.length >= 6 ? ok : seen).slice(0, s.n), 'Échauffement', op);
   }
   if (s.k === 'rev') {
     // les plus près d'être oubliés ; s'il en manque, les plus fragiles du reste
@@ -512,7 +516,7 @@ function runStep(s, i) {
           8 - keys.length
         )
       );
-    return playStep(s, i, keys, 'Révisions');
+    return playStep(s, i, keys, 'Révisions', op);
   }
   if (s.k === 'mix') {
     // la table du jour (6 calculs) mélangée avec les plus fragiles des autres tables de la même opération
@@ -529,15 +533,18 @@ function runStep(s, i) {
       s.op
     );
   }
-  if (s.k === 'hard')
+  if (s.k === 'hard') {
+    // la porte d'une nouvelle unité : les calculs de son opération ; sinon, ceux de l'opération choisie
+    const items = atelierItems(s.n, s.gate ? s.gate[0] : op);
     return startQuiz({
       title: s.heavy ? 'Rattrapage' : 'Atelier',
       src: 'Programme du jour',
       prog: i,
-      items: atelierItems(s.n),
+      items: items.length ? items : atelierItems(s.n),
       hints: true,
       retry: true
     });
+  }
   if (s.k === 'lesson') {
     // une leçon de Mon programme : on passe dans son opération, puis elle se joue comme dans le parcours
     switchOp(s.op);
