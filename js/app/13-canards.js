@@ -33,16 +33,10 @@ const LOGO = {
     <path d="M31 38l10 10M41 38L31 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
     <circle cx="55" cy="27" r="7.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2.2"/><circle cx="53" cy="25" r="1.8" fill="#fff"/>
     <circle cx="56" cy="50" r="4.5" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-width="2"/>`,
-  radeau: `<circle cx="40" cy="40" r="36" fill="#BFE3FA"/><path d="M4 50q9-5 18 0t18 0 18 0 18 0v2a36 36 0 0 1-72 0z" fill="#7FB2F0"/>
-    <g transform="translate(10 22) scale(.5)"><g transform="translate(60 0) scale(-1 1)">${DUCK()}</g></g><g transform="translate(37 22) scale(.5)">${DUCK('#8EE3C0', '#3FB58A')}</g>
-    <g fill="#C98F52" stroke="#7A5228" stroke-width="1.2">${[14, 24, 34, 44, 54, 64].map(x => `<circle cx="${x}" cy="53" r="5.2"/>`).join('')}</g><path d="M12 48h56" stroke="#8A6236" stroke-width="2" stroke-linecap="round"/>`,
   peche: `<circle cx="40" cy="40" r="36" fill="#BFE9DD"/><path d="M4 44q9-5 18 0t18 0 18 0 18-1v2a36 36 0 0 1-72 0z" fill="#3FA6A8"/>
     <path d="M50 8Q61 16 61 32" fill="none" stroke="#8A5A2B" stroke-width="3" stroke-linecap="round"/><path d="M61 32v12" stroke="#fff" stroke-width="1.6"/>
     <g transform="translate(13 41) scale(.52)"><path d="M18 31L1 12q5 19 0 38z" fill="#E07B1F"/><path d="M36 11q14-14 30-1z" fill="#E07B1F"/><ellipse cx="51" cy="31" rx="37" ry="23" fill="#FF9F43"/><circle cx="77" cy="24" r="5" fill="#fff"/><circle cx="78.2" cy="24" r="2.8" fill="#1F2430"/></g>
     <circle cx="38" cy="57" r="8.5" fill="#fff"/><text x="38" y="61.5" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="12" fill="#1F2430">7</text>`,
-  mosaique: `<circle cx="40" cy="40" r="36" fill="#C9C2FF"/><rect x="16" y="16" width="48" height="48" rx="10" fill="#8fd0ff"/><circle cx="52" cy="27" r="6" fill="#ffd84d"/><path d="M16 50q12-8 24 0t24-2v6a10 10 0 0 1-10 10H26a10 10 0 0 1-10-10z" fill="#6db54f"/>
-    ${[0, 1, 2].map(r => [0, 1, 2].map(c => ((r + c) % 2 ? '' : `<rect x="${17 + c * 16}" y="${17 + r * 16}" width="14" height="14" rx="3.5" fill="#5B4BD6"/>`)).join('')).join('')}
-    <text x="40" y="44" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="9" fill="#fff">56</text>`,
   phare: `<circle cx="40" cy="40" r="36" fill="#22336b"/><path d="M40 27L6 15v24zM40 27l34-12v24z" fill="#FFE27A" opacity=".5"/>
     <path d="M4 60q9-4 18 0t18 0 18 0 18 0v4a36 36 0 0 1-72 0z" fill="#2F6FD0"/>
     <path d="M32 64l3-30h10l3 30z" fill="#F4EFE3" stroke="#1f2a44" stroke-width="1.6" stroke-linejoin="round"/><path d="M33 56l.8-8h12.4l.8 8zM34.5 42l.5-6h10l.5 6z" fill="#E8504A"/>

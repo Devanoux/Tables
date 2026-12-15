@@ -15,8 +15,8 @@ programme du jour, les progrès, le bilan et la plupart des jeux suivent ce choi
 - **Le Phare** (`phare.html`) : un gros calcul (4370 × 43, 2486 + 739…) découpé en étapes ; chaque étape juste fait
   monter le canard, et 5 calculs allument le phare. 6 niveaux par opération.
 
-Le Radeau (`radeau.html`) et La Mosaïque (`mosaique.html`) sont mis de côté pour l'instant : leurs fichiers restent
-dans le dépôt, mais l'app n'y mène plus et ils ne sont plus gardés hors ligne.
+Le Radeau et La Mosaïque, deux jeux esquissés, ont été retirés du dépôt (version 73). L'app sait encore lire leurs
+anciennes sauvegardes : les pièces et chapeaux du Radeau rejoignent ton canard, et le bilan garde leurs noms.
 
 Aucune compilation : ce sont des pages HTML, du CSS et du JavaScript simples. Node.js ne sert qu'aux outils
 (tests, version, mise en forme).
@@ -43,9 +43,9 @@ Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  radeau.html  bulles.html  peche.html  mosaique.html  phare.html   ← les pages : seulement le HTML
+index.html  clash.html  bulles.html  peche.html  phare.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  radeau.css  bulles.css  peche.css  mosaique.css  phare.css   ← les styles, un fichier par page
+  app.css  clash.css  bulles.css  peche.css  phare.css   ← les styles, un fichier par page
   menu-jeux.css      ← les menus des 4 jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
@@ -60,10 +60,8 @@ js/
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
   app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 18-bilan.js : le bilan de la semaine, ouvert tout seul le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
-  radeau/            ← Le Radeau, de 01-sauvegarde.js à 15-depart.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)
-  mosaique.js        ← La Mosaïque (un seul fichier)
   phare.js           ← Le Phare (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
@@ -105,15 +103,14 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 
 ## Sauvegardes (dans le téléphone, `localStorage`)
 
-| Clé                 | Contenu                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `tables-du-jour-v1` | l'app : calculs et leurs niveaux, parcours, série de jours, pseudo, canard, pièces, habits |
-| `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                  |
-| `radeau-v1`         | Radeau : niveau, or, améliorations du radeau, trophées                                     |
-| `mosaique-v1`       | La Mosaïque : l'album (étoiles et meilleur temps de chaque image)                          |
-| `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué       |
-| `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)            |
-| `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                          |
+| Clé                 | Contenu                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `tables-du-jour-v1` | l'app : calculs et leurs niveaux, parcours, série de jours, pseudo, canard, pièces, habits  |
+| `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                   |
+| `radeau-v1`         | ancienne sauvegarde du Radeau (jeu retiré) : lue une fois pour reprendre pièces et chapeaux |
+| `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué        |
+| `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
+| `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
@@ -126,6 +123,6 @@ en −), et chaque opération a son programme du jour (`S.prog`, `S.proga`, `S.p
 
 ## Jeu en ligne
 
-Canard Race, Clash et Radeau utilisent le même serveur (`https://table.devanoux.fr`) : un compte créé avec le pseudo,
+Canard Race et Clash utilisent le même serveur (`https://table.devanoux.fr`) : un compte créé avec le pseudo,
 des salons à 4 lettres, des messages et un flux d'événements (SSE). Celui qui crée le salon fait tourner la partie
 et envoie l'état à l'autre joueur.
