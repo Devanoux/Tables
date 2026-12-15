@@ -1,18 +1,22 @@
 // Le nombre caché (lot D, D4) : un calcul dont un nombre est caché, à retrouver en regardant ton canard sauter.
-//  - × et ÷ : 7 × ? = 56. Ton canard saute de 7 en 7, de 0 jusqu'à 56 : combien de bonds ? Puis la même question
-//    à l'envers, 56 ÷ 7 = ? : c'est ce qui prépare (ou consolide) la division.
-//  - + : 8 + ? = 15. Ton canard part de 8 et arrive à 15 : de combien est le bond ? Puis 15 − 8 = ?
-//  - − : 15 − ? = 8. Il recule de 15 jusqu'à 8. Puis 8 + ? = 15.
-// On répond d'abord de tête ; le dessin montre ensuite les bonds, un par un (en passant par 10 pour + et −).
-// 8 nombres cachés par partie. Le programme du jour peut confier ses calculs au jeu (« ?prog », lien-app.js).
+// Une seule question par manche ; la fin de la manche dit le lien avec l'opération inverse (« donc 56 ÷ 7 = 8 »).
+// Trois niveaux (choisis dans le menu, gardés dans la sauvegarde du jeu) :
+//  × et ÷ :
+//   1. les tables : 7 × ? = 56, ton canard saute de 7 en 7 de 0 jusqu'à 56, combien de bonds ?
+//   2. les grands bonds : 15 × ? = 135 ; ou le bond caché : 8 bonds égaux de 0 à 96, 8 × ? = 96 ;
+//   3. le départ décalé : de 13, bonds de 7 jusqu'à 62 (13 + 7 × ? = 62) ; à reculons, de 100 à 36 par bonds de 8
+//      (100 − 8 × ? = 36) ; ou le départ caché : ? + 6 × 9 = 70.
+//  + et − : le bond entre deux nombres (8 + ? = 15, 15 − ? = 8), jusqu'à 20, puis à 2 chiffres (38 + ? = 75), puis à
+//  3 chiffres (268 + ? = 500, 1000 − ? = 365). Une fois trouvé, le canard passe par les dizaines et les centaines.
+// On répond de tête ; le dessin montre ensuite les bonds, un par un.
+// Le programme du jour peut confier ses calculs au jeu (« ?prog », lien-app.js) : la partie se joue alors au niveau 1.
 
-const N_ROUND = 8;
 const MIS = appMission('cache');
 let OPR = appOp(); // l'opération de la partie : celle choisie dans l'app (les quatre marchent)
 
-// ---------- sauvegarde du jeu : nombres trouvés, parties sans erreur ----------
+// ---------- sauvegarde du jeu : nombres trouvés, parties sans erreur, niveau choisi ----------
 const SK = 'cache-v1';
-let ST = { tot: 0, perf: 0 };
+let ST = { tot: 0, perf: 0, lvl: {} };
 try {
   Object.assign(ST, JSON.parse(localStorage.getItem(SK)) || {});
 } catch (e) {}
@@ -21,12 +25,14 @@ const saveST = () => {
     localStorage.setItem(SK, JSON.stringify(ST));
   } catch (e) {}
 };
+// le niveau de l'opération (× et ÷ ensemble, + et − ensemble) ; une mission du programme : niveau 1
+const lvKey = () => (OPR === 'x' || OPR === ':' ? 'x' : '+');
+const level = () => (MIS ? 1 : (ST.lvl || {})[lvKey()] || appLevelGuess(appLoad(), OPR));
 let PREF = { muted: false, noVibe: false };
 const prefs = () => {
   const A = appLoad();
   PREF = { muted: !!A.muted, noVibe: !!A.noVibe };
 };
-
 // ---------- sons ----------
 // les touches sont muettes ; chaque bond fait une goutte qui monte dans la gamme ; juste et faux comme ailleurs
 const HOPS = [NT.C5, NT.D5, NT.E5, NT.G5, NT.A5, NT.C6, NT.D6, NT.E6, NT.G6, NT.A6, NT.C7];
@@ -75,40 +81,56 @@ function keyItem(k) {
   if (op === '+') return a >= 1 && b >= 1 && a + b >= 4 && a + b <= 20 ? { op, a, b, k } : null;
   return b >= 1 && a - b >= 1 && a >= 4 && a <= 20 ? { op, a, b, k } : null;
 }
-// les calculs à ton niveau, dans l'opération de la partie
+// les tables de × à ton niveau (celles vues dans le parcours, ou de 2 à 5 au début)
+function tableKeys(S) {
+  const p = S.path || {},
+    tabs = [];
+  for (let t = 2; t <= 12; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) tabs.push(t);
+  const ks = new Set();
+  for (const t of tabs.length >= 2 ? tabs : [2, 3, 4, 5]) for (let n = 2; n <= 10; n++) ks.add(ck(t, n));
+  return [...ks];
+}
+// les calculs à ton niveau, dans l'opération de la partie (niveau 1)
 function poolKeys(S) {
-  if (OPR === 'x') {
-    const p = S.path || {},
-      tabs = [];
-    for (let t = 2; t <= 12; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) tabs.push(t);
-    const ks = new Set();
-    for (const t of tabs.length >= 2 ? tabs : [2, 3, 4, 5]) for (let n = 2; n <= 10; n++) ks.add(ck(t, n));
-    return [...ks];
-  }
+  if (OPR === 'x') return tableKeys(S);
   const ks = opSeen(S, OPR)
     .filter(u => u.f)
     .flatMap(u => u.f());
   return ks.length ? ks : OPU[OPR].find(u => u.f).f();
 }
-function pickItems() {
-  const S = appLoad(),
-    F = S.facts || {},
+// n calculs tirés selon ta mémoire (les fragiles d'abord), sans doublon
+function drawFacts(keys, n, F) {
+  const pool = keys.map(keyItem).filter(Boolean),
     out = [];
-  if (MIS) {
-    const ms = MIS.keys.map(keyItem).filter(Boolean);
-    for (let i = 0; ms.length && out.length < N_ROUND; i++)
-      out.push(ms[i % ms.length].k === ':@mf' ? keyItem(':@mf') : ms[i % ms.length]);
-    if (out.length >= N_ROUND) return shuffle(out);
-  }
-  const pool = poolKeys(S)
-    .map(keyItem)
-    .filter(it => it && !out.some(o => o.k === it.k));
-  while (out.length < N_ROUND && pool.length) {
+  while (out.length < n && pool.length) {
     const it = wpick(pool, x => weight(F[x.k]));
     out.push(it);
     pool.splice(pool.indexOf(it), 1);
   }
-  return shuffle(out);
+  return out;
+}
+// les manches de la partie, selon le niveau
+function makeRounds(L) {
+  const S = appLoad(),
+    F = S.facts || {};
+  if (L === 1) {
+    const out = [];
+    if (MIS) {
+      const ms = MIS.keys.map(keyItem).filter(Boolean);
+      for (let i = 0; ms.length && out.length < 10; i++)
+        out.push(ms[i % ms.length].k === ':@mf' ? keyItem(':@mf') : ms[i % ms.length]);
+    }
+    if (out.length < 10) out.push(...drawFacts(poolKeys(S), 10 - out.length, F));
+    return shuffle(out).map(round1);
+  }
+  if (OPR === '+' || OPR === '-') return shuffle(Array.from({ length: 8 }, (_, i) => roundBig(L, i)));
+  // × et ÷ : les tables à ton niveau (les fragiles d'abord) servent de cœur aux grands calculs
+  // (de 3 à 12, sans 10 : × 2 et × 10 ne corsent rien)
+  const hard = tableKeys(S).filter(k => opSplit(k).every(x => x >= 3 && x !== 10)),
+    core = drawFacts(hard.length >= 8 ? hard : tableKeys(S), 8, F).map(it =>
+      Math.random() < 0.5 ? [it.a, it.b] : [it.b, it.a]
+    );
+  return shuffle(core.map(([b, h], i) => (L === 2 ? roundL2(b, h, i) : roundL3(b, h, i))));
 }
 const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) {
@@ -117,189 +139,302 @@ const shuffle = a => {
   }
   return a;
 };
-// « 7, 14, 21… 56 » : compter de n en n, k fois
-function countBy(n, k) {
-  const l = Array.from({ length: k }, (_, i) => n * (i + 1));
+// « 7, 14, 21… 56 » : compter de n en n, k fois, à partir de s
+function countBy(n, k, s = 0, d = 1) {
+  const l = Array.from({ length: k }, (_, i) => s + d * n * (i + 1));
   return k <= 5 ? l.join(', ') : `${l.slice(0, 3).join(', ')}… ${l[k - 1]}`;
 }
 
-// ---------- un nombre caché : ses deux étapes ----------
-// Une étape : q (le calcul, « ? » à la place du nombre caché), v (la réponse), rec (le calcul noté dans ta mémoire :
-// [op, a, b, gap]), g (la réponse donnée, traduite en résultat du calcul noté : 9 dans 7 × ? = 56, c'est 7 × 9 = 63,
-// pour que memoire.js reconnaisse la table voisine), say (la phrase), tip (l'explication après une erreur).
-// La ligne des bonds : jump = { kind: 'x' (des bonds égaux) | '+' | '-', from, to, size, n }.
-function makeRound(it) {
-  const R = { it, err: 0 };
+// ---------- une manche : une question ----------
+// R.step : q (le calcul, « ? » à la place du nombre caché), v (la réponse), rec (le calcul noté dans ta mémoire :
+// [op, a, b, gap], ou null pour un grand calcul), g (la réponse donnée, traduite en résultat du calcul noté :
+// 9 dans 7 × ? = 56, c'est 7 × 9 = 63, pour que memoire.js reconnaisse la table voisine), say (la phrase),
+// tip (l'explication après une erreur), good (après une bonne réponse). R.end : le lien avec l'opération inverse.
+// La mare : R.jump = { kind: 'x' (des bonds égaux) | '+' | '-', from, to, size, n, dir (1 ou −1),
+// hide ('n' : le nombre de bonds, 'size' : la taille du bond, 'from' : le départ), pts (+ et − : les étapes) }.
+const mk = (jump, step, end) => ({ jump, steps: [step], end, err: 0 });
+// niveau 1 : × et ÷, 7 × ? = 56 (en division : 56 ÷ 7, la même question) ; + et −, le bond jusqu'à 20
+function round1(it) {
   if (it.op === 'x' || it.op === ':') {
-    // × : 7x8 → on montre 7 ou 8 ; ÷ : 56:8 → bonds de 8, 7 bonds
     let b, h;
     if (it.op === 'x') [b, h] = Math.random() < 0.5 ? [it.a, it.b] : [it.b, it.a];
     else [b, h] = [it.b, it.a / it.b];
     const p = b * h,
-      left = it.op === 'x' && Math.random() < 0.4; // « ? × 7 = 56 » de temps en temps
-    R.jump = { kind: 'x', from: 0, to: p, size: b, n: h };
-    R.steps = [
+      gap = it.k === ':@mf', // le programme demande « le nombre caché » de la division : 8 × ? = 56
+      left = Math.random() < 0.4; // « ? × 7 = 56 » de temps en temps
+    return mk(
+      { kind: 'x', from: 0, to: p, size: b, n: h, dir: 1, hide: 'n' },
       {
-        q: left ? `? × ${b} = ${p}` : `${b} × ? = ${p}`,
+        q: it.op === ':' && !gap ? `${p} ÷ ${b} = ?` : left ? `? × ${b} = ${p}` : `${b} × ? = ${p}`,
         v: h,
-        rec: it.op === 'x' ? ['x', b, h] : [':', p, b, true],
+        rec: it.op === 'x' ? ['x', b, h] : gap ? [':', p, b, true] : [':', p, b],
         g: it.op === 'x' ? x => b * x : null,
         say: `Ton canard saute de ${b} en ${b}, de 0 jusqu'à ${p}. Combien de bonds ?`,
         tip: `Compte les bonds : ${countBy(b, h)}. Ça fait ${h} bonds.`,
         good: `${h} bonds de ${b} : ${b} × ${h} = ${p}.`
       },
-      {
-        q: `${p} ÷ ${b} = ?`,
-        v: h,
-        // en ×, la division est notée sur sa multiplication (comme dans La Pêche) : on ne la met pas dans tes révisions
-        // avant que tu aies commencé la division
-        rec: it.op === 'x' ? ['x', h, b] : [':', p, b],
-        g: it.op === 'x' ? x => b * x : null,
-        say: `La division pose la même question : combien de fois ${b} dans ${p} ?`,
-        tip: `C'est la même question : ${h} bonds de ${b}, ça fait ${p}.`
-      }
-    ];
-    R.end = `${b} × ${h} = ${p}, donc ${p} ÷ ${b} = ${h}.`;
-    return R;
+      `${b} × ${h} = ${p}, donc ${p} ÷ ${b} = ${h}.`
+    );
   }
-  if (it.op === '+') {
-    const [a, h] = Math.random() < 0.5 ? [it.a, it.b] : [it.b, it.a],
-      s = a + h;
-    R.jump = { kind: '+', from: a, to: s, size: h };
-    R.steps = [
+  return roundGap(it.a, it.op === '+' ? it.a + it.b : it.a - it.b, it.op);
+}
+// + et − : de a jusqu'à s ; en + : a + ? = s ; en − (s < a) : a − ? = s
+function roundGap(a, s, op) {
+  const h = Math.abs(s - a),
+    pts = route(a, s),
+    hops = pts.slice(1).map((v, i) => Math.abs(v - pts[i])),
+    path = pts.length > 2 ? ` ${hops.join(' + ')} = ${h}.` : '';
+  if (op === '+')
+    return mk(
+      { kind: '+', from: a, to: s, size: h, pts },
       {
         q: `${a} + ? = ${s}`,
         v: h,
         rec: ['+', a, h],
         g: x => a + x,
         say: `Ton canard part de ${a} et arrive à ${s}. De combien est le bond ?`,
-        tip: via10('+', a, s),
+        tip: `De ${a} à ${s}, en passant par ${pts.slice(1, -1).join(', ') || s} :${path || ` ${h}.`}`,
         good: `De ${a} à ${s}, le bond fait ${h}.`
       },
-      {
-        q: `${s} − ${a} = ?`,
-        v: h,
-        rec: ['-', s, a],
-        say: `La soustraction pose la même question : de ${a} à ${s}, combien ?`,
-        tip: `C'est le même bond : de ${a} à ${s}, ${h}.`
-      }
-    ];
-    R.end = `${a} + ${h} = ${s}, donc ${s} − ${a} = ${h}.`;
-    return R;
-  }
-  const a = it.a,
-    h = it.b,
-    c = a - h;
-  R.jump = { kind: '-', from: a, to: c, size: h };
-  R.steps = [
+      `${a} + ${h} = ${s}, donc ${s} − ${a} = ${h}.`
+    );
+  return mk(
+    { kind: '-', from: a, to: s, size: h, pts },
     {
-      q: `${a} − ? = ${c}`,
+      q: `${a} − ? = ${s}`,
       v: h,
       rec: ['-', a, h],
       g: x => a - x,
-      say: `Ton canard part de ${a} et recule jusqu'à ${c}. De combien est le bond ?`,
-      tip: via10('-', a, c),
-      good: `De ${a} à ${c}, il recule de ${h}.`
+      say: `Ton canard part de ${a} et recule jusqu'à ${s}. De combien est le bond ?`,
+      tip: `De ${a} à ${s}, en passant par ${pts.slice(1, -1).join(', ') || s} :${path || ` ${h}.`}`,
+      good: `De ${a} à ${s}, il recule de ${h}.`
     },
-    {
-      q: `${c} + ? = ${a}`,
-      v: h,
-      rec: ['+', c, h],
-      g: x => c + x,
-      say: `L'addition pose la même question : de ${c} à ${a}, combien ?`,
-      tip: `C'est le même bond, dans l'autre sens : ${h}.`
-    }
-  ];
-  R.end = `${a} − ${h} = ${c}, donc ${c} + ${h} = ${a}.`;
-  return R;
+    `${a} − ${h} = ${s}, donc ${s} + ${h} = ${a}.`
+  );
 }
-// l'explication d'un bond qui passe par 10 : « 8 + 2 = 10, puis + 5 : le bond fait 7. »
-function via10(op, x, y) {
-  const lo = Math.min(x, y),
-    hi = Math.max(x, y),
-    d = hi - lo;
-  if (lo < 10 && hi > 10)
-    return op === '+'
-      ? `${x} + ${10 - x} = 10, puis + ${y - 10} : le bond fait ${10 - x} + ${y - 10} = ${d}.`
-      : `${x} − ${x - 10} = 10, puis − ${10 - y} : le bond fait ${x - 10} + ${10 - y} = ${d}.`;
-  return `Compte de ${x} à ${y} : ${d}.`;
+// le chemin du canard de a à s : jusqu'à la dizaine, la centaine, puis la centaine et la dizaine de l'arrivée
+// (38 → 40 → 70 → 75 ; 268 → 270 → 300 → 500 ; 1000 → 400 → 370 → 365)
+function route(a, s) {
+  const up = s > a,
+    P = [a],
+    last = () => P[P.length - 1],
+    add = y => (up ? y > last() && y < s : y < last() && y > s) && P.push(y),
+    ahead = (v, m) => (up ? Math.ceil(v / m) * m : Math.floor(v / m) * m), // la prochaine dizaine (centaine)
+    behind = (v, m) => (up ? Math.floor(v / m) * m : Math.ceil(v / m) * m); // celle juste avant l'arrivée
+  add(ahead(a, 10));
+  add(ahead(last(), 100));
+  add(behind(s, 100));
+  add(behind(s, 10));
+  P.push(s);
+  return P;
+}
+// niveaux 2 et 3, + et − : des nombres à 2 chiffres, puis à 3 chiffres (souvent jusqu'à une centaine ronde)
+function roundBig(L, i) {
+  const up = OPR === '+';
+  let a, s;
+  if (L === 2) {
+    do {
+      a = ri(11, 69);
+      s = ri(a + 12, Math.min(99, a + 75));
+    } while (a % 10 === 0 || s % 10 === 0 || (s - a) % 10 === 0);
+  } else if (i % 2) {
+    // jusqu'à une centaine ronde, ou jusqu'à 1000
+    do {
+      a = ri(105, 880);
+      s = Math.min(1000, Math.ceil(a / 100) * 100 + 100 * ri(0, 3));
+    } while (a % 10 === 0 || s - a < 20);
+  } else
+    do {
+      a = ri(105, 640);
+      s = a + ri(106, 360);
+    } while (a % 10 === 0 || s % 10 === 0 || (s - a) % 10 === 0 || s > 999);
+  return up ? roundGap(a, s, '+') : roundGap(s, a, '-');
+}
+// niveau 2, × et ÷ : de grands bonds (11 à 25) ; combien de bonds, ou combien fait chaque bond (6 × ? = 84)
+function roundL2(b, h, i) {
+  if (i % 2) {
+    const size = pickOne([11, 12, 13, 14, 15, 16, 17, 18, 19, 25]),
+      n = ri(3, size === 25 ? 8 : Math.min(9, Math.floor(200 / size))),
+      p = n * size;
+    return mk(
+      { kind: 'x', from: 0, to: p, size, n, dir: 1, hide: 'size' },
+      {
+        q: `${n} × ? = ${p}`,
+        v: size,
+        rec: null,
+        say: `${n} bonds égaux, de 0 jusqu'à ${p}. Combien fait chaque bond ?`,
+        tip: `${p} ÷ ${n} : ${n} × ${size} = ${p}. Chaque bond fait ${size}.`,
+        good: `${n} bonds de ${size} : ${n} × ${size} = ${p}.`
+      },
+      `${n} × ${size} = ${p}, donc ${p} ÷ ${n} = ${size}.`
+    );
+  }
+  const big = pickOne([11, 12, 13, 14, 15, 16, 18, 20, 25]),
+    n = Math.min(h, Math.floor(300 / big)),
+    p = big * n;
+  return mk(
+    { kind: 'x', from: 0, to: p, size: big, n, dir: 1, hide: 'n' },
+    {
+      q: `${big} × ? = ${p}`,
+      v: n,
+      rec: null,
+      say: `Ton canard fait de grands bonds de ${big}, de 0 jusqu'à ${p}. Combien de bonds ?`,
+      tip: `Compte de ${big} en ${big} : ${countBy(big, n)}. Ça fait ${n} bonds.`,
+      good: `${n} bonds de ${big} : ${big} × ${n} = ${p}.`
+    },
+    `${big} × ${n} = ${p}, donc ${p} ÷ ${big} = ${n}.`
+  );
+}
+// niveau 3, × et ÷ : le départ n'est plus 0 (en avant, à reculons), ou c'est lui qui est caché
+function roundL3(b, h, i) {
+  const size = b,
+    n = h,
+    d = size * n,
+    rec = OPR === 'x' ? ['x', size, n] : [':', d, size],
+    g = OPR === 'x' ? x => size * x : null;
+  if (i % 3 === 0) {
+    const from = ri(3, 40),
+      to = from + d;
+    return mk(
+      { kind: 'x', from, to, size, n, dir: 1, hide: 'n' },
+      {
+        q: `${from} + ${size} × ? = ${to}`,
+        v: n,
+        rec,
+        g,
+        say: `Ton canard part de ${from} et saute de ${size} en ${size} jusqu'à ${to}. Combien de bonds ?`,
+        tip: `De ${from} à ${to}, il y a ${d}. ${d} ÷ ${size} = ${n} : ${n} bonds.`,
+        good: `${n} bonds de ${size} : ${size} × ${n} = ${d}, et ${from} + ${d} = ${to}.`
+      },
+      `${to} − ${from} = ${d}, et ${d} ÷ ${size} = ${n}.`
+    );
+  }
+  if (i % 3 === 1) {
+    const from = Math.ceil((d + ri(1, 40)) / 10) * 10,
+      to = from - d;
+    return mk(
+      { kind: 'x', from, to, size, n, dir: -1, hide: 'n' },
+      {
+        q: `${from} − ${size} × ? = ${to}`,
+        v: n,
+        rec,
+        g,
+        say: `Ton canard part de ${from} et recule de ${size} en ${size} jusqu'à ${to}. Combien de bonds ?`,
+        tip: `De ${from} à ${to}, il recule de ${d}. ${d} ÷ ${size} = ${n} : ${n} bonds.`,
+        good: `${n} bonds de ${size} en arrière : ${from} − ${d} = ${to}.`
+      },
+      `${from} − ${to} = ${d}, et ${d} ÷ ${size} = ${n}.`
+    );
+  }
+  const from = ri(5, 35),
+    to = from + d;
+  return mk(
+    { kind: 'x', from, to, size, n, dir: 1, hide: 'from' },
+    {
+      q: `? + ${n} × ${size} = ${to}`,
+      v: from,
+      rec: null,
+      say: `Ton canard fait ${n} bonds de ${size} et arrive à ${to}. D'où est-il parti ?`,
+      tip: `${n} bonds de ${size}, ça fait ${d}. ${to} − ${d} = ${from}.`,
+      good: `Parti de ${from} : ${from} + ${d} = ${to}.`
+    },
+    `${n} × ${size} = ${d}, et ${to} − ${d} = ${from}.`
+  );
 }
 
 // ---------- la mare : les nénuphars et les bonds ----------
 const Y = 120, // la ligne des nénuphars
   X0 = 28,
   X1 = 332;
-// les nénuphars à montrer : [{ x, v (le nombre écrit dessous), k (numéro du bond) }]
-function pads(J, open) {
+// les nénuphars, dans l'ordre des bonds : [{ x, v (le nombre écrit dessous), k (numéro du bond) }]
+function pads(J) {
   if (J.kind === 'x') {
-    if (!open)
-      // avant la réponse : le départ, le premier bond, l'arrivée ; le reste est caché
-      return [
-        { x: X0, v: 0 },
-        { x: X0 + 44, v: J.size },
-        { x: X1, v: J.to }
-      ];
-    return Array.from({ length: J.n + 1 }, (_, i) => ({
-      x: X0 + ((X1 - X0) * i) / J.n,
-      v: i * J.size,
-      k: i
-    }));
+    const vs = Array.from({ length: J.n + 1 }, (_, i) => J.from + J.dir * J.size * i),
+      lo = Math.min(...vs),
+      hi = Math.max(...vs);
+    return vs.map((v, k) => ({ x: X0 + ((X1 - X0) * (v - lo)) / (hi - lo), v, k }));
   }
-  // + et − : le départ et l'arrivée ; une fois trouvé, le passage par 10 s'il y en a un
-  const up = J.kind === '+',
-    xa = up ? 46 : 314,
-    xb = up ? 314 : 46,
-    l = [{ x: xa, v: J.from }];
-  if (open && Math.min(J.from, J.to) < 10 && Math.max(J.from, J.to) > 10)
-    l.push({ x: xa + ((xb - xa) * Math.abs(10 - J.from)) / J.size, v: 10 });
-  l.push({ x: xb, v: J.to });
-  return l.map((p, i) => Object.assign(p, { k: i }));
+  // + et − : les étapes du chemin (dizaine, centaine…), régulièrement espacées
+  const m = J.pts.length - 1,
+    up = J.kind === '+';
+  return J.pts.map((v, k) => ({ x: up ? 46 + ((314 - 46) * k) / m : 314 - ((314 - 46) * k) / m, v, k }));
 }
 const arc = (x1, x2, h, cls = '') =>
   `<path class="hop ${cls}" d="M${x1.toFixed(1)} ${Y - 6}Q${((x1 + x2) / 2).toFixed(1)} ${(Y - 6 - h).toFixed(1)} ${x2.toFixed(1)} ${Y - 6}"/>`;
 const label = (x, y, t, cls = '', fs = 16) =>
   `<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}">${t}</text>`;
+const pad = (p, sz, fs, t = p.v) =>
+  `<ellipse class="pad" cx="${p.x.toFixed(1)}" cy="${Y}" rx="${sz[0]}" ry="${sz[1]}"/>${t === '' ? '' : label(p.x, Y + 24, t, t === '?' ? 'q' : 'v', t === '?' ? 22 : fs)}`;
 function drawPond(R, open) {
   const J = R.jump,
-    P = pads(J, open),
+    P = pads(J),
     many = P.length > 9,
-    fs = many ? 11 : 16;
-  let o = '';
-  // les bonds au-dessus de la ligne
-  if (J.kind === 'x') {
-    if (!open) {
-      o += arc(P[0].x, P[1].x, 34) + label((P[0].x + P[1].x) / 2, Y - 46, '+' + J.size, 'sz', 15);
-      o += `<path class="fog" d="M${P[1].x + 14} ${Y}H${P[2].x - 14}"/>`;
-      o += arc(P[1].x, P[2].x, 62, 'ask') + label((P[1].x + P[2].x) / 2, Y - 60, '?', 'q', 28);
-    } else
-      for (let i = 1; i < P.length; i++) {
-        const h = Math.min(40, (P[i].x - P[i - 1].x) * 0.9);
-        o += arc(P[i - 1].x, P[i].x, h);
-        o += label((P[i - 1].x + P[i].x) / 2, Y - 8 - h * 0.6, i, 'nb', many ? 11 : 14);
-      }
+    wide = Math.max(...P.map(p => String(p.v).length)) >= 3,
+    fs = many ? (wide ? 9.5 : 11) : 16,
+    sz = many ? [11, 4.8] : [16, 6.5];
+  let o = '',
+    duckAt = P[0];
+  const sg = J.dir < 0 || J.kind === '-' ? '−' : '+';
+  if (J.kind === 'x' && !open && J.hide === 'n') {
+    // le départ, le premier bond, l'arrivée ; le reste est caché
+    const A = P[0],
+      B = P[1],
+      E = P[P.length - 1],
+      dx = Math.abs(B.x - A.x) < 40 ? Math.sign(B.x - A.x) * 44 : B.x - A.x,
+      B2 = { x: A.x + dx, v: B.v };
+    o += arc(A.x, B2.x, 34) + label((A.x + B2.x) / 2, Y - 46, sg + J.size, 'sz', 15);
+    o += `<path class="fog" d="M${Math.min(B2.x, E.x) + 14} ${Y}H${Math.max(B2.x, E.x) - 14}"/>`;
+    o += arc(B2.x, E.x, 62, 'ask') + label((B2.x + E.x) / 2, Y - 60, '?', 'q', 28);
+    o += pad(A, [16, 6.5], 16) + pad(B2, [16, 6.5], 16) + pad(E, [16, 6.5], 16);
+  } else if (J.kind === 'x' && !open) {
+    // le bond caché (toutes les étapes en place, sans leur nombre) ou le départ caché
+    for (let i = 1; i < P.length; i++) {
+      const h = Math.min(40, Math.abs(P[i].x - P[i - 1].x) * 0.9);
+      o += arc(P[i - 1].x, P[i].x, h, J.hide === 'size' ? 'ask' : '');
+      if (J.hide === 'from')
+        o += label((P[i - 1].x + P[i].x) / 2, Y - 8 - h * 0.6, '+' + J.size, 'nb', many ? 10 : 13);
+    }
+    if (J.hide === 'size') o += label((P[0].x + P[1].x) / 2, Y - 52, '?', 'q', 26);
+    P.forEach((p, i) => {
+      const end = i === P.length - 1,
+        t = J.hide === 'size' ? (i === 0 || end ? p.v : '') : i === 0 ? '?' : end ? p.v : '';
+      o += pad(p, sz, fs, t);
+    });
+    if (J.hide === 'from') duckAt = P[P.length - 1];
+  } else if (J.kind === 'x') {
+    for (let i = 1; i < P.length; i++) {
+      const h = Math.min(40, Math.abs(P[i].x - P[i - 1].x) * 0.9);
+      o += arc(P[i - 1].x, P[i].x, h);
+      o += label((P[i - 1].x + P[i].x) / 2, Y - 8 - h * 0.6, i, 'nb', many ? 11 : 14);
+    }
+    P.forEach(p => (o += pad(p, sz, fs)));
+  } else if (!open) {
+    const A = P[0],
+      E = P[P.length - 1];
+    o += arc(A.x, E.x, 70, 'ask') + label((A.x + E.x) / 2, Y - 66, sg + ' ?', 'q', 28);
+    o += pad(A, [16, 6.5], 16) + pad(E, [16, 6.5], 16);
   } else {
-    const sg = J.kind === '+' ? '+' : '−';
-    if (!open) o += arc(P[0].x, P[1].x, 70, 'ask') + label((P[0].x + P[1].x) / 2, Y - 66, sg + ' ?', 'q', 28);
-    else
-      for (let i = 1; i < P.length; i++) {
-        const d = Math.abs(P[i].v - P[i - 1].v);
-        o += arc(P[i - 1].x, P[i].x, 50);
-        o += label((P[i - 1].x + P[i].x) / 2, Y - 46, sg + ' ' + d, 'sz', 18);
-      }
+    // + et − : chaque étape et son bond (+ 2, + 30, + 5)
+    const fz = P.length > 4 ? 14 : 18;
+    for (let i = 1; i < P.length; i++) {
+      o += arc(P[i - 1].x, P[i].x, 50);
+      o += label((P[i - 1].x + P[i].x) / 2, Y - 46, sg + ' ' + Math.abs(P[i].v - P[i - 1].v), 'sz', fz);
+    }
+    P.forEach(p => (o += pad(p, [16, 6.5], wide ? 14 : 16)));
   }
-  // les nénuphars et leurs nombres
-  for (const p of P)
-    o += `<ellipse class="pad" cx="${p.x.toFixed(1)}" cy="${Y}" rx="${many ? 11 : 16}" ry="${many ? 4.8 : 6.5}"/>${label(p.x, Y + 24, p.v, 'v', fs)}`;
-  o += `<g id="duck" class="duck" style="transform:translate(${P[0].x.toFixed(1)}px,${Y - 3}px)"><g class="j"><g transform="scale(${many ? 0.55 : 0.8})">${Duck.body(Duck.skin())}</g></g></g>`;
+  o += `<g id="duck" class="duck" style="transform:translate(${duckAt.x.toFixed(1)}px,${Y - 3}px)"><g class="j"><g transform="scale(${many ? 0.55 : 0.8})">${Duck.body(Duck.skin())}</g></g></g>`;
   $('board').innerHTML = Duck.DEFS + o;
   $('board').setAttribute('aria-label', pondLabel(J, open));
   return P;
 }
 function pondLabel(J, open) {
-  if (J.kind === 'x')
-    return open
-      ? `${J.n} bonds de ${J.size}, de 0 jusqu'à ${J.to}.`
-      : `Des bonds de ${J.size}, de 0 jusqu'à ${J.to}. Le nombre de bonds est caché.`;
+  if (J.kind === 'x') {
+    if (open) return `${J.n} bonds de ${J.size}, de ${J.from} jusqu'à ${J.to}.`;
+    if (J.hide === 'size')
+      return `${J.n} bonds égaux, de ${J.from} jusqu'à ${J.to}. La taille du bond est cachée.`;
+    if (J.hide === 'from') return `${J.n} bonds de ${J.size}, jusqu'à ${J.to}. Le départ est caché.`;
+    return `Des bonds de ${J.size}, de ${J.from} jusqu'à ${J.to}. Le nombre de bonds est caché.`;
+  }
   return `Un bond de ${J.from} jusqu'à ${J.to}${open ? `, de ${J.size}` : ''}.`;
 }
 // ton canard saute de nénuphar en nénuphar ; done une fois arrivé
@@ -332,22 +467,22 @@ const HOW = {
   x: [
     '7&nbsp;×&nbsp;?&nbsp;=&nbsp;56 : ton canard saute de 7 en 7 jusqu’à 56',
     'Combien de bonds ? C’est le nombre caché',
-    'Puis la même question à l’envers : 56&nbsp;÷&nbsp;7'
+    'Réponds de tête, puis regarde-le sauter'
   ],
   ':': [
     '8&nbsp;×&nbsp;?&nbsp;=&nbsp;56 : ton canard saute de 8 en 8 jusqu’à 56',
-    'Combien de bonds ? C’est le nombre caché',
-    'Puis la division : 56&nbsp;÷&nbsp;8, la même question'
+    'Combien de bonds ? C’est 56&nbsp;÷&nbsp;8',
+    'Réponds de tête, puis regarde-le sauter'
   ],
   '+': [
     '8&nbsp;+&nbsp;?&nbsp;=&nbsp;15 : ton canard part de 8 et arrive à 15',
     'De combien est le bond ? C’est le nombre caché',
-    'Puis la même question à l’envers : 15&nbsp;−&nbsp;8'
+    'Réponds de tête : il passe ensuite par les dizaines'
   ],
   '-': [
     '15&nbsp;−&nbsp;?&nbsp;=&nbsp;8 : ton canard recule de 15 jusqu’à 8',
     'De combien est le bond ? C’est le nombre caché',
-    'Puis la même question à l’envers : 8&nbsp;+&nbsp;?&nbsp;=&nbsp;15'
+    'Réponds de tête : il passe ensuite par les dizaines'
   ]
 };
 const SUB = {
@@ -356,6 +491,29 @@ const SUB = {
   '+': 'Addition : de combien est le bond ? Trouve le nombre caché.',
   '-': 'Soustraction : de combien recule ton canard ?'
 };
+// les trois niveaux : × et ÷ ensemble, + et − ensemble
+const LVL = {
+  x: [
+    { n: 'Les tables', d: '7 × ? = 56 : des bonds des tables, depuis 0.' },
+    { n: 'Grands bonds', d: '15 × ? = 135, ou la taille du bond cachée : 8 × ? = 96.' },
+    { n: 'Départ décalé', d: '13 + 7 × ? = 62, à reculons (100 − 8 × ? = 36), ou le départ caché.' }
+  ],
+  '+': [
+    { n: 'Jusqu’à 20', d: '8 + ? = 15, 15 − ? = 8.' },
+    { n: '2 chiffres', d: '38 + ? = 75, 83 − ? = 47 : passe par les dizaines.' },
+    { n: '3 chiffres', d: '268 + ? = 500, 1000 − ? = 365 : passe par les centaines.' }
+  ]
+};
+function renderLevels() {
+  const L = level();
+  // une partie du programme du jour se joue au niveau 1 : pas de choix
+  $('lvl').hidden = $('lvlTxt').hidden = $('lvl').previousElementSibling.hidden = !!MIS;
+  appLevelUI($('lvl'), $('lvlTxt'), LVL[lvKey()], L, l => {
+    ST.lvl = Object.assign({}, ST.lvl, { [lvKey()]: l });
+    saveST();
+    renderLevels();
+  });
+}
 // la bannière : la mare, des nénuphars de 7 en 7 et ton canard en route ; un « ? » sur le bond caché
 function drawArt() {
   const xs = [40, 92, 144, 196, 248, 300],
@@ -379,6 +537,7 @@ function renderMenu() {
   document.documentElement.dataset.op = OPR; // le menu prend la couleur de l'opération
   $('sub').textContent = SUB[OPR];
   ['how1', 'how2', 'how3'].forEach((id, i) => ($(id).innerHTML = HOW[OPR][i]));
+  renderLevels();
   drawArt();
   const S = appLoad(),
     Wk = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
@@ -429,7 +588,8 @@ function start() {
   prefs();
   appRunStart(); // D2 : pour dire à la fin ce qui a progressé
   G = {
-    rounds: pickItems().map(makeRound),
+    lv: level(),
+    rounds: null,
     n: 0,
     si: 0,
     inp: '',
@@ -438,6 +598,7 @@ function start() {
     lock: false,
     missed: new Map()
   };
+  G.rounds = makeRounds(G.lv);
   $('over').classList.remove('on');
   show('game');
   nextRound();
@@ -448,7 +609,13 @@ function nextRound() {
   G.si = 0;
   G.inp = '';
   G.lock = false;
-  $('mode').textContent = R.jump.kind === 'x' ? 'Combien de bonds ?' : 'Quel bond ?';
+  const J = R.jump;
+  $('mode').textContent =
+    J.kind !== 'x' || J.hide === 'size'
+      ? 'Quel bond ?'
+      : J.hide === 'from'
+        ? 'Quel départ ?'
+        : 'Combien de bonds ?';
   $('cnt').textContent = `${G.n + 1} sur ${G.rounds.length}`;
   dots();
   R.P = drawPond(R, false);
@@ -490,18 +657,20 @@ function check() {
     s = R.steps[G.si],
     ok = +G.inp === s.v,
     ms = performance.now() - s.t0,
-    [op, a, b, gap] = s.rec;
+    [op, a, b, gap] = s.rec || [];
   G.lock = true;
-  appRec(
-    op,
-    a,
-    b,
-    ok,
-    ms,
-    'Le nombre caché',
-    ok ? null : s.g ? s.g(+G.inp) : +G.inp,
-    gap ? { gap: true } : {}
-  );
+  // dans ta mémoire : le calcul des tables au cœur de la question (pas les grands calculs des niveaux 2 et 3)
+  if (op)
+    appRec(
+      op,
+      a,
+      b,
+      ok,
+      ms,
+      'Le nombre caché',
+      ok ? null : s.g ? s.g(+G.inp) : +G.inp,
+      gap ? { gap: true } : {}
+    );
   const first = G.si === 0;
   if (ok) {
     G.ok++;
@@ -560,8 +729,8 @@ function finish() {
   saveST();
   appDay('cache');
   if (MIS) appMissionDone(MIS);
-  // pièces pour ton canard : 2, +1 pour 2 étapes justes, +3 sans erreur
-  const coins = window.Duck ? Duck.earn(2 + Math.round(G.ok / 2) + (G.err ? 0 : 3)) : 0,
+  // pièces pour ton canard : 2, +1 pour 2 réponses justes, +2 par niveau au-dessus du 1er, +3 sans erreur
+  const coins = window.Duck ? Duck.earn(2 + Math.round(G.ok / 2) + (G.lv - 1) * 2 + (G.err ? 0 : 3)) : 0,
     les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   sfx('win');
   $('resStars').innerHTML = [1, 2, 3]
@@ -572,7 +741,7 @@ function finish() {
     `${clean} nombre${clean > 1 ? 's' : ''} caché${clean > 1 ? 's' : ''} sur ${G.rounds.length} trouvé${clean > 1 ? 's' : ''} sans erreur.`;
   $('stCalc').textContent = G.rounds.length;
   $('stOk').textContent = G.ok;
-  $('stOkT').textContent = G.ok > 1 ? 'étapes justes' : 'étape juste';
+  $('stOkT').textContent = G.ok > 1 ? 'réponses justes' : 'réponse juste';
   $('stBad').textContent = G.err;
   $('stBadT').textContent = G.err > 1 ? 'erreurs' : 'erreur';
   const ms = [...G.missed.values()];

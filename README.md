@@ -23,10 +23,15 @@ Le test de départ place chacun au bon niveau, toutes opérations confondues.
 - **Rectangles** (`rectangles.html`, lot D) : chaque multiplication est un rectangle de cases (7 × 8 = 7 rangées
   de 8). On le tourne (8 × 7, le calcul miroir), on lui ajoute une rangée (6 × 8 + 8, la table voisine) ou on le
   coupe (7 × 5 + 7 × 3), selon l'erreur faite sur ce calcul. En division : 56 cases en rangées de 8, combien de
-  rangées ? En + et −, la partie se joue en multiplication (le menu le dit).
+  rangées ? En + et −, la partie se joue en multiplication (le menu le dit). 3 niveaux, choisis dans le menu :
+  les tables, puis 2 chiffres × 1 (7 × 24 = 7 × 20 + 7 × 4 ; 7 × 19 = 7 × 20 − 7) et 2 chiffres × 2 (18 × 15 =
+  10 × 15 + 8 × 15) ; en division, jusqu'à 300 puis plus grand (96 ÷ 8 = 80 ÷ 8 + 16 ÷ 8). Les blocs sont dessinés
+  à l'échelle, le nombre de cases écrit dedans.
 - **Le nombre caché** (`cache.html`, lot D) : le canard saute de 7 en 7 de 0 jusqu'à 56, combien de bonds ?
-  (7 × ? = 56), puis la division pose la même question (56 ÷ 7). En + et −, de combien est le bond de 6 à 13 ?
-  (6 + ? = 13, puis 13 − 6). Les quatre opérations ; prépare la division.
+  (7 × ? = 56) ; en division, 56 ÷ 7. En + et −, de combien est le bond de 6 à 13 ? (6 + ? = 13). Une seule
+  question par manche. 3 niveaux, choisis dans le menu : les tables (ou jusqu'à 20), puis de grands bonds
+  (13 × ? = 91) et un départ décalé (36 + 5 × ? = 61, 50 − 7 × ? = 29, ? + 5 × 3 = 46) ; en + et −, 2 chiffres puis
+  3 chiffres (357 + ? = 700). Les quatre opérations ; prépare la division.
 - **Vrai ou faux express** (`vraifaux.html`, lot D) : 12 cartes, un calcul et un résultat (7 × 8 = 63) ; Vrai ou Faux ?
   Les faux résultats sont des pièges plausibles (table voisine, chiffres inversés, autre opération, à 1 près, dizaine
   oubliée), d'abord ceux qui t'ont déjà eu. Dire « vrai » à un piège est noté comme cette réponse fausse.
@@ -144,8 +149,8 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `clash-tables-v1`   | Clash : difficulté, records, progression du mode histoire                                   |
 | `radeau-v1`         | ancienne sauvegarde du Radeau (jeu retiré) : lue une fois pour reprendre pièces et chapeaux |
 | `phare-v1`          | Le Phare : pour chaque opération, les étoiles de chaque niveau et le niveau débloqué        |
-| `rect-v1`           | Rectangles : nombre de rectangles faits et de parties sans erreur                           |
-| `cache-v1`          | Le nombre caché : nombre de nombres trouvés et de parties sans erreur                       |
+| `rect-v1`           | Rectangles : nombre de rectangles faits, de parties sans erreur, niveau choisi (× et ÷)     |
+| `cache-v1`          | Le nombre caché : nombres trouvés, parties sans erreur, niveau choisi (× ÷ et + −)          |
 | `vf-v1`             | Vrai ou faux express : nombre de cartes jouées et de pièges repérés                         |
 | `mur-v1`            | Le mur : nombre de briques posées et de murs sans erreur                                    |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |

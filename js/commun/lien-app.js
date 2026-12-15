@@ -116,3 +116,28 @@ function appShowLesson(html, el) {
   el.parentNode.querySelectorAll('.les').forEach(e => e.remove());
   if (html) el.insertAdjacentHTML('beforebegin', html);
 }
+
+// ---------- le niveau d'un jeu (Le nombre caché, Rectangles) ----------
+// Trois boutons dans le menu : le niveau choisi est en couleur, sa phrase dessous. L[i] = { n : son nom, d : la
+// phrase qui le décrit }. pick(niveau) quand on en touche un.
+function appLevelUI(el, txt, L, cur, pick) {
+  el.innerHTML = L.map(
+    (l, i) =>
+      `<button type="button" data-l="${i + 1}" class="${i + 1 === cur ? 'on' : ''}" aria-pressed="${i + 1 === cur}"><b>${i + 1}</b><span>${l.n}</span></button>`
+  ).join('');
+  txt.textContent = L[cur - 1].d;
+  el.onclick = e => {
+    const b = e.target.closest('[data-l]');
+    if (b) pick(+b.dataset.l);
+  };
+}
+// le niveau proposé la première fois : 2 quand le parcours de l'opération est bien avancé, sinon 1
+function appLevelGuess(S, op) {
+  const p = S.path || {};
+  if (op === 'x' || op === ':') {
+    let n = 0;
+    for (let t = 2; t <= 10; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) n++;
+    return n >= 7 ? 2 : 1;
+  }
+  return opSeen(S, op).length >= 4 ? 2 : 1;
+}

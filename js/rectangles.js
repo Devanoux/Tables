@@ -1,20 +1,27 @@
-// Rectangles (lot D, D3) : chaque multiplication est un rectangle de cases. 7 × 8, ce sont 7 rangées de 8.
-// Trois façons de le regarder, choisies selon l'erreur que tu fais sur ce calcul (memoire.js, f.lt) :
-//  - tourner : 7 × 8, puis le même rectangle tourné, 8 × 7 (pour le calcul miroir) ;
-//  - une rangée de plus : 6 × 8 = 48, plus une rangée de 8, donc 7 × 8 = 56 (pour la table voisine) ;
-//  - couper : 7 × 8 = 7 × 5 + 7 × 3 (pour retrouver un calcul qu'on ne sait pas encore par cœur).
-// En division : 56 cases en rangées de 8, combien de rangées ? Puis on tourne : 56 ÷ 7.
+// Rectangles (lot D, D3) : chaque multiplication est un rectangle. 7 × 8, ce sont 7 rangées de 8 cases.
+// Trois niveaux (choisis dans le menu, gardés dans la sauvegarde du jeu) :
+//  1. les tables, en cases ; trois façons de les regarder, choisies selon l'erreur que tu fais sur ce calcul :
+//     - couper : 7 × 8 = 7 × 5 + 7 × 3 (pour retrouver un calcul qu'on ne sait pas encore par cœur) ;
+//     - une rangée de plus : 6 × 8 = 48, plus une rangée de 8, donc 7 × 8 = 56 (pour la table voisine) ;
+//     - tourner : 7 × 8, puis 8 × 7 (seulement pour le calcul miroir) ;
+//     en division : 56 cases en rangées de 8, combien de rangées ? Puis on tourne : 56 ÷ 7.
+//  2. 2 chiffres × 1 chiffre, en blocs : 7 × 24 = 7 × 20 + 7 × 4 ; 7 × 19 = 7 × 20 − 7 × 1 (on enlève une bande) ;
+//     en division : 168 ÷ 7 = 140 ÷ 7 + 28 ÷ 7.
+//  3. 2 chiffres × 2 chiffres : 13 × 17 = 10 × 17 + 3 × 17 ; 14 × 19 = 14 × 20 − 14 ;
+//     en division : 432 ÷ 6 = 420 ÷ 6 + 12 ÷ 6, 156 ÷ 12 = 120 ÷ 12 + 36 ÷ 12.
+// Dans ta mémoire : les calculs des tables (7 × 4 dans 7 × 24), pas les grands calculs.
 // L'addition et la soustraction n'ont pas de rectangle : la partie se joue alors en multiplication, et le menu le dit (D9).
-// 8 rectangles par partie. Le programme du jour peut confier ses calculs au jeu (« ?prog », lien-app.js).
+// Le programme du jour peut confier ses calculs au jeu (« ?prog », lien-app.js) : la partie se joue alors au niveau 1.
 
-const N_RECT = 8;
+const N_RECT = 8, // au niveau 1 ; 6 aux niveaux 2 et 3 (3 étapes de calcul mental chacun)
+  N_BIG = 6;
 const MIS = appMission('rect');
 let OPA = appOp(), // l'opération choisie dans l'app
   OPR = OPA === ':' ? ':' : 'x'; // celle de la partie
 
 // ---------- sauvegarde du jeu : rectangles faits, parties sans erreur ----------
 const SK = 'rect-v1';
-let ST = { tot: 0, perf: 0 };
+let ST = { tot: 0, perf: 0, lvl: {} };
 try {
   Object.assign(ST, JSON.parse(localStorage.getItem(SK)) || {});
 } catch (e) {}
@@ -23,6 +30,8 @@ const saveST = () => {
     localStorage.setItem(SK, JSON.stringify(ST));
   } catch (e) {}
 };
+// le niveau, pour × et pour ÷ ; une mission du programme : niveau 1
+const level = () => (MIS ? 1 : (ST.lvl || {})[OPR] || appLevelGuess(appLoad(), OPR));
 let PREF = { muted: false, noVibe: false };
 const prefs = () => {
   const A = appLoad();
@@ -128,7 +137,7 @@ const shuffle = a => {
 // view (le dessin : rows rangées de cols cases ; add : à partir de cette rangée, les cases ajoutées ;
 // ghost : les cases ajoutées ne sont encore qu'en pointillés ; cut : à partir de cette colonne, le 2e morceau ;
 // focus : le morceau regardé ; top et left : les nombres écrits au-dessus et à gauche), say (la phrase).
-const MODE = { turn: 'Tourner', row: 'Une rangée de plus', cut: 'Couper', div: 'Diviser' };
+const MODE = { turn: 'Tourner', row: 'Une rangée de plus', cut: 'Couper', div: 'Diviser', big: 'Couper' };
 function modeFor(it, i, F) {
   if (it.op === ':') return 'div';
   const f = F[it.k],
@@ -136,10 +145,9 @@ function modeFor(it, i, F) {
     sq = it.a === it.b;
   if (lt === 'miroir' && !sq) return 'turn';
   if (lt === 'voisine' || lt === 'paire') return 'row';
-  if (i === 0 && !sq) return 'turn'; // le premier rectangle : le plus simple à comprendre
-  const m = ['cut', 'row', 'turn'][i % 3];
-  if (m === 'cut' && Math.max(it.a, it.b) < 4) return sq ? 'row' : 'turn'; // 3 × 3 coupé en 1 + 2 : rien à voir
-  return sq && m === 'turn' ? 'cut' : m;
+  // tourner redemande le même résultat : seulement pour le calcul miroir ; sinon couper et ajouter une rangée
+  if (Math.max(it.a, it.b) < 4) return 'row'; // 3 × 3 coupé en 1 + 2 : rien à voir
+  return i % 2 ? 'row' : 'cut';
 }
 const X = (a, b) => `${a} × ${b}`;
 function makeRound(it, i, F) {
@@ -276,6 +284,240 @@ function makeRound(it, i, F) {
   };
   return R;
 }
+// ---------- niveaux 2 et 3 : de grands rectangles, en blocs ----------
+// Une vue en blocs : { blocks: true, cols: [largeurs], rows: [hauteurs], vals: { 'r,c': nombre de cases écrit
+// dans le bloc }, focus: ['r,c', …] (les blocs regardés, les autres pâlissent), minus: true (le dernier bloc de
+// colonnes est une bande qu'on enlève), top et left : ce qu'on écrit au-dessus et à gauche (« ? » s'il est caché) }.
+const BV = (o, more) => Object.assign({ blocks: true, vals: {}, focus: null }, o, more);
+// a × b, 2 chiffres × 1 chiffre (niveau 2) ou 2 chiffres × 2 chiffres (niveau 3)
+function bigRound(L, i) {
+  let a, b;
+  if (L === 2) {
+    a = ri(3, 9);
+    do b = ri(12, 29);
+    while (b % 10 === 0);
+  } else {
+    a = ri(11, 19);
+    do b = ri(12, 25);
+    while (b % 10 === 0 || b === a);
+  }
+  const p = a * b,
+    R = { it: { op: 'x', a, b }, mode: 'big', steps: [], err: 0 },
+    u = b % 10,
+    // 7 × 19, 14 × 28 : on prend la dizaine d'au-dessus et on enlève une bande
+    minus = u >= 8 || (u === 7 && i % 2);
+  if (minus) {
+    const B = b + (10 - u),
+      d = B - b,
+      A1 = a * B,
+      A2 = a * d,
+      V = { cols: [b, d], rows: [a], minus: true, full: B, top: [b, d], left: [a] };
+    R.steps.push(
+      {
+        q: X(a, B),
+        v: A1,
+        rec: null,
+        view: BV(V, { focus: ['0,0', '0,1'] }),
+        say: `${b}, c’est ${B} − ${d}. D’abord le grand rectangle : ${a} rangées de ${B}.`,
+        tip: `${X(a, B / 10)} = ${(a * B) / 10}, donc ${X(a, B)} = ${A1}.`
+      },
+      {
+        q: X(a, d),
+        v: A2,
+        rec: a <= 12 && d >= 2 ? ['x', a, d] : null,
+        view: BV(V, { vals: { all: A1 }, focus: ['0,1'] }),
+        say: `On enlève une bande de ${d} : ${a} rangées de ${d}.`,
+        tip: d === 1 ? `Une bande de 1, c’est ${a} cases.` : `${X(a, d)} = ${A2}.`
+      },
+      {
+        q: `${A1} − ${A2}`,
+        v: p,
+        rec: null,
+        view: BV(V, { vals: { all: A1, '0,1': A2 } }),
+        say: `Ce qui reste, c’est ${X(a, b)}.`,
+        tip: `${A1} − ${A2} = ${p}.`
+      }
+    );
+    R.end = {
+      view: BV(V, { minus: false, cols: [b], top: [b], vals: { '0,0': p } }),
+      say: `Donc ${X(a, b)} = ${X(a, B)} − ${X(a, d)} = ${p}.`
+    };
+    return R;
+  }
+  // couper en dizaines et unités : les colonnes au niveau 2 (7 × 24 = 7 × 20 + 7 × 4), les rangées au niveau 3
+  // (13 × 17 = 10 × 17 + 3 × 17)
+  const byRow = L === 3,
+    [big, small] = byRow ? [10, a - 10] : [b - u, u],
+    A1 = byRow ? 10 * b : a * big,
+    A2 = byRow ? small * b : a * small,
+    V = byRow
+      ? { cols: [b], rows: [10, small], top: [b], left: [10, small] }
+      : { cols: [big, small], rows: [a], top: [big, small], left: [a] },
+    k1 = byRow ? '0,0' : '0,0',
+    k2 = byRow ? '1,0' : '0,1',
+    q1 = byRow ? X(10, b) : X(a, big),
+    q2 = byRow ? X(small, b) : X(a, small);
+  R.steps.push(
+    {
+      q: q1,
+      v: A1,
+      rec: null,
+      view: BV(V, { focus: [k1] }),
+      say: byRow
+        ? `On coupe les ${a} rangées en 10 + ${small}. D’abord 10 rangées de ${b}.`
+        : `On coupe ${b} en ${big} + ${small}. D’abord ${a} rangées de ${big}.`,
+      tip: byRow ? `10 rangées de ${b}, c’est ${A1}.` : `${X(a, big / 10)} = ${A1 / 10}, donc ${q1} = ${A1}.`
+    },
+    {
+      q: q2,
+      v: A2,
+      rec: byRow ? (b <= 12 && small >= 2 ? ['x', small, b] : null) : small >= 2 ? ['x', a, small] : null,
+      view: BV(V, { vals: { [k1]: A1 }, focus: [k2] }),
+      say: byRow ? `Puis ${small} rangées de ${b}.` : `Puis ${a} rangées de ${small}.`,
+      tip:
+        byRow && b > 10
+          ? `${X(small, b)} = ${X(small, b - (b % 10))} + ${X(small, b % 10)} = ${A2}.`
+          : `${q2} = ${A2}.`
+    },
+    {
+      q: `${A1} + ${A2}`,
+      v: p,
+      rec: null,
+      view: BV(V, { vals: { [k1]: A1, [k2]: A2 } }),
+      say: `On rassemble les deux morceaux.`,
+      tip: `${A1} + ${A2} = ${p}.`
+    }
+  );
+  R.end = { view: BV(V, { vals: { [k1]: A1, [k2]: A2 } }), say: `Donc ${X(a, b)} = ${q1} + ${q2} = ${p}.` };
+  return R;
+}
+// n ÷ b en blocs : b rangées, n cases coupées en deux morceaux faciles (168 ÷ 7 : 140 et 28)
+function bigDiv(L, i) {
+  let b, q;
+  if (L === 2) {
+    b = ri(3, 9);
+    do q = ri(12, 29);
+    while (q % 10 === 0 || b * q > 300);
+  } else if (i % 2) {
+    b = ri(11, 15);
+    q = ri(12, 19);
+  } else {
+    b = ri(3, 9);
+    do q = ri(31, 99);
+    while (q % 10 === 0 || b * q < 100);
+  }
+  const n = b * q,
+    u = q % 10,
+    t = q - u,
+    A1 = b * t,
+    A2 = b * u,
+    V = { cols: [t, u], rows: [b], top: ['?', '?'], left: [b] },
+    R = { it: { op: ':', a: n, b }, mode: 'big', steps: [], err: 0 };
+  R.steps.push(
+    {
+      q: `${A1} ÷ ${b}`,
+      v: t,
+      rec: null,
+      view: BV(V, { vals: { '0,0': A1, '0,1': A2 }, focus: ['0,0'] }),
+      say: `${n} cases en ${b} rangées. On les coupe en ${A1} + ${A2}. D’abord ${A1} ÷ ${b}.`,
+      tip: `${X(b, t)} = ${A1}, donc ${A1} ÷ ${b} = ${t}.`
+    },
+    {
+      q: `${A2} ÷ ${b}`,
+      v: u,
+      rec: b <= 10 && u >= 2 ? [':', A2, b] : null,
+      view: BV(V, { vals: { '0,0': A1, '0,1': A2 }, top: [t, '?'], focus: ['0,1'] }),
+      say: `Puis ${A2} ÷ ${b}.`,
+      tip: `${X(b, u)} = ${A2}, donc ${A2} ÷ ${b} = ${u}.`
+    },
+    {
+      q: `${t} + ${u}`,
+      v: q,
+      rec: null,
+      view: BV(V, { vals: { '0,0': A1, '0,1': A2 }, top: [t, u] }),
+      say: `On rassemble les deux morceaux : combien de cases par rangée ?`,
+      tip: `${t} + ${u} = ${q}.`
+    }
+  );
+  R.end = {
+    view: BV(V, { vals: { '0,0': A1, '0,1': A2 }, top: [t, u] }),
+    say: `Donc ${n} ÷ ${b} = ${A1} ÷ ${b} + ${A2} ÷ ${b} = ${q}.`
+  };
+  return R;
+}
+// le dessin en blocs : des rectangles proportionnels (un petit morceau garde une taille lisible)
+function drawBlocks(view) {
+  const { cols, rows, vals, focus, minus, top, left } = view,
+    half = 60,
+    sum = l => l.reduce((x, y) => x + y, 0),
+    span = (l, len) => {
+      // les longueurs, proportionnelles, avec 22 % au moins par morceau
+      const w = l.map(v => Math.max(v / sum(l), l.length > 1 ? (minus ? 0.27 : 0.22) : 1));
+      return w.map(x => (x / sum(w)) * len);
+    },
+    W = 92,
+    H = Math.max(34, Math.min(92, (W * sum(rows)) / sum(cols))),
+    ws = span(cols, W),
+    hs = span(rows, H),
+    x0 = -W / 2 + 6,
+    y0 = -H / 2 + 6,
+    xs = ws.map((_, i) => x0 + sum(ws.slice(0, i)) + i * 2),
+    ys = hs.map((_, i) => y0 + sum(hs.slice(0, i)) + i * 2),
+    fs = 8.5,
+    txt = (x, y, v, anchor = 'middle', cls = '') =>
+      `<text class="lb ${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${fs}" text-anchor="${anchor}">${v}</text>`;
+  let o = '';
+  rows.forEach((_, r) =>
+    cols.forEach((_, c) => {
+      const k = `${r},${c}`,
+        cut = minus && c === cols.length - 1,
+        two = cols.length > 1 ? c > 0 : r > 0,
+        dim = focus && !focus.includes(k),
+        cls = (cut ? 'bk gh' : two ? 'bk c2' : 'bk c1') + (dim ? ' dim' : '');
+      o += `<rect class="${cls}" x="${xs[c].toFixed(1)}" y="${ys[r].toFixed(1)}" width="${ws[c].toFixed(1)}" height="${hs[r].toFixed(1)}" rx="3"/>`;
+      if (vals[k] != null)
+        o += txt(
+          xs[c] + ws[c] / 2,
+          ys[r] + hs[r] / 2 + fs * 0.35,
+          (cut ? '−' : '') + vals[k],
+          'middle',
+          dim ? 'in dm' : 'in'
+        );
+    })
+  );
+  // les côtés : au-dessus de chaque colonne, à gauche de chaque rangée
+  cols.forEach((_, c) => {
+    const v = top[c] ?? cols[c];
+    o += txt(
+      xs[c] + ws[c] / 2,
+      y0 - 3,
+      v,
+      'middle',
+      v === '?' ? 'ask' : minus && c === cols.length - 1 ? 'two' : ''
+    );
+  });
+  // la bande qu'on enlève : sous le rectangle, sa largeur entière (et ses cases, une fois trouvées)
+  if (minus) {
+    const yb = y0 + H + 2 * (rows.length - 1) + 5;
+    o += `<path class="cutl" d="M${x0.toFixed(1)} ${yb.toFixed(1)}H${(x0 + sum(ws) + 2 * (cols.length - 1)).toFixed(1)}"/>`;
+    o += txt(
+      x0 + (sum(ws) + 2) / 2,
+      yb + 9,
+      vals.all != null ? `${view.full} de large : ${vals.all} cases` : `${view.full} de large`,
+      'middle',
+      'two'
+    );
+  }
+  rows.forEach((_, r) => (o += txt(x0 - 3, ys[r] + hs[r] / 2 + fs * 0.35, left[r] ?? rows[r], 'end')));
+  const svg = $('board');
+  svg.setAttribute('viewBox', `${-half} ${-half} ${2 * half} ${2 * half}`);
+  svg.innerHTML = `<g id="bg">${o}</g>`;
+  svg.setAttribute(
+    'aria-label',
+    `Un rectangle de ${sum(rows)} rangées de ${sum(cols)}, coupé en ${rows.length * cols.length} morceaux.`
+  );
+}
+
 // « 8, 16, 24… 56 » : compter de n en n, k fois
 function countBy(n, k) {
   const l = Array.from({ length: k }, (_, i) => n * (i + 1));
@@ -288,6 +530,7 @@ const P = 10, // une case et son espace
   GAP = 5, // l'écart entre les deux morceaux coupés
   M = 13; // la place pour les nombres autour
 function drawBoard(view, R, how = {}) {
+  if (view.blocks) return drawBlocks(view);
   const { rows, cols, add, ghost, cut, focus, top, left } = view,
     side = Math.max(6, R.size) * P + (cut ? GAP : 0),
     half = side / 2 + M,
@@ -363,13 +606,35 @@ function turnBoard(next, R, done) {
 const HOW = {
   x: [
     '7&nbsp;×&nbsp;8, ce sont 7 rangées de 8 cases',
-    'On le tourne, on le coupe ou on lui ajoute une rangée'
+    'On le coupe en morceaux faciles, on additionne (ou on enlève une bande)'
   ],
   ':': [
     '56&nbsp;÷&nbsp;8 : 56 cases rangées par 8. Combien de rangées ?',
-    'Puis on le tourne : 56&nbsp;÷&nbsp;7, en rangées de 7'
+    'Les grands : on coupe les cases en deux morceaux faciles à partager'
   ]
 };
+// les trois niveaux, pour × et pour ÷
+const LVL = {
+  x: [
+    { n: 'Les tables', d: '7 × 8 en cases : on le coupe, on lui ajoute une rangée.' },
+    { n: '2 chiffres × 1', d: '7 × 24 = 7 × 20 + 7 × 4 ; 7 × 19 = 7 × 20 − 7.' },
+    { n: '2 chiffres × 2', d: '13 × 17 = 10 × 17 + 3 × 17 ; 14 × 19 = 14 × 20 − 14.' }
+  ],
+  ':': [
+    { n: 'Les tables', d: '56 ÷ 8 : 56 cases en rangées de 8. Combien de rangées ?' },
+    { n: 'Jusqu’à 300', d: '168 ÷ 7 = 140 ÷ 7 + 28 ÷ 7.' },
+    { n: 'Plus grand', d: '432 ÷ 6 = 420 ÷ 6 + 12 ÷ 6 ; 156 ÷ 12.' }
+  ]
+};
+function renderLevels() {
+  // une partie du programme du jour se joue au niveau 1 : pas de choix
+  $('lvl').hidden = $('lvlTxt').hidden = $('lvl').previousElementSibling.hidden = !!MIS;
+  appLevelUI($('lvl'), $('lvlTxt'), LVL[OPR], level(), l => {
+    ST.lvl = Object.assign({}, ST.lvl, { [OPR]: l });
+    saveST();
+    renderLevels();
+  });
+}
 // la bannière : 3 rangées de 7 coupées en 5 + 2, et le même rectangle tourné (le dessin de la tuile dans l'app)
 function drawArt() {
   const cells = (x0, y0, rows, cols, cut) => {
@@ -403,6 +668,7 @@ function renderMenu() {
       : 'Chaque calcul est un rectangle de cases : tourne-le, coupe-le, comprends-le.';
   $('how1').innerHTML = HOW[OPR][0];
   $('how2').innerHTML = HOW[OPR][1];
+  renderLevels();
   drawArt();
   const S = appLoad(),
     W = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
@@ -453,9 +719,14 @@ function start() {
   prefs();
   appRunStart(); // D2 : pour dire à la fin ce qui a progressé
   const F = appLoad().facts || {},
-    items = pickItems();
+    lv = level(),
+    rounds =
+      lv === 1
+        ? pickItems().map((it, i) => makeRound(it, i, F))
+        : Array.from({ length: N_BIG }, (_, i) => (OPR === ':' ? bigDiv(lv, i) : bigRound(lv, i)));
   G = {
-    rounds: items.map((it, i) => makeRound(it, i, F)),
+    lv,
+    rounds,
     n: 0,
     si: 0,
     inp: '',
@@ -464,7 +735,8 @@ function start() {
     lock: false,
     missed: new Map()
   };
-  for (const R of G.rounds) R.size = Math.max(...R.steps.map(s => Math.max(s.view.rows, s.view.cols)));
+  for (const R of G.rounds)
+    R.size = Math.max(...R.steps.map(s => Math.max(s.view.rows || 0, s.view.cols || 0)));
   $('over').classList.remove('on');
   show('game');
   nextRound();
@@ -584,8 +856,8 @@ function finish() {
   saveST();
   appDay('rect');
   if (MIS) appMissionDone(MIS);
-  // pièces pour ton canard : 2, +1 pour 2 étapes justes, +3 sans erreur
-  const coins = window.Duck ? Duck.earn(2 + Math.round(G.ok / 2) + (G.err ? 0 : 3)) : 0,
+  // pièces pour ton canard : 2, +1 pour 2 étapes justes, +2 par niveau au-dessus du 1er, +3 sans erreur
+  const coins = window.Duck ? Duck.earn(2 + Math.round(G.ok / 2) + (G.lv - 1) * 2 + (G.err ? 0 : 3)) : 0,
     les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   sfx('win');
   $('resStars').innerHTML = [1, 2, 3]

@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 82 : lot D commencé, D1 à D6 faits ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 83 : lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 81 (début du lot D) est sur main ; elle attend d'être essayée sur téléphone. La 82 (Le mur) est sur la branche.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 81 (début du lot D) est sur main ; elle attend d'être essayée sur téléphone. La 82 (Le mur) et la 83 (niveaux de Rectangles et du Nombre caché) sont sur la branche.
 
 | Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -333,6 +333,7 @@ Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D
   - Chaque étape compte dans la mémoire des calculs ; le calcul entier, construit sans erreur, compte comme « juste mais lent » (il reviendra dans les révisions).
   - Après une erreur, la bonne réponse et une explication tirée du dessin (« Compte de 7 en 7 : 7, 14, 21… »).
   - Le programme du jour peut lui confier ses calculs (`?prog`).
+  - Niveaux (v83), choisis dans le menu (le premier est proposé d'après ce que la personne sait déjà) : 1 les tables ; 2 deux chiffres × un (7 × 24 = 7 × 20 + 7 × 4, ou 7 × 19 = 7 × 20 − 7 en enlevant une bande) ; 3 deux chiffres × deux (18 × 15 = 10 × 15 + 8 × 15). En division : jusqu'à 300 (96 ÷ 8 = 80 ÷ 8 + 16 ÷ 8), puis plus grand (156 ÷ 13, 237 ÷ 3). Aux niveaux 2 et 3, les morceaux sont des blocs à l'échelle, le nombre de cases écrit dedans. Une mission du programme se joue toujours au niveau 1.
   - Reste à essayer sur un vrai téléphone, avec un enfant et un adulte.
 
 - [x] D4 · Jeu Le nombre caché (prépare la division, lot C)
@@ -343,6 +344,7 @@ Les jeux actuels (Bulles, Pêche, Phare, Clash) entraînent la vitesse. Le lot D
   - En + et en − : de 6 à 13, de combien est le bond ? (6 + ? = 13, puis 13 − 6), en passant par 10 quand le bond le franchit. Le jeu relie ainsi l'addition et la soustraction.
   - La ligne reste cachée jusqu'à la réponse, puis le canard fait ses bonds ; après une erreur, une explication tirée du dessin (« Compte les bonds : 8, 16, 24… 56. Ça fait 7 bonds. »).
   - Chaque étape compte dans la mémoire des calculs (avec la bonne opération : 56 ÷ 8, 13 − 6), et la fin de partie a son encadré « Ce qui a progressé » (D2).
+  - Revu en v83 : une seule question par manche (la même question deux fois, c'était lassant), 10 manches au niveau 1. Trois niveaux choisis dans le menu : 1 les tables (en + et −, jusqu'à 20) ; 2 de grands bonds (13 × ? = 91, 25 × ? = 175 ; en + et −, 2 chiffres : 47 + ? = 83) ; 3 un départ décalé (36 + 5 × ? = 61, 50 − 7 × ? = 29, ? + 5 × 3 = 46 ; en + et −, 3 chiffres : 357 + ? = 700). Une mission du programme se joue au niveau 1.
   - Le diagnostic (D1) le propose pour la table voisine et l'opération confondue en division, et pour l'erreur à 1 près et l'opération confondue en + et −. Le programme du jour peut lui confier ses calculs (`?prog`).
   - Reste à essayer sur un vrai téléphone, avec un enfant et un adulte.
 

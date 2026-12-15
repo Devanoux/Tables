@@ -15,7 +15,8 @@
 //   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division) ;
 //   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, Rectangles (une partie confiée par le
 //     programme du jour, jouée jusqu'au bout) (lotd) ; Le nombre caché joué jusqu'au bout dans les quatre
-//     opérations, ses erreurs bien classées (cache) ; Vrai ou faux express joué jusqu'au bout dans les quatre
+//     opérations, ses erreurs bien classées (cache) ; ses niveaux 2 et 3 et ceux de Rectangles, choisis dans le
+//     menu et joués jusqu'au bout (niveaux) ; Vrai ou faux express joué jusqu'au bout dans les quatre
 //     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur).
 //
@@ -626,7 +627,8 @@ test('cache', async ({ b, url }) => {
         ty: (A.errs || []).map(e => e.ty).join()
       };
     });
-    if (!r.over || r.err !== 1 || r.ok !== 15 || !r.nb)
+    // niveau 1 : 10 manches, une seule question chacune
+    if (!r.over || r.err !== 1 || r.ok !== 9 || !r.nb)
       throw new Error(`${op} : partie du Nombre caché ${JSON.stringify(r)}`);
     // l'erreur d'une unité est bien comprise : table voisine en × et ÷, à 1 près en + et −
     const attendu = op === 'x' || op === ':' ? 'voisine' : 'unpres';
@@ -634,6 +636,61 @@ test('cache', async ({ b, url }) => {
     if (errs.length) throw new Error(`${op} : ${errs.join(' | ')}`);
     await ctx.close();
   }
+});
+
+// Le nombre caché et Rectangles, niveaux 2 et 3 : le choix dans le menu est gardé, les parties vont jusqu'au bout
+test('niveaux', async ({ b, url }) => {
+  const jeux = [
+    ['cache.html', 'cache-v1', ['x', '+', '-', ':']],
+    ['rectangles.html', 'rect-v1', ['x', ':']]
+  ];
+  for (const [page, cle, ops] of jeux)
+    for (const op of ops)
+      for (const L of [2, 3]) {
+        const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+        await ctx.addInitScript(op => {
+          const st = window.setTimeout;
+          window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 120), ...a);
+          if (sessionStorage.getItem('ok')) return;
+          sessionStorage.setItem('ok', 1);
+          localStorage.setItem(
+            'tables-du-jour-v1',
+            JSON.stringify({ name: 'Test', op, facts: {}, path: {} })
+          );
+        }, op);
+        const p = await ctx.newPage();
+        const errs = [];
+        p.on('pageerror', e => errs.push(e.message));
+        await p.goto(url + page);
+        await p.waitForTimeout(300);
+        // sans historique, on commence au niveau 1 ; un toucher sur le niveau le choisit et le garde
+        const avant = await p.evaluate(() => document.querySelector('#lvl .on b').textContent);
+        if (avant !== '1') throw new Error(`${page} ${op} : niveau proposé ${avant} au lieu de 1`);
+        await p.click(`#lvl [data-l="${L}"]`);
+        const garde = await p.evaluate(cle => JSON.parse(localStorage.getItem(cle) || '{}').lvl, cle);
+        if (!garde || !Object.values(garde).includes(L))
+          throw new Error(`${page} ${op} : niveau ${L} pas gardé ${JSON.stringify(garde)}`);
+        await evalMax(p, 'start()');
+        for (let n = 0; n < 400; n++) {
+          if (await p.evaluate(() => $('over').classList.contains('on'))) break;
+          await p.evaluate(() => {
+            if (G && !G.lock && G.n < G.rounds.length) String(cur().steps[G.si].v).split('').forEach(key);
+          });
+          await p.waitForTimeout(80);
+        }
+        await p
+          .waitForFunction(() => $('over').classList.contains('on'), null, { timeout: 8000 })
+          .catch(() => {});
+        const r = await p.evaluate(() => ({
+          over: $('over').classList.contains('on'),
+          lv: G.lv,
+          err: G.err
+        }));
+        if (!r.over || r.lv !== L || r.err)
+          throw new Error(`${page} ${op} niveau ${L} : ${JSON.stringify(r)}`);
+        if (errs.length) throw new Error(`${page} ${op} niveau ${L} : ${errs.join(' | ')}`);
+        await ctx.close();
+      }
 });
 
 // lot D, D5 : Vrai ou faux express, une partie jouée jusqu'au bout dans chaque opération ; la 1re carte piège est
