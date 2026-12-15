@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 81 (début du lot D) est sur main ; elle attend d'être essayée sur téléphone. La 82 (Le mur) et la 83 (niveaux de Rectangles et du Nombre caché) sont sur la branche.
+L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 83 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché) est sur main ; elle attend d'être essayée sur téléphone.
 
 | Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
