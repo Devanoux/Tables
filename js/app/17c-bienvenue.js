@@ -52,11 +52,13 @@ function onbShow() {
   $('obGo').textContent = OB.i === 3 ? 'Commencer le test' : 'Continuer';
   $('obStep').innerHTML = [
     () =>
-      `${dk}<h2>Comment tu t'appelles&nbsp;?</h2><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
-    () => `<h2>Tu veux travailler quoi&nbsp;?</h2>${opChoices(OB.op)}`,
-    () => `<h2>Combien de temps par jour&nbsp;?</h2>${minChoices(OB.min)}`,
+      `${dk}<h2>Comment tu t'appelles&nbsp;?</h2><p>Ce sera ton pseudo si tu joues en ligne avec tes amis.</p><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
     () =>
-      `${dk}<h2>Un petit test pour savoir où tu en es&nbsp;?</h2><p>5 minutes, du plus facile au plus dur.</p>`
+      `<h2>Tu veux travailler quoi&nbsp;?</h2><p>Ta séance en fera plus. Le reste revient quand même.</p>${opChoices(OB.op)}`,
+    () =>
+      `<h2>Combien de temps par jour&nbsp;?</h2><p>Tu pourras le changer dans Réglages.</p>${minChoices(OB.min)}`,
+    () =>
+      `${dk}<h2>Un petit test pour savoir où tu en es&nbsp;?</h2><p>5 minutes, du plus facile au plus dur. Il s'arrête tout seul quand ça devient trop dur&nbsp;: c'est normal.</p>`
   ][OB.i]();
   if (OB.i === 0) setTimeout(() => $('obName')?.focus(), 250);
 }
@@ -116,8 +118,8 @@ function openPref(kind) {
     note = started ? '<p class="mute ob-note">Ça compte dès demain.</p>' : '';
   $('prefIn').innerHTML =
     kind === 'op'
-      ? `<h2>À travailler</h2>${opChoices((S.pref && S.pref.op) || '*')}${note}`
-      : `<h2>Temps par jour</h2>${minChoices(prefMin())}${note}`;
+      ? `<h2>À travailler</h2><p class="mute">Ta séance en fait plus.</p>${opChoices((S.pref && S.pref.op) || '*')}${note}`
+      : `<h2>Temps par jour</h2><p class="mute">Ta séance tient dans ce temps.</p>${minChoices(prefMin())}${note}`;
   $('prefSheet').classList.add('on');
   sfx('open');
 }

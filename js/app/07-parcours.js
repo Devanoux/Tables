@@ -85,7 +85,7 @@ function renderHome(jump = false) {
   const mg = Duck.mastery();
   renderCoins();
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
-  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}` : 'Salut&nbsp;!';
+  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
   renderStreak();
   const key = (ALL() ? 'all' : OP()) + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {

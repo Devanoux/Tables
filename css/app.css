@@ -2502,7 +2502,11 @@ body[data-op] .ctoast .opt {
 }
 
 /* ================= Écrans de la maquette ================= */
-/* accueil : le bonjour et les pastilles sur la même ligne */
+/* accueil : les pastilles en haut à droite, le grand bonjour dessous */
+.hometop {
+  justify-content: flex-end;
+  padding-bottom: 4px;
+}
 #hello {
   line-height: 1.15;
   overflow: hidden;
@@ -3633,65 +3637,110 @@ body[data-op=':'] {
   color: var(--onop);
 }
 
-/* ================= Accueil (version 88) : le bonjour, la séance du jour repliée, puis le chemin ================= */
+/* ================= Accueil (version 89) : les pastilles, le bonjour dessous, la séance du jour, puis le chemin ================= */
 #hello {
-  min-width: 0;
-  font-size: 28px;
+  margin: 0 4px 16px;
+  font-size: 32px;
 }
-/* la séance du jour : repliée, une ligne de titre, une barre, un bouton ; la flèche déplie les étapes */
+/* la séance du jour : le gros chiffre, ton canard, la barre des étapes, une phrase, un seul bouton ;
+   « Voir les étapes » déplie le détail */
 .sc {
-  padding: 14px 16px 16px;
-  border-radius: 26px;
+  position: relative;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: 28px;
   background: var(--pg-tile);
 }
-.sc-h {
+.sc > small {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pg-acc);
+}
+.sc-n {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 0;
-  text-align: left;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 2px;
 }
-.sc-h > span {
-  flex: 1;
-  min-width: 0;
+.sc-n b {
+  font-size: 60px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
-.sc-h b {
+.sc-n span,
+.sc > p {
+  color: light-dark(#3a3a3f, #d1d1d6);
+}
+.sc-n span {
+  font-size: 20px;
+  font-weight: 800;
+}
+.sc > p {
+  margin: 2px 96px 0 0;
+  font-size: 15px;
+}
+.sc.fin > b {
   display: block;
-  font-size: 19px;
+  margin: 4px 96px 0 0;
+  font-size: 24px;
   font-weight: 900;
 }
-.sc-h small {
-  display: block;
-  margin-top: 1px;
+.sc > p.sc-sum {
+  margin: 12px 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 800;
+}
+.sc-dk {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  width: 92px;
+  height: 92px;
+  padding: 0;
+}
+.sc-dk svg {
+  width: 100%;
+  height: 100%;
+}
+.sc-dk.hop svg {
+  animation: schop 0.38s ease;
+}
+@keyframes schop {
+  40% {
+    transform: translateY(-14px) rotate(-6deg);
+  }
+}
+.sc-tog {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 4px 0;
   color: light-dark(#3a3a3f, #d1d1d6);
   font-size: 14px;
   font-weight: 800;
 }
-.sc-h .chev {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  padding: 8px;
-  border-radius: 50%;
-  background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.1));
+.sc-tog .chev {
+  width: 14px;
+  height: 14px;
   transform: rotate(90deg);
   transition: transform 0.2s;
 }
-.sc.open .sc-h .chev {
+.sc.open .sc-tog .chev {
   transform: rotate(-90deg);
-}
-.sc.fin {
-  padding-bottom: 14px;
 }
 .sc-bar {
   display: flex;
   gap: 4px;
-  margin: 12px 0 0;
+  margin: 16px 0 0;
 }
 .sc-bar i {
   flex: 1;
-  height: 6px;
+  height: 8px;
   border-radius: 4px;
   background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.14));
 }
@@ -3702,7 +3751,7 @@ body[data-op=':'] {
 .sc-more {
   display: grid;
   gap: 6px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .sc-st,
 .sc .porte {
@@ -3838,6 +3887,13 @@ body[data-op=':'] {
   display: block;
   font-size: 15px;
   font-weight: 800;
+}
+.sc-lv small {
+  display: block;
+  margin-top: 1px;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 700;
 }
 .sc-mini {
   flex: none;

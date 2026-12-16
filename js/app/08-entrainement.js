@@ -1,6 +1,14 @@
 // Entraînement personnalisé sur les calculs difficiles.
 
 // Calculs difficiles : ratés au moins une fois et pas encore remontés à 3 étoiles
+const DAYTXT = d =>
+  d === TODAY()
+    ? "aujourd'hui"
+    : d === YEST()
+      ? 'hier'
+      : d
+        ? 'le ' + d.slice(8, 10) + '/' + d.slice(5, 7)
+        : '';
 // op « * » : les calculs difficiles des quatre opérations
 function hardFacts(op = POOL()) {
   return Object.entries(S.facts)
@@ -45,7 +53,8 @@ function renderTrain() {
   $('trainPickT').textContent = isX() ? 'Réviser une table' : 'Réviser une étape';
   if (!pool.length) {
     $('trainN').textContent = '0';
-    $('trainTxt').textContent = "Rien à réviser pour l'instant.";
+    $('trainTxt').textContent =
+      "Rien à réviser pour l'instant. Fais ta première leçon ou joue à un jeu : tes erreurs arriveront ici.";
     go_.disabled = true;
   } else {
     go_.disabled = false;
@@ -53,28 +62,32 @@ function renderTrain() {
     $('trainN').textContent = n;
     $('trainTxt').textContent =
       (n
-        ? `calcul${n > 1 ? 's' : ''} à revoir · 3 min`
+        ? `calcul${n > 1 ? 's' : ''} difficile${n > 1 ? 's' : ''} à retravailler. Une séance : 15 calculs, les plus fragiles d'abord (environ 3 minutes).`
         : due.length
-          ? 'Rien à corriger · 3 min'
-          : 'Tout est à jour') + (ALL() ? ' · tout mélangé' : '');
-    go_.textContent = 'Réviser';
+          ? 'Aucune erreur à corriger. Une séance garde en tête ce que tu as appris.'
+          : 'Tout est à jour. Tu peux quand même t’entraîner.') +
+      (ALL() ? ' Tes quatre opérations sont mélangées.' : '');
+    go_.textContent = n ? 'Réviser mes erreurs' : 'Révision mélangée';
   }
-  $('hardTitle').textContent = 'À revoir';
+  $('hardTitle').textContent = hard.length
+    ? `Tes calculs difficiles (${hard.length})`
+    : 'Tes calculs difficiles';
   if (!hard.length) {
-    $('hardList').innerHTML = '<div class="hempty">Aucun pour le moment.</div>';
+    $('hardList').innerHTML =
+      '<div class="hempty">Aucun pour le moment. Dès que tu rates un calcul, il arrive ici.</div>';
     return;
   }
-  const show = hardAll ? hard : hard.slice(0, 4);
+  const show = hardAll ? hard : hard.slice(0, 5);
   $('hardList').innerHTML =
     show
       .map(k => {
         const f = S.facts[k],
           it = hardItem(k, f),
           lv = f.box ?? 0;
-        return `<button class="hrow" data-k="${k}"><b>${opLabel(k, f)}</b><small>${isSkill(k) ? esc(opSkName(keyOp(k), k.split('@')[1])) : ''}</small><span class="st" aria-label="${lv} étoile${lv > 1 ? 's' : ''} sur 5">${[1, 2, 3, 4, 5].map(n => star(n <= lv)).join('')}</span><span class="tip2"><b>${opFull(it)}</b> · ${esc(tipOf(it).full)}</span></button>`;
+        return `<button class="hrow" data-k="${k}"><b>${opLabel(k, f)}</b><small>${isSkill(k) ? esc(opSkName(keyOp(k), k.split('@')[1])) + '<br>' : ''}raté ${f.err} fois${f.src ? '<br>' + f.src + (f.eday ? ', ' + DAYTXT(f.eday) : '') : ''}</small><span class="st" aria-label="${lv} étoile${lv > 1 ? 's' : ''} sur 5">${[1, 2, 3, 4, 5].map(n => star(n <= lv)).join('')}</span><span class="tip2"><b>${opFull(it)}</b> · ${esc(tipOf(it).full)}</span></button>`;
       })
       .join('') +
-    (hard.length > 4
+    (hard.length > 5
       ? `<button class="btn soft" id="hardMore">${hardAll ? 'Voir moins' : 'Voir les ' + hard.length}</button>`
       : '');
 }

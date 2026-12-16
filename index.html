@@ -25,12 +25,12 @@
       <!-- ================= PARCOURS ================= -->
       <section class="screen on" id="home">
         <div class="top hometop">
-          <h1 class="hello" id="hello">Salut&nbsp;!</h1>
           <div class="topr">
             <div class="streak" data-streak></div>
             <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
+        <h1 class="hello" id="hello">Salut&nbsp;!</h1>
         <div id="prog"></div>
         <div id="pathBox"></div>
       </section>
@@ -48,12 +48,30 @@
           <span class="th-dk" id="trainDk" aria-hidden="true"></span>
           <div class="n" id="trainN">0</div>
           <p id="trainTxt"></p>
-          <button class="btn" id="trainGo">Réviser</button>
+          <button class="btn" id="trainGo">Réviser mes erreurs</button>
         </div>
-        <h2 class="sec" id="hardTitle">À revoir</h2>
+        <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
         <div class="hard" id="hardList"></div>
         <h2 class="sec" id="trainPickT">Réviser une table</h2>
         <div class="tpick" id="trainTables"></div>
+        <details class="card how">
+          <summary>Comment ça marche&nbsp;?</summary>
+          <ul>
+            <li>Chaque calcul raté, dans le parcours ou dans un jeu, arrive dans ta liste.</li>
+            <li>
+              Réussi vite, un jour après l'autre, il gagne une étoile (5 au total). Juste mais lent, ou avec
+              un indice : pas d'étoile, tu le sais mais pas encore par cœur.
+            </li>
+            <li>
+              Il revient juste avant que tu risques de l'oublier : d'abord le lendemain, puis de plus en plus
+              loin. Une erreur le remet à 0 étoile, et il revient le jour même.
+            </li>
+            <li>
+              Pour les grands calculs (47 + 38, 724 − 365…), c'est la méthode qui gagne des étoiles : de
+              nouveaux calculs du même genre reviennent.
+            </li>
+          </ul>
+        </details>
       </section>
 
       <!-- ================= PROGRÈS ================= -->
@@ -103,15 +121,24 @@
         </div>
         <h2 class="sec">Profil</h2>
         <div class="slist">
-          <button id="nameBtn"><span>Pseudo</span><span class="v" id="setName"></span></button
-          ><button data-go="duck"><span>Mon canard</span><span class="v" id="setDuck"></span></button>
+          <button id="nameBtn">
+            <span>Pseudo<small>Le nom que tes amis voient en ligne</small></span
+            ><span class="v" id="setName"></span></button
+          ><button data-go="duck">
+            <span>Mon canard<small>Tes amis le voient en ligne</small></span
+            ><span class="v" id="setDuck"></span>
+          </button>
         </div>
         <h2 class="sec">Ma séance</h2>
         <div class="slist">
-          <button id="prefOpBtn"><span>À travailler</span><span class="v" id="setPrefOp"></span></button
-          ><button id="prefMinBtn"><span>Temps par jour</span><span class="v" id="setPrefMin"></span></button
+          <button id="prefOpBtn">
+            <span>À travailler<small>Ta séance en fait plus</small></span
+            ><span class="v" id="setPrefOp"></span></button
+          ><button id="prefMinBtn">
+            <span>Temps par jour<small>Ta séance tient dans ce temps</small></span
+            ><span class="v" id="setPrefMin"></span></button
           ><button id="placeBtn">
-            <span>Test de niveau</span>
+            <span>Test de niveau<small>5 minutes pour te placer au bon niveau</small></span>
           </button>
         </div>
         <h2 class="sec">Affichage</h2>
@@ -140,7 +167,7 @@
         <h2 class="sec">Données</h2>
         <div class="slist">
           <button id="resetBtn" class="danger">
-            <span>Tout effacer</span>
+            <span>Tout effacer<small>Parcours, série de jours, stats et records</small></span>
           </button>
         </div>
         <p class="mute" id="appVer" style="font-size: 13px; text-align: center">Tables du jour</p>

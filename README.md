@@ -20,14 +20,16 @@ tout) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de 
 programme du jour : sa leçon vient de l'opération préférée si elle n'est pas trop loin dans le fil, et sa longueur
 suit le temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Ils se changent dans Réglages, « Ma séance ».
 
-**L'accueil** (onglet Parcours) : le bonjour, puis la carte de la séance du jour, repliée (son nom, les étapes faites,
-les minutes qui restent, une barre, un seul bouton) pour laisser voir le parcours dessous. Sa flèche déplie la liste
-des étapes, la porte de la nouvelle table, le test de niveau et ton niveau dans Mon programme. Puis le chemin des
-leçons : des pastilles rondes sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule
-ouvre les astuces), le canard à côté de la leçon en cours.
+**L'accueil** (onglet Parcours) : les pastilles (série, pièces) en haut, le grand bonjour dessous, puis la carte
+de la séance du jour : le gros chiffre des étapes faites, le temps qui reste, ton canard (il ouvre Mon canard), une
+barre, une phrase sur ce qui t'attend (« Révisions, rattrapage et le jeu du jour. ») et un seul bouton. « Voir les
+étapes » déplie la liste des étapes, la porte de la nouvelle table, le test de niveau et ton niveau dans Mon
+programme ; replié par défaut, le parcours se voit dès l'ouverture. Puis le chemin des leçons : des pastilles rondes
+sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
+côté de la leçon en cours.
 
-L'interface montre peu de texte (v88) : des titres courts, presque pas de sous-titres dans Réglages, Réviser et Jeux.
-Le détail vient quand on touche (astuces, étapes de la séance, calcul à revoir).
+Le texte reste court mais utile (v88, v89) : Réviser explique la séance et dit combien de fois chaque calcul a été
+raté ; Réglages garde un sous-titre quand il apprend quelque chose ; Jeux n'a plus de note.
 
 **Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs
 (« Ce qui coince » et les étapes de +, − et ÷ en sont retirés en v87 : Réviser montre déjà ce qui est à revoir).
