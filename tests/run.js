@@ -10,8 +10,8 @@
 //     quelques secondes, en × et en ÷ ;
 //   - le thème choisi dans Réglages (clair / sombre) est suivi par l'app et par un jeu ;
 //   - lot B : les types d'erreur et la mémoire des calculs (memoire), et le programme du jour joué en jeux,
-//     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, « Ce qui coince »
-//     et l'atelier (depart) ;
+//     qui reçoivent les calculs choisis et cochent leur étape (programme) ; le test de départ, les types
+//     d'erreur et l'atelier (depart) ;
 //   - lot C : la division (erreurs, reste en deux questions), Mon programme et la révision mélangée (division) ;
 //   - lot D : le jeu proposé selon ce qui coince, la phrase de fin de partie, Rectangles (une partie confiée par le
 //     programme du jour, jouée jusqu'au bout) (lotd) ; Le nombre caché joué jusqu'au bout dans les quatre
@@ -21,8 +21,8 @@
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
 //   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
 //   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard) ;
-//   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu, le bilan dans Progrès
-//     (bienvenue).
+//   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; version 87 : Progrès
+//     sans bilan ni « Ce qui coince » (bienvenue).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -328,7 +328,7 @@ test('programme', async ({ b, url }) => {
   }
 });
 
-// lots B8 et C4 : le test de départ, toutes opérations, place au bon niveau ; B9 et B5 : « Ce qui coince » et l'atelier
+// lots B8 et C4 : le test de départ, toutes opérations, place au bon niveau ; B9 et B5 : le type d'erreur et l'atelier
 test('depart', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await ctx.newPage();
@@ -367,18 +367,18 @@ test('depart', async ({ b, url }) => {
   const r = await p.evaluate(() => ({ cur: FIL[filCur()].id, niv: filNiv(), again: placeable() }));
   if (r.cur !== 't6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
   await p.evaluate(() => switchOp('x'));
-  // une erreur « table voisine » : elle apparaît dans « Ce qui coince », et l'atelier se lance
-  await p.evaluate(() => {
+  // une erreur « table voisine » : elle est reconnue, et l'atelier la reprend
+  const cc = await p.evaluate(() => {
     for (let i = 0; i < 3; i++)
       record({ a: 7, b: 8, op: 'x', t0: Date.now() - 2000 }, false, false, 'Test', 63);
     save();
-    go('stats');
+    return {
+      ty: memTypes(S, TODAY(), 14, mine).map(([t]) => ERRT[t].n),
+      n: atelierItems(10, 'x').length
+    };
   });
-  const cc = await p.evaluate(() => $('coince').textContent);
-  if (!/Table voisine/.test(cc)) throw new Error('« Ce qui coince » ne montre pas la table voisine : ' + cc);
-  await p.evaluate(() => $('coinceGo').click());
-  if (!(await p.evaluate(() => $('quiz').classList.contains('on') && Q.items.length > 0)))
-    throw new Error("l'atelier ne démarre pas");
+  if (!cc.ty.includes('Table voisine') || !cc.n)
+    throw new Error('table voisine et atelier : ' + JSON.stringify(cc));
   sansErreur(p);
   await ctx.close();
 });
@@ -473,7 +473,7 @@ test('division', async ({ b, url }) => {
 });
 
 // version 86 : le premier lancement (pseudo, opération préférée, temps par jour, test), la séance qui s'y adapte,
-// ALL IN dans un jeu, le bilan de la semaine dans Progrès (un point sur l'onglet)
+// ALL IN dans un jeu ; version 87 : Progrès sans bilan ni « Ce qui coince »
 test('bienvenue', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // pas de serveur de jeu en ligne
@@ -529,19 +529,28 @@ test('bienvenue', async ({ b, url }) => {
   await p.waitForTimeout(400);
   const ban = await p.evaluate(() => document.querySelector('.ac-mis')?.textContent || '');
   if (!/All in/.test(ban)) throw new Error(`ALL IN dans Bulles : « ${ban} »`);
-  // le bilan de la semaine dernière : un point sur Progrès, sa carte en haut de Progrès, pas d'ouverture seule
+  // Progrès, pour l'instant sans bilan ni « Ce qui coince » : même avec un bilan prêt, rien ne s'ouvre ni ne s'affiche
   await p.goto(url + 'index.html');
   await p.waitForTimeout(300);
-  const w = await p.evaluate(() => {
+  await p.evaluate(() => {
     S.semH = [{ w: wkAdd(wkKey(), -7), n: 40, ok: 30, days: [wkAdd(wkKey(), -7)], newM: [], ms: 0, nt: 0 }];
     delete S.semSeen;
     save();
-    renderWrapDot();
-    const dot = document.querySelector('.tabs [data-go="stats"]').classList.contains('dot');
-    go('stats');
-    return { dot, card: !!$('wnewGo'), open: !$('wrap').hidden };
   });
-  if (!w.dot || !w.card || w.open) throw new Error(`bilan dans Progrès : ${JSON.stringify(w)}`);
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  const w = await p.evaluate(() => {
+    setOp('+');
+    go('stats');
+    const t = $('stats').textContent;
+    return {
+      open: !$('wrap').hidden,
+      bilan: /bilan/i.test(t),
+      coince: /coince/i.test(t),
+      map: !$('mapBox').hidden
+    };
+  });
+  if (w.open || w.bilan || w.coince || w.map) throw new Error(`Progrès : ${JSON.stringify(w)}`);
   sansErreur(p);
   await ctx.close();
 });

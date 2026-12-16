@@ -27,7 +27,6 @@ function go(id) {
   }
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
-  if (['home', 'train', 'games', 'stats'].includes(id)) renderWrapDot();
   if (id === 'raceHome') renderRaceHome();
   if (id === 'raceHome' || id === 'lobby') raceArt($(id === 'lobby' ? 'raceArt3' : 'raceArt2'));
   if (id === 'games') renderGames();

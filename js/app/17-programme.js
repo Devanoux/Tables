@@ -561,13 +561,6 @@ function atelierItems(n, op = '*') {
     );
   return out.concat(shuffle(hard.map(k => item(k, lab(k))).concat(rest.map(k => item(k, 'Révision')))));
 }
-// l'atelier hors du programme (le canard de l'accueil, « Ce qui coince » dans Progrès) : 10 calculs ciblés
-function startAtelier() {
-  const items = atelierItems(10, OP());
-  if (!items.length) return;
-  sfx('tap');
-  startQuiz({ title: 'Atelier', src: 'Atelier', items, hints: true, retry: true });
-}
 // L'échauffement, les révisions et l'atelier se jouent dans l'opération que tu préfères (Réglages), sinon dans
 // l'opération choisie (en − : des soustractions ; en ALL IN : les quatre) ; ils ne mélangent les quatre
 // opérations que s'il n'y a encore rien à revoir dans celle-ci.

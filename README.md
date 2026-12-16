@@ -24,8 +24,10 @@ suit le temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Ils
 prochaine, un seul bouton), une ligne pour le niveau de Mon programme, puis le chemin des leçons : des pastilles
 rondes sur une route en pointillés, groupées par table ou par étape, le canard à côté de la leçon en cours.
 
-Le bilan de la semaine ne s'ouvre plus tout seul : le lundi, un point sur l'onglet Progrès et une carte « Ton bilan
-est prêt » en haut de Progrès l'annoncent.
+**Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs.
+« Ce qui coince », les étapes de +, − et ÷ et le bilan de la semaine en sont retirés pour l'instant (v87) : Réviser
+montre déjà ce qui est à revoir. Les pages du bilan (`openWrap`, `18-bilan.js`) restent dans le code, sans entrée, et
+la semaine continue d'être notée (`S.sem`, `S.semH`).
 
 Les vibrations (coupables dans Réglages) marquent une bonne réponse, une série, une partie gagnée ou parfaite, la
 flamme du jour, les pièces, le départ d'une course et le changement d'opération ; jamais un simple toucher.
@@ -122,7 +124,7 @@ js/
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
-  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : le bilan de la semaine, annoncé dans Progrès le lundi)
+  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : les pages du bilan de la semaine, sans entrée pour l'instant)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)

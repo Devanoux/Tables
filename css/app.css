@@ -1908,36 +1908,6 @@ body[data-op=':'] .ctoast .opt {
   font-size: min(7.6vw, 34px, 5.4vh);
 }
 
-/* ---------- Progrès : les étapes (addition, soustraction) ---------- */
-.ulist {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.ulist button.off {
-  opacity: 0.5;
-}
-.ulist i {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  flex: none;
-}
-.ulist span:not(.st) {
-  flex: 1;
-  display: grid;
-}
-.ulist small {
-  color: var(--mute);
-  font-weight: 800;
-}
-.ulist .st {
-  display: flex;
-}
-.ulist .st svg {
-  width: 15px;
-  height: 15px;
-}
 #race #rq.long {
   font-size: min(10.5vw, 46px, 7vh);
   white-space: nowrap;
@@ -2494,21 +2464,6 @@ body[data-op] .ctoast .opt {
   text-align: end;
   font-variant-numeric: tabular-nums;
   color: var(--mute);
-}
-
-.ulist button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: var(--card);
-  text-align: left;
-  box-shadow: none;
-}
-.ulist button.sel {
-  outline: 3px solid var(--lav2);
-  outline-color: var(--ink);
 }
 
 .back {
@@ -3180,61 +3135,8 @@ body[data-op] .ctoast .opt {
 .pg-week p b {
   color: var(--ink);
 }
-/* Ce qui coince (lot B9) : un type d'erreur par ligne, ce qui aide, un exemple, l'évolution */
-.pg-coince {
-  padding: 6px 16px 16px;
-  border-radius: 24px;
-}
-.pg-coince .cc {
-  margin: 0 0 14px;
-  padding: 0;
-  list-style: none;
-}
-.pg-coince .cc li {
-  display: grid;
-  gap: 3px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 14.5px;
-  line-height: 1.35;
-}
-.pg-coince .cc-h {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
-}
-.pg-coince .cc-h b {
-  font-size: 16px;
-}
-.pg-coince .cc-h small,
-.pg-coince .cc-ex {
-  color: var(--mute);
-}
-.pg-coince .cc-t {
-  margin-left: auto;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--card2);
-  font-size: 12.5px;
-  font-style: normal;
-  font-weight: 800;
-}
-.pg-coince .cc-t.down {
-  background: #b5d58c;
-  color: #1c1c1e;
-}
-.pg-coince .cc-t.up {
-  background: #f2b8aa;
-  color: #1c1c1e;
-}
-.pg-coince .cc-ok {
-  display: grid;
-  gap: 3px;
-  margin: 10px 0 0;
-  font-size: 14.5px;
-  line-height: 1.35;
-}
+/* Progrès : la carte des calculs (multiplication) */
+
 .pg-map {
   padding: 12px;
   border-radius: 24px;
@@ -3246,105 +3148,11 @@ body[data-op] .ctoast .opt {
   background: var(--card2);
   border-radius: 8px;
 }
-.pg-map .ulist {
-  margin: 0;
-}
+
 #stats .info {
   margin: 10px 0 0;
   min-height: 0;
 }
-/* les bilans : une couverture de couleur par semaine, qu'on fait défiler */
-.wlist {
-  display: flex;
-  gap: 10px;
-  margin: 0 -16px 24px;
-  padding: 0 16px 4px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding: 0 16px;
-  scrollbar-width: none;
-}
-.wlist::-webkit-scrollbar {
-  display: none;
-}
-.wlist button {
-  position: relative;
-  overflow: hidden;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  width: 150px;
-  height: 196px;
-  padding: 14px;
-  border-radius: 24px;
-  text-align: left;
-  color: #fff;
-  background: var(--c);
-  scroll-snap-align: start;
-}
-.wlist button::before {
-  content: '';
-  position: absolute;
-  right: -50px;
-  top: -50px;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-}
-.wlist button.now {
-  color: var(--ink);
-  background: var(--card);
-}
-.wlist button.now::before {
-  display: none;
-}
-.wlist small {
-  position: relative;
-  font-size: 13px;
-  font-weight: 800;
-  opacity: 0.9;
-}
-.wlist b {
-  margin-top: auto;
-  font-size: 40px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-}
-.wlist span {
-  font-size: 13px;
-  line-height: 1.25;
-}
-.wlist button em {
-  position: absolute;
-  right: 10px;
-  bottom: 12px;
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 900;
-}
-.wlist button.now em {
-  position: static;
-  margin-top: 6px;
-  color: var(--mute);
-}
-.wlist em.new {
-  top: 12px;
-  bottom: auto;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #fff;
-  color: #1c1c1e;
-}
-.wlist .wcdk {
-  position: absolute;
-  right: -6px;
-  top: 40px;
-  width: 64px;
-  height: 64px;
-}
-
 /* la tuile de Canard Race : couloirs et drapeau d'arrivée */
 .gart .rl {
   stroke: light-dark(#ffffff, #24406e);
@@ -4535,67 +4343,4 @@ body[data-op='all'] {
   color: var(--mute);
   font-size: 15px;
   font-weight: 800;
-}
-
-/* ================= Progrès : le bilan de la semaine prêt, et un point sur l'onglet ================= */
-.wnew {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 14px;
-  border-radius: 22px;
-  background: #2f6fe0;
-  color: #fff;
-  text-align: left;
-}
-.wnd {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.2);
-}
-.wnd svg {
-  width: 38px;
-  height: 42px;
-  margin-top: 4px;
-}
-.wnt {
-  flex: 1;
-}
-.wnt small {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-.wnt b {
-  display: block;
-  font-size: 17px;
-  font-weight: 900;
-}
-.wnew > svg {
-  flex: none;
-  width: 18px;
-  height: 18px;
-}
-.tabs button.dot {
-  position: relative;
-}
-.tabs button.dot::after {
-  content: '';
-  position: absolute;
-  top: 4px;
-  left: calc(50% + 7px);
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #ff3b30;
-  box-shadow: 0 0 0 2px var(--bg);
 }

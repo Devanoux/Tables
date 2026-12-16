@@ -1,5 +1,4 @@
-// Le bilan de la semaine, façon « stories » : chaque lundi, à la première ouverture, il s'ouvre tout seul
-// et ton canard fait le point sur ta semaine
+// Le bilan de la semaine, façon « stories » : ton canard fait le point sur ta semaine
 // (jours d'entraînement, calculs répondus, calculs appris par cœur, vitesse, table qui a le plus progressé,
 // calcul qui a résisté, jeu préféré) puis donne un objectif pour la semaine suivante.
 // Les données viennent de js/commun/semaine.js (S.sem pour la semaine en cours, S.semH pour les semaines finies).
@@ -84,53 +83,8 @@ function wkShort(w) {
     : `${a.getDate()} ${MOIS3[a.getMonth()]} – ${b.getDate()} ${MOIS3[b.getMonth()]}`;
 }
 
-// ---------- le bilan de la semaine dernière, pas encore vu ----------
-function wrapPending() {
-  const H = S.semH || [],
-    B = H[H.length - 1];
-  if (!B || B.w !== wkAdd(wkKey(), -7) || S.semSeen === B.w) return null;
-  return B.n >= 5 || B.days.length ? B : null;
-}
-// Le bilan ne s'ouvre plus tout seul et n'est plus sur l'accueil : un point sur l'onglet Progrès dit qu'il est
-// prêt, et sa carte attend en haut de Progrès jusqu'à ce qu'on l'ouvre.
-function renderWrapDot() {
-  wkRoll(S);
-  document.querySelector('.tabs [data-go="stats"]').classList.toggle('dot', !!wrapPending());
-}
-function renderWrapNew() {
-  const B = wrapPending();
-  $('wrapNew').innerHTML = B
-    ? `<button class="wnew" id="wnewGo"><span class="wnd">${Duck.icon(Duck.skin())}</span><span class="wnt"><small>Nouveau · ${wkShort(B.w)}</small><b>Ton bilan de la semaine</b></span>${svg('chev')}</button>`
-    : '';
-}
-$('wrapNew').addEventListener('click', e => {
-  if (!e.target.closest('#wnewGo')) return;
-  sfx('open');
-  openWrap((S.semH || []).length - 1);
-});
-
-// ---------- les bilans dans l'écran Progrès : une couverture par semaine ----------
-const WCOV = ['#e8650c', '#2f6fe0', '#1f9d55', '#e0407a', '#7a4de0', '#0f8f86'];
-function renderWrapList() {
-  wkRoll(S);
-  const H = S.semH || [],
-    pend = wrapPending();
-  const past = H.map((B, j) => [B, j])
-    .filter(([B]) => B.n || B.days.length)
-    .reverse();
-  $('wList').innerHTML =
-    `<button class="now" data-wj="-1"><small>Cette semaine</small><b>${S.sem.n}</b><span>${plur(S.sem.n, 'calcul')} jusqu'ici</span><em>Bilan complet lundi</em></button>` +
-    past
-      .map(
-        ([B, j], i) =>
-          `<button data-wj="${j}" style="--c:${WCOV[i % WCOV.length]}">${pend === B ? '<em class="new">Nouveau</em>' : ''}<small>${wkShort(B.w)}</small>${i === 0 ? Duck.icon(Duck.skin(), { cls: 'wcdk' }) : ''}<b>${B.n}</b><span>${plur(B.n, 'calcul')} · ${B.newM.length} par cœur</span></button>`
-      )
-      .join('');
-}
-$('wList').addEventListener('click', e => {
-  const b = e.target.closest('[data-wj]');
-  if (b) openWrap(+b.dataset.wj);
-});
+// Le bilan n'a plus d'entrée dans l'app pour l'instant (v87) : les pages restent là (openWrap), prêtes à revenir.
+// Ce que la semaine note (semaine.js, S.sem et S.semH) continue d'être gardé.
 
 // ---------- les pages du bilan : un aplat de couleur, du texte blanc, de très grands chiffres ----------
 const WDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -387,7 +341,6 @@ function closeWrap() {
   document.body.classList.remove('wrapping');
   if ($('home').classList.contains('on')) renderHome();
   if ($('stats').classList.contains('on')) renderStats();
-  renderWrapDot();
 }
 function wShow(i) {
   clearTimeout(WR.t);
