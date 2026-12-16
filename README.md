@@ -15,10 +15,17 @@ même pour toutes les opérations : sa leçon est la prochaine étape du fil. Se
 atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
 encore rien à revoir dans celle-ci. Le test de départ place chacun au bon niveau, toutes opérations confondues.
 
-**Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler le plus (×, +, −, ÷ ou
-tout) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. Ces choix (`S.pref`) règlent le
-programme du jour : sa leçon vient de l'opération préférée si elle n'est pas trop loin dans le fil, et sa longueur
-suit le temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Ils se changent dans Réglages, « Ma séance ».
+**Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler (une ou plusieurs
+opérations, cochées) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. L'app ne
+montre ensuite que les opérations choisies (`S.pref.ops`, `myOps()`) : le bouton du milieu, ALL IN (seulement s'il y en
+a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La longueur de la séance suit le
+temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Tout se change dans Réglages, « Ma séance ».
+
+**L'éclosion** (`17d-oeuf.js`) termine le premier lancement (après le test, s'il est fait) : un œuf, cinq touchers
+pour le fendre, il tombe sur le côté et le caneton sort : « Voici ton mini toi ». Ton canard est unique : son ADN
+(`S.dna`, dans `js/duck.js`) fixe sa couleur d'origine, sa houppette, ses joues, une marque, ses yeux et son bec, et lui
+donne un numéro. Il grandit avec tes jours de séance depuis l'éclosion (`S.hatch`) : caneton, jeune canard (5 jours),
+canard (15 jours). Revoir la scène : `index.html#oeuf` (ton canard) ou `index.html#oeuf-hasard` (un autre au hasard).
 
 **L'accueil** (onglet Parcours) : les pastilles (série, pièces) en haut, le grand bonjour dessous, puis la carte
 de la séance du jour : le gros chiffre des étapes faites, le temps qui reste, ton canard (il ouvre Mon canard), une
@@ -125,7 +132,7 @@ css/
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
 js/
-  duck.js            ← le canard perso (couleurs, chapeaux, pièces, garde-robe), partagé par toutes les pages
+  duck.js            ← le canard perso (son ADN unique, son âge, couleurs, chapeaux, pièces, garde-robe), partagé par toutes les pages
   commun/
     outils.js        ← petits outils partagés ($, rand, ck…)
     operations.js    ← les quatre opérations : étapes du parcours en +, − et ÷, tirage, affichage, astuces, noter un calcul
@@ -134,7 +141,7 @@ js/
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
-  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : le bilan de la semaine, ouvert seul le lundi)
+  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 17d-oeuf.js : l'éclosion de ton canard, 18-bilan.js : le bilan de la semaine, ouvert seul le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)

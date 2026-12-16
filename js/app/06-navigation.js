@@ -1,6 +1,8 @@
 // Navigation entre les écrans et fenêtres de confirmation.
 
 function go(id) {
+  // juste après le premier lancement (et le test de départ) : l'œuf éclot avant d'entrer dans l'app (17d-oeuf.js)
+  if (id === 'home' && S.egg && !eggHold) return startEgg();
   clearInterval(clockT);
   const from = document.querySelector('.screen.on')?.id;
   if (id === 'duck' && from && from !== 'duck') duckFrom = from;
@@ -73,13 +75,28 @@ function confirmBox(t, x, ok) {
 
 // ================= Le bouton du milieu : × → + → − → ÷ → ALL IN =================
 // ALL IN (clé « all ») n'est pas une opération : S.all = true, S.op garde l'opération de la leçon en cours.
+// Il ne passe que par les opérations que tu as choisies (myOps) ; ALL IN seulement s'il y en a plusieurs.
+// Une seule : le bouton la montre, et un toucher rappelle qu'on change ça dans Réglages.
 const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins', ':': 'Divisé', all: 'All in' };
-const OPSEL = [...OPLIST, 'all'];
+const OPSEL = () => (myOps().length > 1 ? [...myOps(), 'all'] : myOps());
 const OPSELNAME = o => (o === 'all' ? 'All in · tout mélangé' : OPNAME[o]);
 const opSel = () => (ALL() ? 'all' : OP()); // le choix du bouton du milieu
-const opSelNext = o => OPSEL[(OPSEL.indexOf(o) + 1) % OPSEL.length];
+const opSelNext = o => OPSEL()[(OPSEL().indexOf(o) + 1) % OPSEL().length];
+// tes choix ont changé (Réglages) : le bouton revient sur une opération à toi
+function fitOpSel() {
+  if (OPSEL().includes(opSel())) return;
+  S.all = false;
+  S.op = myOps()[0];
+  L = buildL(S.op);
+  save();
+}
 function renderOpSw() {
+  fitOpSel();
   const o = opSel();
+  $('opSw').classList.toggle('solo', OPSEL().length < 2);
+  $('opSl')
+    .querySelectorAll('[data-op]')
+    .forEach(s => (s.hidden = !OPSEL().includes(s.dataset.op)));
   $('opSym').innerHTML = o === 'all' ? '<i>ALL<br />IN</i>' : OPSYM[o];
   $('opName').textContent = OPSHORT[o];
   $('opSw').dataset.op = o;
@@ -109,6 +126,15 @@ function setOp(o) {
 // Au clavier (Entrée, Espace) : opération suivante.
 const opPress = { t: 0, on: false, open: false, hv: null };
 function opChoose(op) {
+  if (op === opSel()) {
+    // une seule opération choisie : rien à changer ici
+    const t = $('ctoast');
+    t.innerHTML = `<b class="opt">${OPSYM[op] || ''}</b><span>Ajoute des opérations dans Réglages</span>`;
+    t.classList.add('on');
+    clearTimeout(ctT);
+    ctT = setTimeout(() => t.classList.remove('on'), 2200);
+    return;
+  }
   sfx('op', op);
   const b = $('opSw');
   b.classList.remove('spin');
@@ -144,7 +170,7 @@ $('opSw').addEventListener('pointerdown', e => {
   clearTimeout(opPress.t);
   opPress.on = true;
   $('opSw').classList.add('press');
-  opPress.t = setTimeout(() => opSlShow(true), 320);
+  if (OPSEL().length > 1) opPress.t = setTimeout(() => opSlShow(true), 320);
 });
 $('opSw').addEventListener('pointermove', e => {
   if (!opPress.open) return;
@@ -179,9 +205,11 @@ $('opSw').addEventListener('click', e => {
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
 // l'onglet Jeux : La Pêche (? × ? = 36), Rectangles et Le mur servent pour la multiplication et la division ;
 // si les tuiles montrées sont en nombre impair, la dernière prend toute la largeur (pas de trou dans la grille)
+// Seuls les jeux de tes opérations sont montrés (Clash ne joue que des multiplications).
 function renderGames() {
-  const x = ALL() || isX() || OP() === ':';
+  const x = ALL() ? isMine('x') || isMine(':') : isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
+  document.querySelectorAll('#games [data-g="clash"]').forEach(g => (g.hidden = !isMine('x')));
   const shown = [...document.querySelectorAll('#games .gtiles > .gtile')].filter(g => !g.hidden);
   shown.forEach((g, i) => g.classList.toggle('wide', shown.length % 2 === 1 && i === shown.length - 1));
   // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »
@@ -204,7 +232,7 @@ function renderGames() {
 // opérations, comme une mission du programme du jour (S.mis, lien-app.js), mais sans étape à cocher.
 // Le jeu garde ceux qu'il sait jouer (La Pêche, Rectangles, Le mur : × et ÷).
 function allKeys(g, n = 24) {
-  const ops = g ? JEUX[g].ops : OPLIST,
+  const ops = (g ? JEUX[g].ops : OPLIST).filter(isMine),
     seen = trainPool('*').filter(k => ops.includes(keyOp(k)));
   return byForget(seen).slice(0, n);
 }

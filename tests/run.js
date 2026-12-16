@@ -487,13 +487,34 @@ test('bienvenue', async ({ b, url }) => {
   await p.waitForTimeout(300);
   if (!(await p.evaluate(() => $('onb').classList.contains('on'))))
     throw new Error("le premier lancement ne s'ouvre pas");
+  await p.emulateMedia({ reducedMotion: 'reduce' }); // l'éclosion va vite
   await p.fill('#obName', 'Lou');
   await p.click('#obGo');
-  await p.click('[data-po=":"]');
+  await p.click('[data-po=":"]'); // cochée (avec × par défaut)…
+  await p.click('[data-po="x"]'); // …puis × décochée : seulement les divisions
   await p.click('#obGo');
   await p.click('[data-pm="5"]');
   await p.click('#obGo');
   await p.click('#obSkip');
+  // l'œuf : 5 touchers, il éclot ; « Voici ton mini toi », puis l'accueil
+  await p.waitForTimeout(300);
+  if (!(await p.evaluate(() => $('egg').classList.contains('on')))) throw new Error("l'œuf ne s'ouvre pas");
+  for (let i = 0; i < 5; i++) {
+    await p.click('#egArt');
+    await p.waitForTimeout(350);
+  }
+  await p.waitForSelector('#egEnd:not([hidden])', { timeout: 10000 });
+  const egg = await p.evaluate(() => ({
+    dna: S.dna,
+    hatch: S.hatch === TODAY(),
+    g: Duck.skin().g,
+    c: S.duck.c,
+    id: $('egId').textContent
+  }));
+  if (!egg.dna || !egg.hatch || egg.g !== 0 || egg.c !== 'nat' || !/n°/.test(egg.id))
+    throw new Error(`éclosion : ${JSON.stringify(egg)}`);
+  await p.click('#egGo');
+  await p.waitForTimeout(200);
   const r = await p.evaluate(() => {
     const P = prog();
     return {
@@ -503,15 +524,26 @@ test('bienvenue', async ({ b, url }) => {
       home: $('home').classList.contains('on'),
       place: placeable(),
       min: P.steps.reduce((a, s) => a + stepInfo(s).min, 0),
-      les: P.steps.filter(s => s.k === 'lesson').length
+      les: P.steps.filter(s => s.k === 'lesson').length,
+      egg: !!S.egg,
+      sel: OPSEL().join(),
+      clash: document.querySelector('#games [data-g="clash"]').hidden
     };
   });
-  if (r.name !== 'Lou' || r.pref !== '{"op":":","min":5}' || r.op !== ':' || !r.home || r.place)
+  if (
+    r.name !== 'Lou' ||
+    r.pref !== '{"ops":[":"],"min":5}' ||
+    r.op !== ':' ||
+    !r.home ||
+    r.place ||
+    r.egg ||
+    r.sel !== ':'
+  )
     throw new Error(`premier lancement : ${JSON.stringify(r)}`);
   if (r.les !== 1 || r.min > 5) throw new Error(`séance de 5 minutes : ${JSON.stringify(r)}`);
   // 20 minutes : un deuxième jeu ; l'opération préférée passe devant dans le fil
   const r2 = await p.evaluate(() => {
-    S.pref = { op: 'x', min: 20 };
+    S.pref = { ops: ['x'], min: 20 };
     S.prog = null;
     const P = prog(),
       l = P.steps.find(s => s.k === 'lesson');
@@ -522,6 +554,7 @@ test('bienvenue', async ({ b, url }) => {
   await p.evaluate(() => {
     for (const k of ['7x8', '6x9', '4x7', '3+8', '9+6', '14-6', '13-7', '56:8'])
       record(Object.assign(opItem(k), { t0: Date.now() - 2000 }), false, false, 'Test', 1);
+    S.pref.ops = [...OPLIST]; // ALL IN : seulement quand plusieurs opérations sont choisies
     setOp('all');
     go('games');
     document.querySelector('#games [data-g="bulles"]').click();

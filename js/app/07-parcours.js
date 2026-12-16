@@ -34,6 +34,7 @@ function pathModel() {
   if (ALL()) {
     const cur = filCur();
     FIL.forEach((e, i) => {
+      if (!isMine(e.op)) return; // Mon programme ne montre que tes opérations
       if (!sec || sec.niv !== e.niv) {
         const nv = NIV[e.niv];
         sec = { niv: e.niv, h: `Niveau ${e.niv + 1} · ${nv.n}`, p: nv.d, units: [], all: 0, dn: 0 };

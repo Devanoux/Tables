@@ -171,6 +171,14 @@ const isX = () => OP() === 'x';
 // leçon en cours ; le parcours montre Mon programme (17b-mon-programme.js), Réviser et les jeux mélangent tout.
 const ALL = () => !!S.all;
 const POOL = () => (ALL() ? '*' : OP()); // l'opération des révisions et des jeux (« * » : les quatre)
+// Ce que tu as choisi de travailler (premier lancement, Réglages : S.pref.ops). L'app ne montre que ça : le bouton
+// du milieu, ALL IN, les jeux, le programme du jour et le test de départ restent dans ces opérations.
+const myOps = () => {
+  const o = S.pref && S.pref.ops,
+    l = Array.isArray(o) ? OPLIST.filter(x => o.includes(x)) : [];
+  return l.length ? l : OPLIST;
+};
+const isMine = op => myOps().includes(op);
 // une « unité » du parcours : une table (×) ou une étape (+, −, ÷) ; les fonctions …Of prennent l'opération
 const umaxOf = op => (op === 'x' ? TMAX : OPU[op].length);
 const uNameOf = (op, t) => (op === 'x' ? `Table de ${t}` : OPU[op][t - 1].n);

@@ -11,7 +11,7 @@ const gameMax = () => (S.beyond ? TMAX : seenMax());
 // les calculs des unités déjà découvertes dans le parcours (tables vues, étapes vues) ; op « * » : toutes
 const known = (op = POOL()) => {
   const s = new Set();
-  for (const o of op === '*' ? OPLIST : [op])
+  for (const o of op === '*' ? myOps() : [op])
     for (let t = 1; t <= umaxOf(o); t++)
       if (isDone(`${OPPRE[o]}${t}-d`)) for (const k of uKeysOf(o, t)) s.add(k);
   return [...s];
@@ -36,7 +36,7 @@ const item = (k, label) => Object.assign(opItem(k, S.facts[k]), { label });
 // les calculs de l'opération choisie (op « * » : des quatre opérations, comme en ALL IN)
 const mine = (k, op = POOL()) => {
   const o = keyOp(k);
-  if (op !== '*' && o !== op) return false;
+  if (op === '*' ? !isMine(o) : o !== op) return false; // « * » : seulement tes opérations
   if (o !== 'x') return true;
   const [a, b] = k.split('x').map(Number);
   return a >= 1 && b >= 1 && a <= TMAX && b <= TMAX;

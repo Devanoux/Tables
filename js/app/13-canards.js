@@ -56,7 +56,7 @@ function happyDuck(joy = true) {
   let d = Duck.icon(Duck.skin());
   if (joy)
     d = d.replace(
-      /<ellipse cx="6\.5" cy="-23\.1"[^>]*\/><ellipse cx="7\.1" cy="-22\.8"[^>]*fill="([^"]+)"\/><circle cx="6\.6"[^>]*\/><circle cx="7\.7"[^>]*\/>/,
+      /<ellipse cx="6\.5" cy="-23\.1"[^>]*\/><ellipse cx="7\.1" cy="-22\.8"[^>]*fill="([^"]+)"\/><circle cx="6\.6"[^>]*\/><circle cx="7\.7"[^>]*\/>(?:<[^>]*data-ey[^>]*\/>)*/,
       (m, c) =>
         `<path d="M4.2-22.3q2.6-3.6 5.2 0" fill="none" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`
     );
@@ -121,18 +121,31 @@ function renderWard() {
   let all = 0,
     mine = 0;
   for (const [k, , o] of Duck.CAT)
-    for (const id of Object.keys(o)) {
+    for (const id of Object.keys(o).filter(id => id !== 'nat' || sk.d)) {
       all++;
       if (Duck.owns(k, id)) mine++;
     }
   $('dkBank').innerHTML = Duck.coinSVG(22) + coins;
   $('dkOwn').innerHTML = `${mine}<small>/${all}</small>`;
   $('dkEarn').textContent = Math.max(Duck.earned(), coins);
+  // il grandit avec tes jours de séance depuis l'éclosion (js/duck.js : GROW)
+  const g = Duck.stage(),
+    G = Duck.genes(sk.d),
+    n = S.hatch ? S.days.filter(d => d >= S.hatch).length : 0,
+    left = g < 2 ? Duck.GROW[g] - n : 0;
+  $('dkAge').hidden = !G;
+  if (G)
+    $('dkAge').innerHTML =
+      `<b>${Duck.STNAME[g]} n°&nbsp;${G.no}</b>` +
+      (left > 0 ? ` · encore ${left} jour${left > 1 ? 's' : ''} de séance pour grandir` : '');
   $('dkTabs').innerHTML = Duck.CAT.map(
     ([k, n]) =>
       `<button role="tab" aria-selected="${k === cat}" data-dc="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`
   ).join('');
-  const items = (cat === 'c' ? [] : [['', { n: 'Rien', p: 0 }]]).concat(Object.entries(list));
+  // « Ta couleur » (celle de ton œuf) n'existe que pour un canard qui a son ADN
+  const items = (cat === 'c' ? [] : [['', { n: 'Rien', p: 0 }]]).concat(
+    Object.entries(list).filter(([id]) => id !== 'nat' || sk.d)
+  );
   $('dkGrid').innerHTML = items
     .map(([id, it]) => {
       const own = Duck.owns(cat, id),

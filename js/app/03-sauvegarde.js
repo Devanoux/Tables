@@ -11,6 +11,11 @@ function load() {
   } catch (e) {}
   S = Object.assign(blank(), raw || {});
   if (!S.path) S.path = {};
+  // v91 : une seule opération préférée (pref.op, « * » pour tout) → la liste de celles que tu travailles
+  if (S.pref && !Array.isArray(S.pref.ops) && S.pref.op) {
+    S.pref.ops = S.pref.op === '*' ? [...OPLIST] : [S.pref.op];
+    delete S.pref.op;
+  }
   L = buildL(opOf(S)); // le parcours de l'opération choisie
   // migration v1 → v2 : clés « table x n » fusionnées en clés uniques, et niveau de départ
   if (raw && raw.v !== 2) {

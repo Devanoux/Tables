@@ -7,6 +7,8 @@
   // ---------- le catalogue ----------
   // c = corps, d = aile, k = contour, e = pupille ; p = prix (0 = offert)
   const COLORS = {
+    // ta couleur d'origine, celle de ton œuf (o : elle vient de ton ADN, voir plus bas)
+    nat: { n: 'Ta couleur', c: '#FFD23F', d: '#F0A500', k: '#6B4300', p: 0, o: 1 },
     jaune: { n: 'Jaune', c: '#FFD23F', d: '#F0A500', k: '#6B4300', p: 0 },
     menthe: { n: 'Menthe', c: '#8EE3C0', d: '#3FB58A', k: '#14553D', p: 0 },
     rose: { n: 'Rose bonbon', c: '#FFB3C7', d: '#F27A9B', k: '#7A2840', p: 40 },
@@ -233,38 +235,181 @@
   const catOf = k => CAT.find(x => x[0] === k)[2];
   const DEF = { c: 'jaune', h: '', e: '', n: '' };
 
+  // ---------- ton canard unique (son ADN) ----------
+  // À l'éclosion (premier lancement), ton canard reçoit un ADN : un nombre tiré au hasard, écrit en base 36
+  // (S.dna). Il fixe pour toujours de petits détails : sa couleur d'origine, sa houppette, ses joues, une marque,
+  // ses yeux et son bec. Plus de 160 000 mélanges, tous doux : deux canards ne se ressemblent presque jamais, mais
+  // aucun n'est laid. Les habits se portent par-dessus ; la couleur d'origine reste dans les Couleurs (« nat »).
+  const rng = a => () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  // [nom, corps, aile, contour, poids] ; les trois dernières sont rares
+  const TONES = [
+    ['Miel', '#FFD23F', '#F0A500', '#6B4300', 3],
+    ['Citron', '#FFE45C', '#E8B400', '#6B4E00', 3],
+    ['Beurre', '#FFE9A3', '#EDBE4C', '#7A5A12', 3],
+    ['Pêche', '#FFCFA3', '#F29A5E', '#7A3E14', 3],
+    ['Abricot', '#FFC46B', '#F08C2E', '#6E3A00', 3],
+    ['Crème', '#FFF3D6', '#E6C185', '#8A6A3A', 3],
+    ['Paille', '#F7E08E', '#CFA640', '#5E4A12', 3],
+    ['Menthe douce', '#CDF2DF', '#6CC79E', '#2A6B4E', 1],
+    ['Lilas', '#E5DAFF', '#A68BE0', '#4A3480', 1],
+    ['Rosée', '#FFDCE5', '#F29BB5', '#7A3550', 1]
+  ];
+  // la houppette (cachée sous un chapeau)
+  const TUFTS = [
+    ['Une mèche', 'M3.7-28.5Q4.7-32 6.8-31.1'],
+    ['Deux mèches', 'M3.2-28.6Q3.4-32.2 5.6-32M4.8-28.8Q6.6-31 8.4-29.8'],
+    ['Mèche bouclée', 'M3.6-28.6Q3.2-32.4 5.8-32.4Q7.6-32.2 7-30.6Q6.4-29.6 5.4-30.4'],
+    ['Épi rebelle', 'M3.4-28.7Q2.4-30.6 2.9-32.4M5.2-28.9Q5.6-31 6.6-32.2'],
+    ['Trois plumes', 'M2.6-28.4Q1.8-31 2.8-32.2M4.2-28.9Q4.2-31.8 5.4-33M5.8-28.6Q7.4-30.6 8.6-30.2'],
+    ['Mèche en vague', 'M3.4-28.6Q5-30.2 4.4-31.6Q3.8-33 6-33.4Q7.6-33.6 8.4-32.4']
+  ];
+  const CHEEKS = ['#FF788C', '#FF8A6B', '#F2607F', '#FFA07A'];
+  // une marque (ou rien) ; f : sur la tête (h) ou sur le corps (b)
+  const MARKS = [
+    ['', ''],
+    ['Taches de rousseur', 'h'],
+    ['Calotte', 'h'],
+    ['Plastron clair', 'b'],
+    ['Petit cœur', 'b'],
+    ["Bout d'aile", 'b']
+  ];
+  const LOOKS = ['Yeux ronds', 'Yeux pétillants', 'Longs cils', 'Grands yeux'];
+  const PUPILS = ['#14171F', '#2A1A12', '#1A2340'];
+  const BEAKS = [
+    ['#FF9A3D', '#C2611C'],
+    ['#FF8A2A', '#B8551A'],
+    ['#FFAE5E', '#C7702A'],
+    ['#FF8C5A', '#C25A2E']
+  ];
+  const okDna = d => typeof d === 'string' && /^[0-9a-z]{1,8}$/.test(d);
+  const newDna = () =>
+    ((Math.random() * 4294967296) >>> 0 || 1).toString(36) + ((Math.random() * 36) | 0).toString(36);
+  const mixW = (hex, a) => {
+    const n = parseInt(hex.slice(1), 16),
+      m = v => Math.round(v + (255 - v) * a);
+    return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => m(v).toString(16).padStart(2, '0')).join('');
+  };
+  const GC = new Map();
+  function genes(d) {
+    if (!okDna(d)) return null;
+    let g = GC.get(d);
+    if (g) return g;
+    const seed = parseInt(d, 36) >>> 0,
+      r = rng(seed),
+      one = n => (r() * n) | 0,
+      tw = TONES.reduce((a, t) => a + t[4], 0);
+    let x = r() * tw,
+      t = 0;
+    while (x >= TONES[t][4]) x -= TONES[t++][4];
+    const T = TONES[t],
+      lift = r() * 0.1; // un rien plus clair ou pas : deux « Miel » ne sont pas tout à fait pareils
+    g = {
+      t,
+      col: { n: T[0], c: mixW(T[1], lift), d: T[2], k: T[3] },
+      h: one(TUFTS.length),
+      j: one(CHEEKS.length),
+      js: r() < 0.5 ? 1 : 1.18,
+      m: r() < 0.3 ? 0 : 1 + one(MARKS.length - 1),
+      y: one(LOOKS.length),
+      p: one(PUPILS.length),
+      b: one(BEAKS.length),
+      no: (seed % 90000) + 10000 // son numéro (de 10000 à 99999)
+    };
+    // ce qu'on dit de lui à l'éclosion : sa couleur, sa houppette, et sa marque ou ses yeux
+    g.traits = [T[0], TUFTS[g.h][0], g.m ? MARKS[g.m][0] : LOOKS[g.y]];
+    GC.set(d, g);
+    return g;
+  }
+
+  // ---------- il grandit ----------
+  // 0 : caneton (à l'éclosion), 1 : jeune canard (5 jours de séance), 2 : canard (15 jours).
+  // b : taille du corps ; x, y, s : centre et taille de la tête ; k : taille du bec
+  const GROW = [5, 15];
+  const STAGES = [
+    { b: 0.74, x: 3.3, y: -16.6, s: 1.14, k: 0.78 },
+    { b: 0.87, x: 3.8, y: -19.2, s: 1.07, k: 0.9 },
+    { b: 1, x: 4.2, y: -21.5, s: 1, k: 1 }
+  ];
+  const STNAME = ['Caneton', 'Jeune canard', 'Canard'];
+
   // ---------- le dessin (repère : pattes en 0,0 ; le canard regarde à droite) ----------
   const DEFS =
     '<defs><linearGradient id="dkRain" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8FB8"/><stop offset=".25" stop-color="#FFC933"/><stop offset=".5" stop-color="#8EE3C0"/><stop offset=".75" stop-color="#9CCBFF"/><stop offset="1" stop-color="#C9B0FF"/></linearGradient>' +
     '<linearGradient id="dkGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0A0"/><stop offset=".45" stop-color="#FFC933"/><stop offset="1" stop-color="#E0A000"/></linearGradient></defs>';
+  // d : l'ADN (sans lui, un canard « de base », comme avant) ; g : son âge (sans lui, adulte)
   function clean(k) {
     k = k && typeof k === 'object' ? k : {};
-    return {
+    const o = {
       c: COLORS[k.c] ? k.c : 'jaune',
       h: HATS[k.h] ? k.h : '',
       e: EYES[k.e] ? k.e : '',
       n: NECK[k.n] ? k.n : ''
     };
+    if (okDna(k.d)) o.d = k.d;
+    if (k.g === 0 || k.g === 1) o.g = k.g;
+    return o;
   }
+  // la couleur portée ; « Ta couleur » prend celle de l'ADN
+  const colOf = k => (k.c === 'nat' ? (genes(k.d) || {}).col || COLORS.nat : COLORS[k.c]);
   // le corps seul, en <g> à placer dans un <svg> qui contient DEFS (icon() s'en charge)
   function body(k, flip) {
     k = clean(k);
-    const C = COLORS[k.c],
+    const G = genes(k.d),
+      C = colOf(k),
       H = HATS[k.h],
       E = EYES[k.e],
       N = NECK[k.n],
-      shiny = k.c === 'or' || k.c === 'arc';
-    return `<g${flip ? ' transform="scale(-1,1)"' : ''}>${N && N.b ? N.s : ''}
-  <ellipse cx="-4" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D"/><ellipse cx="5.6" cy="-.8" rx="3.3" ry="1.8" fill="#FF9A3D"/>
+      A = STAGES[k.g == null ? 2 : k.g],
+      shiny = k.c === 'or' || k.c === 'arc',
+      eye = C.e || (G ? PUPILS[G.p] : '#14171F'),
+      bk = G ? BEAKS[G.b] : BEAKS[0],
+      mk = G ? G.m : 0,
+      big = G && G.y === 3,
+      hx = A.s === 1 ? '' : ` transform="translate(${A.x} ${A.y}) scale(${A.s}) translate(-4.2 21.5)"`,
+      bx = A.b === 1 ? '' : ` transform="scale(${A.b})"`;
+    const tuft = G ? TUFTS[G.h][1] : TUFTS[0][1],
+      cheek = G ? CHEEKS[G.j] : '#FF788C',
+      cs = G ? G.js : 1;
+    // les marques
+    const mkB =
+      mk === 3
+        ? '<ellipse cx="6.4" cy="-8.6" rx="2.9" ry="4.3" transform="rotate(-14 6.4 -8.6)" fill="#fff" opacity=".42"/>'
+        : mk === 4
+          ? '<path d="M-2.6-9.2c-1.4-1-1.8-1.8-1.2-2.4.5-.5 1-.3 1.2.2.2-.5.7-.7 1.2-.2.6.6.2 1.4-1.2 2.4z" fill="#FF6F91" opacity=".9"/>'
+          : mk === 5
+            ? `<path d="M-7.5-10Q-6-11.5-4.2-11.9Q-5-9.5-7.5-10Z" fill="${C.k}" opacity=".3"/>`
+            : '';
+    const cap =
+      mk === 2
+        ? `<path d="M-2.44-25.4A7.7 7.7 0 0 1 10.84-25.4Q4.2-27-2.44-25.4Z" fill="${C.d}" opacity=".5"/>`
+        : '';
+    const frk =
+      mk === 1
+        ? '<g fill="#C2611C" opacity=".45"><circle cx="2.3" cy="-19.4" r=".4"/><circle cx="1.5" cy="-18.1" r=".36"/><circle cx="2.9" cy="-17.6" r=".34"/></g>'
+        : '';
+    // les yeux : les quatre premiers éléments ne changent pas de forme (happyDuck les remplace pour sourire)
+    const eyes =
+      `<ellipse cx="6.5" cy="-23.1" rx="${big ? 3 : 2.7}" ry="${big ? 3.4 : 3.1}" fill="#fff"/><ellipse cx="7.1" cy="-22.8" rx="${big ? 2.1 : 1.9}" ry="${big ? 2.5 : 2.3}" fill="${eye}"/><circle cx="6.6" cy="-23.7" r="${G && G.y === 1 ? 1 : 0.8}" fill="#fff"/><circle cx="7.7" cy="-21.9" r=".4" fill="#fff"/>` +
+      (G && G.y === 1 ? '<circle data-ey="1" cx="5.9" cy="-22.2" r=".3" fill="#fff"/>' : '') +
+      (G && G.y === 2
+        ? `<path data-ey="1" d="M8.2-25.7l.9-1.2M9-24.8l1.3-.8" stroke="${eye}" stroke-width=".6" stroke-linecap="round"/>`
+        : '');
+    return `<g${flip ? ' transform="scale(-1,1)"' : ''}><g${bx}>${N && N.b ? N.s : ''}
+  <ellipse cx="-4" cy="-.8" rx="3.3" ry="1.8" fill="${bk[0]}"/><ellipse cx="5.6" cy="-.8" rx="3.3" ry="1.8" fill="${bk[0]}"/>
   <path d="M10.5-9C11-1.5 4 0 0 0-8 0-12.5-3-12.5-9-12.5-12-13-15-14-17.5Q-12.5-19.3-10.5-18C-8-16.4-6-15.8-3.5-15.5 3-17 10-15 10.5-9Z" fill="${C.c}" stroke="${C.k}" stroke-width=".9" stroke-linejoin="round"/>
-  <path d="M-7.5-10Q-2-14.5 2.5-9.5Q-2-6.5-7.5-10Z" fill="${C.d}" opacity=".55"/>
-  <circle cx="4.2" cy="-21.5" r="7.7" fill="${C.c}" stroke="${C.k}" stroke-width=".9"/>
-  <ellipse cx="1.6" cy="-25.9" rx="2.4" ry="1.3" fill="#fff" opacity="${shiny ? 0.85 : 0.55}"/>${shiny ? '<path d="M-9-12q2-3 5-4" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>' : ''}
-  <path d="M9.4-22.1C13.7-24.1 16.8-22.3 16.2-20.1 15.6-17.9 11.7-17.1 9.2-18.5Z" fill="#FF9A3D" stroke="#C2611C" stroke-width=".7" stroke-linejoin="round"/>
-  <path d="M10.2-20.2Q13.2-19.3 15.8-20.3" fill="none" stroke="#C2611C" stroke-width=".7"/>
-  <ellipse cx="6.5" cy="-23.1" rx="2.7" ry="3.1" fill="#fff"/><ellipse cx="7.1" cy="-22.8" rx="1.9" ry="2.3" fill="${C.e || '#14171F'}"/><circle cx="6.6" cy="-23.7" r=".8" fill="#fff"/><circle cx="7.7" cy="-21.9" r=".4" fill="#fff"/>
-  <ellipse cx="5" cy="-18.5" rx="2" ry="1.2" fill="#FF788C" opacity=".55"/>
-  ${H ? '' : `<path d="M3.7-28.5Q4.7-32 6.8-31.1" fill="none" stroke="${C.d}" stroke-width="1.3" stroke-linecap="round"/>`}${N && !N.b ? N.s : ''}${E ? E.s : ''}${H ? H.s : ''}</g>`;
+  <path d="M-7.5-10Q-2-14.5 2.5-9.5Q-2-6.5-7.5-10Z" fill="${C.d}" opacity=".55"/>${mkB}${shiny ? '<path d="M-9-12q2-3 5-4" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round" opacity=".8"/>' : ''}</g><g${hx}>
+  <circle cx="4.2" cy="-21.5" r="7.7" fill="${C.c}" stroke="${C.k}" stroke-width=".9"/>${cap}
+  <ellipse cx="1.6" cy="-25.9" rx="2.4" ry="1.3" fill="#fff" opacity="${shiny ? 0.85 : 0.55}"/>
+  <g${A.k === 1 ? '' : ` transform="translate(9.4 -21) scale(${A.k}) translate(-9.4 21)"`}><path d="M9.4-22.1C13.7-24.1 16.8-22.3 16.2-20.1 15.6-17.9 11.7-17.1 9.2-18.5Z" fill="${bk[0]}" stroke="${bk[1]}" stroke-width=".7" stroke-linejoin="round"/>
+  <path d="M10.2-20.2Q13.2-19.3 15.8-20.3" fill="none" stroke="${bk[1]}" stroke-width=".7"/></g>
+  ${eyes}
+  <ellipse cx="5" cy="-18.5" rx="${2 * cs}" ry="${(1.2 * cs).toFixed(2)}" fill="${cheek}" opacity=".55"/>${frk}
+  ${H ? '' : `<path d="${tuft}" fill="none" stroke="${C.d}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`}</g>${N && !N.b ? `<g${bx}>${N.s}</g>` : ''}${E || H ? `<g${hx}>${E ? E.s : ''}${H ? H.s : ''}</g>` : ''}</g>`;
   }
   // les accessoires seuls, en trois couches (derrière le corps, au cou, sur la tête) : pour les jeux qui dessinent eux-mêmes le canard
   function parts(k) {
@@ -285,11 +430,12 @@
   }
   const pack = k => {
     k = clean(k);
-    return [k.c, k.h, k.e, k.n].join('.');
+    return [k.c, k.h, k.e, k.n, k.d || '', k.g == null ? '' : k.g].join('.');
   };
+  // (les anciennes versions ne lisent que les quatre premiers champs : elles voient un canard « de base »)
   const unpack = s => {
-    const [c, h, e, n] = String(s || '').split('.');
-    return clean({ c, h, e, n });
+    const [c, h, e, n, d, g] = String(s || '').split('.');
+    return clean({ c, h, e, n, d, g: g === '' || g == null ? null : +g });
   };
   // un canard au hasard (pour les adversaires bots)
   const pick = o => {
@@ -298,6 +444,7 @@
   };
   function random() {
     return clean({
+      d: newDna(),
       c: pick(COLORS),
       h: Math.random() < 0.7 ? pick(HATS) : '',
       e: Math.random() < 0.4 ? pick(EYES) : '',
@@ -306,12 +453,25 @@
   }
   // les couleurs proches de la tienne (pour qu'on distingue ses troupes de celles de l'autre)
   const near = (a, b) => {
-    const g = ['jaune', 'or', 'orange'],
+    const g = ['jaune', 'or', 'orange', 'nat'],
       d = ['noir'],
       w = ['albinos'];
     const grp = x => (g.includes(x) ? 'g' : d.includes(x) ? 'd' : w.includes(x) ? 'w' : x);
     return grp(a) === grp(b);
   };
+
+  // l'âge de ton canard : les jours de séance depuis l'éclosion (S.days, la liste des jours joués) ;
+  // sans éclosion (canard d'avant la version 91), il est déjà grand
+  const today = () => {
+    const d = new Date(),
+      p = n => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  };
+  function stage(S) {
+    if (!S.hatch) return 2;
+    const n = (Array.isArray(S.days) ? S.days : []).filter(x => x >= S.hatch).length;
+    return n >= GROW[1] ? 2 : n >= GROW[0] ? 1 : 0;
+  }
 
   // ---------- la sauvegarde ----------
   // Dans l'app, la page tient déjà la sauvegarde en mémoire : elle nous la prête avec use(), pour ne pas l'écraser.
@@ -337,6 +497,13 @@
   function init(S) {
     if (!S.duck || typeof S.duck !== 'object') S.duck = { ...DEF };
     S.duck = clean(S.duck);
+    delete S.duck.d;
+    delete S.duck.g;
+    // déjà là avant l'éclosion (version 91) : ton canard reçoit son ADN sans œuf, et reste adulte
+    if (!okDna(S.dna) && S.name) {
+      S.dna = newDna();
+      S._dirty = 1;
+    }
     if (!Array.isArray(S.own)) S.own = [];
     if (typeof S.coins !== 'number' || !(S.coins >= 0)) S.coins = 0;
     if (!S.migR) {
@@ -496,14 +663,38 @@
     use(get, save) {
       bound = { get, save };
     },
-    skin: () => ({ ...view().duck }),
+    skin: () => {
+      const S = view(),
+        k = { ...S.duck };
+      if (okDna(S.dna)) {
+        k.d = S.dna;
+        const g = stage(S);
+        if (g < 2) k.g = g;
+      }
+      return k;
+    },
+    genes,
+    stage: () => stage(view()),
+    STNAME,
+    GROW,
+    // l'éclosion : un ADN neuf (sauf s'il y en a déjà un), le compte des jours de croissance part d'aujourd'hui,
+    // et le canard porte sa couleur d'origine
+    hatch() {
+      return tx(S => {
+        if (!okDna(S.dna)) S.dna = newDna();
+        if (!S.hatch) S.hatch = today();
+        S.duck.c = 'nat';
+        return S.dna;
+      });
+    },
+    hatched: () => !!view().hatch,
     coins: () => view().coins,
     earned: () => view().earned || 0,
-    color: k => COLORS[clean(k).c],
+    color: k => colOf(clean(k)),
     // une couleur « simple » (pour les endroits qui ne prennent qu'une teinte : contours, barres, canvas)
     flat: k => {
       const c = clean(k).c;
-      return c === 'arc' ? '#C9B0FF' : c === 'or' ? '#FFC933' : COLORS[c].c;
+      return c === 'arc' ? '#C9B0FF' : c === 'or' ? '#FFC933' : colOf(clean(k)).c;
     }
   };
 })();

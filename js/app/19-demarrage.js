@@ -41,5 +41,11 @@ if (!S.name) {
       })
       .catch(() => {});
 } // ancien compte : on propose son pseudo
+// pour revoir l'éclosion : #oeuf (ton canard, sans rien changer) ou #oeuf-hasard (un canard au hasard)
+if (/^#oeuf/.test(location.hash) && S.name) {
+  const rnd = location.hash === '#oeuf-hasard';
+  history.replaceState(null, '', location.pathname + location.search);
+  startEgg(true, rnd ? { c: 'nat', d: Duck.random().d } : { c: 'nat', d: Duck.skin().d });
+} else if (S.egg) go('home'); // l'app a été fermée pendant l'éclosion : elle reprend
 // le lundi : le bilan de la semaine passée s'ouvre au premier plan (une fois, et « Passer » le ferme)
 autoWrap();

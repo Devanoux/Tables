@@ -4378,3 +4378,176 @@ body[data-op='all'] {
   font-size: 15px;
   font-weight: 800;
 }
+
+/* ---- premier lancement : les cases à cocher, le petit œuf ---- */
+.ob-ck {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--dot);
+  border-radius: 50%;
+}
+[aria-checked='true'] > .ob-ck {
+  position: relative;
+  border-color: var(--ink);
+  background: var(--ink);
+}
+[aria-checked='true'] > .ob-ck::after {
+  content: '';
+  position: absolute;
+  left: 6.5px;
+  top: 2.5px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--bg);
+  border-width: 0 2.6px 2.6px 0;
+  transform: rotate(45deg);
+}
+.ob-egg svg {
+  width: 56px;
+  height: 66px;
+  margin-top: 0;
+  transform-origin: 50% 92%;
+  animation: obEgg 3.2s ease-in-out infinite;
+}
+@keyframes obEgg {
+  0%,
+  78%,
+  100% {
+    transform: none;
+  }
+  82% {
+    transform: rotate(-7deg);
+  }
+  88% {
+    transform: rotate(6deg);
+  }
+  94% {
+    transform: rotate(-3deg);
+  }
+}
+
+/* ---- l'éclosion (17d-oeuf.js) ---- */
+#egg.on {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: calc(var(--safe) + 8px) 0 calc(env(safe-area-inset-bottom) + 18px);
+  text-align: center;
+}
+.eg-art {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  outline: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.eg-art svg {
+  width: min(100%, 420px);
+  height: auto;
+  overflow: visible;
+}
+.eg-art.done {
+  cursor: default;
+}
+#egGlow {
+  opacity: 0.35;
+  transition: opacity 0.6s;
+}
+#egGlow.on {
+  opacity: 0.7;
+}
+.eg-art.done #egGlow {
+  opacity: 1;
+}
+.eg-txt {
+  min-height: 92px;
+  padding: 0 6px;
+}
+.eg-txt h2 {
+  margin: 0 0 8px;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.12;
+  text-wrap: balance;
+  animation: egIn 0.45s ease-out both;
+}
+.eg-txt p {
+  margin: 0 auto;
+  max-width: 330px;
+  color: var(--mute);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+  animation: egIn 0.45s 0.1s ease-out both;
+}
+.eg-end {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 16px;
+  animation: egIn 0.5s 0.3s ease-out both;
+}
+.eg-id {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.eg-id b,
+.eg-id span {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 800;
+}
+.eg-id b {
+  background: var(--ink);
+  color: var(--bg);
+}
+.eg-end .btn {
+  background: var(--ink);
+  color: var(--bg);
+}
+@keyframes egIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ob-egg svg,
+  .eg-txt h2,
+  .eg-txt p,
+  .eg-end {
+    animation: none;
+  }
+}
+.eg-art.done #egDuckIn {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: egBob 2.6s 1s ease-in-out infinite;
+}
+@keyframes egBob {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg-art.done #egDuckIn {
+    animation: none;
+  }
+}
+.dkage b {
+  color: var(--ink);
+  font-weight: 900;
+}

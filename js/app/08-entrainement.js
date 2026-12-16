@@ -130,7 +130,9 @@ function startRevision(op = POOL()) {
   const hard = hardFacts(op);
   let keys = op !== '*' ? revKeys(op) : [];
   if (op === '*') {
-    const per = OPLIST.map(revKeys).filter(l => l.length);
+    const per = myOps()
+      .map(revKeys)
+      .filter(l => l.length);
     for (let i = 0; keys.length < 15 && per.some(l => l[i]); i++)
       for (const l of per) if (l[i] && keys.length < 15) keys.push(l[i]);
   }

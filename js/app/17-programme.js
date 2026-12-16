@@ -1,8 +1,8 @@
 // Le programme du jour : environ 15 minutes, choisies chaque matin selon ce que ta mémoire dit de toi (lot B).
 // Un seul programme pour les quatre opérations (lot C) : sa leçon est la prochaine étape de « Mon programme »
-// (le fil par niveaux, 17b-mon-programme.js), quelle que soit son opération ; les révisions mélangent ×, +, − et ÷.
-// Tes choix (S.pref, premier lancement et Réglages) l'adaptent : l'opération que tu préfères passe devant
-// (progNext, stepOp) et la séance tient dans ton temps par jour (fitTime).
+// (le fil par niveaux, 17b-mon-programme.js), quelle que soit son opération ; les révisions mélangent tes opérations.
+// Tes choix (S.pref, premier lancement et Réglages) l'adaptent : il ne prend que les opérations que tu as choisies
+// (myOps : filCur, stepOp) et la séance tient dans ton temps par jour (fitTime).
 //
 // Deux règles :
 //  - le programme choisit QUELS calculs travailler (la mémoire de chaque calcul, memoire.js), le jeu choisit COMMENT.
@@ -85,10 +85,10 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const dayNo = () => memDay(TODAY()); // un numéro par jour : pour faire tourner les jeux d'un jour à l'autre
 const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul aujourd'hui (memoire.js)
-// Tes choix (premier lancement, puis Réglages) : ce que tu veux travailler le plus et ton temps par jour.
-// S.pref = { op : x, +, -, : ou * (un peu de tout), min : 5, 10, 15 ou 20 }
+// Tes choix (premier lancement, puis Réglages) : ce que tu veux travailler et ton temps par jour.
+// S.pref = { ops : les opérations choisies (x, +, -, :), min : 5, 10, 15 ou 20 }
 const PREF_MIN = [5, 10, 15, 20];
-const prefOp = () => (S.pref && OPSYM[S.pref.op] ? S.pref.op : null); // null : pas de préférence
+const prefOp = () => (myOps().length === 1 ? myOps()[0] : null); // une seule opération choisie, ou null
 const prefMin = () => (S.pref && PREF_MIN.includes(S.pref.min) ? S.pref.min : 15);
 
 // le jeu du mélange (lot D, D1) : celui qui aide pour ce qui coince en ce moment (memDiag, memoire.js), s'il sait
@@ -112,12 +112,13 @@ function mixGame(op, t) {
 function pickGame(used) {
   const day = new Date().getDay(); // 0 = dimanche
   if (unitsSeen() < 3) return 'race'; // débutant : la course n'utilise que ce qu'on a vu
-  if (day === 0 || day === 6) return 'clash';
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
+  if ((day === 0 || day === 6) && isMine('x')) return 'clash';
   const list = ['phare', 'peche', 'rect', 'cache', 'vf', 'mur', 'bulles', 'race'].filter(
     g =>
       !used.includes(g) &&
+      JEUX[g].ops.some(isMine) &&
       !(g === 'phare' && filNiv() < 2) &&
       !(['peche', 'rect', 'cache', 'mur'].includes(g) && !isDone('t3-d'))
   );
@@ -127,7 +128,7 @@ function pickGame(used) {
 function weakUnit() {
   let best = null,
     low = 2;
-  for (const op of OPLIST)
+  for (const op of myOps())
     for (let t = op === 'x' ? 2 : 1; t <= umaxOf(op); t++) {
       if (!isDone(`${OPPRE[op]}${t}-d`)) continue;
       const ks = (op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t)).filter(
@@ -199,7 +200,7 @@ function buildProgram() {
     known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
     heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant tout, même la table en cours
     back = gap != null && gap >= 3, // retour après une pause
-    ni = progNext(cur), // la prochaine leçon de Mon programme (dans l'opération préférée, si tu en as une)
+    ni = progNext(cur), // la prochaine leçon de Mon programme (dans tes opérations)
     next = ni < FIL.length ? FIL[ni] : null,
     gate = next && next.type === 'd' && ni > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
@@ -258,13 +259,8 @@ function buildProgram() {
   fitTime(steps);
   return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { op: gate.op, T: gate.T, ok: !!newTable } };
 }
-// la prochaine leçon : celle du fil, ou la prochaine de l'opération que tu préfères si elle n'est pas trop loin
-// (au plus un niveau d'avance : on ne commence pas les divisions avant de connaître ses tables)
-function progNext(cur = filCur()) {
-  const p = prefOp(),
-    j = p ? FIL.findIndex(e => e.op === p && !isDone(e.id)) : -1;
-  return j >= 0 && FIL[j].niv <= filNiv(cur) + 1 ? j : cur;
-}
+// la prochaine leçon : celle du fil, parmi les opérations que tu as choisies (filCur s'en charge)
+const progNext = (cur = filCur()) => cur;
 // La séance tient dans ton temps par jour (S.pref.min). 15 minutes : la séance complète. Moins : on retire
 // d'abord le jeu du jour, l'échauffement, le mélange, l'atelier, les révisions, puis les leçons en plus
 // (la première leçon, ou ce qui ferme la porte d'une nouvelle unité, reste toujours). 20 minutes : un 2e jeu.
@@ -580,7 +576,7 @@ function atelierItems(n, op = '*') {
     );
   return out.concat(shuffle(hard.map(k => item(k, lab(k))).concat(rest.map(k => item(k, 'Révision')))));
 }
-// L'échauffement, les révisions et l'atelier se jouent dans l'opération que tu préfères (Réglages), sinon dans
+// L'échauffement, les révisions et l'atelier se jouent dans ton opération (une seule choisie dans Réglages), sinon dans
 // l'opération choisie (en − : des soustractions ; en ALL IN : les quatre) ; ils ne mélangent les quatre
 // opérations que s'il n'y a encore rien à revoir dans celle-ci.
 const stepOp = () => {

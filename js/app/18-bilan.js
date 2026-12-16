@@ -92,7 +92,15 @@ function wrapPending() {
   return B.n >= 5 || B.days.length ? B : null;
 }
 function autoWrap() {
-  if (WR || !S.name || $('onb').classList.contains('on') || document.querySelector('.sheet.on')) return;
+  if (
+    WR ||
+    !S.name ||
+    $('onb').classList.contains('on') ||
+    S.egg ||
+    $('egg').classList.contains('on') ||
+    document.querySelector('.sheet.on')
+  )
+    return;
   wkRoll(S);
   if (wrapPending()) setTimeout(() => !WR && wrapPending() && openWrap(S.semH.length - 1), 350);
 }

@@ -206,6 +206,7 @@
           <div><b id="dkOwn"></b><span>habits à toi</span></div>
           <div><b id="dkEarn"></b><span>gagnées en tout</span></div>
         </div>
+        <p class="dkhint dkage" id="dkAge" hidden></p>
         <div class="dktabs" id="dkTabs" role="tablist" aria-label="Rayons"></div>
         <div class="dkgrid" id="dkGrid"></div>
         <p class="dkhint" id="dkHint">Touche un habit pour l’essayer sur ton canard.</p>
@@ -291,6 +292,21 @@
         <div class="ob-foot">
           <button class="btn" id="obGo">Continuer</button>
           <button class="ob-skip" id="obSkip" hidden>Je débute&nbsp;: passer le test</button>
+        </div>
+      </section>
+
+      <!-- ================= L'ÉCLOSION (fin du premier lancement) ================= -->
+      <section class="screen" id="egg">
+        <div
+          class="eg-art"
+          id="egArt"
+          tabindex="0"
+          role="button"
+          aria-label="L'œuf : touche-le pour le faire éclore"></div>
+        <div class="eg-txt" id="egTxt" aria-live="polite"></div>
+        <div class="eg-end" id="egEnd" hidden>
+          <div class="eg-id" id="egId"></div>
+          <button class="btn" id="egGo">C'est parti</button>
         </div>
       </section>
 
@@ -710,6 +726,7 @@
     <script src="js/app/17-programme.js"></script>
     <script src="js/app/17b-mon-programme.js"></script>
     <script src="js/app/17c-bienvenue.js"></script>
+    <script src="js/app/17d-oeuf.js"></script>
     <script src="js/app/18-bilan.js"></script>
     <script src="js/app/19-demarrage.js"></script>
     <!-- les jeux se préparent dès qu'on pose le doigt sur leur tuile : ils s'ouvrent tout de suite (Chrome, Edge) -->

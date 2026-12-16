@@ -30,7 +30,7 @@ function skinData(k) {
   const id = Duck.pack(k);
   let d = SKC.get(id);
   if (d) return d;
-  const C = Duck.COLORS[k.c],
+  const C = Duck.color(k),
     P = Duck.parts(k),
     f = Duck.flat(k);
   const img = x => {

@@ -116,12 +116,12 @@ function buildFil() {
 const FIL = buildFil();
 // tout au début (rien de fait, aucune opération choisie) : on ouvre le parcours de la première leçon du fil
 if (!S.op && !Object.keys(S.path).length) {
-  S.op = FIL[0].op;
+  S.op = (FIL.find(e => isMine(e.op)) || FIL[0]).op;
   L = buildL(S.op);
 }
-// la prochaine leçon du fil (FIL.length : tout est fait)
+// la prochaine leçon du fil, dans tes opérations (FIL.length : tout est fait)
 const filCur = () => {
-  const i = FIL.findIndex(e => !isDone(e.id));
+  const i = FIL.findIndex(e => isMine(e.op) && !isDone(e.id));
   return i < 0 ? FIL.length : i;
 };
 // le niveau en cours (0 à 4 ; 5 quand tout est fait)
@@ -145,10 +145,12 @@ const PLACE = { ms: 10000 };
 // (« Je débute » au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
 const placeable = () => !(S.place && (S.place.fil || S.place.skip)) && filNiv() <= 1;
 const placeMs = it => Math.max(PLACE.ms, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 1500);
+// (seulement les unités de tes opérations ; un niveau qui n'en a aucune est sauté)
 function placeItems(niv) {
-  const per = NIV[niv].u.length <= 4 ? 2 : 1;
+  const us = NIV[niv].u.filter(([op]) => isMine(op)),
+    per = us.length <= 4 ? 2 : 1;
   return shuffle(
-    NIV[niv].u.flatMap(([op, ref]) =>
+    us.flatMap(([op, ref]) =>
       Array.from({ length: per }, () =>
         Object.assign(uItemOf(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`), {
           pu: op + '|' + refT(op, ref)
@@ -159,14 +161,16 @@ function placeItems(niv) {
 }
 function startPlace() {
   sfx('tap');
-  const items = placeItems(0);
+  let niv = 0,
+    items = placeItems(0);
+  while (!items.length && niv < NIV.length - 1) items = placeItems(++niv);
   startQuiz({
     title: 'Test de départ',
     items,
     hints: false,
     retry: false,
     timer: true,
-    place: { niv: 0, err: 0, allow: items.length >= 8 ? 1 : 0, best: -1, res: {} }
+    place: { niv, err: 0, allow: items.length >= 8 ? 1 : 0, best: niv - 1, res: {} }
   });
 }
 // après chaque réponse : le niveau continue, le suivant commence, ou le test s'arrête
@@ -183,8 +187,12 @@ function placeNext(good, ms, it) {
   if (Q.i < Q.items.length - 1) return;
   if (P.err > P.allow) return; // niveau raté : c'était le dernier calcul
   P.best = P.niv;
-  if (P.niv >= NIV.length - 1) return;
-  const its = placeItems(++P.niv);
+  let its = [];
+  while (!its.length && P.niv < NIV.length - 1) {
+    its = placeItems(++P.niv);
+    if (!its.length) P.best = P.niv; // rien de tes opérations à ce niveau : il ne t'arrête pas
+  }
+  if (!its.length) return;
   Object.assign(P, { err: 0, allow: its.length >= 8 ? 1 : 0 });
   Q.items.push(...its);
   Q.total = Q.items.length;
@@ -204,7 +212,7 @@ function placeDone() {
   );
   let n = 0;
   for (const e of FIL) {
-    if (stop[e.op]) continue;
+    if (stop[e.op] || !isMine(e.op)) continue;
     if (e.type !== 'cp' && !okU.has(e.op + '|' + e.t)) {
       stop[e.op] = true;
       continue;
