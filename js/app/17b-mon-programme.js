@@ -5,6 +5,7 @@
 // ces unités, prises dans les parcours de chaque opération (LOF, 01-donnees.js) : chaque opération garde son ordre
 // et ses révisions (les pastilles « Révision » tombent dans le fil juste après leur chapitre).
 // Les parcours par opération restent accessibles (le bouton du milieu) : une leçon faite là compte aussi ici.
+// Le fil se montre comme parcours quand ALL IN est choisi (07-parcours.js) : les 5 niveaux, toutes opérations.
 //
 // Le programme du jour (17-programme.js) prend sa leçon dans ce fil. Le test de départ (C4) place chacun au bon
 // niveau, toutes opérations confondues.
@@ -134,62 +135,6 @@ function unlockedOf(op, id) {
 // une unité est faite quand ses trois leçons le sont (découverte, pratique, défi)
 const unitDone = (op, t) => ['d', 'p', 'c'].every(k => isDone(`${OPPRE[op]}${t}-${k}`));
 
-// ---------- la carte de l'accueil ----------
-function renderFilCard() {
-  const i = filCur(),
-    niv = filNiv(i),
-    box = $('filCard');
-  if (niv >= NIV.length) {
-    box.innerHTML = `<button class="filcard" id="filGo"><span class="fn"><b>${star(true)}</b></span><span class="ft"><small>Mon programme</small><b>Tout est fait&nbsp;!</b><span>Les révisions gardent tout en tête.</span></span>${CHEV}</button>`;
-    return;
-  }
-  const nv = NIV[niv],
-    tot = nv.u.length,
-    dn = nv.u.filter(([op, ref]) => unitDone(op, refT(op, ref))).length,
-    e = FIL[i];
-  box.innerHTML = `<button class="filcard" id="filGo" aria-label="Mon programme : niveau ${niv + 1} sur ${NIV.length}, ${nv.n}. Voir tout le programme"><span class="fn"><b>${niv + 1}</b><small>sur ${NIV.length}</small></span><span class="ft"><small>Mon programme · niveau ${niv + 1}</small><b>${nv.n}</b><span>${e.type === 'cp' ? 'Prochaine étape : une révision' : `Prochaine étape : ${nbOp(uShort(e.op, e.t))}`}</span><i class="fbar"><i style="width:${Math.round((dn / tot) * 100)}%"></i></i></span>${CHEV}</button>`;
-}
-const CHEV =
-  '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-$('filCard').addEventListener('click', e => {
-  if (!e.target.closest('#filGo')) return;
-  sfx('open');
-  go('fil');
-});
-
-// ---------- l'écran Mon programme : les 5 niveaux et leurs unités ----------
-function renderFil() {
-  const cur = filCur(),
-    ce = FIL[cur],
-    niv = filNiv(cur);
-  $('filList').innerHTML = NIV.map((nv, n) => {
-    const units = nv.u.map(([op, ref]) => {
-        const t = refT(op, ref),
-          ok = unitDone(op, t),
-          now = ce && ce.op === op && ce.t === t,
-          open = ok || now || unlockedOf(op, `${OPPRE[op]}${t}-d`);
-        return `<button class="fu ${ok ? 'ok' : now ? 'cur' : open ? '' : 'lock'}" data-fo="${op}" data-ft="${t}"><b aria-hidden="true">${OPSYM[op]}</b><span>${op === 'x' ? uNameOf(op, t) : `${uNameOf(op, t)}<small>${OPNAME[op]}</small>`}</span>${ok ? svg('ok') : now ? '<i class="fnow">À faire</i>' : ''}</button>`;
-      }),
-      dn = nv.u.filter(([op, ref]) => unitDone(op, refT(op, ref))).length,
-      st = n < niv ? 'ok' : n === niv ? 'cur' : 'lock';
-    return `<section class="niv ${st}"><div class="nh"><span class="nn">${st === 'ok' ? svg('ok') : n + 1}</span><span><h2>Niveau ${n + 1} · ${nv.n}</h2><small>${nv.d}</small></span><span class="np">${dn}/${nv.u.length}</span></div><div class="nu">${units.join('')}</div></section>`;
-  }).join('');
-}
-$('filList').addEventListener('click', e => {
-  const b = e.target.closest('[data-fo]');
-  if (!b) return;
-  const op = b.dataset.fo,
-    t = +b.dataset.ft;
-  sfx('tap');
-  // on passe dans le parcours de cette opération, sur cette unité
-  switchOp(op);
-  go('home');
-  requestAnimationFrame(() => {
-    const u = $('pathBox').querySelector(`[data-tips="${t}"],[data-jump="${t}"]`);
-    if (u) u.scrollIntoView({ block: 'center' });
-  });
-});
-
 // ================= Test de départ (lots B8 et C4) =================
 // Au tout début, un test d'environ 5 minutes place chacun au bon niveau, toutes opérations confondues : jamais de
 // « choisis ta classe ». Il avance niveau par niveau (un ou deux calculs par unité). Un niveau est réussi avec au
@@ -197,7 +142,8 @@ $('filList').addEventListener('click', e => {
 // du premier niveau raté. Sont validés : les niveaux réussis, et dans le niveau raté les unités réussies, chaque
 // opération gardant son ordre (on ne saute pas une étape ratée). Leurs calculs ont reçu leur mémoire pendant le test.
 const PLACE = { ms: 10000 };
-const placeable = () => !(S.place && S.place.fil) && filNiv() <= 1;
+// (« Je débute » au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
+const placeable = () => !(S.place && (S.place.fil || S.place.skip)) && filNiv() <= 1;
 const placeMs = it => Math.max(PLACE.ms, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 1500);
 function placeItems(niv) {
   const per = NIV[niv].u.length <= 4 ? 2 : 1;

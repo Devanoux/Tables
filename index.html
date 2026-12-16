@@ -31,33 +31,8 @@
             <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
-        <div class="nest">
-          <svg class="nest-art" viewBox="0 0 358 124" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
-            <circle class="bb" cx="232" cy="22" r="6" />
-            <path class="w1" d="M0 92q22-8 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V124H0Z" />
-            <g class="dkbob"><g id="nestDk" transform="translate(286 110) scale(2.05)"></g></g>
-            <path class="w2" d="M0 104q22-7 45 0t45 0 45 0 45 0 45 0 45 0 45 0 45 0V124H0Z" />
-          </svg>
-          <div class="nest-tx">
-            <h1 id="hello">Salut&nbsp;!</h1>
-            <p class="nest-say" id="nestSay"></p>
-          </div>
-          <button class="nest-dk" id="nestGo" aria-label="Mon canard : l'habiller">
-            <i
-              ><svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 7.5a2 2 0 1 1 2-2M12 7.5V9l8.4 6.3A1.5 1.5 0 0 1 19.5 18h-15a1.5 1.5 0 0 1-.9-2.7L12 9"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round" /></svg
-            ></i>
-          </button>
-        </div>
-        <div id="wrapCard"></div>
-        <div class="daily" id="prog"></div>
-        <div id="filCard"></div>
+        <h1 class="hello" id="hello">Salut&nbsp;!</h1>
+        <div id="prog"></div>
         <div id="pathBox"></div>
       </section>
 
@@ -76,12 +51,6 @@
           <p id="trainTxt"></p>
           <button class="btn" id="trainGo">Réviser mes erreurs</button>
         </div>
-        <button class="mixrev" id="trainMix" hidden>
-          <span class="ms" aria-hidden="true"><b>×</b><b>+</b><b>−</b><b>÷</b></span
-          ><span
-            ><b>Tout mélanger</b><small id="trainMixTxt">15 calculs de toutes tes opérations</small></span
-          >
-        </button>
         <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
         <div class="hard" id="hardList"></div>
         <h2 class="sec" id="trainPickT">Réviser une table</h2>
@@ -124,6 +93,7 @@
             </button>
           </div>
         </div>
+        <div id="wrapNew"></div>
         <div class="pg-hero" id="pgHero"></div>
         <div class="pg-stats" id="pgStats"></div>
         <h2 class="sec pg-h">Cette semaine<small id="wkN"></small></h2>
@@ -168,6 +138,18 @@
             ><span class="v" id="setDuck"></span>
           </button>
         </div>
+        <h2 class="sec">Ma séance</h2>
+        <div class="slist">
+          <button id="prefOpBtn">
+            <span>Ce que je travaille le plus<small>Ta séance en fait plus</small></span
+            ><span class="v" id="setPrefOp"></span></button
+          ><button id="prefMinBtn">
+            <span>Temps par jour<small>Ta séance tient dans ce temps</small></span
+            ><span class="v" id="setPrefMin"></span></button
+          ><button id="placeBtn">
+            <span>Test de niveau<small>5 minutes pour te placer au bon niveau</small></span>
+          </button>
+        </div>
         <h2 class="sec">Affichage</h2>
         <div class="slist">
           <div class="thm">
@@ -186,7 +168,7 @@
             ><span class="sw"></span>
           </button>
           <button data-vib>
-            <span>Vibrations<small>Quand tu te trompes</small></span
+            <span>Vibrations<small>Bonnes réponses, erreurs et récompenses</small></span
             ><span class="sw"></span>
           </button>
         </div>
@@ -312,10 +294,10 @@
         <div class="wslide" id="wSlide"></div>
       </div>
 
-      <!-- ================= MON PROGRAMME (lot C) ================= -->
-      <section class="screen" id="fil">
-        <div class="head">
-          <button class="back" data-go="home" aria-label="Retour">
+      <!-- ================= PREMIER LANCEMENT ================= -->
+      <section class="screen" id="onb">
+        <div class="ob-top">
+          <button class="back" id="obBack" aria-label="Retour" hidden>
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path
                 d="M12.5 4l-6 6 6 6"
@@ -326,13 +308,13 @@
                 stroke-linejoin="round" />
             </svg>
           </button>
-          <h1>Mon programme</h1>
+          <div class="ob-bar" id="obBar" aria-hidden="true"></div>
         </div>
-        <p class="filtx mute">
-          Un seul chemin pour les quatre opérations, niveau par niveau. Ton programme du jour le suit. Touche
-          une étape pour la voir dans son parcours.
-        </p>
-        <div id="filList"></div>
+        <div class="ob-step" id="obStep"></div>
+        <div class="ob-foot">
+          <button class="btn" id="obGo">Continuer</button>
+          <button class="ob-skip" id="obSkip" hidden>Je débute&nbsp;: passer le test</button>
+        </div>
       </section>
 
       <!-- ================= APPRENDRE ================= -->
@@ -665,6 +647,9 @@
           <button class="btn" id="nameGo">C'est parti</button>
         </div>
       </div>
+      <div class="sheet" id="prefSheet">
+        <div class="in" id="prefIn"></div>
+      </div>
       <div class="sheet" id="confirmSheet">
         <div class="in">
           <h2 id="cfTitle"></h2>
@@ -717,7 +702,10 @@
       <p id="opSlName">Multiplication</p>
       <div>
         <span data-op="x">×</span><span data-op="+">+</span><span data-op="-">−</span
-        ><span data-op=":">÷</span>
+        ><span data-op=":">÷</span
+        ><span data-op="all"
+          ><i>ALL<br />IN</i></span
+        >
       </div>
     </div>
 
@@ -746,6 +734,7 @@
     <script src="js/app/16-course.js"></script>
     <script src="js/app/17-programme.js"></script>
     <script src="js/app/17b-mon-programme.js"></script>
+    <script src="js/app/17c-bienvenue.js"></script>
     <script src="js/app/18-bilan.js"></script>
     <script src="js/app/19-demarrage.js"></script>
     <!-- les jeux se préparent dès qu'on pose le doigt sur leur tuile : ils s'ouvrent tout de suite (Chrome, Edge) -->

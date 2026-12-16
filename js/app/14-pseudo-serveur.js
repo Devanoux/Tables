@@ -16,16 +16,13 @@ function askName(change) {
   $('nameSheet').classList.add('on');
   setTimeout(() => $('nameIn').focus(), 250);
 }
-$('nameGo').onclick = () => {
-  const n = $('nameIn').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  if (n.length < 2) {
-    $('nameErr').textContent = '2 caractères minimum.';
-    return;
-  }
+// enregistre le pseudo ; renvoie un message d'erreur, ou '' si c'est bon
+function setName(raw) {
+  const n = raw.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  if (n.length < 2) return '2 caractères minimum.';
   const changed = n !== S.name;
   S.name = n;
   save();
-  $('nameSheet').classList.remove('on');
   if (changed && me && me.pseudo !== n) {
     me = null;
     token = null;
@@ -37,9 +34,16 @@ $('nameGo').onclick = () => {
       es = null;
     }
   }
-  renderHome();
   showName();
   if (navigator.onLine) ensureAccount(false).catch(() => {}); // le compte en ligne est prêt pour plus tard
+  return '';
+}
+$('nameGo').onclick = () => {
+  const err = setName($('nameIn').value);
+  $('nameErr').textContent = err;
+  if (err) return;
+  $('nameSheet').classList.remove('on');
+  renderHome();
 };
 $('nameIn').addEventListener('keydown', e => {
   if (e.key === 'Enter') $('nameGo').click();

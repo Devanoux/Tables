@@ -23,7 +23,12 @@ const ICON = {
   c: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
   cp: '<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
   ok: '<path d="M5 12l5 5 9-10"/>',
-  lock: '<path d="M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z"/>'
+  lock: '<path d="M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z"/>',
+  bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  skip: '<path d="M6 6l6 6-6 6M13 6l6 6-6 6"/>',
+  chev: '<path d="M9 5l7 7-7 7"/>',
+  game: '<rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.8h.01"/>',
+  flag: '<path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/>'
 };
 const svg = k =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;

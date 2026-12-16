@@ -51,15 +51,19 @@ const rlvl = () => RLVL.find(l => l.id === S.raceLvl) || RLVL[0];
 // Tables choisies : [] = toutes
 const TSEL = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 const okTabs = t => (t || []).filter(n => n <= gameMax()); // tables choisies encore permises
-const tabKey = t => (!isX() ? 'op' + OP() : t && t.length ? [...t].sort((a, b) => a - b).join('-') : 'all');
+// (ALL IN : ses propres records, la course mélange les quatre opérations)
+const tabKey = t =>
+  ALL() ? 'opall' : !isX() ? 'op' + OP() : t && t.length ? [...t].sort((a, b) => a - b).join('-') : 'all';
 const tabTxt = t =>
-  !isX()
-    ? OPNAME[OP()].toLowerCase()
-    : !t || !t.length
-      ? 'toutes les tables'
-      : t.length === 1
-        ? 'table de ' + t[0]
-        : 'tables ' + [...t].sort((a, b) => a - b).join(', ');
+  ALL()
+    ? 'toutes tes opérations'
+    : !isX()
+      ? OPNAME[OP()].toLowerCase()
+      : !t || !t.length
+        ? 'toutes les tables'
+        : t.length === 1
+          ? 'table de ' + t[0]
+          : 'tables ' + [...t].sort((a, b) => a - b).join(', ');
 const recKey = (lvl, t) => lvl + ':' + tabKey(t);
 const getRec = (lvl, t) => (S.raceBests || {})[recKey(lvl, t)];
 function tselHTML(t, ro, max = TMAX) {

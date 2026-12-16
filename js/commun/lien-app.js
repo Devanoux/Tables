@@ -77,6 +77,7 @@ function appRec(op, a, b, ok, ms, src, g = null, it = {}) {
 const appOp = () => opOf(appLoad());
 
 // ---------- le programme du jour confie une étape à un jeu (lot B) ----------
+// (ALL IN se sert du même chemin : M.all, M.i = -1, aucune étape à cocher.)
 // L'app range la mission dans sa sauvegarde (S.mis = { d, pk, i, g, op, keys, t }) puis ouvre le jeu avec « ?prog ».
 // Le programme choisit QUELS calculs travailler (keys), le jeu choisit COMMENT : il joue sa partie avec ces
 // calculs, puis coche l'étape du programme (appMissionDone). Sans « ?prog », le jeu reste libre.
@@ -102,10 +103,13 @@ function appMissionUI(M, { after, hide = [], back }) {
   p.className = 'ac-mis';
   // D1 : le jeu a été choisi pour ce qui coince (M.ty, memoire.js) : on le dit
   const why = M.ty && ERRT[M.ty] ? ` Ce jeu aide pour ce qui coince : ${ERRT[M.ty].n.toLowerCase()}.` : '';
-  p.innerHTML = `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.${why}</span>`;
+  // ALL IN (le bouton du milieu de l'app) : tes opérations mélangées, pas une étape du programme
+  p.innerHTML = M.all
+    ? `<b>All in · tout mélangé</b><span>${M.keys.length} calculs de tes opérations, les plus fragiles d'abord.</span>`
+    : `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.${why}</span>`;
   after.after(p);
   for (const el of hide) el.hidden = true;
-  if (back) {
+  if (back && !M.all) {
     const a = document.createElement('a');
     a.className = back.className;
     a.href = './';

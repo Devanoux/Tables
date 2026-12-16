@@ -58,6 +58,7 @@ const SFX = {
   lose: () => [NT.G4, NT.E4, NT.C4].forEach((f, i) => tone(f, 0.32, 'triangle', 0.075, 0, i * 0.15)),
   // le bouton du milieu : chaque opération a sa petite mélodie de deux notes (×, +, −, ÷ montent l'une après l'autre)
   op: o => {
+    if (o === 'all') return arp([NT.C5, NT.D5, NT.E5, NT.G5], 0.05, 0.3, 0.06); // ALL IN : les quatre à la suite
     const [a, b] = { x: [NT.G4, NT.C5], '+': [NT.A4, NT.D5], '-': [NT.C5, NT.E5], ':': [NT.D5, NT.G5] }[
       o
     ] || [NT.G4, NT.C5];
@@ -66,9 +67,23 @@ const SFX = {
   },
   // le sélecteur s'ouvre (appui long) : une petite bulle ; on glisse : un tic à la hauteur de chaque opération
   opOpen: () => sDrop(330, 0.07),
-  opHover: o => bell({ x: NT.C5, '+': NT.D5, '-': NT.E5, ':': NT.G5 }[o] || NT.C5, 0.12, 0.07)
+  opHover: o => bell({ x: NT.C5, '+': NT.D5, '-': NT.E5, ':': NT.G5, all: NT.C6 }[o] || NT.C5, 0.12, 0.07)
+};
+// Les vibrations qui vont avec certains sons (même sans le son ; réglage « Vibrations ») : une petite tape pour
+// une bonne réponse, plus marquées pour une série, une leçon réussie, un record, le coffre ; un tic pour le bouton
+// du milieu et le départ d'une course. Les touches et les panneaux ne vibrent pas. (L'erreur : buzz(120), quiz.)
+const VIB = {
+  ok: 12,
+  series: [18, 40, 28],
+  win: [25, 60, 40],
+  perfect: [30, 50, 30, 50, 70],
+  flame: [20, 50, 60],
+  coin: [15, 35, 15],
+  go: 35,
+  op: 10
 };
 function sfx(n, ...a) {
+  if (VIB[n] != null) buzz(VIB[n]);
   if (!soundReady(S.muted)) return;
   try {
     SFX[n]?.(...a);

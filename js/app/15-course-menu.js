@@ -7,7 +7,7 @@ function renderRaceHome() {
   $('raceTables').innerHTML = tselHTML(S.raceTables, false, gameMax());
   const sm = seenMax();
   $('beyondRow').hidden = sm >= TMAX;
-  $('raceTabsBox').hidden = !isX(); // addition, soustraction : les calculs suivent ton parcours
+  $('raceTabsBox').hidden = !isX() || ALL(); // addition, soustraction, ALL IN : les calculs suivent ton parcours
   $('raceTabsTxt').textContent = tabTxt(S.raceTables);
   $('beyondTxt').textContent =
     sm + 1 === TMAX

@@ -10,7 +10,7 @@ const DAYTXT = d =>
         ? 'le ' + d.slice(8, 10) + '/' + d.slice(5, 7)
         : '';
 // op « * » : les calculs difficiles des quatre opérations
-function hardFacts(op = OP()) {
+function hardFacts(op = POOL()) {
   return Object.entries(S.facts)
     .filter(
       ([k, f]) =>
@@ -47,14 +47,9 @@ function renderTrain() {
       ? `<button data-t="${i + 1}" style="background:${uColor(i + 1)}" ${isX() ? '' : `class="wide" aria-label="${uName(i + 1)}"`}>${isX() ? i + 1 : OPU[OP()][i].ex.replace(' = 100', '')}</button>`
       : ''
   ).join('');
+  // ALL IN : pas de table à choisir, tout est mélangé (C5 : la révision mélangée est ce mode)
+  if (ALL()) $('trainTables').innerHTML = '';
   $('trainPickT').hidden = !$('trainTables').innerHTML;
-  // C5 : une séance qui mélange les opérations, dès qu'on en a vu au moins deux
-  const ops = new Set(trainPool('*').map(keyOp));
-  $('trainMix').hidden = ops.size < 2;
-  $('trainMixTxt').textContent = `15 calculs : ${OPLIST.filter(o => ops.has(o))
-    .map(o => OPNAME[o].toLowerCase())
-    .join(', ')
-    .replace(/, ([^,]*)$/, ' et $1')}, les plus fragiles d'abord`;
   $('trainPickT').textContent = isX() ? 'Réviser une table' : 'Réviser une étape';
   if (!pool.length) {
     $('trainN').textContent = '0';
@@ -65,11 +60,13 @@ function renderTrain() {
     go_.disabled = false;
     const n = hard.length;
     $('trainN').textContent = n;
-    $('trainTxt').textContent = n
-      ? `calcul${n > 1 ? 's' : ''} difficile${n > 1 ? 's' : ''} à retravailler. Une séance : 15 calculs, les plus fragiles d'abord (environ 3 minutes).`
-      : due.length
-        ? 'Aucune erreur à corriger ! Une séance garde en tête les calculs que tu as appris.'
-        : "Tout est à jour. Tu peux quand même t'entraîner pour consolider.";
+    $('trainTxt').textContent =
+      (n
+        ? `calcul${n > 1 ? 's' : ''} difficile${n > 1 ? 's' : ''} à retravailler. Une séance : 15 calculs, les plus fragiles d'abord (environ 3 minutes).`
+        : due.length
+          ? 'Aucune erreur à corriger ! Une séance garde en tête les calculs que tu as appris.'
+          : "Tout est à jour. Tu peux quand même t'entraîner pour consolider.") +
+      (ALL() ? ' All in : tes quatre opérations sont mélangées.' : '');
     go_.textContent = n ? 'Réviser mes erreurs' : 'Révision mélangée';
   }
   $('hardTitle').textContent = hard.length
@@ -137,7 +134,7 @@ function revKeys(op) {
   return [...hard.slice(0, 15), ...rest].slice(0, 15);
 }
 // op « * » : la révision mélangée des quatre opérations (C5), chacune à tour de rôle
-function startRevision(op = OP()) {
+function startRevision(op = POOL()) {
   const hard = hardFacts(op);
   let keys = op !== '*' ? revKeys(op) : [];
   if (op === '*') {
@@ -157,7 +154,3 @@ function startRevision(op = OP()) {
     });
 }
 $('trainGo').onclick = () => startRevision();
-$('trainMix').onclick = () => {
-  sfx('tap');
-  startRevision('*');
-};

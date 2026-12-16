@@ -9,7 +9,7 @@ const seenMax = () => {
 };
 const gameMax = () => (S.beyond ? TMAX : seenMax());
 // les calculs des unités déjà découvertes dans le parcours (tables vues, étapes vues) ; op « * » : toutes
-const known = (op = OP()) => {
+const known = (op = POOL()) => {
   const s = new Set();
   for (const o of op === '*' ? OPLIST : [op])
     for (let t = 1; t <= umaxOf(o); t++)
@@ -33,8 +33,8 @@ const pickWeak = (keys, n) =>
     .map(x => x[0]);
 // un calcul à partir de sa clé (pour une compétence : un nouveau calcul, ou le dernier raté)
 const item = (k, label) => Object.assign(opItem(k, S.facts[k]), { label });
-// les calculs de l'opération choisie (op « * » : des quatre opérations)
-const mine = (k, op = OP()) => {
+// les calculs de l'opération choisie (op « * » : des quatre opérations, comme en ALL IN)
+const mine = (k, op = POOL()) => {
   const o = keyOp(k);
   if (op !== '*' && o !== op) return false;
   if (o !== 'x') return true;
@@ -42,7 +42,7 @@ const mine = (k, op = OP()) => {
   return a >= 1 && b >= 1 && a <= TMAX && b <= TMAX;
 };
 // Pool de l'entraînement : les unités vues dans le parcours + tous les calculs déjà joués (jeux compris)
-function trainPool(op = OP()) {
+function trainPool(op = POOL()) {
   const s = new Set(known(op));
   for (const [k, f] of Object.entries(S.facts)) if (f.box != null && mine(k, op)) s.add(k);
   return [...s];

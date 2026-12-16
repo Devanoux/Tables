@@ -14,6 +14,7 @@ function go(id) {
   if (id === 'settings') {
     showName();
     showVersion();
+    renderPrefRows();
   }
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
   renderSnd();
@@ -26,7 +27,7 @@ function go(id) {
   }
   if (id === 'train') renderTrain();
   if (id === 'stats') renderStats();
-  if (id === 'fil') renderFil();
+  if (['home', 'train', 'games', 'stats'].includes(id)) renderWrapDot();
   if (id === 'raceHome') renderRaceHome();
   if (id === 'raceHome' || id === 'lobby') raceArt($(id === 'lobby' ? 'raceArt3' : 'raceArt2'));
   if (id === 'games') renderGames();
@@ -71,28 +72,36 @@ function confirmBox(t, x, ok) {
   $('confirmSheet').classList.add('on');
 }
 
-// ================= Le bouton du milieu : multiplication → addition → soustraction → division =================
-const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins', ':': 'Divisé' };
+// ================= Le bouton du milieu : × → + → − → ÷ → ALL IN =================
+// ALL IN (clé « all ») n'est pas une opération : S.all = true, S.op garde l'opération de la leçon en cours.
+const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins', ':': 'Divisé', all: 'All in' };
+const OPSEL = [...OPLIST, 'all'];
+const OPSELNAME = o => (o === 'all' ? 'All in · tout mélangé' : OPNAME[o]);
+const opSel = () => (ALL() ? 'all' : OP()); // le choix du bouton du milieu
+const opSelNext = o => OPSEL[(OPSEL.indexOf(o) + 1) % OPSEL.length];
 function renderOpSw() {
-  const op = OP();
-  $('opSym').textContent = OPSYM[op];
-  $('opName').textContent = OPSHORT[op];
-  $('opSw').dataset.op = op;
+  const o = opSel();
+  $('opSym').innerHTML = o === 'all' ? '<i>ALL<br />IN</i>' : OPSYM[o];
+  $('opName').textContent = OPSHORT[o];
+  $('opSw').dataset.op = o;
   $('opSw').setAttribute(
     'aria-label',
-    `${OPSYM[op]} ${OPSHORT[op]} : ${OPNAME[op].toLowerCase()}. Touche pour changer d'opération`
+    `${o === 'all' ? 'All in : les quatre opérations mélangées' : `${OPSYM[o]} ${OPSHORT[o]} : ${OPNAME[o].toLowerCase()}`}. Touche pour changer`
   );
-  document.body.dataset.op = op;
+  document.body.dataset.op = o;
 }
-function setOp(op) {
-  S.op = op;
-  L = buildL(op);
+function setOp(o) {
+  S.all = o === 'all';
+  if (o !== 'all') {
+    S.op = o;
+    L = buildL(o);
+  }
   save();
   renderOpSw();
   const on = document.querySelector('.screen.on')?.id || 'home';
   go(['home', 'train', 'games', 'stats'].includes(on) ? on : 'home');
   const t = $('ctoast');
-  t.innerHTML = `<b class="opt">${OPSYM[op]}</b><span>${OPNAME[op]}</span>`;
+  t.innerHTML = `<b class="opt">${o === 'all' ? '<i>ALL<br />IN</i>' : OPSYM[o]}</b><span>${OPSELNAME(o)}</span>`;
   t.classList.add('on');
   clearTimeout(ctT);
   ctT = setTimeout(() => t.classList.remove('on'), 1600);
@@ -112,14 +121,14 @@ function opSlPaint() {
   $('opSl')
     .querySelectorAll('[data-op]')
     .forEach(s => {
-      s.classList.toggle('cur', s.dataset.op === OP());
+      s.classList.toggle('cur', s.dataset.op === opSel());
       s.classList.toggle('hv', s.dataset.op === opPress.hv);
     });
-  $('opSlName').textContent = OPNAME[opPress.hv || OP()];
+  $('opSlName').textContent = OPSELNAME(opPress.hv || opSel());
 }
 function opSlShow(on) {
   opPress.open = on;
-  opPress.hv = on ? OP() : null;
+  opPress.hv = on ? opSel() : null;
   $('opSl').classList.toggle('on', on);
   $('opSw').setAttribute('aria-expanded', on);
   if (on) {
@@ -156,8 +165,8 @@ $('opSw').addEventListener('pointerup', () => {
   if (opPress.open) {
     const o = opPress.hv;
     opSlShow(false);
-    if (o && o !== OP()) opChoose(o);
-  } else opChoose(opNext(OP()));
+    if (o && o !== opSel()) opChoose(o);
+  } else opChoose(opSelNext(opSel()));
 });
 $('opSw').addEventListener('pointercancel', () => {
   clearTimeout(opPress.t);
@@ -166,18 +175,18 @@ $('opSw').addEventListener('pointercancel', () => {
   opSlShow(false);
 });
 $('opSw').addEventListener('click', e => {
-  if (e.detail === 0) opChoose(opNext(OP())); // le doigt et la souris sont gérés au relâcher
+  if (e.detail === 0) opChoose(opSelNext(opSel())); // le doigt et la souris sont gérés au relâcher
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
 // l'onglet Jeux : La Pêche (? × ? = 36), Rectangles et Le mur servent pour la multiplication et la division ;
 // si les tuiles montrées sont en nombre impair, la dernière prend toute la largeur (pas de trou dans la grille)
 function renderGames() {
-  const x = isX() || OP() === ':';
+  const x = ALL() || isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
   const shown = [...document.querySelectorAll('#games .gtiles > .gtile')].filter(g => !g.hidden);
   shown.forEach((g, i) => g.classList.toggle('wide', shown.length % 2 === 1 && i === shown.length - 1));
   // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »
-  const d = memDiag(S, TODAY(), OP());
+  const d = memDiag(S, TODAY(), POOL());
   document.querySelectorAll('#games .tag.pour').forEach(t => t.remove());
   const tile = d && document.querySelector(`#games [data-g="${d.g}"]`);
   if (tile) tile.insertAdjacentHTML('beforeend', '<span class="tag pour">Pour toi</span>');
@@ -193,9 +202,30 @@ function renderGames() {
     ['murNew', 'mur', 'mur-v1']
   ])
     $(id).hidden = localStorage.getItem(k) != null || !!(tile && d.g === g);
-  $('gamesNote').textContent = `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
+  $('gamesNote').textContent = ALL()
+    ? `All in : les jeux mélangent tes opérations (Clash et Le Phare restent en ${OPNAME[OP()].toLowerCase()})`
+    : `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
   raceArt($('raceArt'));
 }
+// ALL IN : un jeu qui sait jouer des calculs choisis (JEUX[g].mis, memoire.js) reçoit ceux de tes quatre
+// opérations, comme une mission du programme du jour (S.mis, lien-app.js), mais sans étape à cocher.
+// Le jeu garde ceux qu'il sait jouer (La Pêche, Rectangles, Le mur : × et ÷).
+function allKeys(g, n = 24) {
+  const ops = g ? JEUX[g].ops : OPLIST,
+    seen = trainPool('*').filter(k => ops.includes(keyOp(k)));
+  return byForget(seen).slice(0, n);
+}
+$('games').addEventListener('click', e => {
+  const a = e.target.closest('a.gtile[data-g]');
+  if (!a || !ALL()) return;
+  const g = a.dataset.g,
+    keys = JEUX[g] && JEUX[g].mis ? allKeys(g) : [];
+  if (keys.length < 4) return; // pas encore assez de calculs vus : le jeu s'ouvre comme d'habitude
+  e.preventDefault();
+  S.mis = { d: TODAY(), pk: 'allin', i: -1, g, op: '*', keys, t: 'All in', all: true };
+  save();
+  location.href = a.getAttribute('href') + '?prog';
+});
 // ce qui coince, en une phrase : « Calcul miroir : 4 fois ces 2 dernières semaines. »
 const diagText = d =>
   d.ty === 'paire'

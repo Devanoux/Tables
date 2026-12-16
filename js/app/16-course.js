@@ -27,6 +27,8 @@ function startSolo(mis = null) {
     bt: {},
     lvl: rlvl().id,
     mis,
+    // ALL IN : la course mélange les calculs de tes quatre opérations (allKeys, 06-navigation.js)
+    all: !mis && ALL() && allKeys(null).length >= 4 ? allKeys(null, 30) : null,
     tables: mis ? [] : okTabs(S.raceTables),
     players: [
       { id: 'me', pseudo: S.name || 'Toi', color, host: true },
@@ -211,9 +213,11 @@ function countdown(seed, ids, tables, max, op = 'x') {
   R.status = 'count';
   R.qs = R.mis
     ? misQs(R.mis.keys)
-    : op === 'x'
-      ? makeQs(seed, weak, R.tables, R.max)
-      : makeOpQs(seed, weak, op, R.max);
+    : R.solo && R.all
+      ? misQs(R.all)
+      : op === 'x'
+        ? makeQs(seed, weak, R.tables, R.max)
+        : makeOpQs(seed, weak, op, R.max);
   R.n = 0;
   R.i = 0;
   R.prog = {};

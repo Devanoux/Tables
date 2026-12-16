@@ -21,7 +21,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && $('home').classList.contains('on')) {
     renderHome();
-    autoWrap(); // l'app restée ouverte en arrière-plan depuis la semaine dernière
+    renderWrapDot(); // l'app restée ouverte en arrière-plan depuis la semaine dernière
   }
 });
 renderOpSw();
@@ -30,15 +30,16 @@ if (location.hash === '#jeux') {
   history.replaceState(null, '', location.pathname + location.search);
   go('games');
 }
+// la première fois : 4 écrans (pseudo, ce que tu veux travailler, ton temps par jour, le test de départ)
 if (!S.name) {
-  askName(false);
+  startOnb();
   if (token)
     api('/api/me')
       .then(m => {
         me = m;
-        if (!$('nameIn').value) $('nameIn').value = m.pseudo;
+        if ($('obName') && !$('obName').value) $('obName').value = m.pseudo;
       })
       .catch(() => {});
 } // ancien compte : on propose son pseudo
-// le lundi, à la première ouverture : le bilan de la semaine passée s'ouvre tout seul
-autoWrap();
+// le bilan de la semaine passée est prêt : un point sur l'onglet Progrès
+renderWrapDot();

@@ -1,6 +1,6 @@
 # Cahier des charges · Tables du jour
 
-> Copie du cahier des charges de travail, mise à jour le 15 décembre 2026 (version 85 : ton canard te félicite, le programme reste dans l'opération choisie ; les jeux s'ouvrent sans attendre le réseau ; lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
+> Copie du cahier des charges de travail, mise à jour le 16 décembre 2026 (version 86 : un accueil plus simple — le bonjour, la séance du jour, puis le chemin des leçons — ; un premier lancement qui demande le pseudo, ce que tu veux travailler et combien de minutes par jour ; le mode ALL IN sur le bouton du milieu ; le bilan de la semaine rangé dans Progrès ; un peu plus de vibrations. Version 85 : ton canard te félicite, le programme reste dans l'opération choisie ; les jeux s'ouvrent sans attendre le réseau ; lot D commencé, D1 à D6 faits, Rectangles et Le nombre caché ont des niveaux ; lot C fait, sauf la vérification du programme avec Éduscol ; lot B fait sauf B6). Quand un lot avance, mets à jour ce fichier dans le même commit que le code.
 
 ## Vision
 
@@ -15,7 +15,7 @@ Public visé : **tout le monde, de l'enfant à l'adulte**, sur un téléphone ou
 
 ## État des lieux
 
-L'app compte 14 écrans dans `index.html` (dont Mon programme, lot C) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 85 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché, jeux ouverts sans attendre le réseau, ton canard en fin de séance, programme dans l'opération choisie) est sur main ; elle attend d'être essayée sur téléphone.
+L'app compte 14 écrans dans `index.html` (dont le premier lancement, v86) et 8 jeux à part (Bulles, Pêche, Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash) ; Radeau et Mosaïque ont été retirés. La version 85 (lot D jusqu'à Le mur, niveaux de Rectangles et du Nombre caché, jeux ouverts sans attendre le réseau, ton canard en fin de séance, programme dans l'opération choisie) est sur main ; elle attend d'être essayée sur téléphone.
 
 | Partie              | Ce qui marche                                                                                                                                                                                         | Ce qui coince encore                                                                                            |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -88,11 +88,11 @@ L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le b
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Parcours       | Apprendre : leçons dans l'ordre, une table ou une étape à la fois, programme du jour                                             | Onglet 1 (accueil)                                                   |
 | Réviser        | Retenir : les calculs ratés reviennent jusqu'à être sus                                                                          | Onglet 2                                                             |
-| Bouton × + − ÷ | Choisir l'opération : toucher pour changer, appui long pour glisser (÷ en violet, lot C)                                         | Milieu de la barre                                                   |
+| Bouton × + − ÷ | Choisir l'opération : toucher pour changer, appui long pour glisser (÷ en violet, lot C) ; ALL IN mélange les quatre (v86)       | Milieu de la barre                                                   |
 | Jeux           | S'amuser en révisant : Le Phare, Rectangles, Le nombre caché, Vrai ou faux express, Le mur, Clash, Canard Race, Bulles, La Pêche | Onglet 4 et pages à part                                             |
-| Progrès        | Voir ses progrès : carte des calculs, semaine, bilan                                                                             | Onglet 5                                                             |
+| Progrès        | Voir ses progrès : carte des calculs, semaine, bilan (une carte « Ton bilan est prêt » le lundi, v86)                            | Onglet 5                                                             |
 | Mon canard     | La récompense : pièces gagnées, habits à acheter                                                                                 | Le canard de l'accueil, pastille des pièces en haut de chaque onglet |
-| Réglages       | Pseudo, sons, vibrations, options des jeux                                                                                       | Roue dans Progrès                                                    |
+| Réglages       | Pseudo, ma séance (à travailler, minutes par jour, test de départ), sons, vibrations, options des jeux                           | Roue dans Progrès                                                    |
 | En ligne       | Jouer avec des amis (Canard Race, Clash)                                                                                         | Serveur table.devanoux.fr                                            |
 
 ## Feuille de route
@@ -259,7 +259,7 @@ Les repères scolaires servent seulement à construire le programme ; ils sont �
 - [x] C3 · Un seul fil « Mon programme » qui passe d'une opération à l'autre au lieu de quatre parcours séparés (les parcours par opération restent accessibles)
 
   Fait (v78) :
-  - Une carte « Mon programme » sur l'accueil montre le niveau, la prochaine étape et l'avancée. Elle ouvre l'écran des 5 niveaux.
+  - Une carte « Mon programme » sur l'accueil montre le niveau, la prochaine étape et l'avancée. Elle ouvre l'écran des 5 niveaux. (v86 : remplacée par une ligne sous la séance du jour ; les 5 niveaux se voient dans le parcours en mode ALL IN.)
   - Toucher une étape ouvre son parcours.
   - Le programme du jour est le même pour les quatre opérations. Sa leçon est la prochaine du fil, et l'app passe toute seule dans la bonne opération.
   - La porte d'une nouvelle unité (B4c) compare avec l'unité d'avant de la même opération.
@@ -276,7 +276,7 @@ Les repères scolaires servent seulement à construire le programme ; ils sont �
 
   Fait (v78) : les révisions, l'échauffement et l'atelier du programme du jour mélangent les quatre opérations. Dans Réviser, « Tout mélanger » lance 15 calculs, en prenant chaque opération à tour de rôle.
 
-  Changé (v85) : en − on voulait des soustractions, et la course des révisions montrait surtout des ×. Les révisions, l'échauffement et l'atelier du programme du jour se jouent désormais dans l'opération choisie ; ils ne mélangent les quatre que s'il n'y a encore rien à revoir dans celle-ci. Le mélange reste au choix dans Réviser (« Tout mélanger »).
+  Changé (v85) : en − on voulait des soustractions, et la course des révisions montrait surtout des ×. Les révisions, l'échauffement et l'atelier du programme du jour se jouent désormais dans l'opération choisie ; ils ne mélangent les quatre que s'il n'y a encore rien à revoir dans celle-ci. Le mélange reste au choix dans Réviser (« Tout mélanger »). En v86, ce bouton est remplacé par le mode ALL IN du bouton du milieu.
 
 - [x] C6 · Facteur manquant et division avec reste, en exercices et dans un jeu (voir D)
 
@@ -484,7 +484,10 @@ L'app s'adresse à des enfants : c'est le public le plus protégé. Tant qu'elle
 Pas un gros chantier : une petite tâche de ce lot à côté de chaque autre lot. Le but : l'app s'ouvre vite, chaque geste répond tout de suite, et tout se ressemble.
 
 - [ ] I1 · Transitions entre écrans (View Transitions) : l'écran suivant glisse au lieu d'apparaître d'un coup ; coupé si « réduire les animations »
-- [ ] I2 · Vibration légère à la bonne réponse et à l'achat (là où le téléphone le permet), coupable dans Réglages
+- [x] I2 · Vibration légère à la bonne réponse et à l'achat (là où le téléphone le permet), coupable dans Réglages
+
+  Fait (v86) : une vibration courte à chaque bonne réponse, un motif à une série, à une partie gagnée ou parfaite, à la flamme du jour, aux pièces, au départ d'une course et au changement d'opération. Rien au simple toucher d'un bouton. Le réglage « Vibrations » coupe tout.
+
 - [ ] I3 · Mesurer le démarrage (première image, premier tap possible) et fixer un objectif : moins d'une seconde sur un téléphone moyen
 
   Commencé (v84) : l'ouverture des jeux. Elle attendait le réseau : le service worker redemandait au serveur chaque fichier (une douzaine par jeu, près de 40 pour Clash), même déjà gardé dans le téléphone. Il sert maintenant le cache d'abord ; l'onglet Jeux fait préparer le jeu dès qu'on pose le doigt sur sa tuile (Chrome, Edge) ; un toucher qui quitte la page n'allume plus le son. Mesuré avec un téléphone simulé (processeur ×4, 150 ms par fichier) : de 0,45–0,75 s à 0,25–0,45 s, et plus aucune attente du réseau. Le test `horsligne` vérifie qu'aucun fichier n'est redemandé. Reste : le démarrage de l'accueil (son script de départ prend ~110 ms sur ce téléphone simulé), à essayer sur un vrai téléphone.
@@ -498,6 +501,8 @@ Pas un gros chantier : une petite tâche de ce lot à côté de chaque autre lot
 - [ ] I10 · Le canard réagit davantage : il saute à une série, il dort si on ne vient pas, il porte son habit dans les jeux
 
   Commencé (v85) : à la fin d'une séance (Réviser, l'atelier de Progrès, une leçon), sur le podium de Canard Race et dans la fiche du pseudo, c'est ton canard, avec sa couleur et ses accessoires, qui te félicite (les yeux plissés de bonheur quand c'est réussi), et plus un canard jaune générique.
+
+- [x] I11 · Un accueil simple (v86) : le bonjour, la séance du jour (un gros chiffre, la prochaine étape, un seul bouton), le niveau de Mon programme en une ligne, puis le chemin des leçons (pastilles rondes, route en pointillés, le canard à côté de la leçon en cours). Le premier lancement demande le pseudo, ce qu'on veut travailler (×, +, −, ÷ ou tout), le temps par jour (5 à 20 minutes), puis propose le test de départ ; la séance du jour suit ces choix, modifiables dans Réglages. « Tout mélanger » quitte Réviser : le mode ALL IN du bouton du milieu le remplace (révisions, jeux et course mélangent les quatre opérations, le parcours montre Mon programme). À essayer sur téléphone.
 
 ### Lot J · Espace parent et classe
 

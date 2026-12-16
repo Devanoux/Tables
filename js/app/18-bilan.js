@@ -91,25 +91,22 @@ function wrapPending() {
   if (!B || B.w !== wkAdd(wkKey(), -7) || S.semSeen === B.w) return null;
   return B.n >= 5 || B.days.length ? B : null;
 }
-// le lundi (à la première ouverture de la semaine), le bilan s'ouvre tout seul, une seule fois
-function autoWrap() {
-  if (WR || !S.name || !$('home').classList.contains('on') || document.querySelector('.sheet.on')) return;
+// Le bilan ne s'ouvre plus tout seul et n'est plus sur l'accueil : un point sur l'onglet Progrès dit qu'il est
+// prêt, et sa carte attend en haut de Progrès jusqu'à ce qu'on l'ouvre.
+function renderWrapDot() {
   wkRoll(S);
-  if (wrapPending()) setTimeout(() => !WR && wrapPending() && openWrap(S.semH.length - 1), 350);
+  document.querySelector('.tabs [data-go="stats"]').classList.toggle('dot', !!wrapPending());
 }
-function renderWrapCard() {
-  wkRoll(S);
-  save();
-  const B = wrapPending(),
-    box = $('wrapCard');
-  box.innerHTML = B
-    ? `<button class="wcard" id="wcardGo"><span class="wcd">${Duck.icon(Duck.skin())}</span><span class="wct"><small>${wkRange(B.w)}</small><b>Ton bilan de la semaine est prêt</b></span><span class="wcgo">Voir</span></button>`
+function renderWrapNew() {
+  const B = wrapPending();
+  $('wrapNew').innerHTML = B
+    ? `<button class="wnew" id="wnewGo"><span class="wnd">${Duck.icon(Duck.skin())}</span><span class="wnt"><small>Nouveau · ${wkShort(B.w)}</small><b>Ton bilan de la semaine</b></span>${svg('chev')}</button>`
     : '';
 }
-$('wrapCard').addEventListener('click', e => {
-  if (!e.target.closest('#wcardGo')) return;
-  const H = S.semH || [];
-  openWrap(H.length - 1);
+$('wrapNew').addEventListener('click', e => {
+  if (!e.target.closest('#wnewGo')) return;
+  sfx('open');
+  openWrap((S.semH || []).length - 1);
 });
 
 // ---------- les bilans dans l'écran Progrès : une couverture par semaine ----------
@@ -390,6 +387,7 @@ function closeWrap() {
   document.body.classList.remove('wrapping');
   if ($('home').classList.contains('on')) renderHome();
   if ($('stats').classList.contains('on')) renderStats();
+  renderWrapDot();
 }
 function wShow(i) {
   clearTimeout(WR.t);

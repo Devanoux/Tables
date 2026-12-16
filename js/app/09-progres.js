@@ -13,6 +13,7 @@ function renderStats() {
   renderWeek();
   renderCoince();
   renderWrapList();
+  renderWrapNew();
 }
 // Ce qui coince (lot B9) : les types d'erreur des 14 derniers jours, en mots simples, avec ce qui aide,
 // un exemple et l'évolution par rapport aux 14 jours d'avant ; les calculs qui se mélangent ; un bouton pour l'atelier

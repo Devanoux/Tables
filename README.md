@@ -3,19 +3,35 @@
 Une application web pour s'entraîner au calcul mental (multiplications, additions, soustractions, divisions), avec un
 canard à habiller et des jeux. Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 
-Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−** → **÷**. Le parcours, les révisions,
-les progrès, le bilan et les jeux suivent ce choix (La Pêche, « ? × ? = 36 », reste en multiplication et sert aussi
-pour la division).
+Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−** → **÷** → **ALL IN**. Le parcours,
+les révisions, les progrès, le bilan et les jeux suivent ce choix (La Pêche, « ? × ? = 36 », reste en multiplication et
+sert aussi pour la division). **ALL IN** (`S.all`) mélange les quatre : les révisions et la course prennent les
+calculs de toutes les opérations, les jeux s'ouvrent avec les plus fragiles de toutes (comme une partie du programme,
+`S.mis` avec `all`), et le parcours montre Mon programme (les 5 niveaux).
 
 **Mon programme** (lot C) relie les quatre parcours en un seul fil de 5 niveaux (Les bases, Jusqu'à 100, Les tables
 et la retenue, La division, Calcul mental expert) qui passe d'une opération à l'autre. Le programme du jour est le
 même pour toutes les opérations : sa leçon est la prochaine étape du fil. Ses révisions, son échauffement et son
 atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
-encore rien à revoir dans celle-ci. « Tout mélanger », dans Réviser, mélange les quatre.
-Le test de départ place chacun au bon niveau, toutes opérations confondues.
+encore rien à revoir dans celle-ci. Le test de départ place chacun au bon niveau, toutes opérations confondues.
 
-- **L'app** (`index.html`) : le canard de l'accueil, le programme du jour, Mon programme et le parcours de leçons de
-  chaque opération, les révisions, les progrès, « Mon canard » (la boutique d'habits) et la course **Canard Race**.
+**Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler le plus (×, +, −, ÷ ou
+tout) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. Ces choix (`S.pref`) règlent le
+programme du jour : sa leçon vient de l'opération préférée si elle n'est pas trop loin dans le fil, et sa longueur
+suit le temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Ils se changent dans Réglages, « Ma séance ».
+
+**L'accueil** (onglet Parcours) : la date, le bonjour, la carte de la séance du jour (le nombre d'étapes faites, la
+prochaine, un seul bouton), une ligne pour le niveau de Mon programme, puis le chemin des leçons : des pastilles
+rondes sur une route en pointillés, groupées par table ou par étape, le canard à côté de la leçon en cours.
+
+Le bilan de la semaine ne s'ouvre plus tout seul : le lundi, un point sur l'onglet Progrès et une carte « Ton bilan
+est prêt » en haut de Progrès l'annoncent.
+
+Les vibrations (coupables dans Réglages) marquent une bonne réponse, une série, une partie gagnée ou parfaite, la
+flamme du jour, les pièces, le départ d'une course et le changement d'opération ; jamais un simple toucher.
+
+- **L'app** (`index.html`) : le premier lancement, la séance du jour, le chemin des leçons de chaque opération (et
+  Mon programme en ALL IN), les révisions, les progrès, « Mon canard » (la boutique d'habits) et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (? × ? = 36) et des poissons numérotés nagent ; touche les deux
@@ -106,7 +122,7 @@ js/
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
-  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 18-bilan.js : le bilan de la semaine, ouvert tout seul le lundi)
+  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : le bilan de la semaine, annoncé dans Progrès le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)
@@ -176,7 +192,9 @@ Dans `S.facts`, la clé dit l'opération : `7x8` (multiplication), `3+8` (petite
 `56:8` (division des tables), `+@32`, `-@22r` ou `:@r` (une compétence : « 3 chiffres + 2 chiffres », « 2 chiffres − 2
 chiffres avec retenue », « division avec un reste »…). `S.op` est l'opération choisie ; le parcours garde les leçons des
 quatre opérations dans `S.path` (`t7-d` en ×, `a3-p` en +, `s3-c` en −, `d2-d` en ÷). Le programme du jour, commun aux
-quatre opérations, est dans `S.prog` ; `S.place.fil` note le jour du test de départ.
+quatre opérations, est dans `S.prog` ; `S.place.fil` note le jour du test de départ (`S.place.skip` : test passé au
+premier lancement). `S.all` vaut vrai en ALL IN ; `S.pref` garde les choix du premier lancement (`op` : `x`, `+`, `-`,
+`:` ou `*` pour tout, `min` : 5, 10, 15 ou 20).
 
 La division se montre de trois façons : `56 ÷ 8`, le nombre caché `8 × ? = 56` (`gap`, compétence `:@mf`) et la
 division avec un reste `38 ÷ 7 = ? reste ?` (`rest`) : dans le quiz, on donne le nombre de fois, puis le reste ; dans

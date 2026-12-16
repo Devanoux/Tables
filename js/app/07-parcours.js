@@ -1,163 +1,185 @@
 // Le parcours (écran d'accueil) et le test pour sauter des tables.
 
-const ZIG = [0, 56, 84, 56, 0, -56, -84, -56]; // décalage en zigzag des pastilles
-let homeKey = ''; // le parcours n'est reconstruit que s'il a changé (opération, leçons faites)
+const ZIG = [0, 52, 76, 52, 0, -52, -76, -52]; // décalage en zigzag des leçons sur le chemin
+let homeKey = ''; // le chemin n'est reconstruit que s'il a changé (opération, leçons faites)
 // un calcul ne se coupe jamais en fin de ligne : « 1 × 8 = 8 » reste d'un seul morceau
 // (et pas de « : » ou de nombre tout seul en début de ligne)
 const nbOp = s =>
   String(s)
-    .replace(/ ([×=+−÷]) /g, '\u00a0$1\u00a0')
-    .replace(/ ([:;!?])/g, '\u00a0$1')
-    .replace(/ (\d+)(?=\D*$)/, '\u00a0$1');
+    .replace(/ ([×=+−÷]) /g, ' $1 ')
+    .replace(/ ([:;!?])/g, ' $1')
+    .replace(/ (\d+)(?=\D*$)/, ' $1');
+const OPCOL = { x: '#ffc933', '+': '#7fd6a0', '-': '#9cc2ff', ':': '#c7a6f7' }; // la couleur de chaque opération
+
+// ---------- le modèle du chemin : des sections (chapitres, ou niveaux en ALL IN), des unités, des leçons ----------
+// Une opération : son parcours (L), rangé par chapitres. ALL IN : Mon programme (FIL, 17b-mon-programme.js),
+// rangé par niveaux. Une unité = une table ou une étape, avec ses leçons ; une révision rejoint l'unité d'avant.
+// Chaque leçon : { op, id, type, i (son rang dans L de son opération), st : done | cur | open | lock }
+function pathModel() {
+  const secs = [];
+  let sec = null,
+    unit = null;
+  const addL = (l, st) => {
+    const e = { op: l.op, id: l.id, type: l.type, st, l };
+    if (l.type !== 'cp' && (!unit || unit.op !== l.op || unit.t !== l.t)) {
+      unit = { op: l.op, t: l.t, ls: [] };
+      sec.units.push(unit);
+    }
+    if (!unit) {
+      unit = { op: l.op, t: null, ls: [] }; // une révision en tête de section : une unité à elle
+      sec.units.push(unit);
+    }
+    unit.ls.push(e);
+  };
+  if (ALL()) {
+    const cur = filCur();
+    FIL.forEach((e, i) => {
+      if (!sec || sec.niv !== e.niv) {
+        const nv = NIV[e.niv];
+        sec = { niv: e.niv, h: `Niveau ${e.niv + 1} · ${nv.n}`, p: nv.d, units: [], all: 0, dn: 0 };
+        secs.push(sec);
+        unit = null;
+      }
+      const done = isDone(e.id);
+      sec.all++;
+      sec.dn += done ? 1 : 0;
+      addL(e, done ? 'done' : i === cur ? 'cur' : unlockedOf(e.op, e.id) ? 'open' : 'lock');
+    });
+    return secs;
+  }
+  const op = OP(),
+    x = op === 'x',
+    U = x ? null : OPU[op],
+    cur = curIdx();
+  // le chapitre d'une leçon (× : 1 à 10, puis 11 et 12 en bonus, puis 13 à 15)
+  const chOf = l => {
+    if (!x) return l.type === 'cp' ? l.ch : U[l.t - 1].ch;
+    const t = l.type === 'cp' ? l.to : l.t;
+    return t <= 10 ? 1 : t <= 12 ? 2 : 3;
+  };
+  const XCH = {
+    1: ['Les tables de 1 à 10', 'Le cœur des tables : à savoir par cœur.'],
+    2: ['Bonus · les tables de 11 et 12', 'Ouvertes par la révision des tables 1 à 10.'],
+    3: ['Pour aller plus loin', 'Les tables de 13 à 15.']
+  };
+  L.forEach((l, i) => {
+    const c = chOf(l);
+    if (!sec || sec.ch !== c) {
+      sec = x
+        ? { ch: c, h: XCH[c][0], p: XCH[c][1], units: [], all: 0, dn: 0 }
+        : { ch: c, h: `Chapitre ${c} · ${OPCH[op][c]}`, p: OPCHX[op][c], units: [], all: 0, dn: 0 };
+      secs.push(sec);
+      unit = null;
+    }
+    const done = isDone(l.id);
+    sec.all++;
+    sec.dn += done ? 1 : 0;
+    addL(Object.assign({ op }, l), done ? 'done' : i === cur ? 'cur' : 'lock');
+  });
+  return secs;
+}
+const lessonIcon = (type, st) => svg(st === 'lock' ? 'lock' : type);
+
+// ---------- l'accueil : le bonjour, la séance du jour, puis le chemin ----------
 function renderHome(jump = false) {
   const mg = Duck.mastery();
   renderCoins();
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
   const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-  renderNest();
+  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
   renderStreak();
-  const cur = curIdx(),
-    key = OP() + '|' + cur + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
+  const key = (ALL() ? 'all' : OP()) + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {
-    if (!$('pathBox').querySelector('.road')) drawRoads();
-    renderWrapCard();
+    if (!$('pathBox').querySelector('.ch-road')) drawRoads();
     renderProgram();
-    renderFilCard();
     if (jump) window.scrollTo(0, 0);
     return;
   }
   homeKey = key;
   let html = '',
-    lastT = 0,
     z = 0,
-    nodes = '';
-  const flush = () => {
-    if (nodes) {
-      html += `<div class="path">${nodes}</div>`;
-      nodes = '';
-    }
-  };
-  const x = isX(),
-    U = x ? null : OPU[OP()];
-  // chaque chapitre : combien de leçons sont faites (une fine barre sous son titre)
-  const chOf = l =>
-      x
-        ? (l.type === 'cp' ? l.to : l.t) <= 10
-          ? 1
-          : (l.type === 'cp' ? l.to : l.t) <= 12
-            ? 2
-            : 3
-        : l.type === 'cp'
-          ? l.ch
-          : U[l.t - 1].ch,
-    chN = {},
-    chD = {};
-  L.forEach(l => {
-    const c = chOf(l);
-    chN[c] = (chN[c] || 0) + 1;
-    chD[c] = (chD[c] || 0) + (isDone(l.id) ? 1 : 0);
-  });
-  const chBar = c =>
-    `<div class="cbar"><i style="width:${Math.round((chD[c] / chN[c]) * 100)}%"></i></div><small class="cnum">${chD[c]} ${chD[c] > 1 ? 'leçons' : 'leçon'} sur ${chN[c]}</small>`;
-  L.forEach((l, i) => {
-    if (l.type !== 'cp' && l.t !== lastT) {
-      flush();
-      const open = unlocked(i);
-      if (x && l.t === 1)
-        html += `<div class="chap"><h2>Chapitre 1</h2><p>Les tables de 1 à 10</p>${chBar(1)}</div>`;
-      // C7 : les tables de 11 et 12 en bonus, ouvertes par la révision des tables 1 à 10 ; 13 à 15 pour aller plus loin
-      if (x && l.t === 11)
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Bonus · les tables de 11 et 12</h2><p>${open ? 'Débloquées : tu as fini les tables de 1 à 10.' : 'Débloquées après la révision des tables 1 à 10.'}</p>${open ? chBar(2) : ''}</div>`;
-      if (x && l.t === 13)
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Pour aller plus loin</h2><p>${open ? 'Les tables de 13 à 15' : 'Après la révision des tables 11 et 12'}</p>${open ? chBar(3) : ''}</div>`;
-      if (!x && (l.t === 1 || U[l.t - 2].ch !== U[l.t - 1].ch)) {
-        const c = U[l.t - 1].ch;
-        html += `<div class="chap ${open ? '' : 'lock'}"><h2>Chapitre ${c} · ${OPCH[OP()][c]}</h2><p>${OPCHX[OP()][c]}</p>${open ? chBar(c) : ''}</div>`;
+    allDone = true;
+  for (const sec of pathModel()) {
+    html += `<div class="ch-sec"><h2>${sec.h}</h2><small>${sec.dn}/${sec.all}</small></div>`;
+    for (const u of sec.units) {
+      const head = u.ls.find(e => e.type !== 'cp');
+      if (head) {
+        // l'en-tête de l'unité : son nom, une astuce ; ouverte → les astuces, fermée → un test pour sauter jusqu'ici
+        const op = u.op,
+          open = head.st !== 'lock',
+          sym = ALL() ? `<i class="ch-op" style="--c:${OPCOL[op]}">${OPSYM[op]}</i>` : '';
+        html += `<button class="ch-uh ${open ? '' : 'lock'}" ${open ? 'data-tips' : 'data-jump'}="${u.t}" data-op="${op}"><span><b>${sym}${op === 'x' ? uNameOf(op, u.t) : ALL() ? `${uNameOf(op, u.t)} <small>${OPNAME[op].toLowerCase()}</small>` : uNameOf(op, u.t)}</b><small>${open ? nbOp(op === 'x' ? TIPS[u.t][0] : OPU[op][u.t - 1].ex) : 'Déjà su&nbsp;? Touche pour passer un test.'}</small></span><span class="ib" aria-hidden="true">${svg(open ? 'bulb' : 'skip')}</span></button>`;
       }
-      // toucher l'en-tête : les astuces (ou, plus loin dans le parcours, un test pour sauter jusqu'ici)
-      // l'en-tête : teinté de la couleur de la table, son numéro en grand en filigrane, et les leçons faites (une coche quand tout est fait)
-      const ls = L.filter(m => m.type !== 'cp' && m.t === l.t),
-        nd = ls.filter(m => isDone(m.id)).length;
-      html += `<button class="unit ${open ? '' : 'lock'}" ${open ? `data-tips="${l.t}"` : `data-jump="${l.t}"`} style="--uc:${uColor(l.t)}"><span class="uw" aria-hidden="true">${x ? '×' + l.t : l.t}</span><span class="ut"><h3>${uName(l.t)}</h3><p>${open ? nbOp(x ? TIPS[l.t][0] : U[l.t - 1].ex) : 'Déjà su ? Touche pour passer un test.'}</p></span>${open ? `<span class="up ${nd === ls.length ? 'ok' : ''}">${nd === ls.length ? '<svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `${nd}/${ls.length}`}</span>` : ''}</button>`;
-      lastT = l.t;
+      let nodes = '';
+      for (const e of u.ls) {
+        if (e.st !== 'done') allDone = false;
+        const off = ZIG[z++ % ZIG.length],
+          cur = e.st === 'cur',
+          first = cur && !Object.keys(S.path).length,
+          name = KIND[e.type].name,
+          cpTxt =
+            e.type === 'cp'
+              ? e.op === 'x'
+                ? `Révision des tables ${e.l.from} à ${e.l.to}`
+                : `Révision · ${OPCH[e.op][e.l.ch].toLowerCase()}`
+              : '';
+        nodes += `<div class="ch-row" style="--x:${off}px">${cur ? `<span class="ch-tag">${first ? 'Commencer' : 'Continuer'}</span>` : ''}<button class="ch-n ${e.st}${e.type === 'cp' ? ' cp' : ''}" data-op="${e.op}" data-id="${e.id}" style="--c:${OPCOL[e.op]}" aria-label="${cur ? (first ? 'Commencer' : 'Continuer') + ' : ' : ''}${e.type === 'cp' ? cpTxt : name}${e.st === 'lock' ? ' (verrouillée)' : e.st === 'done' ? ' (faite)' : ''}">${lessonIcon(e.type, e.st)}${e.st === 'done' ? `<i class="ck">${svg('ok')}</i>` : ''}</button>${cur ? Duck.icon(Duck.skin(), { cls: 'ch-dk' + (off > 0 ? ' l' : ''), flip: off <= 0 }) : ''}${e.type === 'cp' ? `<small class="ch-cp">${cpTxt}</small>` : ''}</div>`;
+      }
+      html += `<div class="ch-lane">${nodes}</div>`;
     }
-    const st = isDone(l.id) ? 'done' : i === cur ? 'cur' : unlocked(i) ? 'done' : 'lock';
-    const col = l.type === 'cp' ? '#F2D27A' : uColor(l.t);
-    const best = S.path[l.id] ? S.path[l.id].best : null;
-    const off = ZIG[z++ % 8];
-    nodes += `<button class="node ${l.type === 'cp' ? 'cp' : ''} ${st}" data-i="${i}" style="background:${col};transform:translateX(${off}px)" aria-label="${i === cur ? (i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer') + ' : ' : ''}${KIND[l.type].name}${st === 'lock' ? ' (verrouillée)' : st === 'done' && isDone(l.id) ? ' (faite)' : ''}">
-      ${i === cur ? `<span class="bubble">${i === 0 && !isDone(l.id) ? 'Commencer' : 'Continuer'}</span>${Duck.icon(Duck.skin(), { cls: 'ndk' + (off > 0 ? ' dl' : ''), flip: off <= 0 })}` : ''}
-      ${svg(st === 'lock' ? 'lock' : l.type)}
-      ${best != null ? `<span class="stars">${[1, 2, 3].map(n => star(n <= starsOf(best))).join('')}</span>` : ''}
-    </button>${l.type === 'cp' ? `<div class="cplabel">${x ? `Révision ${l.from} à ${l.to}` : `Révision du chapitre ${l.ch}`}</div>` : ''}`;
-  });
-  flush();
-  if (cur >= L.length)
-    html += `<div class="card" style="text-align:center;margin-top:24px"><h2>Parcours terminé&nbsp;!</h2><p class="mute">Continue avec les révisions pour garder tout ça en tête.</p></div>`;
+  }
+  if (allDone)
+    html += `<div class="ch-end"><b>${ALL() ? 'Mon programme est fini&nbsp;!' : 'Parcours terminé&nbsp;!'}</b><span>Continue avec les révisions pour garder tout ça en tête.</span></div>`;
   $('pathBox').innerHTML = html;
   drawRoads();
-  renderWrapCard();
   renderProgram();
-  renderFilCard();
-  // à l'ouverture seulement : programme fini → on va à la leçon en cours ; sinon l'écran ne bouge pas tout seul
-  const c = $('pathBox').querySelector('.node.cur');
+  // à l'ouverture seulement : séance finie → on va à la leçon en cours ; sinon l'écran ne bouge pas tout seul
+  const c = $('pathBox').querySelector('.ch-n.cur');
   if (jump && c && prog().chest) requestAnimationFrame(() => c.scrollIntoView({ block: 'center' }));
   else if (jump) window.scrollTo(0, 0);
 }
-// la route en pointillés entre les pastilles : en couleur jusqu'à la leçon en cours, grise ensuite
+// le chemin en pointillés entre les leçons d'une unité : noir jusqu'à la leçon en cours, gris ensuite
 function drawRoads() {
   const box = $('pathBox');
-  if (!box.offsetParent) return; // écran caché : on la tracera au prochain affichage
+  if (!box.offsetParent) return; // écran caché : on le tracera au prochain affichage
   const seg = (a, b) => {
     const m = (b.y - a.y) / 2;
     return `M${a.x} ${a.y}C${a.x} ${a.y + m} ${b.x} ${b.y - m} ${b.x} ${b.y}`;
   };
-  const groups = [...box.querySelectorAll('.path')].map(p => ({
-    p,
-    h: p.offsetHeight,
-    pts: [...p.querySelectorAll('.node')].map(n => ({
-      x: 120 + (parseFloat(n.style.transform.replace(/[^-\d.]/g, '')) || 0),
-      y: n.offsetTop + n.offsetHeight / 2,
-      lock: n.classList.contains('lock')
-    }))
-  }));
-  for (const { p, h, pts } of groups) {
+  for (const lane of box.querySelectorAll('.ch-lane')) {
+    const w = lane.clientWidth,
+      h = lane.offsetHeight,
+      lr = lane.getBoundingClientRect(),
+      pts = [...lane.querySelectorAll('.ch-n')].map(n => {
+        const r = n.getBoundingClientRect();
+        return {
+          x: r.left + r.width / 2 - lr.left,
+          y: r.top + r.height / 2 - lr.top,
+          on: n.classList.contains('done') || n.classList.contains('cur')
+        };
+      });
     let on = '',
-      off = '',
-      waves = '';
-    // un ruisseau clair passe sous toutes les pastilles, avec quelques vaguelettes entre elles
-    const all = [{ x: pts[0].x, y: -40 }, ...pts, { x: pts[pts.length - 1].x, y: h + 40 }];
-    let river = '';
-    for (let i = 1; i < all.length; i++) river += seg(all[i - 1], all[i]);
+      off = '';
     for (let i = 1; i < pts.length; i++) {
-      if (pts[i].lock) off += seg(pts[i - 1], pts[i]);
-      else on += seg(pts[i - 1], pts[i]);
-      if (i % 2) {
-        const wx = (pts[i - 1].x + pts[i].x) / 2 + (pts[i].x > pts[i - 1].x ? -34 : 34),
-          wy = (pts[i - 1].y + pts[i].y) / 2;
-        waves += `M${wx - 8} ${wy}q4 -4 8 0t8 0`;
-      }
+      if (pts[i].on) on += seg(pts[i - 1], pts[i]);
+      else off += seg(pts[i - 1], pts[i]);
     }
-    p.insertAdjacentHTML(
+    lane.insertAdjacentHTML(
       'afterbegin',
-      `<svg class="road" aria-hidden="true" height="${h}" viewBox="0 0 240 ${h}"><path class="river" d="${river}"/><path class="wave" d="${waves}"/><path d="${off}" style="stroke:var(--dot)"/><path d="${on}" style="stroke:var(--op)"/></svg>`
+      `<svg class="ch-road" aria-hidden="true" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path class="off" d="${off}"/><path class="on" d="${on}"/></svg>`
     );
   }
 }
 $('pathBox').onclick = e => {
-  const tb = e.target.closest('[data-tips]');
-  if (tb) {
-    openLearn(+tb.dataset.tips, null);
-    return;
-  }
-  const jb = e.target.closest('[data-jump]');
-  if (jb) {
-    openJump(+jb.dataset.jump);
-    return;
-  }
-  const n = e.target.closest('.node');
-  if (n) openLesson(+n.dataset.i);
+  const b = e.target.closest('[data-tips],[data-jump],.ch-n');
+  if (!b) return;
+  // ALL IN : on passe dans l'opération de cette leçon (le bouton du milieu reste sur ALL IN)
+  switchOp(b.dataset.op);
+  if (b.dataset.tips) return openLearn(+b.dataset.tips, null);
+  if (b.dataset.jump) return openJump(+b.dataset.jump);
+  const i = L.findIndex(l => l.id === b.dataset.id);
+  if (i >= 0) openLesson(i);
 };
 function openLesson(i) {
   const l = L[i],
@@ -311,52 +333,3 @@ function startJump(t0, t1) {
 }
 
 // Le test de départ (lots B8 et C4) est dans 17b-mon-programme.js : il place au bon niveau, toutes opérations.
-
-// ================= Le canard de l'accueil =================
-// Il flotte en haut de l'accueil, habillé comme dans « Mon canard », et dit un mot selon ta journée.
-// Le toucher : il saute, fait coin-coin, puis ouvre « Mon canard ».
-function nestSay() {
-  const st = liveStreak(),
-    coins = Duck.coins(),
-    jours = n => `${n} jour${n > 1 ? 's' : ''}`;
-  if (!doneToday()) {
-    if (!Object.keys(S.path).length) return 'On s’y met&nbsp;? Ton programme du jour est prêt.';
-    // ce qui coince (lot B, memoire.js) : deux calculs qui se mélangent, l'atelier du programme les démêle
-    // avec un bouton qui lance tout de suite l'atelier sur ce qui coince (B5)
-    const pr = pairsNow()[0],
-      go = txt => `<button class="nest-go" id="nestFix">${txt}</button>`;
-    if (pr) return nbOp(`${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent.`) + go('On les démêle');
-    const [ty, n] = memTypes(S, TODAY(), 7, mine)[0] || [];
-    if (n >= 3) return `${ERRT[ty].n}&nbsp;: ça t’arrive souvent ces jours-ci.${go('On s’entraîne')}`;
-    if (st) return `Ta série de ${jours(st)} t’attend. On continue&nbsp;?`;
-    return 'Quelques minutes aujourd’hui&nbsp;? Ton programme est prêt.';
-  }
-  // la journée est faite : une idée pour les pièces, sinon un bravo
-  const buy = Duck.CAT.some(([k, , o]) =>
-    Object.entries(o).some(([id, it]) => !it.x && it.p && it.p <= coins && !Duck.owns(k, id))
-  );
-  if (buy) return `Tu as ${coins} pièces. On me choisit un nouvel habit&nbsp;?`;
-  if (st > 1) return `${jours(st)} de suite&nbsp;: belle régularité&nbsp;!`;
-  return 'Bravo pour aujourd’hui&nbsp;! À demain&nbsp;?';
-}
-function renderNest() {
-  $('nestDk').innerHTML = Duck.body(Duck.skin());
-  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
-  $('nestSay').innerHTML = nestSay();
-}
-$('nestSay').onclick = e => {
-  if (e.target.closest('#nestFix')) startAtelier();
-};
-$('nestGo').onclick = () => {
-  const b = $('nestGo').closest('.nest');
-  if (b.classList.contains('hop')) return;
-  sfx('neigh'); // coin-coin
-  b.classList.add('hop');
-  setTimeout(
-    () => {
-      b.classList.remove('hop');
-      go('duck');
-    },
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380
-  );
-};

@@ -20,7 +20,9 @@
 //     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
 //   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
-//   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard).
+//   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard) ;
+//   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu, le bilan dans Progrès
+//     (bienvenue).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -382,7 +384,7 @@ test('depart', async ({ b, url }) => {
 });
 
 // lot C : la division (types d'erreur, reste en deux questions), Mon programme (le fil passe d'une opération
-// à l'autre) et la révision mélangée
+// à l'autre) et la révision mélangée (ALL IN)
 test('division', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await app(ctx, url, ':');
@@ -439,9 +441,9 @@ test('division', async ({ b, url }) => {
       [4, 7]
     ])
       record({ a, b, op: 'x', t0: Date.now() - 2000 }, false, false, 'Test', 50);
+    setOp('all'); // ALL IN : Réviser mélange les quatre opérations
     go('train');
-    if ($('trainMix').hidden) throw new Error('le bouton « Tout mélanger » est caché');
-    $('trainMix').click();
+    $('trainGo').click();
   });
   const mx = await p.evaluate(() => new Set(Q.items.map(it => it.op)).size);
   if (mx < 2) throw new Error(`révision mélangée : ${mx} opération(s)`);
@@ -462,10 +464,84 @@ test('division', async ({ b, url }) => {
   });
   if (pg.les !== pg.fil || pg.op !== pg.les[0] || !pg.quiz)
     throw new Error(`leçon du programme : ${JSON.stringify(pg)}`);
-  // l'écran Mon programme et la révision mélangée
-  await p.evaluate(() => go('fil'));
-  const nv = await p.evaluate(() => document.querySelectorAll('#filList .niv').length);
+  // en ALL IN, le parcours est Mon programme : ses 5 niveaux
+  await p.evaluate(() => go('home'));
+  const nv = await p.evaluate(() => document.querySelectorAll('#pathBox .ch-sec').length);
   if (nv !== 5) throw new Error(`Mon programme : ${nv} niveaux`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// version 86 : le premier lancement (pseudo, opération préférée, temps par jour, test), la séance qui s'y adapte,
+// ALL IN dans un jeu, le bilan de la semaine dans Progrès (un point sur l'onglet)
+test('bienvenue', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // pas de serveur de jeu en ligne
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(url + 'index.html');
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  if (!(await p.evaluate(() => $('onb').classList.contains('on'))))
+    throw new Error("le premier lancement ne s'ouvre pas");
+  await p.fill('#obName', 'Lou');
+  await p.click('#obGo');
+  await p.click('[data-po=":"]');
+  await p.click('#obGo');
+  await p.click('[data-pm="5"]');
+  await p.click('#obGo');
+  await p.click('#obSkip');
+  const r = await p.evaluate(() => {
+    const P = prog();
+    return {
+      name: S.name,
+      pref: JSON.stringify(S.pref),
+      op: OP(),
+      home: $('home').classList.contains('on'),
+      place: placeable(),
+      min: P.steps.reduce((a, s) => a + stepInfo(s).min, 0),
+      les: P.steps.filter(s => s.k === 'lesson').length
+    };
+  });
+  if (r.name !== 'Lou' || r.pref !== '{"op":":","min":5}' || r.op !== ':' || !r.home || r.place)
+    throw new Error(`premier lancement : ${JSON.stringify(r)}`);
+  if (r.les !== 1 || r.min > 5) throw new Error(`séance de 5 minutes : ${JSON.stringify(r)}`);
+  // 20 minutes : un deuxième jeu ; l'opération préférée passe devant dans le fil
+  const r2 = await p.evaluate(() => {
+    S.pref = { op: 'x', min: 20 };
+    S.prog = null;
+    const P = prog(),
+      l = P.steps.find(s => s.k === 'lesson');
+    return { games: P.steps.filter(s => s.k === 'game').length, les: l && l.op };
+  });
+  if (r2.games !== 2 || r2.les !== 'x') throw new Error(`séance de 20 minutes : ${JSON.stringify(r2)}`);
+  // ALL IN : un jeu reçoit les calculs des quatre opérations (sans étape du programme à cocher)
+  await p.evaluate(() => {
+    for (const k of ['7x8', '6x9', '4x7', '3+8', '9+6', '14-6', '13-7', '56:8'])
+      record(Object.assign(opItem(k), { t0: Date.now() - 2000 }), false, false, 'Test', 1);
+    setOp('all');
+    go('games');
+    document.querySelector('#games [data-g="bulles"]').click();
+  });
+  await p.waitForURL(/bulles\.html\?prog/);
+  await p.waitForTimeout(400);
+  const ban = await p.evaluate(() => document.querySelector('.ac-mis')?.textContent || '');
+  if (!/All in/.test(ban)) throw new Error(`ALL IN dans Bulles : « ${ban} »`);
+  // le bilan de la semaine dernière : un point sur Progrès, sa carte en haut de Progrès, pas d'ouverture seule
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  const w = await p.evaluate(() => {
+    S.semH = [{ w: wkAdd(wkKey(), -7), n: 40, ok: 30, days: [wkAdd(wkKey(), -7)], newM: [], ms: 0, nt: 0 }];
+    delete S.semSeen;
+    save();
+    renderWrapDot();
+    const dot = document.querySelector('.tabs [data-go="stats"]').classList.contains('dot');
+    go('stats');
+    return { dot, card: !!$('wnewGo'), open: !$('wrap').hidden };
+  });
+  if (!w.dot || !w.card || w.open) throw new Error(`bilan dans Progrès : ${JSON.stringify(w)}`);
   sansErreur(p);
   await ctx.close();
 });

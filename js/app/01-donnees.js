@@ -165,8 +165,12 @@ function buildL(op) {
 let L = buildL('x');
 // les parcours des quatre opérations (Mon programme passe de l'un à l'autre, 17b-mon-programme.js)
 const LOF = Object.fromEntries(OPLIST.map(o => [o, buildL(o)]));
-const OP = () => opOf(S); // l'opération choisie
+const OP = () => opOf(S); // l'opération du parcours (et de la leçon en cours)
 const isX = () => OP() === 'x';
+// ALL IN (le 5e choix du bouton du milieu) : les quatre opérations mélangées. S.op garde alors l'opération de la
+// leçon en cours ; le parcours montre Mon programme (17b-mon-programme.js), Réviser et les jeux mélangent tout.
+const ALL = () => !!S.all;
+const POOL = () => (ALL() ? '*' : OP()); // l'opération des révisions et des jeux (« * » : les quatre)
 // une « unité » du parcours : une table (×) ou une étape (+, −, ÷) ; les fonctions …Of prennent l'opération
 const umaxOf = op => (op === 'x' ? TMAX : OPU[op].length);
 const uNameOf = (op, t) => (op === 'x' ? `Table de ${t}` : OPU[op][t - 1].n);

@@ -1,6 +1,8 @@
 // Le programme du jour : environ 15 minutes, choisies chaque matin selon ce que ta mémoire dit de toi (lot B).
 // Un seul programme pour les quatre opérations (lot C) : sa leçon est la prochaine étape de « Mon programme »
 // (le fil par niveaux, 17b-mon-programme.js), quelle que soit son opération ; les révisions mélangent ×, +, − et ÷.
+// Tes choix (S.pref, premier lancement et Réglages) l'adaptent : l'opération que tu préfères passe devant
+// (progNext, stepOp) et la séance tient dans ton temps par jour (fitTime).
 //
 // Deux règles :
 //  - le programme choisit QUELS calculs travailler (la mémoire de chaque calcul, memoire.js), le jeu choisit COMMENT.
@@ -20,7 +22,7 @@
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
 
-const PV = 5, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
+const PV = 6, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
   SEC = 6; // secondes par calcul, en comptant la correction : pour estimer la durée
 const GAMES = {
   race: { n: 'Canard Race', why: n => `${n} courses en solo : 20 calculs le plus vite possible.` },
@@ -83,6 +85,11 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const dayNo = () => memDay(TODAY()); // un numéro par jour : pour faire tourner les jeux d'un jour à l'autre
 const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul aujourd'hui (memoire.js)
+// Tes choix (premier lancement, puis Réglages) : ce que tu veux travailler le plus et ton temps par jour.
+// S.pref = { op : x, +, -, : ou * (un peu de tout), min : 5, 10, 15 ou 20 }
+const PREF_MIN = [5, 10, 15, 20];
+const prefOp = () => (S.pref && OPSYM[S.pref.op] ? S.pref.op : null); // null : pas de préférence
+const prefMin = () => (S.pref && PREF_MIN.includes(S.pref.min) ? S.pref.min : 15);
 
 // le jeu du mélange (lot D, D1) : celui qui aide pour ce qui coince en ce moment (memDiag, memoire.js), s'il sait
 // jouer les calculs choisis par le programme ; sinon Bulles, La Pêche, Rectangles, Le nombre caché, Vrai ou faux
@@ -192,8 +199,9 @@ function buildProgram() {
     known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
     heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant tout, même la table en cours
     back = gap != null && gap >= 3, // retour après une pause
-    next = cur < FIL.length ? FIL[cur] : null, // la prochaine leçon de Mon programme
-    gate = next && next.type === 'd' && cur > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
+    ni = progNext(cur), // la prochaine leçon de Mon programme (dans l'opération préférée, si tu en as une)
+    next = ni < FIL.length ? FIL[ni] : null,
+    gate = next && next.type === 'd' && ni > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
     steps = [];
   const newTable = gate && gate.ok && !heavy && !back,
@@ -215,8 +223,8 @@ function buildProgram() {
     if (pool.length < 6 || newTable) {
       // débutant, ou nouvelle unité : découverte puis pratique le même jour (sans entamer l'unité suivante)
       for (
-        let j = cur + 1;
-        j < Math.min(FIL.length, cur + (pool.length < 6 ? 3 : 2)) &&
+        let j = ni + 1;
+        j < Math.min(FIL.length, ni + (pool.length < 6 ? 3 : 2)) &&
         FIL[j].type !== 'd' &&
         FIL[j].op === next.op;
         j++
@@ -247,7 +255,36 @@ function buildProgram() {
   // 6. le jeu du jour, pour le plaisir
   const g = pickGame(steps.map(s => s.play).filter(Boolean));
   steps.push({ k: 'game', g, n: 1 });
+  fitTime(steps);
   return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { op: gate.op, T: gate.T, ok: !!newTable } };
+}
+// la prochaine leçon : celle du fil, ou la prochaine de l'opération que tu préfères si elle n'est pas trop loin
+// (au plus un niveau d'avance : on ne commence pas les divisions avant de connaître ses tables)
+function progNext(cur = filCur()) {
+  const p = prefOp(),
+    j = p ? FIL.findIndex(e => e.op === p && !isDone(e.id)) : -1;
+  return j >= 0 && FIL[j].niv <= filNiv(cur) + 1 ? j : cur;
+}
+// La séance tient dans ton temps par jour (S.pref.min). 15 minutes : la séance complète. Moins : on retire
+// d'abord le jeu du jour, l'échauffement, le mélange, l'atelier, les révisions, puis les leçons en plus
+// (la première leçon, ou ce qui ferme la porte d'une nouvelle unité, reste toujours). 20 minutes : un 2e jeu.
+function fitTime(steps) {
+  const B = prefMin(),
+    tot = () => steps.reduce((a, s) => a + stepInfo(s).min, 0);
+  if (B >= 20) {
+    const used = steps.map(s => s.play || s.g).filter(Boolean),
+      g = [pickGame(used), 'bulles', 'vf', 'race'].find(x => !steps.some(s => s.k === 'game' && s.g === x));
+    if (tot() < B - 2) steps.push({ k: 'game', g, n: 1 });
+    return;
+  }
+  if (B >= 15) return;
+  const keep = s => s.k === 'lesson' || (s.k === 'hard' && (s.heavy || s.gate));
+  for (const k of ['game', 'warm', 'mix', 'hard', 'rev']) {
+    for (let i = steps.length - 1; i >= 0 && tot() > B; i--)
+      if (steps[i].k === k && !keep(steps[i]) && steps.length > 1) steps.splice(i, 1);
+  }
+  for (let i = steps.length - 1; i > 0 && tot() > B; i--)
+    if (steps[i].k === 'lesson' && steps.slice(0, i).some(s => s.k === 'lesson')) steps.splice(i, 1);
 }
 function prog() {
   const k = PK();
@@ -351,57 +388,83 @@ function stepInfo(s) {
     min: s.g === 'clash' ? 4 : 2
   };
 }
+// l'icône d'une étape, sur la ligne « prochaine étape »
+function stepIcon(s) {
+  if (s.k === 'lesson') return svg(filEntry(s.op, s.id).type);
+  if (s.k === 'hard') return svg('bulb');
+  if (s.play === 'race') return svg('flag');
+  return svg('game');
+}
+// la carte de la séance : combien d'étapes sont faites (gros chiffre et barre), la prochaine, un seul bouton ;
+// dessous, une ligne pour ton niveau dans Mon programme (elle ouvre le parcours ALL IN)
 function renderProgram() {
   const P = prog(),
     st = P.steps,
     done = st.filter(stepDone).length,
     all = done === st.length,
     next = st.findIndex(s => !stepDone(s)),
-    mins = st.filter(s => !stepDone(s)).reduce((a, s) => a + stepInfo(s).min, 0),
-    box = $('prog');
+    left = st.filter(s => !stepDone(s)),
+    mins = left.reduce((a, s) => a + stepInfo(s).min, 0),
+    dk = `<button class="sc-dk" id="scDk" aria-label="Mon canard : l'habiller">${Duck.icon(Duck.skin())}</button>`;
+  let card;
   if (P.chest) {
-    // programme fini et coffre ouvert : une petite carte, pour ne pas prendre la place du parcours
-    box.className = 'daily fin';
-    box.innerHTML = `<div class="ph"><b>Programme du jour fait</b>${svg('ok')}</div><p class="mute">Reviens demain : un nouveau programme t'attendra, fait pour toi.</p>${P.gate && !P.gate.ok ? gateHTML(P) : ''}`;
-    return;
+    // séance finie et coffre ouvert : une petite carte, pour laisser la place au parcours
+    card = `<div class="sc fin"><small>Séance du jour</small><b>Faite&nbsp;! Bravo.</b><p>Reviens demain : une nouvelle séance t'attendra, faite pour toi.</p>${dk}${P.gate && !P.gate.ok ? gateHTML(P) : ''}</div>`;
+  } else {
+    const f = all ? null : stepInfo(st[next]),
+      after = left.slice(1, 3).map(s => stepInfo(s).t.split(' · ')[0].toLowerCase()),
+      then = after.length ? `Ensuite : ${after.join(', puis ')}` : 'Dernière étape';
+    card = `<div class="sc"><small>Séance du jour</small>
+      <div class="sc-n"><b>${done}</b><span>/ ${st.length} étapes</span></div>
+      <p>${all ? 'Tout est fait&nbsp;! Ton coffre t’attend.' : `${done ? 'Encore ' : ''}${mins} minute${mins > 1 ? 's' : ''} environ`}</p>${dk}
+      <div class="sc-bar" aria-hidden="true">${st.map(s => `<i class="${stepDone(s) ? 'on' : ''}"></i>`).join('')}</div>
+      ${all ? '' : `<div class="sc-next"><span class="ic">${stepIcon(st[next])}</span><span><b>${nbOp(f.t)}</b><small>${then}</small></span></div>`}
+      ${gateHTML(P)}${
+        placeable()
+          ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Un test de 5 minutes te place au bon niveau.</small></span></button>`
+          : ''
+      }
+      ${
+        all
+          ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
+          : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
+      }</div>`;
   }
-  // une carte simple : l'anneau d'avancement (étapes faites), la prochaine étape et un seul bouton
-  box.className = 'daily';
-  const f = all ? null : stepInfo(st[next]),
-    arc = Math.round((283 * done) / st.length);
-  box.innerHTML = `<div class="pmain">
-      <div class="pring" role="img" aria-label="${done} étapes faites sur ${st.length}">
-        <svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="45"/>${arc ? `<circle class="on" cx="52" cy="52" r="45" stroke-dasharray="${arc} 283"/>` : ''}</svg>
-        <span class="pnum" aria-hidden="true"><span><b>${done}</b>/${st.length}</span></span>
-      </div>
-      <div class="ptx">
-        <small>Programme du jour</small>
-        <b>${all ? 'Tout est fait&nbsp;!' : nbOp(f.t)}</b>
-        <span>${all ? 'Ton coffre t’attend' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length}` : `${st.length} étapes`} · ${mins} min`}</span>
-      </div>
-    </div>${gateHTML(P)}${
-      placeable()
-        ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Test de départ, 5 minutes : il te place au bon niveau, pour ne pas refaire ce que tu sais.</small></span></button>`
-        : ''
-    }
-    ${
-      all
-        ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
-        : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }`;
+  // ton niveau dans Mon programme : une simple ligne
+  const i = filCur(),
+    niv = filNiv(i),
+    nv = NIV[niv],
+    dn = nv ? nv.u.filter(([op, ref]) => unitDone(op, refT(op, ref))).length : 0,
+    lv = nv
+      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b><small>${dn} ${dn > 1 ? 'étapes' : 'étape'} sur ${nv.u.length} · Mon programme</small></span><i class="sc-mini"><i style="width:${Math.round((dn / nv.u.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
+      : `<button class="sc-lv" id="filGo"><span><b>Mon programme est fini&nbsp;!</b><small>Les révisions gardent tout en tête.</small></span></button>`;
+  $('prog').innerHTML = card + lv;
   save();
+}
+// toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
+function duckHop(b) {
+  if (b.classList.contains('hop')) return;
+  sfx('neigh');
+  buzz(15);
+  b.classList.add('hop');
+  setTimeout(
+    () => {
+      b.classList.remove('hop');
+      go('duck');
+    },
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380
+  );
 }
 // la porte de la nouvelle table : ce qu'il reste à faire pour l'ouvrir, ou « nouvelle table aujourd'hui »
 function gateHTML(P) {
   if (!P.gate || !P.gate.op) return '';
   const { op, T } = P.gate,
     uIs = t => uIsOf(op, t);
-  if (P.gate.ok)
-    return `<div class="porte on"><span class="gi">${star(true)}</span><span><b>Nouveau aujourd'hui : ${uIs(T)}&nbsp;!</b><small>Tes bases sont solides, on avance.</small></span></div>`;
+  if (P.gate.ok) return ''; // une nouvelle unité aujourd'hui : la ligne « prochaine étape » le dit déjà
   const g = gateFor(op, T),
     li = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${svg(ok ? 'ok' : 'lock')}<span>${txt}</span></li>`,
     pr = g.pairs[0];
-  return `<div class="porte"><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince.</small><ul>${
+  return `<details class="porte"><summary><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince. Touche pour voir quoi.</small></span></summary><ul>${
     g.pairs.length || isDone('t3-d')
       ? li(
           !pr,
@@ -427,7 +490,7 @@ function gateHTML(P) {
   }${li(
     g.keep >= GATE_KEEP,
     `Ce que tu sais tient en mémoire : ${Math.round(g.keep * 100)} %${g.keep >= GATE_KEEP ? '' : ` (il faut ${Math.round(GATE_KEEP * 100)} %)`}`
-  )}</ul></span></div>`;
+  )}</ul></details>`;
 }
 const chestSVG = () =>
   `<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12h26v13H3z" fill="#C98F52" stroke="#7A5228" stroke-width="1.6"/><path d="M3 12a13 8 0 0 1 26 0z" fill="#E0A86A" stroke="#7A5228" stroke-width="1.6"/><path d="M14 11h4v6h-4z" fill="#FFC933" stroke="#7A5228" stroke-width="1.4"/></svg>`;
@@ -435,6 +498,16 @@ const chestSVG = () =>
 $('prog').addEventListener('click', e => {
   if (e.target.closest('#progChest')) return openChest();
   if (e.target.closest('#placeGo')) return startPlace();
+  if (e.target.closest('#scDk')) return duckHop(e.target.closest('#scDk'));
+  if (e.target.closest('#filGo')) {
+    // ton niveau : le parcours passe en ALL IN (Mon programme), et on descend jusqu'à la leçon en cours
+    sfx('tap');
+    if (!ALL()) setOp('all');
+    requestAnimationFrame(() =>
+      $('pathBox').querySelector('.ch-n.cur')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    );
+    return;
+  }
   const b = e.target.closest('[data-ps]');
   if (!b) return;
   const i = +b.dataset.ps,
@@ -495,9 +568,13 @@ function startAtelier() {
   sfx('tap');
   startQuiz({ title: 'Atelier', src: 'Atelier', items, hints: true, retry: true });
 }
-// L'échauffement, les révisions et l'atelier se jouent dans l'opération choisie (en − : des soustractions) ;
-// ils ne mélangent les quatre opérations que s'il n'y a encore rien à revoir dans celle-ci.
-const stepOp = () => (trainPool(OP()).some(k => S.facts[k] && S.facts[k].s != null) ? OP() : '*');
+// L'échauffement, les révisions et l'atelier se jouent dans l'opération que tu préfères (Réglages), sinon dans
+// l'opération choisie (en − : des soustractions ; en ALL IN : les quatre) ; ils ne mélangent les quatre
+// opérations que s'il n'y a encore rien à revoir dans celle-ci.
+const stepOp = () => {
+  const o = prefOp() || POOL();
+  return o === '*' || trainPool(o).some(k => S.facts[k] && S.facts[k].s != null) ? o : '*';
+};
 function runStep(s, i) {
   const op = stepOp(),
     pool = trainPool(op),
