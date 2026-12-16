@@ -25,7 +25,7 @@ temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Tout se cha
 pour le fendre, il tombe sur le côté et le caneton sort : « Voici ton mini toi ». Ton canard est unique : son ADN
 (`S.dna`, dans `js/duck.js`) fixe sa couleur d'origine, sa houppette, ses joues, une marque, ses yeux et son bec, et lui
 donne un numéro. Il grandit avec tes jours de séance depuis l'éclosion (`S.hatch`) : caneton, jeune canard (5 jours),
-canard (15 jours). Revoir la scène : `index.html#oeuf` (ton canard) ou `index.html#oeuf-hasard` (un autre au hasard).
+canard (15 jours). Un joueur d'avant la version 91 voit aussi l'œuf à sa prochaine ouverture : le caneton remplace son ancien canard (pièces et habits gardés). Revoir la scène : `index.html#oeuf` (ton canard) ou `index.html#oeuf-hasard` (un autre au hasard).
 
 **L'accueil** (onglet Parcours) : les pastilles (série, pièces) en haut, le grand bonjour dessous, puis la carte
 de la séance du jour : le gros chiffre des étapes faites, le temps qui reste, ton canard (il ouvre Mon canard), une

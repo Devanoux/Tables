@@ -38,7 +38,7 @@ const test = (nom, fn) => tests.push({ nom, fn });
 // une sauvegarde de départ : pseudo choisi (pas de fiche « Bienvenue »), des leçons faites, beaucoup de calculs joués
 const SETUP = op => `
   const S0 = blank();
-  Object.assign(S0, { name: 'Test', coins: 100, earned: 100, op: '${op}' });
+  Object.assign(S0, { name: 'Test', coins: 100, earned: 100, op: '${op}', dna: 'k3x9a1z', hatch: '2026-01-01' });
   localStorage.setItem(KEY, JSON.stringify(S0));
   load();
   L.slice(0, Math.floor(L.length / 3)).forEach(l => (S.path[l.id] = { done: 1, best: 1, bestTime: 40 }));
@@ -609,6 +609,65 @@ test('bienvenue', async ({ b, url }) => {
 });
 
 // lot D : le jeu qui aide selon ce qui coince (D1), la phrase après une partie (D2), le jeu Rectangles (D3)
+// un joueur d'avant la version 91 : son œuf s'ouvre au démarrage, et le canard qui en sort remplace l'ancien
+test('ancien', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(url + 'index.html');
+  await p.evaluate(() =>
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        v: 2,
+        name: 'Max',
+        facts: {},
+        path: { 'a1-d': { done: true } },
+        days: [],
+        pref: { op: '*', min: 15 },
+        duck: { c: 'rose', h: 'viking', e: '', n: '' },
+        own: ['c:rose', 'h:viking']
+      })
+    )
+  );
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(400);
+  if (!(await p.evaluate(() => $('egg').classList.contains('on'))))
+    throw new Error("l'œuf ne s'ouvre pas pour un ancien joueur");
+  for (let i = 0; i < 5; i++) {
+    await p.click('#egArt');
+    await p.waitForTimeout(350);
+  }
+  await p.waitForSelector('#egEnd:not([hidden])', { timeout: 10000 });
+  await p.click('#egGo');
+  await p.waitForTimeout(200);
+  const r = await p.evaluate(() => ({
+    home: $('home').classList.contains('on'),
+    duck: S.duck,
+    own: S.own.join(),
+    g: Duck.skin().g,
+    egg: !!S.egg,
+    ops: myOps().join('')
+  }));
+  if (
+    !r.home ||
+    r.egg ||
+    r.duck.c !== 'nat' ||
+    r.duck.h ||
+    r.g !== 0 ||
+    !/h:viking/.test(r.own) ||
+    r.ops !== 'x+-:'
+  )
+    throw new Error(`ancien joueur : ${JSON.stringify(r)}`);
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  if (await p.evaluate(() => $('egg').classList.contains('on'))) throw new Error("l'œuf revient une 2e fois");
+  sansErreur(p);
+  await ctx.close();
+});
+
 test('lotd', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   const p = await app(ctx, url, 'x');
@@ -731,7 +790,10 @@ test('cache', async ({ b, url }) => {
       window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
       if (sessionStorage.getItem('ok')) return;
       sessionStorage.setItem('ok', 1);
-      localStorage.setItem('tables-du-jour-v1', JSON.stringify({ name: 'Test', op, facts: {}, path: {} }));
+      localStorage.setItem(
+        'tables-du-jour-v1',
+        JSON.stringify({ name: 'Test', op, facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' })
+      );
     }, op);
     const p = await ctx.newPage();
     const errs = [];
@@ -795,7 +857,7 @@ test('niveaux', async ({ b, url }) => {
           sessionStorage.setItem('ok', 1);
           localStorage.setItem(
             'tables-du-jour-v1',
-            JSON.stringify({ name: 'Test', op, facts: {}, path: {} })
+            JSON.stringify({ name: 'Test', op, facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' })
           );
         }, op);
         const p = await ctx.newPage();
@@ -844,7 +906,10 @@ test('vf', async ({ b, url }) => {
       window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
       if (sessionStorage.getItem('ok')) return;
       sessionStorage.setItem('ok', 1);
-      localStorage.setItem('tables-du-jour-v1', JSON.stringify({ name: 'Test', op, facts: {}, path: {} }));
+      localStorage.setItem(
+        'tables-du-jour-v1',
+        JSON.stringify({ name: 'Test', op, facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' })
+      );
     }, op);
     const p = await ctx.newPage();
     const errs = [];
@@ -911,7 +976,7 @@ test('mur', async ({ b, url }) => {
       window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 150), ...a);
       if (sessionStorage.getItem('ok')) return;
       sessionStorage.setItem('ok', 1);
-      const A = { name: 'Test', op, facts: {}, path: {} };
+      const A = { name: 'Test', op, facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' };
       for (const t of [2, 3, 4, 5, 6, 7, 8]) A.path[`t${t}-d`] = { done: 1 };
       localStorage.setItem('tables-du-jour-v1', JSON.stringify(A));
     }, op);
@@ -1048,7 +1113,7 @@ test('horsligne', async ({ b, url }) => {
     localStorage.setItem(
       'tables-du-jour-v1',
       localStorage.getItem('tables-du-jour-v1') ||
-        JSON.stringify({ name: 'Test', op: 'x', facts: {}, path: {} })
+        JSON.stringify({ name: 'Test', op: 'x', facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' })
     )
   );
   const p = await ctx.newPage();

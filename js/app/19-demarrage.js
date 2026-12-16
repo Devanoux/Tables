@@ -46,6 +46,13 @@ if (/^#oeuf/.test(location.hash) && S.name) {
   const rnd = location.hash === '#oeuf-hasard';
   history.replaceState(null, '', location.pathname + location.search);
   startEgg(true, rnd ? { c: 'nat', d: Duck.random().d } : { c: 'nat', d: Duck.skin().d });
-} else if (S.egg) go('home'); // l'app a été fermée pendant l'éclosion : elle reprend
+} else {
+  // un joueur d'avant la version 91 n'a pas encore son canard unique : son œuf l'attend aussi
+  if (S.name && !S.hatch) {
+    S.egg = 1;
+    save();
+  }
+  if (S.egg) go('home'); // l'œuf s'ouvre (ou reprend, si l'app a été fermée pendant l'éclosion)
+}
 // le lundi : le bilan de la semaine passée s'ouvre au premier plan (une fois, et « Passer » le ferme)
 autoWrap();

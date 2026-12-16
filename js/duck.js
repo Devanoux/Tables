@@ -499,11 +499,6 @@
     S.duck = clean(S.duck);
     delete S.duck.d;
     delete S.duck.g;
-    // déjà là avant l'éclosion (version 91) : ton canard reçoit son ADN sans œuf, et reste adulte
-    if (!okDna(S.dna) && S.name) {
-      S.dna = newDna();
-      S._dirty = 1;
-    }
     if (!Array.isArray(S.own)) S.own = [];
     if (typeof S.coins !== 'number' || !(S.coins >= 0)) S.coins = 0;
     if (!S.migR) {
@@ -677,13 +672,16 @@
     stage: () => stage(view()),
     STNAME,
     GROW,
-    // l'éclosion : un ADN neuf (sauf s'il y en a déjà un), le compte des jours de croissance part d'aujourd'hui,
-    // et le canard porte sa couleur d'origine
+    // l'éclosion : un canard neuf (un ADN tiré au hasard), en caneton, qui porte sa couleur d'origine et rien
+    // d'autre. Un joueur d'avant la version 91 voit lui aussi l'œuf : ce canard remplace l'ancien (ses habits
+    // restent à lui, dans Mon canard). Rappelé pendant la scène (l'app fermée puis rouverte), il garde le même.
     hatch() {
       return tx(S => {
-        if (!okDna(S.dna)) S.dna = newDna();
-        if (!S.hatch) S.hatch = today();
-        S.duck.c = 'nat';
+        if (!S.hatch) {
+          S.dna = newDna();
+          S.hatch = today();
+          S.duck = { c: 'nat', h: '', e: '', n: '' };
+        }
         return S.dna;
       });
     },

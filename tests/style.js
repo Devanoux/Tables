@@ -65,7 +65,7 @@ const STATES = [
 
 const SETUP = op => `
   const S0 = blank();
-  Object.assign(S0, { name: 'Léa', coins: 260, earned: 900, streak: 6, best: 9, lastDay: TODAY(), days: [TODAY()], op: '${op}' });
+  Object.assign(S0, { name: 'Léa', coins: 260, earned: 900, streak: 6, best: 9, lastDay: TODAY(), days: [TODAY()], op: '${op}', dna: 'k3x9a1z', hatch: '2026-01-01' });
   S0.duck = { c: 'bleu', h: 'pirate', e: 'soleil', n: 'echarpe' };
   S0.own = ['c:bleu', 'h:pirate', 'e:soleil', 'n:echarpe', 'h:fleur'];
   localStorage.setItem(KEY, JSON.stringify(S0));
