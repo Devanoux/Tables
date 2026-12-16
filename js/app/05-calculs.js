@@ -1,7 +1,7 @@
 // Choix des calculs : tables permises dans les jeux, priorité des calculs à revoir.
 
 // Jeux : les tables de base (1 à 10) toujours, celles d'après seulement une fois vues dans le parcours,
-// sauf si on choisit d'aller plus loin (réglage « Tables pas encore vues »)
+// sauf si on choisit d'aller plus loin (réglage « Tables après 10 »)
 const seenMax = () => {
   let m = 10;
   for (let t = 11; t <= TMAX; t++) if (isDone(`t${t}-d`)) m = t;

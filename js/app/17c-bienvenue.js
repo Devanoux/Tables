@@ -4,18 +4,18 @@
 
 // ce que tu veux travailler le plus (* : un peu de tout, c'est-à-dire ALL IN)
 const PREF_OPS = [
-  ['x', 'Multiplications', 'Les tables'],
+  ['x', 'Multiplications', ''],
   ['+', 'Additions', ''],
   ['-', 'Soustractions', ''],
   [':', 'Divisions', ''],
-  ['*', 'Un peu de tout', 'All in : les quatre mélangées']
+  ['*', 'Un peu de tout', '']
 ];
 // ce que contient la séance selon le temps choisi (fitTime, 17-programme.js)
 const PREF_MINS = {
-  5: 'Tes révisions et une leçon.',
-  10: 'Tes révisions, une leçon et un jeu.',
-  15: 'Révisions, leçon, atelier, un mélange en jeu et le jeu du jour.',
-  20: 'La séance complète, avec un deuxième jeu.'
+  5: 'Révisions et leçon',
+  10: 'Révisions, leçon et jeu',
+  15: 'Révisions, leçon, atelier et jeux',
+  20: 'Tout, avec un jeu en plus'
 };
 const pastille = o =>
   o === '*'
@@ -31,9 +31,7 @@ const opChoices = cur =>
 const minChoices = cur =>
   `<div class="ob-seg" role="radiogroup">${PREF_MIN.map(
     m => `<button role="radio" aria-checked="${m === cur}" data-pm="${m}">${m}&nbsp;min</button>`
-  ).join(
-    ''
-  )}</div><div class="ob-prev"><small>Ta séance</small><b>${cur}&nbsp;minutes</b><span>${PREF_MINS[cur]}</span></div>`;
+  ).join('')}</div><p class="ob-prev">${PREF_MINS[cur]}</p>`;
 // le choix d'opération est aussi celui du bouton du milieu : le parcours s'ouvre sur ce que tu as choisi
 function applyPrefOp(o) {
   setOp(o === '*' ? 'all' : o);
@@ -54,13 +52,11 @@ function onbShow() {
   $('obGo').textContent = OB.i === 3 ? 'Commencer le test' : 'Continuer';
   $('obStep').innerHTML = [
     () =>
-      `${dk}<h2>Bienvenue&nbsp;! Comment tu t'appelles&nbsp;?</h2><p>Ce sera ton pseudo si tu joues en ligne avec tes amis.</p><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
+      `${dk}<h2>Comment tu t'appelles&nbsp;?</h2><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
+    () => `<h2>Tu veux travailler quoi&nbsp;?</h2>${opChoices(OB.op)}`,
+    () => `<h2>Combien de temps par jour&nbsp;?</h2>${minChoices(OB.min)}`,
     () =>
-      `<h2>Qu'est-ce que tu veux travailler le plus&nbsp;?</h2><p>Ta séance en fera plus. Le reste revient quand même, pour ne rien oublier.</p>${opChoices(OB.op)}`,
-    () =>
-      `<h2>Combien de temps par jour&nbsp;?</h2><p>Ta séance s'adapte à ce temps. Tu pourras le changer dans Réglages.</p>${minChoices(OB.min)}`,
-    () =>
-      `${dk}<h2>Un petit test pour savoir où tu en es</h2><p>5 minutes de calculs, du plus facile au plus dur. Il s'arrête tout seul quand ça devient trop dur&nbsp;: c'est normal.</p>`
+      `${dk}<h2>Un petit test pour savoir où tu en es&nbsp;?</h2><p>5 minutes, du plus facile au plus dur.</p>`
   ][OB.i]();
   if (OB.i === 0) setTimeout(() => $('obName')?.focus(), 250);
 }
@@ -117,13 +113,11 @@ function renderPrefRows() {
 function openPref(kind) {
   const P = S[PK()],
     started = P && P.d === TODAY() && P.steps.some(stepDone),
-    note = started
-      ? '<p class="mute ob-note">Ta séance d’aujourd’hui est commencée : le changement compte dès demain.</p>'
-      : '';
+    note = started ? '<p class="mute ob-note">Ça compte dès demain.</p>' : '';
   $('prefIn').innerHTML =
     kind === 'op'
-      ? `<h2>Ce que tu travailles le plus</h2><p class="mute">Ta séance en fait plus, et le parcours s'ouvre dessus.</p>${opChoices((S.pref && S.pref.op) || '*')}${note}`
-      : `<h2>Ton temps par jour</h2><p class="mute">Ta séance tient dans ce temps.</p>${minChoices(prefMin())}${note}`;
+      ? `<h2>À travailler</h2>${opChoices((S.pref && S.pref.op) || '*')}${note}`
+      : `<h2>Temps par jour</h2>${minChoices(prefMin())}${note}`;
   $('prefSheet').classList.add('on');
   sfx('open');
 }

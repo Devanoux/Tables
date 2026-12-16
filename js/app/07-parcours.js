@@ -85,9 +85,7 @@ function renderHome(jump = false) {
   const mg = Duck.mastery();
   renderCoins();
   if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
-  const d = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
-  $('today').textContent = d.charAt(0).toUpperCase() + d.slice(1);
-  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
+  $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}` : 'Salut&nbsp;!';
   renderStreak();
   const key = (ALL() ? 'all' : OP()) + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {
@@ -105,11 +103,11 @@ function renderHome(jump = false) {
     for (const u of sec.units) {
       const head = u.ls.find(e => e.type !== 'cp');
       if (head) {
-        // l'en-tête de l'unité : son nom, une astuce ; ouverte → les astuces, fermée → un test pour sauter jusqu'ici
+        // l'en-tête de l'unité : son nom seulement ; ouverte → l'ampoule ouvre les astuces, fermée → » un test pour sauter jusqu'ici
         const op = u.op,
           open = head.st !== 'lock',
           sym = ALL() ? `<i class="ch-op" style="--c:${OPCOL[op]}">${OPSYM[op]}</i>` : '';
-        html += `<button class="ch-uh ${open ? '' : 'lock'}" ${open ? 'data-tips' : 'data-jump'}="${u.t}" data-op="${op}"><span><b>${sym}${op === 'x' ? uNameOf(op, u.t) : ALL() ? `${uNameOf(op, u.t)} <small>${OPNAME[op].toLowerCase()}</small>` : uNameOf(op, u.t)}</b><small>${open ? nbOp(op === 'x' ? TIPS[u.t][0] : OPU[op][u.t - 1].ex) : 'Déjà su&nbsp;? Touche pour passer un test.'}</small></span><span class="ib" aria-hidden="true">${svg(open ? 'bulb' : 'skip')}</span></button>`;
+        html += `<button class="ch-uh ${open ? '' : 'lock'}" ${open ? 'data-tips' : 'data-jump'}="${u.t}" data-op="${op}"><span><b>${sym}${op === 'x' ? uNameOf(op, u.t) : ALL() ? `${uNameOf(op, u.t)} <small>${OPNAME[op].toLowerCase()}</small>` : uNameOf(op, u.t)}</b></span><span class="ib" aria-hidden="true">${svg(open ? 'bulb' : 'skip')}</span></button>`;
       }
       let nodes = '';
       for (const e of u.ls) {
@@ -124,13 +122,13 @@ function renderHome(jump = false) {
                 ? `Révision des tables ${e.l.from} à ${e.l.to}`
                 : `Révision · ${OPCH[e.op][e.l.ch].toLowerCase()}`
               : '';
-        nodes += `<div class="ch-row" style="--x:${off}px">${cur ? `<span class="ch-tag">${first ? 'Commencer' : 'Continuer'}</span>` : ''}<button class="ch-n ${e.st}${e.type === 'cp' ? ' cp' : ''}" data-op="${e.op}" data-id="${e.id}" style="--c:${OPCOL[e.op]}" aria-label="${cur ? (first ? 'Commencer' : 'Continuer') + ' : ' : ''}${e.type === 'cp' ? cpTxt : name}${e.st === 'lock' ? ' (verrouillée)' : e.st === 'done' ? ' (faite)' : ''}">${lessonIcon(e.type, e.st)}${e.st === 'done' ? `<i class="ck">${svg('ok')}</i>` : ''}</button>${cur ? Duck.icon(Duck.skin(), { cls: 'ch-dk' + (off > 0 ? ' l' : ''), flip: off <= 0 }) : ''}${e.type === 'cp' ? `<small class="ch-cp">${cpTxt}</small>` : ''}</div>`;
+        nodes += `<div class="ch-row" style="--x:${off}px">${cur ? `<span class="ch-tag">${first ? 'Commencer' : 'Continuer'}</span>` : ''}<button class="ch-n ${e.st}${e.type === 'cp' ? ' cp' : ''}" data-op="${e.op}" data-id="${e.id}" style="--c:${OPCOL[e.op]}" aria-label="${cur ? (first ? 'Commencer' : 'Continuer') + ' : ' : ''}${e.type === 'cp' ? cpTxt : name}${e.st === 'lock' ? ' (verrouillée)' : e.st === 'done' ? ' (faite)' : ''}">${lessonIcon(e.type, e.st)}${e.st === 'done' ? `<i class="ck">${svg('ok')}</i>` : ''}</button>${cur ? Duck.icon(Duck.skin(), { cls: 'ch-dk' + (off > 0 ? ' l' : ''), flip: off <= 0 }) : ''}${e.type === 'cp' ? '<small class="ch-cp">Révision</small>' : ''}</div>`;
       }
       html += `<div class="ch-lane">${nodes}</div>`;
     }
   }
   if (allDone)
-    html += `<div class="ch-end"><b>${ALL() ? 'Mon programme est fini&nbsp;!' : 'Parcours terminé&nbsp;!'}</b><span>Continue avec les révisions pour garder tout ça en tête.</span></div>`;
+    html += `<div class="ch-end"><b>${ALL() ? 'Mon programme est fini&nbsp;!' : 'Parcours terminé&nbsp;!'}</b></div>`;
   $('pathBox').innerHTML = html;
   drawRoads();
   renderProgram();

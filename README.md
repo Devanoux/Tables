@@ -20,14 +20,21 @@ tout) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de 
 programme du jour : sa leçon vient de l'opération préférée si elle n'est pas trop loin dans le fil, et sa longueur
 suit le temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Ils se changent dans Réglages, « Ma séance ».
 
-**L'accueil** (onglet Parcours) : la date, le bonjour, la carte de la séance du jour (le nombre d'étapes faites, la
-prochaine, un seul bouton), une ligne pour le niveau de Mon programme, puis le chemin des leçons : des pastilles
-rondes sur une route en pointillés, groupées par table ou par étape, le canard à côté de la leçon en cours.
+**L'accueil** (onglet Parcours) : le bonjour, puis la carte de la séance du jour, repliée (son nom, les étapes faites,
+les minutes qui restent, une barre, un seul bouton) pour laisser voir le parcours dessous. Sa flèche déplie la liste
+des étapes, la porte de la nouvelle table, le test de niveau et ton niveau dans Mon programme. Puis le chemin des
+leçons : des pastilles rondes sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule
+ouvre les astuces), le canard à côté de la leçon en cours.
 
-**Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs.
-« Ce qui coince », les étapes de +, − et ÷ et le bilan de la semaine en sont retirés pour l'instant (v87) : Réviser
-montre déjà ce qui est à revoir. Les pages du bilan (`openWrap`, `18-bilan.js`) restent dans le code, sans entrée, et
-la semaine continue d'être notée (`S.sem`, `S.semH`).
+L'interface montre peu de texte (v88) : des titres courts, presque pas de sous-titres dans Réglages, Réviser et Jeux.
+Le détail vient quand on touche (astuces, étapes de la séance, calcul à revoir).
+
+**Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs
+(« Ce qui coince » et les étapes de +, − et ÷ en sont retirés en v87 : Réviser montre déjà ce qui est à revoir).
+
+**Le bilan de la semaine** (`18-bilan.js`) s'ouvre seul, au premier plan, à la première ouverture de la semaine (le
+lundi en général), si la semaine passée a compté. Une fois par semaine (`S.semSeen`) ; « Passer », en haut à droite,
+le ferme tout de suite. Il compare chaque chiffre à la semaine d'avant (jours, calculs, par cœur, vitesse).
 
 Les vibrations (coupables dans Réglages) marquent une bonne réponse, une série, une partie gagnée ou parfaite, la
 flamme du jour, les pièces, le départ d'une course et le changement d'opération ; jamais un simple toucher.
@@ -124,7 +131,7 @@ js/
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page
-  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : les pages du bilan de la semaine, sans entrée pour l'instant)
+  app/               ← l'app (index.html), de 01-donnees.js à 19-demarrage.js (17-programme.js : le programme du jour, 17b-mon-programme.js : le fil par niveaux et le test de départ, 17c-bienvenue.js : le premier lancement et « Ma séance » dans Réglages, 18-bilan.js : le bilan de la semaine, ouvert seul le lundi)
   clash/             ← Clash des Tables, de 01-reglages.js à 21-boucle.js
   bulles.js          ← Bulles (un seul fichier)
   peche.js           ← La Pêche (un seul fichier)

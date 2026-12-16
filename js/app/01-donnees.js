@@ -198,28 +198,19 @@ const KIND = {
   d: {
     name: 'Découverte',
     desc: l =>
-      isX()
-        ? `Lis la table de ${l.t} avec ses astuces, puis 12 calculs dans l'ordre. Les indices sont autorisés.`
-        : `Lis la méthode avec des exemples, puis 10 calculs. Les indices sont autorisés.`
+      isX() ? `La table de ${l.t} et ses astuces · 12 calculs` : 'La méthode et des exemples · 10 calculs'
   },
   p: {
     name: 'Pratique',
-    desc: l =>
-      isX()
-        ? `Les 12 calculs de la table de ${l.t} dans le désordre, sans indice, avec quelques révisions de tes calculs fragiles.`
-        : `12 calculs sans indice, avec quelques révisions de tes calculs fragiles.`
+    desc: () => '12 calculs sans indice'
   },
   c: {
     name: 'Défi',
-    desc: l =>
-      `Chronométré, sans indice et sans seconde chance : ${cNeed(l)} bonnes réponses sur 12 du premier coup pour débloquer la suite.`
+    desc: l => `Chrono · ${cNeed(l)} sur 12 pour passer`
   },
   cp: {
     name: 'Révision',
-    desc: l =>
-      isX()
-        ? `20 calculs des tables ${l.from} à ${l.to}, choisis parmi tes points faibles. 16 sur 20 pour valider.`
-        : `20 calculs de tout le chapitre « ${OPCH[OP()][l.ch]} », choisis parmi tes points faibles. 16 sur 20 pour valider.`
+    desc: () => '20 calculs · 16 justes pour valider'
   }
 };
 // le défi : 11 sur 12 pour les tables et les calculs jusqu'à 20, 10 sur 12 pour les grands calculs

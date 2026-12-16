@@ -1180,17 +1180,13 @@ body.wrapping {
   z-index: 3;
   top: calc(env(safe-area-inset-top) + 24px);
   right: 12px;
-  width: 40px;
   height: 40px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  display: grid;
-  place-items: center;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.24);
   color: #fff;
-}
-.wx svg {
-  width: 18px;
-  height: 18px;
+  font-size: 16px;
+  font-weight: 900;
 }
 .wslide {
   --c: #2f6fe0;
@@ -1780,6 +1776,25 @@ body.wrapping {
 .wgrid small {
   font-size: 16px;
   font-weight: 800;
+}
+/* l'écart avec la semaine d'avant, en haut de chaque case */
+.wgrid div {
+  position: relative;
+}
+.wgrid em {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 900;
+}
+.wgrid em.up {
+  background: #fff;
+  color: #1c1c1e;
 }
 .wfav,
 .wgoal {
@@ -2487,35 +2502,16 @@ body[data-op] .ctoast .opt {
 }
 
 /* ================= Écrans de la maquette ================= */
-/* accueil : la date et les pastilles, puis le grand titre */
-.hometop {
-  padding-bottom: 8px;
-}
-.today {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--mute);
-}
+/* accueil : le bonjour et les pastilles sur la même ligne */
 #hello {
   line-height: 1.15;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  margin: 0 0 18px;
+  margin: 0;
 }
 
 /* Jeux : le Phare en grand, puis des tuiles de couleur douce */
-.gnote {
-  margin: 0 0 16px;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--mute);
-}
-/* lot D : le jeu qui aide pour ce qui coince en ce moment (même carte que sous le podium de Canard Race) */
-.les.gfor {
-  margin: -6px 0 16px;
-}
 /* chaque tuile reprend la bannière de son jeu : le même dessin, la même couleur, le nom dessous */
 .gtiles {
   display: grid;
@@ -3637,115 +3633,109 @@ body[data-op=':'] {
   color: var(--onop);
 }
 
-/* ================= Accueil (version 86) : le bonjour, la séance du jour, puis le chemin ================= */
-/* comme Progrès : la date en petites capitales, un grand titre, une carte teintée, des lignes grises */
-.today {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+/* ================= Accueil (version 88) : le bonjour, la séance du jour repliée, puis le chemin ================= */
 #hello {
-  margin: 0 4px 16px;
-  font-size: 32px;
+  min-width: 0;
+  font-size: 28px;
 }
-/* la séance du jour : le gros chiffre, la barre des étapes, la prochaine, un seul bouton */
+/* la séance du jour : repliée, une ligne de titre, une barre, un bouton ; la flèche déplie les étapes */
 .sc {
-  position: relative;
-  overflow: hidden;
-  padding: 18px;
-  border-radius: 28px;
+  padding: 14px 16px 16px;
+  border-radius: 26px;
   background: var(--pg-tile);
 }
-.sc > small {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pg-acc);
-}
-.sc-n {
+.sc-h {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
 }
-.sc-n b {
-  font-size: 60px;
+.sc-h > span {
+  flex: 1;
+  min-width: 0;
+}
+.sc-h b {
+  display: block;
+  font-size: 19px;
   font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1;
 }
-.sc-n span,
-.sc > p {
+.sc-h small {
+  display: block;
+  margin-top: 1px;
   color: light-dark(#3a3a3f, #d1d1d6);
-}
-.sc-n span {
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 800;
 }
-.sc > p {
-  margin: 2px 96px 0 0;
-  font-size: 15px;
+.sc-h .chev {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 8px;
+  border-radius: 50%;
+  background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.1));
+  transform: rotate(90deg);
+  transition: transform 0.2s;
 }
-.sc.fin > b {
-  display: block;
-  margin: 4px 96px 0 0;
-  font-size: 24px;
-  font-weight: 900;
+.sc.open .sc-h .chev {
+  transform: rotate(-90deg);
 }
-.sc-dk {
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  width: 92px;
-  height: 92px;
-  padding: 0;
-}
-.sc-dk svg {
-  width: 100%;
-  height: 100%;
-}
-.sc-dk.hop svg {
-  animation: schop 0.38s ease;
-}
-@keyframes schop {
-  40% {
-    transform: translateY(-14px) rotate(-6deg);
-  }
+.sc.fin {
+  padding-bottom: 14px;
 }
 .sc-bar {
   display: flex;
   gap: 4px;
-  margin: 16px 0 12px;
+  margin: 12px 0 0;
 }
 .sc-bar i {
   flex: 1;
-  height: 8px;
-  border-radius: 5px;
+  height: 6px;
+  border-radius: 4px;
   background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.14));
 }
 .sc-bar i.on {
   background: var(--ink);
 }
-.sc-next,
+/* la partie dépliée : une ligne par étape (faite : coche), puis la porte, le test, ton niveau */
+.sc-more {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.sc-st,
 .sc .porte {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  padding: 11px 12px;
-  border-radius: 18px;
+  padding: 9px 12px 9px 9px;
+  border-radius: 16px;
   background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
   text-align: left;
 }
+.sc-st b {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.sc-st small {
+  flex: none;
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 800;
+}
+.sc-st.ok b {
+  color: var(--mute);
+  text-decoration: line-through;
+}
 .sc .porte {
   display: block;
-  margin-top: 10px;
 }
 .sc .porte summary,
-.sc .porte.place,
-.sc .porte.on {
+.sc .porte.place {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -3755,37 +3745,39 @@ body[data-op=':'] {
 .sc .porte summary::-webkit-details-marker {
   display: none;
 }
-.sc-next .ic,
+.sc-st .ic,
 .sc .porte .gi {
   flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--op);
-  color: var(--onop);
-}
-.sc .porte .gi {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
   background: var(--bg);
   color: var(--ink);
 }
-.sc-next .ic svg,
-.sc .porte .gi svg {
-  width: 21px;
-  height: 21px;
+.sc-st.nx .ic {
+  background: var(--op);
+  color: var(--onop);
 }
-.sc-next b,
+.sc-st.ok .ic {
+  background: var(--ink);
+  color: var(--bg);
+}
+.sc-st .ic svg,
+.sc .porte .gi svg {
+  width: 18px;
+  height: 18px;
+}
 .sc .porte b {
   display: block;
-  font-size: 16px;
-  font-weight: 900;
+  font-size: 15px;
+  font-weight: 800;
   line-height: 1.2;
 }
-.sc-next small,
 .sc .porte small {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   color: var(--mute);
   font-size: 13px;
   font-weight: 700;
@@ -3814,7 +3806,7 @@ body[data-op=':'] {
   color: var(--ink);
 }
 .sc .btn {
-  margin-top: 12px;
+  margin-top: 14px;
   background: var(--ink);
   color: var(--bg);
 }
@@ -3828,16 +3820,15 @@ body[data-op=':'] {
   width: 30px;
   height: 26px;
 }
-/* ton niveau dans Mon programme : une ligne grise, qui ouvre le parcours ALL IN */
+/* ton niveau dans Mon programme (dans la partie dépliée) : il ouvre le parcours ALL IN */
 .sc-lv {
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
-  margin-top: 10px;
-  padding: 13px 14px;
-  border-radius: 20px;
-  background: var(--card);
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
   text-align: left;
 }
 .sc-lv > span {
@@ -3845,15 +3836,8 @@ body[data-op=':'] {
 }
 .sc-lv b {
   display: block;
-  font-size: 16px;
-  font-weight: 900;
-}
-.sc-lv small {
-  display: block;
-  margin-top: 1px;
-  color: var(--mute);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
 }
 .sc-mini {
   flex: none;
@@ -3920,13 +3904,6 @@ body[data-op=':'] {
   color: var(--mute);
   font-size: 14px;
   font-weight: 800;
-}
-.ch-uh > span > small {
-  display: block;
-  margin-top: 2px;
-  color: var(--mute);
-  font-size: 14px;
-  font-weight: 700;
 }
 .ch-uh.lock b {
   color: var(--mute);
@@ -4301,28 +4278,10 @@ body[data-op='all'] {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 .ob-prev {
-  margin-top: 18px;
-  padding: 18px;
-  border-radius: 24px;
-  background: var(--pg-tile);
-}
-.ob-prev small {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--pg-acc);
-}
-.ob-prev b {
-  display: block;
-  font-size: 28px;
-  font-weight: 900;
-}
-.ob-prev span {
-  display: block;
-  margin-top: 2px;
-  color: light-dark(#3a3a3f, #d1d1d6);
+  margin: 14px 4px 0;
+  color: var(--mute);
   font-size: 15px;
+  font-weight: 700;
 }
 .ob-note {
   margin: 14px 0 0;

@@ -25,13 +25,12 @@
       <!-- ================= PARCOURS ================= -->
       <section class="screen on" id="home">
         <div class="top hometop">
-          <p class="today" id="today"></p>
+          <h1 class="hello" id="hello">Salut&nbsp;!</h1>
           <div class="topr">
             <div class="streak" data-streak></div>
             <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
-        <h1 class="hello" id="hello">Salut&nbsp;!</h1>
         <div id="prog"></div>
         <div id="pathBox"></div>
       </section>
@@ -49,30 +48,12 @@
           <span class="th-dk" id="trainDk" aria-hidden="true"></span>
           <div class="n" id="trainN">0</div>
           <p id="trainTxt"></p>
-          <button class="btn" id="trainGo">Réviser mes erreurs</button>
+          <button class="btn" id="trainGo">Réviser</button>
         </div>
-        <h2 class="sec" id="hardTitle">Tes calculs difficiles</h2>
+        <h2 class="sec" id="hardTitle">À revoir</h2>
         <div class="hard" id="hardList"></div>
         <h2 class="sec" id="trainPickT">Réviser une table</h2>
         <div class="tpick" id="trainTables"></div>
-        <details class="card how">
-          <summary>Comment ça marche&nbsp;?</summary>
-          <ul>
-            <li>Chaque calcul raté, dans le parcours ou dans un jeu, arrive dans ta liste.</li>
-            <li>
-              Réussi vite, un jour après l'autre, il gagne une étoile (5 au total). Juste mais lent, ou avec
-              un indice : pas d'étoile, tu le sais mais pas encore par cœur.
-            </li>
-            <li>
-              Il revient juste avant que tu risques de l'oublier : d'abord le lendemain, puis de plus en plus
-              loin. Une erreur le remet à 0 étoile, et il revient le jour même.
-            </li>
-            <li>
-              Pour les grands calculs (47 + 38, 724 − 365…), c'est la méthode qui gagne des étoiles : de
-              nouveaux calculs du même genre reviennent.
-            </li>
-          </ul>
-        </details>
       </section>
 
       <!-- ================= PROGRÈS ================= -->
@@ -122,30 +103,21 @@
         </div>
         <h2 class="sec">Profil</h2>
         <div class="slist">
-          <button id="nameBtn">
-            <span>Pseudo<small>Le nom que tes amis voient en ligne</small></span
-            ><span class="v" id="setName"></span></button
-          ><button data-go="duck">
-            <span>Mon canard<small>Couleur, chapeau, lunettes : tes amis le voient en ligne</small></span
-            ><span class="v" id="setDuck"></span>
-          </button>
+          <button id="nameBtn"><span>Pseudo</span><span class="v" id="setName"></span></button
+          ><button data-go="duck"><span>Mon canard</span><span class="v" id="setDuck"></span></button>
         </div>
         <h2 class="sec">Ma séance</h2>
         <div class="slist">
-          <button id="prefOpBtn">
-            <span>Ce que je travaille le plus<small>Ta séance en fait plus</small></span
-            ><span class="v" id="setPrefOp"></span></button
-          ><button id="prefMinBtn">
-            <span>Temps par jour<small>Ta séance tient dans ce temps</small></span
-            ><span class="v" id="setPrefMin"></span></button
+          <button id="prefOpBtn"><span>À travailler</span><span class="v" id="setPrefOp"></span></button
+          ><button id="prefMinBtn"><span>Temps par jour</span><span class="v" id="setPrefMin"></span></button
           ><button id="placeBtn">
-            <span>Test de niveau<small>5 minutes pour te placer au bon niveau</small></span>
+            <span>Test de niveau</span>
           </button>
         </div>
         <h2 class="sec">Affichage</h2>
         <div class="slist">
           <div class="thm">
-            <span>Thème<small>Auto : comme le téléphone</small></span>
+            <span>Thème</span>
             <span class="seg" role="radiogroup" aria-label="Thème"
               ><button role="radio" data-thm="auto">Auto</button
               ><button role="radio" data-thm="light">Clair</button
@@ -153,32 +125,22 @@
             >
           </div>
         </div>
-        <h2 class="sec">Sons</h2>
+        <h2 class="sec">Sons et vibrations</h2>
         <div class="slist">
-          <button data-snd>
-            <span>Sons et bruitages<small>Parcours, révisions et jeux</small></span
-            ><span class="sw"></span>
-          </button>
-          <button data-vib>
-            <span>Vibrations<small>Bonnes réponses, erreurs et récompenses</small></span
-            ><span class="sw"></span>
-          </button>
+          <button data-snd><span>Sons</span><span class="sw"></span></button>
+          <button data-vib><span>Vibrations</span><span class="sw"></span></button>
         </div>
         <h2 class="sec">Jeux</h2>
         <div class="slist">
           <button data-beyond>
-            <span
-              >Tables pas encore vues<small
-                >Ajoute aux jeux (sauf Clash) les tables après 10 que tu n'as pas encore vues dans le
-                parcours</small
-              ></span
+            <span>Tables après 10<small>Même si tu ne les as pas encore vues</small></span
             ><span class="sw"></span>
           </button>
         </div>
         <h2 class="sec">Données</h2>
         <div class="slist">
           <button id="resetBtn" class="danger">
-            <span>Réinitialiser mes données<small>Parcours, série de jours, stats et records</small></span>
+            <span>Tout effacer</span>
           </button>
         </div>
         <p class="mute" id="appVer" style="font-size: 13px; text-align: center">Tables du jour</p>
@@ -278,11 +240,7 @@
         aria-label="Ton bilan de la semaine"
         hidden>
         <div class="wbars" id="wBars"></div>
-        <button class="wx" id="wClose" aria-label="Fermer">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" />
-          </svg>
-        </button>
+        <button class="wx" id="wClose">Passer</button>
         <div class="wslide" id="wSlide"></div>
       </div>
 
@@ -392,8 +350,6 @@
             <button class="coins" data-coins data-go="duck" aria-label="Mes pièces"></button>
           </div>
         </div>
-        <p class="gnote" id="gamesNote">Ils suivent ton choix : multiplication</p>
-        <p class="les gfor" id="gamesFor" hidden></p>
         <a class="gtile gbig" href="phare.html" data-g="phare" style="--gt: #1b2a5c">
           <svg
             class="gart"

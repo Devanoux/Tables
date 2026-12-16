@@ -189,9 +189,6 @@ function renderGames() {
   document.querySelectorAll('#games .tag.pour').forEach(t => t.remove());
   const tile = d && document.querySelector(`#games [data-g="${d.g}"]`);
   if (tile) tile.insertAdjacentHTML('beforeend', '<span class="tag pour">Pour toi</span>');
-  $('gamesFor').hidden = !tile;
-  if (tile)
-    $('gamesFor').innerHTML = `<b>Pour toi en ce moment : ${JEUX[d.g].n}</b><span>${diagText(d)}</span>`;
   // « Nouveau » sur Le Phare et les jeux du lot D, jusqu'à la première partie (et pas en même temps que « Pour toi »)
   for (const [id, g, k] of [
     ['phareNew', 'phare', 'phare-v1'],
@@ -201,9 +198,6 @@ function renderGames() {
     ['murNew', 'mur', 'mur-v1']
   ])
     $(id).hidden = localStorage.getItem(k) != null || !!(tile && d.g === g);
-  $('gamesNote').textContent = ALL()
-    ? `All in : les jeux mélangent tes opérations (Clash et Le Phare restent en ${OPNAME[OP()].toLowerCase()})`
-    : `Ils suivent ton choix : ${OPNAME[OP()].toLowerCase()}`;
   raceArt($('raceArt'));
 }
 // ALL IN : un jeu qui sait jouer des calculs choisis (JEUX[g].mis, memoire.js) reçoit ceux de tes quatre
@@ -225,13 +219,6 @@ $('games').addEventListener('click', e => {
   save();
   location.href = a.getAttribute('href') + '?prog';
 });
-// ce qui coince, en une phrase : « Calcul miroir : 4 fois ces 2 dernières semaines. »
-const diagText = d =>
-  d.ty === 'paire'
-    ? `${d.n} paire${d.n > 1 ? 's' : ''} de calculs se mélange${d.n > 1 ? 'nt' : ''}.`
-    : d.ty === 'lent'
-      ? `${d.n} calculs justes, mais encore lents.`
-      : `${ERRT[d.ty].n} : ${d.n} fois ces 2 dernières semaines.`;
 // le dessin de Canard Race (tuile de l'onglet Jeux, accueil de la course, salon) : trois couloirs, la ligne d'arrivée, ton canard en tête devant deux bots
 function raceArt(el) {
   const dk = (k, x, y) => Duck.icon(k).replace('<svg ', `<svg x="${x}" y="${y}" width="46" height="58" `);

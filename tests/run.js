@@ -21,8 +21,8 @@
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
 //   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
 //   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard) ;
-//   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; version 87 : Progrès
-//     sans bilan ni « Ce qui coince » (bienvenue).
+//   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; Progrès sans « Ce qui coince » ;
+//     version 88 : le bilan du lundi au premier plan, « Passer », la séance repliée (bienvenue).
 //
 // Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
@@ -343,7 +343,8 @@ test('depart', async ({ b, url }) => {
   });
   await p.goto(url + 'index.html');
   await p.waitForTimeout(300);
-  if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
+  if (!(await p.evaluate(() => ($('scTog').click(), !!$('placeGo')))))
+    throw new Error("le test de départ n'est pas proposé");
   await p.evaluate(() => startPlace());
   // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3
   for (let n = 0; n < 120; n++) {
@@ -473,7 +474,7 @@ test('division', async ({ b, url }) => {
 });
 
 // version 86 : le premier lancement (pseudo, opération préférée, temps par jour, test), la séance qui s'y adapte,
-// ALL IN dans un jeu ; version 87 : Progrès sans bilan ni « Ce qui coince »
+// ALL IN dans un jeu ; le bilan du lundi qu'on passe d'un geste ; la séance du jour repliée
 test('bienvenue', async ({ b, url }) => {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // pas de serveur de jeu en ligne
@@ -529,28 +530,47 @@ test('bienvenue', async ({ b, url }) => {
   await p.waitForTimeout(400);
   const ban = await p.evaluate(() => document.querySelector('.ac-mis')?.textContent || '');
   if (!/All in/.test(ban)) throw new Error(`ALL IN dans Bulles : « ${ban} »`);
-  // Progrès, pour l'instant sans bilan ni « Ce qui coince » : même avec un bilan prêt, rien ne s'ouvre ni ne s'affiche
+  // le lundi : le bilan de la semaine passée s'ouvre seul au premier plan, « Passer » le ferme, et il ne revient pas
   await p.goto(url + 'index.html');
   await p.waitForTimeout(300);
   await p.evaluate(() => {
-    S.semH = [{ w: wkAdd(wkKey(), -7), n: 40, ok: 30, days: [wkAdd(wkKey(), -7)], newM: [], ms: 0, nt: 0 }];
+    S.semH = [
+      {
+        w: wkAdd(wkKey(), -7),
+        n: 40,
+        ok: 30,
+        days: [wkAdd(wkKey(), -7)],
+        newM: [],
+        ms: 0,
+        nt: 0,
+        hard: [],
+        g: {}
+      }
+    ];
     delete S.semSeen;
     save();
   });
   await p.goto(url + 'index.html');
-  await p.waitForTimeout(300);
+  await p.waitForTimeout(800);
+  if (!(await p.evaluate(() => !$('wrap').hidden))) throw new Error("le bilan ne s'ouvre pas seul");
+  await p.click('#wClose');
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(800);
   const w = await p.evaluate(() => {
     setOp('+');
     go('stats');
     const t = $('stats').textContent;
-    return {
-      open: !$('wrap').hidden,
-      bilan: /bilan/i.test(t),
-      coince: /coince/i.test(t),
-      map: !$('mapBox').hidden
-    };
+    return { open: !$('wrap').hidden, coince: /coince/i.test(t), map: !$('mapBox').hidden };
   });
-  if (w.open || w.bilan || w.coince || w.map) throw new Error(`Progrès : ${JSON.stringify(w)}`);
+  if (w.open || w.coince || w.map) throw new Error(`bilan passé, Progrès : ${JSON.stringify(w)}`);
+  // la séance du jour est repliée : la flèche déplie ses étapes
+  const sc = await p.evaluate(() => {
+    go('home');
+    const a = document.querySelectorAll('#prog .sc-st').length;
+    $('scTog').click();
+    return [a, document.querySelectorAll('#prog .sc-st').length];
+  });
+  if (sc[0] !== 0 || sc[1] < 1) throw new Error(`séance repliée puis dépliée : ${sc}`);
   sansErreur(p);
   await ctx.close();
 });

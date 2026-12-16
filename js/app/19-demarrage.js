@@ -21,6 +21,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && $('home').classList.contains('on')) {
     renderHome();
+    autoWrap(); // l'app restée ouverte en arrière-plan depuis la semaine dernière
   }
 });
 renderOpSw();
@@ -40,3 +41,5 @@ if (!S.name) {
       })
       .catch(() => {});
 } // ancien compte : on propose son pseudo
+// le lundi : le bilan de la semaine passée s'ouvre au premier plan (une fois, et « Passer » le ferme)
+autoWrap();

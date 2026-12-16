@@ -83,8 +83,19 @@ function wkShort(w) {
     : `${a.getDate()} ${MOIS3[a.getMonth()]} – ${b.getDate()} ${MOIS3[b.getMonth()]}`;
 }
 
-// Le bilan n'a plus d'entrée dans l'app pour l'instant (v87) : les pages restent là (openWrap), prêtes à revenir.
-// Ce que la semaine note (semaine.js, S.sem et S.semH) continue d'être gardé.
+// ---------- chaque lundi (ou à la première ouverture de la semaine) : le bilan s'ouvre au premier plan ----------
+// une seule fois par semaine (S.semSeen), seulement si la semaine passée a compté ; « Passer » le ferme tout de suite
+function wrapPending() {
+  const H = S.semH || [],
+    B = H[H.length - 1];
+  if (!B || B.w !== wkAdd(wkKey(), -7) || S.semSeen === B.w) return null;
+  return B.n >= 5 || B.days.length ? B : null;
+}
+function autoWrap() {
+  if (WR || !S.name || $('onb').classList.contains('on') || document.querySelector('.sheet.on')) return;
+  wkRoll(S);
+  if (wrapPending()) setTimeout(() => !WR && wrapPending() && openWrap(S.semH.length - 1), 350);
+}
 
 // ---------- les pages du bilan : un aplat de couleur, du texte blanc, de très grands chiffres ----------
 const WDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
@@ -300,12 +311,20 @@ function wrapSlides(B, P, preview) {
           ? `Passer sous ${nf(Math.max(1.5, Math.floor(sp * 8.5) / 10))} s par calcul`
           : 'Apprendre 10 nouveaux calculs par cœur';
   const gift = !preview && S.semGift !== B.w ? 10 + 2 * Math.min(7, nd) : 0,
-    fav = games[0];
+    fav = games[0],
+    // l'écart avec la semaine d'avant : vert si c'est mieux (moins de secondes pour la vitesse)
+    dlt = (now, before, unit = '', lower = false) => {
+      if (!P || now == null || before == null) return '';
+      const d = Math.round((now - before) * 10) / 10;
+      if (!d) return '<em>=</em>';
+      const good = lower ? d < 0 : d > 0;
+      return `<em class="${good ? 'up' : 'dn'}">${d > 0 ? '+' : '−'}${nf(Math.abs(d))}${unit}</em>`;
+    };
   out.push({
     th: 'sum',
     sfx: 'perfect',
     last: true,
-    html: `<div class="wbody"><p class="wk in">Ta semaine en résumé</p><div class="wwho in" style="--d:.1s">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<span><b>${S.name || 'Mon canard'}</b><small>${wkRange(B.w)}</small></span></div><div class="wgrid in" style="--d:.2s"><div class="g"><b>${nd}</b><small>${plur(nd, 'jour')}</small></div><div class="b"><b>${B.n}</b><small>${plur(B.n, 'calcul')}</small></div><div class="p"><b>${B.newM.length}</b><small>par cœur</small></div><div class="y"><b>${sp ? nf(sp) + ' s' : '—'}</b><small>par calcul</small></div></div>${fav ? `<div class="wfav in" style="--d:.35s"><small>Ton jeu préféré</small><b>${GNAME[fav[0]]} · ${fav[1]} ${plur(fav[1], 'partie')}</b></div>` : ''}<div class="wgoal in" style="--d:.45s"><small>Objectif ${preview ? 'de la semaine' : 'de la semaine prochaine'}</small><b>${goal}</b></div></div><button class="wgo wend in" style="--d:.6s" id="wEnd">${gift ? `Merci canard&nbsp;! ${Duck.coinSVG()} +${gift}` : 'Merci canard&nbsp;!'}</button>`,
+    html: `<div class="wbody"><p class="wk in">Ta semaine en résumé</p><div class="wwho in" style="--d:.1s">${Duck.icon(Duck.skin(), { cls: 'wdk' })}<span><b>${S.name || 'Mon canard'}</b><small>${wkRange(B.w)}</small></span></div><div class="wgrid in" style="--d:.2s"><div class="g">${dlt(nd, P && P.days.length)}<b>${nd}</b><small>${plur(nd, 'jour')}</small></div><div class="b">${dlt(B.n, P && P.n)}<b>${B.n}</b><small>${plur(B.n, 'calcul')}</small></div><div class="p">${dlt(B.newM.length, P && P.newM.length)}<b>${B.newM.length}</b><small>par cœur</small></div><div class="y">${dlt(sp, psp, ' s', true)}<b>${sp ? nf(sp) + ' s' : '—'}</b><small>par calcul</small></div></div>${P ? '<p class="wcmp in" style="--d:.3s">Comparé à la semaine d’avant</p>' : ''}${fav ? `<div class="wfav in" style="--d:.35s"><small>Ton jeu préféré</small><b>${GNAME[fav[0]]} · ${fav[1]} ${plur(fav[1], 'partie')}</b></div>` : ''}<div class="wgoal in" style="--d:.45s"><small>Objectif ${preview ? 'de la semaine' : 'de la semaine prochaine'}</small><b>${goal}</b></div></div><button class="wgo wend in" style="--d:.6s" id="wEnd">${gift ? `Merci canard&nbsp;! ${Duck.coinSVG()} +${gift}` : 'Merci canard&nbsp;!'}</button>`,
     gift
   });
   return out;

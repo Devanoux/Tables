@@ -395,65 +395,55 @@ function stepIcon(s) {
   if (s.play === 'race') return svg('flag');
   return svg('game');
 }
-// la carte de la séance : combien d'étapes sont faites (gros chiffre et barre), la prochaine, un seul bouton ;
-// dessous, une ligne pour ton niveau dans Mon programme (elle ouvre le parcours ALL IN)
+// la carte de la séance, repliée par défaut pour laisser voir le parcours : son nom, les étapes faites, le temps
+// qui reste, une barre et un seul bouton. La flèche déplie la liste des étapes, la porte, le test et ton niveau.
+let scOpen = false;
 function renderProgram() {
   const P = prog(),
     st = P.steps,
     done = st.filter(stepDone).length,
     all = done === st.length,
     next = st.findIndex(s => !stepDone(s)),
-    left = st.filter(s => !stepDone(s)),
-    mins = left.reduce((a, s) => a + stepInfo(s).min, 0),
-    dk = `<button class="sc-dk" id="scDk" aria-label="Mon canard : l'habiller">${Duck.icon(Duck.skin())}</button>`;
-  let card;
-  if (P.chest) {
-    // séance finie et coffre ouvert : une petite carte, pour laisser la place au parcours
-    card = `<div class="sc fin"><small>Séance du jour</small><b>Faite&nbsp;! Bravo.</b><p>Reviens demain : une nouvelle séance t'attendra, faite pour toi.</p>${dk}${P.gate && !P.gate.ok ? gateHTML(P) : ''}</div>`;
-  } else {
-    const f = all ? null : stepInfo(st[next]),
-      after = left.slice(1, 3).map(s => stepInfo(s).t.split(' · ')[0].toLowerCase()),
-      then = after.length ? `Ensuite : ${after.join(', puis ')}` : 'Dernière étape';
-    card = `<div class="sc"><small>Séance du jour</small>
-      <div class="sc-n"><b>${done}</b><span>/ ${st.length} étapes</span></div>
-      <p>${all ? 'Tout est fait&nbsp;! Ton coffre t’attend.' : `${done ? 'Encore ' : ''}${mins} minute${mins > 1 ? 's' : ''} environ`}</p>${dk}
-      <div class="sc-bar" aria-hidden="true">${st.map(s => `<i class="${stepDone(s) ? 'on' : ''}"></i>`).join('')}</div>
-      ${all ? '' : `<div class="sc-next"><span class="ic">${stepIcon(st[next])}</span><span><b>${nbOp(f.t)}</b><small>${then}</small></span></div>`}
-      ${gateHTML(P)}${
-        placeable()
-          ? `<button class="porte place" id="placeGo"><span class="gi">${svg('ok')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Un test de 5 minutes te place au bon niveau.</small></span></button>`
-          : ''
-      }
-      ${
-        all
-          ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
-          : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-      }</div>`;
-  }
-  // ton niveau dans Mon programme : une simple ligne
+    mins = st.filter(s => !stepDone(s)).reduce((a, s) => a + stepInfo(s).min, 0),
+    meta = P.chest
+      ? 'Faite&nbsp;! À demain'
+      : all
+        ? 'Ton coffre t’attend'
+        : `${done}/${st.length} · ${mins} min`;
+  // ton niveau dans Mon programme : une simple ligne (dans la partie dépliée)
   const i = filCur(),
     niv = filNiv(i),
     nv = NIV[niv],
     dn = nv ? nv.u.filter(([op, ref]) => unitDone(op, refT(op, ref))).length : 0,
     lv = nv
-      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b><small>${dn} ${dn > 1 ? 'étapes' : 'étape'} sur ${nv.u.length} · Mon programme</small></span><i class="sc-mini"><i style="width:${Math.round((dn / nv.u.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
-      : `<button class="sc-lv" id="filGo"><span><b>Mon programme est fini&nbsp;!</b><small>Les révisions gardent tout en tête.</small></span></button>`;
-  $('prog').innerHTML = card + lv;
+      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b></span><i class="sc-mini"><i style="width:${Math.round((dn / nv.u.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
+      : '';
+  const list = st
+    .map((s, k) => {
+      const f = stepInfo(s),
+        ok = stepDone(s);
+      return `<button class="sc-st${ok ? ' ok' : k === next ? ' nx' : ''}" data-ps="${k}"><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${nbOp(f.t)}</b><small>${f.min} min</small></button>`;
+    })
+    .join('');
+  const more = scOpen
+    ? `<div class="sc-more">${list}${gateHTML(P)}${
+        placeable()
+          ? `<button class="porte place" id="placeGo"><span class="gi">${svg('skip')}</span><span><b>Test de niveau</b><small>5 min</small></span></button>`
+          : ''
+      }${lv}</div>`
+    : '';
+  const btn = P.chest
+    ? ''
+    : all
+      ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre</button>`
+      : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`;
+  $('prog').innerHTML =
+    `<div class="sc${scOpen ? ' open' : ''}${P.chest ? ' fin' : ''}"><button class="sc-h" id="scTog" aria-expanded="${scOpen}"><span><b>Séance du jour</b><small>${meta}</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>${
+      P.chest
+        ? ''
+        : `<div class="sc-bar" aria-hidden="true">${st.map(s => `<i class="${stepDone(s) ? 'on' : ''}"></i>`).join('')}</div>`
+    }${more}${btn}</div>`;
   save();
-}
-// toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
-function duckHop(b) {
-  if (b.classList.contains('hop')) return;
-  sfx('neigh');
-  buzz(15);
-  b.classList.add('hop');
-  setTimeout(
-    () => {
-      b.classList.remove('hop');
-      go('duck');
-    },
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380
-  );
 }
 // la porte de la nouvelle table : ce qu'il reste à faire pour l'ouvrir, ou « nouvelle table aujourd'hui »
 function gateHTML(P) {
@@ -498,7 +488,11 @@ const chestSVG = () =>
 $('prog').addEventListener('click', e => {
   if (e.target.closest('#progChest')) return openChest();
   if (e.target.closest('#placeGo')) return startPlace();
-  if (e.target.closest('#scDk')) return duckHop(e.target.closest('#scDk'));
+  if (e.target.closest('#scTog')) {
+    sfx('tap');
+    scOpen = !scOpen;
+    return renderProgram();
+  }
   if (e.target.closest('#filGo')) {
     // ton niveau : le parcours passe en ALL IN (Mon programme), et on descend jusqu'à la leçon en cours
     sfx('tap');

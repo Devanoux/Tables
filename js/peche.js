@@ -42,7 +42,7 @@ const saveST = () => {
     localStorage.setItem(SK, JSON.stringify(ST));
   } catch (e) {}
 };
-// tables 1 à 10 toujours ; après 10, seulement celles vues dans le parcours, sauf si « Tables pas encore vues » est activé
+// tables 1 à 10 toujours ; après 10, seulement celles vues dans le parcours, sauf si « Tables après 10 » est activé
 function seenMax() {
   const S = appLoad();
   let m = 10;
