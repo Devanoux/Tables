@@ -1,12 +1,29 @@
 // L'éclosion : juste après les questions du premier lancement (et le test de départ, s'il a été fait), un œuf
-// attend. Chaque toucher le fait bouger et le fend un peu plus ; au cinquième, il tombe sur le côté, le caneton
+// attend. Chaque toucher le fait bouger et le fend un peu plus ; au dernier, il tombe sur le côté, le caneton
 // pousse la coquille et sort. « Voici ton mini toi » : c'est ton canard, unique (son ADN, js/duck.js), qui grandit
 // avec tes jours de séance.
 // Pour revoir la scène : index.html#oeuf (ton canard, rien n'est changé) ou #oeuf-hasard (un canard au hasard).
 
 let eggHold = false; // pendant le test de départ, l'œuf attend la fin du test (17c-bienvenue.js)
 const EGG = { n: 0, busy: false, k: null, preview: false, idle: 0 };
-const EGG_TAPS = 5;
+// Le rythme de la scène, réglé ensemble avec l'aperçu à curseurs (1 = la durée de base ; 1,5 = moitié plus long).
+// touchers : pour casser l'œuf ; coups : contre le chapeau avant qu'il saute ; pas : pour sortir ; appel : secondes
+// avant que l'œuf bouge tout seul.
+const EGG_RYTHME = {
+  vitesse: 1, // toute la scène (2 = deux fois plus rapide)
+  touchers: 5,
+  secousse: 1, // l'œuf qui bouge à chaque toucher
+  chute: 1, // il hésite puis tombe sur le côté
+  attente: 1, // les silences entre deux moments
+  coups: 2,
+  poussee: 1, // les coups contre le chapeau
+  sortie: 1, // le chapeau qui saute, les pas, l'ébrouement
+  pas: 3,
+  saut: 1, // le saut jusqu'au milieu
+  appel: 3.2
+};
+const egD = (k, ms) => (ms * EGG_RYTHME[k]) / EGG_RYTHME.vitesse; // une durée de la phase k
+const eggTaps = () => Math.max(2, Math.round(EGG_RYTHME.touchers));
 const eggRM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- le dessin ----------
@@ -105,13 +122,14 @@ async function egSeq(el, list) {
 }
 // l'œuf se balance sur sa base (a : l'angle le plus grand)
 function egWobble(a) {
-  const el = $('egEgg');
+  const el = $('egEgg'),
+    d = ms => egD('secousse', ms);
   return egSeq(el, [
-    [{ r: -a }, 90, ease.out],
-    [{ r: a * 0.8 }, 150],
-    [{ r: -a * 0.5 }, 130],
-    [{ r: a * 0.25 }, 110],
-    [{ r: 0 }, 100, ease.out]
+    [{ r: -a }, d(90), ease.out],
+    [{ r: a * 0.8 }, d(150)],
+    [{ r: -a * 0.5 }, d(130)],
+    [{ r: a * 0.25 }, d(110)],
+    [{ r: 0 }, d(100), ease.out]
   ]);
 }
 // une fente se dessine
@@ -211,26 +229,31 @@ function startEgg(preview = false, k = null) {
 function egIdle() {
   clearTimeout(EGG.idle);
   EGG.idle = setTimeout(() => {
-    if (!$('egg').classList.contains('on') || EGG.busy || EGG.n >= EGG_TAPS) return;
+    if (!$('egg').classList.contains('on') || EGG.busy || EGG.n >= eggTaps()) return;
     egWobble(4).then(egIdle);
-  }, 3200);
+  }, EGG_RYTHME.appel * 1000);
 }
 async function eggTap() {
-  if (EGG.busy || EGG.n >= EGG_TAPS) return;
+  const N = eggTaps();
+  if (EGG.busy || EGG.n >= N) return;
   const n = ++EGG.n;
   egIdle();
-  if (n < EGG_TAPS) {
-    EGG.busy = n >= 4; // les premiers touchers peuvent s'enchaîner vite
-    buzz(12 + n * 6);
+  if (n < N) {
+    // les fentes se répartissent sur les touchers ; le dernier avant la chute dessine la fente du chapeau
+    const at = i => Math.round((i * EGG_CRACKS.length) / (N - 1)),
+      last = n === N - 1,
+      mid = n === Math.ceil((N - 1) / 2);
+    EGG.busy = last; // les premiers touchers peuvent s'enchaîner vite
+    buzz(12 + Math.round((n / (N - 1)) * 24));
     eggSfx.crack(n);
-    egCrack(n - 1);
-    egBurst(n === 4 ? -4 : 2, n === 4 ? -40 : -46, 2 + n);
-    if (n === 2) eggSfx.peep(0.25);
-    if (n === 4) {
+    for (let i = at(n - 1); i < at(n); i++) egCrack(i);
+    egBurst(last ? -4 : 2, last ? -40 : -46, 2 + Math.round((n / (N - 1)) * 4));
+    if (mid && !last) eggSfx.peep(0.25);
+    if (last) {
       $('egGlow').classList.add('on');
       $('egTxt').innerHTML = `<h2>Il arrive&nbsp;!</h2><p>Encore une fois.</p>`;
-    } else if (n === 2) $('egTxt').innerHTML = `<h2>Ça bouge&nbsp;!</h2><p>Continue.</p>`;
-    await egWobble(5 + n * 2.5);
+    } else if (mid) $('egTxt').innerHTML = `<h2>Ça bouge&nbsp;!</h2><p>Continue.</p>`;
+    await egWobble(5 + (n / (N - 1)) * 10);
     EGG.busy = false;
     return;
   }
@@ -241,65 +264,72 @@ async function eggTap() {
 async function eggHatch() {
   const egg = $('egEgg'),
     top = $('egTop'),
-    dk = $('egDuck');
+    dk = $('egDuck'),
+    ch = ms => egD('chute', ms),
+    po = ms => egD('poussee', ms),
+    so = ms => egD('sortie', ms),
+    sa = ms => egD('saut', ms),
+    wait = ms => egWait(egD('attente', ms));
   $('egTxt').innerHTML = '';
   buzz(30);
   // 1. il hésite, puis tombe sur le côté (le chapeau vers la gauche)
   await egSeq(egg, [
-    [{ r: 10 }, 140, ease.out],
-    [{ r: -16 }, 260],
-    [{ r: -6 }, 200]
+    [{ r: 10 }, ch(140), ease.out],
+    [{ r: -16 }, ch(260)],
+    [{ r: -6 }, ch(200)]
   ]);
   egSet(dk, { o: 1 }); // le caneton est derrière la coquille, prêt
-  await egTo(egg, { x: 18, y: -26, r: -90 }, 520, ease.bounce);
+  await egTo(egg, { x: 18, y: -26, r: -90 }, ch(520), ease.bounce);
   eggSfx.thud();
   buzz(25);
   egBurst(-20, -8, 4);
-  await egWait(650);
-  // 2. ça pousse de l'intérieur : deux petits coups contre le chapeau
+  await wait(650);
+  // 2. ça pousse de l'intérieur : des petits coups contre le chapeau, de plus en plus forts
   eggSfx.peep();
-  for (const d of [6, 9]) {
-    await Promise.all([egTo(top, { y: -d }, 120, ease.out), egTo(dk, { x: -4 - d }, 120, ease.out)]);
+  const nk = Math.max(0, Math.round(EGG_RYTHME.coups));
+  for (let i = 0; i < nk; i++) {
+    const d = 6 + (nk > 1 ? (3 * i) / (nk - 1) : 3);
+    await Promise.all([egTo(top, { y: -d }, po(120), ease.out), egTo(dk, { x: -4 - d }, po(120), ease.out)]);
     eggSfx.knock();
     buzz(10);
-    await Promise.all([egTo(top, { y: -2 }, 180), egTo(dk, { x: -6 }, 180)]);
-    await egWait(380);
+    await Promise.all([egTo(top, { y: -2 }, po(180)), egTo(dk, { x: -6 }, po(180))]);
+    await wait(380);
   }
   // 3. le chapeau saute et roule par terre ; la tête sort
   eggSfx.crack(6);
   buzz(20);
   egBurst(-22, -30, 5);
-  egTo(dk, { x: -16 }, 240, ease.out);
+  egTo(dk, { x: -16 }, so(240), ease.out);
   await egSeq(top, [
-    [{ x: 8, y: -12, r: -25 }, 220, ease.out],
-    [{ x: -18, y: -20, r: -80 }, 460, ease.bounce]
+    [{ x: 8, y: -12, r: -25 }, so(220), ease.out],
+    [{ x: -18, y: -20, r: -80 }, so(460), ease.bounce]
   ]);
   eggSfx.thud();
-  await egWait(450);
+  await wait(450);
   eggSfx.peep();
-  // 4. il sort en se dandinant, s'ébroue, puis se tourne vers toi
-  for (const [x, r] of [
-    [-26, -8],
-    [-36, 8],
-    [-44, 0]
-  ])
+  // 4. il sort en se dandinant (de x −16 à −44), s'ébroue, puis se tourne vers toi
+  const np = Math.max(1, Math.round(EGG_RYTHME.pas));
+  for (let i = 1; i <= np; i++) {
+    const x = -16 - (28 * i) / np,
+      r = i === np ? 0 : i % 2 ? -8 : 8;
     await egSeq(dk, [
-      [{ x: x + 4, y: -9, r }, 150, ease.out],
-      [{ x, y: 0, r: 0 }, 160, ease.in]
+      [{ x: x + 4, y: -9, r }, so(150), ease.out],
+      [{ x, y: 0, r: 0 }, so(160), ease.in]
     ]);
+  }
   $('egSvg').appendChild(dk); // devant le nid et la coquille, maintenant qu'il est dehors
-  await egWait(250);
+  await wait(250);
   await egSeq(dk, [
-    [{ r: -10 }, 70],
-    [{ r: 10 }, 70],
-    [{ r: -8 }, 70],
-    [{ r: 8 }, 70],
-    [{ r: 0 }, 80]
+    [{ r: -10 }, so(70)],
+    [{ r: 10 }, so(70)],
+    [{ r: -8 }, so(70)],
+    [{ r: 8 }, so(70)],
+    [{ r: 0 }, so(80)]
   ]);
   egBurst(-44, -22, 5, 'star');
-  await egWait(300);
-  await egTo(dk, { f: -1 }, 200); // il se retourne : il regarde à droite, vers le milieu
-  await egWait(200);
+  await wait(300);
+  await egTo(dk, { f: -1 }, so(200)); // il se retourne : il regarde à droite, vers le milieu
+  await wait(200);
   // 5. un saut jusqu'au milieu, il grandit à l'écran ; la coquille s'efface derrière
   $('egArt').classList.add('done');
   if (!S.muted) {
@@ -308,16 +338,16 @@ async function eggHatch() {
     sQuack(0.55, 1.6);
   }
   buzz([20, 40, 30]);
-  egTo(egg, { o: 0.55 }, 700);
-  egTo(top, { o: 0.55 }, 700);
+  egTo(egg, { o: 0.55 }, sa(700));
+  egTo(top, { o: 0.55 }, sa(700));
   await egSeq(dk, [
-    [{ x: -24, y: -22, s: 1.8 }, 260, ease.out],
-    [{ x: 0, y: 4, s: 2.3 }, 320, ease.in]
+    [{ x: -24, y: -22, s: 1.8 }, sa(260), ease.out],
+    [{ x: 0, y: 4, s: 2.3 }, sa(320), ease.in]
   ]);
   egBurst(0, -40, 12, 'star');
   await egSeq(dk, [
-    [{ y: -2, s: 2.4 }, 120, ease.out],
-    [{ y: 4, s: 2.3 }, 160, ease.out]
+    [{ y: -2, s: 2.4 }, sa(120), ease.out],
+    [{ y: 4, s: 2.3 }, sa(160), ease.out]
   ]);
   eggPresent();
 }
