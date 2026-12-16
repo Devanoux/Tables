@@ -2565,6 +2565,25 @@ body[data-op] .ctoast .opt {
   font-weight: 700;
   color: light-dark(#4a4a50, #c7c7cc);
 }
+/* le nom et la description : une ligne chacun, toujours (les tuiles restent basses) */
+.gtile .gtx b,
+.gtile .gtx span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* petits téléphones : un cran plus petit, pour que tout tienne sans être coupé */
+@media (max-width: 370px) {
+  .gtile:not(.gbig) b {
+    font-size: 16px;
+  }
+  .gtile:not(.gbig) .gtx span {
+    font-size: 12.5px;
+  }
+  .gtile:not(.gbig) .gtx {
+    padding-inline: 12px;
+  }
+}
 .gtile:active {
   transform: scale(0.97);
 }

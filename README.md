@@ -28,8 +28,9 @@ programme ; replié par défaut, le parcours se voit dès l'ouverture. Puis le c
 sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
 côté de la leçon en cours.
 
-Le texte reste court mais utile (v88, v89) : Réviser explique la séance et dit combien de fois chaque calcul a été
-raté ; Réglages garde un sous-titre quand il apprend quelque chose ; Jeux n'a plus de note.
+Le texte reste court mais utile (v88 à v90) : Réviser explique la séance et dit combien de fois chaque calcul a été
+raté ; Réglages garde un sous-titre quand il apprend quelque chose ; dans Jeux, chaque tuile a un nom et une
+description d'une ligne chacun (jamais coupés, même sur un petit téléphone).
 
 **Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs
 (« Ce qui coince » et les étapes de +, − et ÷ en sont retirés en v87 : Réviser montre déjà ce qui est à revoir).
