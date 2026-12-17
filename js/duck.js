@@ -492,7 +492,9 @@
     }
     try {
       localStorage.setItem(AK, JSON.stringify(S));
-    } catch (e) {}
+    } catch (e) {
+      if (typeof storeFail === 'function') storeFail();
+    }
   }
   function init(S) {
     if (!S.duck || typeof S.duck !== 'object') S.duck = { ...DEF };

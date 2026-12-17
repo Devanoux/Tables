@@ -114,3 +114,81 @@ $('resetBtn').onclick = () =>
   );
 $('nameBtn').onclick = () => askName(true);
 $('setBack').onclick = () => go(setFrom === 'settings' ? 'home' : setFrom);
+
+// ================= Ma progression : garder une copie, la reprendre (audit v93) =================
+// Un fichier JSON avec toutes les sauvegardes de l'app et des jeux (pas le jeton du compte en ligne).
+const COPY_KEYS = [
+  KEY,
+  'clash-tables-v1',
+  'bulles-v1',
+  'peche-v1',
+  'phare-v1',
+  'rect-v1',
+  'cache-v1',
+  'vf-v1',
+  'mur-v1',
+  'tables-theme'
+];
+function copyData() {
+  const data = {};
+  for (const k of COPY_KEYS) {
+    const v = localStorage.getItem(k);
+    if (v != null) data[k] = v;
+  }
+  return { app: 'tables-du-jour', v: 1, d: TODAY(), data };
+}
+$('copySave').onclick = async () => {
+  sfx('tap');
+  save();
+  const txt = JSON.stringify(copyData()),
+    name = `tables-du-jour-${TODAY()}.json`,
+    file = new File([txt], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] }))
+      return await navigator.share({ files: [file], title: 'Ma progression · Tables du jour' });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return; // partage annulé
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  setTimeout(() => (URL.revokeObjectURL(a.href), a.remove()), 1000);
+};
+$('copyLoad').onclick = () => {
+  sfx('tap');
+  $('copyFile').value = '';
+  $('copyFile').click();
+};
+$('copyFile').onchange = async () => {
+  const f = $('copyFile').files[0];
+  if (f) restoreCopy(await f.text());
+};
+// reprendre une copie (le texte du fichier) : on dit ce qu'elle contient, puis elle remplace tout
+function restoreCopy(txt) {
+  let c = null,
+    A = null;
+  try {
+    c = JSON.parse(txt);
+    A = JSON.parse(c.data[KEY]);
+  } catch (e) {}
+  if (!c || c.app !== 'tables-du-jour' || !A || typeof A !== 'object')
+    return confirmBox('Fichier inconnu', "Ce fichier n'est pas une copie de Tables du jour.", () => {});
+  const n = Object.values(A.path || {}).filter(r => r && r.done).length,
+    pc = A.coins | 0,
+    jour = c.d ? new Date(c.d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '';
+  confirmBox(
+    'Reprendre cette copie ?',
+    `Copie${jour ? ' du ' + jour : ''} : ${n} leçon${n > 1 ? 's' : ''}, ${pc} pièce${pc > 1 ? 's' : ''}. Elle remplace ce qui est sur ce téléphone.`,
+    () => {
+      try {
+        for (const k of COPY_KEYS) localStorage.removeItem(k);
+        for (const [k, v] of Object.entries(c.data)) if (COPY_KEYS.includes(k)) localStorage.setItem(k, v);
+      } catch (e) {
+        return storeFail();
+      }
+      location.reload();
+    }
+  );
+}

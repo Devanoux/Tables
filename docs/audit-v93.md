@@ -259,7 +259,7 @@ Une ligne par version publiée, dans l’ordre :
 
 - [x] Débloquer les leçons (v94) : jeux libres limités aux tables vues, porte et rattrapage par opération, atelier sur les bons calculs
 - [x] Corriger la séance bloquée (v94), minuit, « Tout effacer » et les résultats fantômes, avec un test pour chacun
-- [ ] Ajouter la copie de la progression et l’alerte si rien ne s’enregistre
+- [x] Ajouter la copie de la progression (v95) et l’alerte si rien ne s’enregistre
 - [ ] Refaire la première semaine : table de 1 en une leçon, test de départ, premier lancement coupé
 - [ ] Passer au nouvel argent : barème, prix et reprise des pièces
 - [ ] Remplir vraiment le temps demandé

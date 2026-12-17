@@ -1338,6 +1338,43 @@ test('audit-bugs', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 3. garder une copie de sa progression, la reprendre ; un bandeau si rien ne s'enregistre
+test('audit-copie', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't1-p', 't1-c', 't2-d'], S0: { coins: 77 } });
+  const txt = await p.evaluate(() => {
+    localStorage.setItem('phare-v1', '{"x":1}');
+    const c = JSON.stringify(copyData());
+    S.path = {};
+    S.coins = 0;
+    save();
+    localStorage.removeItem('phare-v1');
+    go('settings');
+    restoreCopy(c);
+    return $('cfText').textContent;
+  });
+  if (!/4 leçons, 77 pièces/.test(txt)) throw new Error(`copie : ${txt}`);
+  await Promise.all([p.waitForNavigation(), p.click('#cfOk')]);
+  await p.waitForTimeout(300);
+  const r = await p.evaluate(() => ({
+    n: Object.keys(S.path).length,
+    pc: S.coins,
+    phare: localStorage.getItem('phare-v1')
+  }));
+  if (r.n !== 4 || r.pc !== 77 || r.phare !== '{"x":1}')
+    throw new Error(`copie reprise : ${JSON.stringify(r)}`);
+  // le téléphone est plein : la sauvegarde échoue, un bandeau le dit
+  const vu = await p.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    save();
+    return !!$('storeFail');
+  });
+  if (!vu) throw new Error("rien ne dit que la progression ne s'enregistre plus");
+  sansErreur(p);
+  await ctx.close();
+});
+
 test('theme', async ({ b, url }) => {
   const ctx = await b.newContext({ colorScheme: 'light', viewport: { width: 390, height: 844 } });
   const p = await app(ctx, url, 'x');

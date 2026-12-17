@@ -208,6 +208,10 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
 | `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
 
+**Ma progression** (Réglages) garde une copie de toutes ces clés, sauf le jeton, dans un fichier JSON (partagé ou
+téléchargé), et la reprend (`copyData`, `restoreCopy` dans `09-progres.js`). Si une sauvegarde ne peut pas s'écrire
+(téléphone plein), un bandeau le dit (`storeFail`, `js/commun/outils.js`).
+
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
 pour le bilan de la semaine (`S.sem`, la semaine en cours, et `S.semH`, les 12 dernières semaines résumées).

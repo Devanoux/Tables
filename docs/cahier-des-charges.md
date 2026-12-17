@@ -127,7 +127,7 @@ But : appliquer [l'audit de la version 93](audit-v93.md), dans l'ordre de son pl
 
 - [x] K1 · Débloquer les leçons : jeux libres limités aux tables vues (`seenTabs`), porte et rattrapage comptés dans l'opération de la leçon, sur ce qui a été appris (et les tables de × pour une division), atelier « ce qui bloque » sur ces calculs-là, une leçon jamais fermée plus de 3 jours (`S.wait`) (v94, test `audit-lecons`)
 - [x] K2 · Corriger la séance bloquée (programme refait si une opération est retirée, étapes faites gardées), minuit (la séance compte pour le jour où elle a commencé), « Tout effacer » (garde l'opération, les réglages et ton canard), les résultats fantômes (`gLater`, `overT`), le retour du navigateur (il demande avant de quitter une leçon ou une course) et les petits textes, avec un test pour chacun (`audit-bugs`) (v94)
-- [ ] K3 · Ajouter la copie de la progression et l'alerte si rien ne s'enregistre
+- [x] K3 · Ajouter la copie de la progression (Réglages › Ma progression : garder une copie, la reprendre) et l'alerte si rien ne s'enregistre (`storeFail`) (v95, test `audit-copie`)
 - [ ] K4 · Refaire la première semaine : table de 1 en une leçon, test de départ, premier lancement coupé
 - [ ] K5 · Passer au nouvel argent : barème, prix et reprise des pièces
 - [ ] K6 · Remplir vraiment le temps demandé

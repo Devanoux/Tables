@@ -44,7 +44,9 @@ function appLoad() {
 const appSave = S => {
   try {
     localStorage.setItem(AK, JSON.stringify(S));
-  } catch (e) {}
+  } catch (e) {
+    storeFail(); // rien n'est enregistré : on le dit (outils.js)
+  }
 };
 
 // une partie jouée : la journée compte pour ta série, et le jeu est noté pour le programme du jour (S.gd)
