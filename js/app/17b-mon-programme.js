@@ -12,60 +12,63 @@
 //
 // Repères scolaires (internes, jamais affichés ; à vérifier avec les attendus publiés par Éduscol) :
 // niveau 1 ≈ CP, 2 ≈ CE1, 3 ≈ CE2, 4 ≈ CM1, 5 ≈ CM2.
+// Le fil (audit v93) : 9 étapes par niveau, et chaque division peu après ses tables (avant : 2 à 15 étapes par
+// niveau, la première division en 27e). Chaque opération garde l'ordre de son parcours (× 10 reste après × 9, choisi
+// en version 78 : l'audit propose de la mettre avant × 5, c'est à trancher).
 const NIV = [
   {
     n: 'Les bases',
-    d: 'Additions et soustractions jusqu’à 10, compléments à 10, doubles.',
+    d: 'Additions et soustractions jusqu’à 20, passer la dizaine, les dizaines ; les tables de 1 à 3.',
     u: [
       ['+', 'a10'],
-      ['-', 's10']
+      ['-', 's10'],
+      ['x', 1],
+      ['+', 'a20'],
+      ['-', 's20'],
+      ['x', 2],
+      ['+', 'dz'],
+      ['-', 'dz'],
+      ['x', 3]
     ]
   },
   {
     n: 'Jusqu’à 100',
-    d: 'Passer la dizaine, les dizaines, les nombres à 2 chiffres sans retenue ; les tables de 1 à 5.',
+    d: 'Les nombres à 2 chiffres, avec et sans retenue, les compléments à 100 ; les tables de 4 à 6, la première division.',
     u: [
-      ['+', 'a20'],
-      ['-', 's20'],
-      ['x', 1],
-      ['x', 2],
-      ['+', 'dz'],
-      ['-', 'dz'],
-      ['x', 3],
-      ['x', 4],
       ['+', '21s'],
       ['-', '21s'],
-      ['x', 5]
+      ['x', 4],
+      ['x', 5],
+      [':', 'mf'],
+      ['+', '21r'],
+      ['-', '21r'],
+      ['x', 6],
+      ['+', 'c100']
     ]
   },
   {
-    n: 'Les tables et la retenue',
-    d: 'Les tables de 6 à 10, la retenue, les compléments à 100 ; premières divisions.',
+    n: 'Les grandes tables',
+    d: 'Les tables de 7 à 10, 34 + 25 ; diviser par 2, 3, 4, 5 et 10.',
     u: [
-      ['x', 6],
-      ['+', '21r'],
-      ['-', '21r'],
-      ['x', 7],
-      ['+', 'c100'],
       ['-', 'c100'],
-      ['x', 8],
+      ['x', 7],
       ['+', '22s'],
       ['-', '22s'],
+      ['x', 8],
       ['x', 9],
-      ['+', '22r'],
-      ['-', '22r'],
       ['x', 10],
-      [':', 'mf'],
-      [':', 'd25']
+      [':', 'd25'],
+      [':', 'd34']
     ]
   },
   {
     n: 'La division',
-    d: 'Toutes les divisions des tables, la division avec un reste ; les centaines.',
+    d: '47 + 38, les centaines ; diviser par 6, 7, 8 et 9, la division avec un reste.',
     u: [
-      [':', 'd34'],
-      ['+', 'ct'],
+      ['+', '22r'],
+      ['-', '22r'],
       [':', 'd67'],
+      ['+', 'ct'],
       ['-', 'ct'],
       [':', 'd89'],
       ['+', '32'],
@@ -77,12 +80,12 @@ const NIV = [
     n: 'Calcul mental expert',
     d: 'Les tables de 11 et 12, les grands nombres, les milliers.',
     u: [
-      ['x', 11],
       [':', 'dz'],
       ['+', '33'],
-      ['x', 12],
-      [':', 'g'],
       ['-', '33'],
+      [':', 'g'],
+      ['x', 11],
+      ['x', 12],
       [':', 'd1112'],
       ['+', '44'],
       ['-', '44']

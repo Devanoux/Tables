@@ -10,8 +10,8 @@ sert aussi pour la division). **ALL IN** (`S.all`) mélange les quatre : les ré
 calculs de toutes les opérations, les jeux s'ouvrent avec les plus fragiles de toutes (comme une partie du programme,
 `S.mis` avec `all`), et le parcours montre Mon programme (les 5 niveaux).
 
-**Mon programme** (lot C) relie les quatre parcours en un seul fil de 5 niveaux (Les bases, Jusqu'à 100, Les tables
-et la retenue, La division, Calcul mental expert) qui passe d'une opération à l'autre. Le programme du jour est le
+**Mon programme** (lot C) relie les quatre parcours en un seul fil de 5 niveaux de 9 étapes (Les bases, Jusqu'à 100,
+Les grandes tables, La division, Calcul mental expert ; chaque division juste après ses tables) qui passe d'une opération à l'autre. Le programme du jour est le
 même pour toutes les opérations : sa leçon est la prochaine étape du fil. Ses révisions, son échauffement et son
 atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
 encore rien à revoir dans celle-ci. Le test de départ place chacun au bon niveau, toutes opérations confondues.

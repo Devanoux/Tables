@@ -134,7 +134,7 @@ But : appliquer [l'audit de la version 93](audit-v93.md), dans l'ordre de son pl
 - [x] K7 · La Pêche : les deux bons poissons toujours à l'écran (`ensurePair`, des poissons visibles changent de numéro s'il le faut), gros poissons lents et petits rapides (une taille par ligne), vitesse de 43 à 94 px/s selon la largeur de l'écran, plus rapide après une bonne réponse rapide, plus lente après une erreur, la partie suivante repart à 60 % (`ST.lv`) (v99, test `audit-peche`)
 - [x] K8 · Accueil : les unités finies à la suite repliées sur une ligne (« Tables de 1 à 4 », touche pour les revoir), les quatre verbes dans la séance (Apprendre, Réviser, T'entraîner, Jouer), le bouton du milieu ouvre la liste des opérations d'un toucher (appui long et glisser gardés), « Commencer » reste au-dessus de la barre du bas quand on déplie les étapes, zones à toucher de 44 px (retour, réglages, thème, rayons du canard, « Voir les étapes », pièces) ; la grille des tables de Progrès garde ses cases de 26 px (v100, test `audit-accueil`)
 - [x] K9 · Les jeux : dans Rectangles, Le nombre caché et Le Phare, une réponse se valide dès qu'elle a le nombre de chiffres attendu (on ne peut plus essayer jusqu'à tomber juste) ; après une erreur, ta réponse barrée et la bonne en vert ; Vrai ou faux ne paie qu'à partir de 9 bonnes réponses sur 12, à la fin de la partie (au hasard : 7 parties sur 100) ; le bot de Clash « À ton rythme » garde son niveau toute la partie (il change d'une partie à l'autre) ; Le nombre caché attend moins entre deux questions (bonds en 1,3 s au plus) (v101, test `audit-jeux`)
-- [ ] K10 · Nouvel ordre du parcours mixte
+- [x] K10 · Nouvel ordre du parcours mixte : 9 étapes par niveau, la première division en 14e (avant : 27e), chaque division juste après ses tables, × 7 en 20e (avant : 17e) ; « Les tables et la retenue » devient « Les grandes tables » ; la ligne du niveau ne compte que tes opérations (avec × seul : « sur 3 », plus « 0 étape sur 15 ») ; × 10 reste après × 9 (ton choix de la version 78 : l'audit propose de la mettre avant × 5, à trancher) (v102, test `audit-ordre`)
 - [ ] K11 · Première idée : le retour du soir
 
 ### Lot A · Finir et fiabiliser
@@ -243,15 +243,15 @@ L'app couvre ×, + et −, chacun avec son parcours. Le lot C en fait un program
 
 Les repères scolaires servent seulement à construire le programme ; ils sont à vérifier avec les attendus de fin d'année publiés par le ministère (Éduscol) avant de le figer.
 
-**Ce qui est en place (version 78)** : le programme ci-dessous est écrit dans `js/app/17b-mon-programme.js` (NIV). Chaque niveau enchaîne des unités de plusieurs opérations, et chaque opération garde l'ordre de son parcours. Le programme du jour prend sa leçon dans ce fil.
+**Ce qui est en place (version 102, l'ordre de l'audit v93)** : le programme ci-dessous est écrit dans `js/app/17b-mon-programme.js` (NIV). Chaque niveau enchaîne des unités de plusieurs opérations, et chaque opération garde l'ordre de son parcours. Le programme du jour prend sa leçon dans ce fil.
 
-| Niveau | Nom affiché              | Unités, dans l'ordre du fil                                                                                                                                                         |
-| ------ | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1      | Les bases                | + jusqu'à 10, − jusqu'à 10                                                                                                                                                          |
-| 2      | Jusqu'à 100              | + et − passer la dizaine, × 1 et 2, + et − les dizaines, × 3 et 4, + et − 2 chiffres et 1 chiffre sans retenue, × 5                                                                 |
-| 3      | Les tables et la retenue | × 6, + et − avec retenue, × 7, compléments à 100 (+, −), × 8, + et − 2 chiffres sans retenue, × 9, + et − 2 chiffres avec retenue, × 10, ÷ le nombre caché (5 × ? = 35), ÷ 2, 5, 10 |
-| 4      | La division              | ÷ 3 et 4, + les centaines, ÷ 6 et 7, − les centaines, ÷ 8 et 9, + et − 3 chiffres et 2 chiffres, ÷ avec un reste                                                                    |
-| 5      | Calcul mental expert     | × 11, ÷ les dizaines (240 ÷ 6), + 3 chiffres, × 12, ÷ les grands nombres (84 ÷ 4), − 3 chiffres, ÷ 11 et 12, + et − les milliers                                                    |
+| Niveau | Nom affiché          | Unités, dans l'ordre du fil                                                                                                          |
+| ------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1      | Les bases            | + et − jusqu'à 10, × 1, + et − passer la dizaine, × 2, + et − les dizaines, × 3                                                      |
+| 2      | Jusqu'à 100          | + et − 2 chiffres et 1 chiffre sans retenue, × 4 et 5, ÷ le nombre caché (5 × ? = 35), + et − avec retenue, × 6, + compléments à 100 |
+| 3      | Les grandes tables   | − compléments à 100, × 7, + et − 2 chiffres sans retenue, × 8, 9 et 10, ÷ 2, 5, 10, ÷ 3 et 4                                         |
+| 4      | La division          | + et − 2 chiffres avec retenue, ÷ 6 et 7, + et − les centaines, ÷ 8 et 9, + et − 3 chiffres et 2 chiffres, ÷ avec un reste           |
+| 5      | Calcul mental expert | ÷ les dizaines (240 ÷ 6), + et − 3 chiffres, ÷ les grands nombres (84 ÷ 4), × 11 et 12, ÷ 11 et 12, + et − les milliers              |
 
 Écarts avec le premier tableau :
 

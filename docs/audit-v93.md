@@ -266,7 +266,7 @@ Une ligne par version publiée, dans l’ordre :
 - [x] La Pêche : paire visible et nouvelle vitesse (v99)
 - [x] Accueil : tables finies repliées, quatre verbes, bouton du milieu (v100)
 - [x] Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché (v101)
-- [ ] Nouvel ordre du parcours mixte
+- [x] Nouvel ordre du parcours mixte (v102, × 10 gardée après × 9 : à trancher)
 - [ ] Première idée : le retour du soir
 
 ## À décider

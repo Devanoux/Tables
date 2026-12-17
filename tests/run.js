@@ -377,7 +377,8 @@ test('depart', async ({ b, url }) => {
   }
   await p.waitForTimeout(600);
   const r = await p.evaluate(() => ({ cur: FIL[filCur()].id, niv: filNiv(), again: placeable() }));
-  if (r.cur !== 't6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  // (la première étape du niveau 3 : − compléments à 100)
+  if (r.cur !== 's6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
   await p.evaluate(() => switchOp('x'));
   // une erreur « table voisine » : elle est reconnue, et l'atelier la reprend
   const cc = await p.evaluate(() => {
@@ -1810,6 +1811,35 @@ test('audit-jeux', async ({ b, url }) => {
   });
   if (cl.L !== cl.L0)
     throw new Error(`Clash : le bot change de niveau pendant la partie (${JSON.stringify(cl)})`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// 10. le parcours mixte : 9 étapes par niveau, chaque division juste après ses tables, toutes les leçons une fois ;
+// avec × seul, la ligne du niveau ne compte que les tables
+test('audit-ordre', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x'] });
+  const r = await p.evaluate(() => {
+    const units = NIV.flatMap(nv => nv.u),
+      pos = (op, ref) => units.findIndex(([o, r]) => o === op && r === ref),
+      need = { mf: [5], d25: [2, 5, 10], d34: [3, 4], d67: [6, 7], d89: [8, 9], d1112: [11, 12] },
+      late = Object.entries(need).filter(([d, ts]) => ts.some(t => pos('x', t) > pos(':', d))),
+      ids = FIL.map(e => e.op + e.id);
+    return {
+      sizes: NIV.map(nv => nv.u.length),
+      first: units.findIndex(([o]) => o === ':') + 1,
+      late: late.map(x => x[0]),
+      dup: ids.length - new Set(ids).size
+    };
+  });
+  if (r.sizes.some(n => n !== 9) || r.first > 15 || r.late.length || r.dup)
+    throw new Error(`parcours mixte : ${JSON.stringify(r)}`);
+  const lv = await p.evaluate(() => {
+    scOpen = true;
+    renderProgram();
+    return document.querySelector('#filGo small').textContent;
+  });
+  if (!/sur 3 /.test(lv)) throw new Error(`× seul, niveau 1 : ${lv}`);
   sansErreur(p);
   await ctx.close();
 });

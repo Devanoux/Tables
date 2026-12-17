@@ -281,7 +281,8 @@ function buildProgram() {
         used += lesMin(FIL[j]);
       }
     // la table de 1 se fait en une leçon : la table de 2 suit le même jour, et c'est elle qu'on joue
-    const t2 = next.id === 't1-d' && FIL[ni + 1] && FIL[ni + 1].id === 't2-d' ? FIL[ni + 1] : null;
+    // (dans le fil mixte, d'autres opérations passent entre les deux : on la prend dans le parcours des ×)
+    const t2 = next.id === 't1-d' && !isDone('t2-d') && LOF.x.some(l => l.id === 't2-d');
     if (t2) steps.push({ k: 'lesson', op: 'x', id: 't2-d' });
     if (next.type !== 'cp')
       [mixT, mixKind] = [{ op: next.op, t: t2 ? 2 : next.t }, pool.length < 6 ? 'first' : 'own'];
@@ -563,9 +564,11 @@ function renderProgram() {
   const i = filCur(),
     niv = filNiv(i),
     nv = NIV[niv],
-    dn = nv ? nv.u.filter(([op, ref]) => unitDone(op, refT(op, ref))).length : 0,
-    lv = nv
-      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b><small>${dn} ${dn > 1 ? 'étapes' : 'étape'} sur ${nv.u.length} · Mon programme</small></span><i class="sc-mini"><i style="width:${Math.round((dn / nv.u.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
+    // seulement les étapes de tes opérations (audit v93 : avec × seul, « 0 étape sur 15 » alors que 5 te concernent)
+    us = nv ? nv.u.filter(([op]) => isMine(op)) : [],
+    dn = us.filter(([op, ref]) => unitDone(op, refT(op, ref))).length,
+    lv = us.length
+      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b><small>${dn} ${dn > 1 ? 'étapes' : 'étape'} sur ${us.length} · Mon programme</small></span><i class="sc-mini"><i style="width:${Math.round((dn / us.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
       : '';
   const list = st
     .map((s, k) => {
