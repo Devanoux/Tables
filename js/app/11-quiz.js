@@ -130,7 +130,7 @@ function record(it, good, discover = false, src = 'Parcours', g = null) {
     discover,
     it.gap && op !== ':' ? null : g,
     it.gap,
-    it.rest ? it : null
+    it.rest || it.nopay ? it : null // nopay : un calcul qui ne rapporte pas de pièces (le retour du soir)
   );
 }
 function check() {

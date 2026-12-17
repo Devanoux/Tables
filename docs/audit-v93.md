@@ -267,7 +267,7 @@ Une ligne par version publiée, dans l’ordre :
 - [x] Accueil : tables finies repliées, quatre verbes, bouton du milieu (v100)
 - [x] Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché (v101)
 - [x] Nouvel ordre du parcours mixte (v102, × 10 gardée après × 9 : à trancher)
-- [ ] Première idée : le retour du soir
+- [x] Première idée : le retour du soir (v103)
 
 ## À décider
 

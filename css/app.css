@@ -3737,6 +3737,71 @@ body[data-op=':'] {
   font-size: 16px;
   font-weight: 800;
 }
+/* le retour du soir : une carte de nuit, sous la séance du jour (dès 17 h, s'il y a des calculs ratés aujourd'hui) */
+.eve {
+  position: relative;
+  overflow: hidden;
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 28px;
+  background: #1d2a5b;
+  color: #ffffff;
+}
+.eve > small {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffd75e;
+}
+.eve-moon {
+  position: absolute;
+  right: 20px;
+  top: 18px;
+  width: 34px;
+  height: 34px;
+  color: #ffd75e;
+}
+.eve-n {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+}
+.eve-n b {
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1;
+}
+.eve-n span {
+  font-size: 20px;
+  font-weight: 800;
+}
+.eve p {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 16px;
+  font-weight: 700;
+}
+.eve-ch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.eve-ch span {
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.13);
+  font-size: 17px;
+  font-weight: 900;
+}
+.eve .btn {
+  margin-top: 16px;
+  background: #ffc933;
+  color: #1c1c1e;
+  box-shadow: none;
+}
 .sc-dk {
   position: absolute;
   right: 10px;

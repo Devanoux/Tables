@@ -42,7 +42,9 @@ barre, une phrase sur ce qui t'attend avec les quatre verbes (« Apprendre, rév
 programme ; replié par défaut, le parcours se voit dès l'ouverture. Puis le chemin des leçons : des pastilles rondes
 sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
 côté de la leçon en cours. Les unités finies à la suite sont repliées sur une ligne (« Tables de 1 à 4 ») : la toucher
-les montre. Les zones à toucher font au moins 44 px.
+les montre. Les zones à toucher font au moins 44 px. **Le retour du soir** : dès 17 h, s'il y a des calculs ratés
+aujourd'hui, une carte de nuit sous la séance propose de les reprendre (une minute, sans pièces, une fois par jour :
+`S.eve`).
 
 Le texte reste court mais utile (v88 à v90) : Réviser explique la séance et dit combien de fois chaque calcul a été
 raté ; Réglages garde un sous-titre quand il apprend quelque chose ; dans Jeux, chaque tuile a un nom et une

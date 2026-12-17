@@ -527,6 +527,42 @@ const errsToday = () =>
   Object.entries(S.facts)
     .filter(([k, f]) => f.eday === TODAY() && f.up !== TODAY() && mine(k, '*'))
     .map(([k]) => k);
+// Le retour du soir (audit v93, première idée) : dès 17 h, les calculs ratés aujourd'hui et pas encore réussis
+// depuis, une minute pour les reprendre avant de dormir (on retient mieux ce qu'on revoit le soir). Sans pièces, et
+// rien si tout était juste. Une fois fait (S.eve = le jour), la carte ne revient que le lendemain.
+const EVE = { h: 17, n: 8 };
+function eveOn() {
+  return new Date().getHours() >= EVE.h;
+}
+function eveHTML() {
+  if (!eveOn() || S.eve === TODAY()) return '';
+  const e = errsToday();
+  if (!e.length) return '';
+  const n = Math.min(EVE.n, e.length),
+    ch = e
+      .slice(0, 6)
+      .map(k => `<span>${nbOp(opQ(opItem(k)))}</span>`)
+      .join('');
+  return `<div class="eve"><small>Retour du soir</small><svg class="eve-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+    <div class="eve-n"><b>${n}</b><span>calcul${n > 1 ? 's' : ''}</span></div>
+    <p>Raté${n > 1 ? 's' : ''} aujourd’hui. Une minute pour ${n > 1 ? 'les' : 'le'} retrouver avant de dormir.</p>
+    <div class="eve-ch">${ch}</div>
+    <button class="btn" id="eveGo">${n > 1 ? 'Les rattraper' : 'Le rattraper'}</button></div>`;
+}
+function startEve() {
+  sfx('tap');
+  const e = errsToday().slice(0, EVE.n);
+  if (!e.length) return renderProgram();
+  startQuiz({
+    title: 'Retour du soir',
+    src: 'Retour du soir',
+    eve: true,
+    // sans pièces (nopay) : c'est un rattrapage, pas une séance de plus
+    items: shuffle(e.map(k => Object.assign(item(k, 'Raté aujourd’hui'), { nopay: true }))),
+    hints: true,
+    retry: true
+  });
+}
 // l'icône d'une étape, sur la ligne « prochaine étape »
 function stepIcon(s) {
   if (s.k === 'lesson') return svg(filEntry(s.op, s.id).type);
@@ -557,7 +593,7 @@ function renderProgram() {
   if (P.chest) {
     // séance finie et coffre ouvert : une petite carte, pour laisser la place au parcours
     $('prog').innerHTML =
-      `<div class="sc fin"><small>Séance du jour</small><b>Faite&nbsp;! Bravo.</b><p>Reviens demain pour la suivante.</p>${dk}</div>`;
+      `<div class="sc fin"><small>Séance du jour</small><b>Faite&nbsp;! Bravo.</b><p>Reviens demain pour la suivante.</p>${dk}</div>${eveHTML()}`;
     return save();
   }
   // ton niveau dans Mon programme : une simple ligne (dans le détail)
@@ -594,7 +630,7 @@ function renderProgram() {
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }</div>`;
+    }</div>${eveHTML()}`;
   save();
 }
 // toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
@@ -660,6 +696,7 @@ $('prog').addEventListener('click', e => {
   if (e.target.closest('#progChest')) return openChest();
   if (e.target.closest('#placeGo')) return startPlace();
   if (e.target.closest('#scDk')) return duckHop(e.target.closest('#scDk'));
+  if (e.target.closest('#eveGo')) return startEve();
   if (e.target.closest('#scTog')) {
     sfx('tap');
     scOpen = !scOpen;
@@ -862,6 +899,10 @@ function runStep(s, i) {
 }
 // appelé à la fin d'une séance (11-quiz.js) : coche l'étape du programme qui correspond
 function progAfterQuiz(q) {
+  if (q.eve) {
+    S.eve = TODAY(); // le retour du soir est fait
+    save();
+  }
   const P = S[PK()];
   if (!P || P.d !== TODAY()) return;
   for (const [i, s] of P.steps.entries()) {

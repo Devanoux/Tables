@@ -1844,6 +1844,52 @@ test('audit-ordre', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 11. le retour du soir : dès 17 h, les calculs ratés aujourd'hui, une minute pour les reprendre, sans pièces ;
+// rien avant 17 h, rien si tout est juste, plus rien une fois fait
+test('audit-soir', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d', 't2-p', 't2-c', 't3-d'] });
+  const carte = () => p.evaluate(() => (renderProgram(), !!$('eveGo')));
+  const vide = await p.evaluate(() => {
+    eveOn = () => true;
+    renderProgram();
+    return !!$('eveGo');
+  });
+  if (vide) throw new Error('retour du soir sans erreur du jour');
+  await p.evaluate(() => {
+    for (const [a, n] of [
+      [2, 7],
+      [3, 8]
+    ])
+      record({ op: 'x', a, b: n, t0: Date.now() - 3000 }, false, false, 'Test', 1);
+    save();
+  });
+  if (!(await carte())) throw new Error("le retour du soir ne s'affiche pas après des erreurs");
+  const tot = await p.evaluate(() => $('prog').querySelector('.eve-n b').textContent);
+  if (tot !== '2') throw new Error(`retour du soir : ${tot} calculs`);
+  const avant = await p.evaluate(() => {
+    eveOn = () => false;
+    renderProgram();
+    return !!$('eveGo');
+  });
+  if (avant) throw new Error('retour du soir avant 17 h');
+  // on le fait : les calculs ratés, sans pièces, puis la carte disparaît
+  const r = await p.evaluate(() => {
+    eveOn = () => true;
+    renderProgram();
+    const c0 = S.coins;
+    $('eveGo').click();
+    const ks = Q.items.map(it => it.a * it.b);
+    for (const it of Q.items) record(Object.assign(it, { t0: Date.now() - 2000 }), true, false, Q.src);
+    progAfterQuiz(Q);
+    go('home');
+    return { ks, coins: S.coins - c0, eve: S.eve === TODAY(), carte: !!$('eveGo') };
+  });
+  if (r.ks.sort().join() !== '14,24' || r.coins || !r.eve || r.carte)
+    throw new Error(`retour du soir : ${JSON.stringify(r)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();
