@@ -96,10 +96,8 @@ function poolKeys(S) {
       .flatMap(u => u.f());
     return ks.length ? ks : OPU[':'].find(u => u.f).f();
   }
-  const p = S.path || {},
-    tabs = [];
-  for (let t = 2; t <= 12; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) tabs.push(t);
-  const T = tabs.length >= 2 ? tabs : [2, 3, 4, 5],
+  const tabs = seenTabs(S).filter(t => t >= 2 && t <= 12); // les tables vues (operations.js)
+  const T = tabs,
     ks = new Set();
   for (const t of T) for (let n = 2; n <= 10; n++) ks.add(ck(t, n));
   return [...ks];
@@ -795,7 +793,7 @@ function check() {
     G.ok++;
     sfx('ok', G.si);
     vibrate(12, PREF.noVibe);
-    return setTimeout(stepOn, 350);
+    return gLater(stepOn, 350);
   }
   // une erreur : la bonne réponse s'affiche avec l'explication, et on continue
   s.bad = true;
@@ -808,7 +806,7 @@ function check() {
   const li = $('steps').children[G.si];
   li.classList.add('shake');
   li.querySelector('.v').textContent = s.v;
-  setTimeout(stepOn, 2200);
+  gLater(stepOn, 2200);
 }
 function stepOn() {
   const R = cur();
@@ -841,7 +839,7 @@ function roundDone() {
   sfx('done');
   G.n++;
   dots();
-  setTimeout(() => (G.n >= G.rounds.length ? finish() : nextRound()), 2300);
+  gLater(() => (G.n >= G.rounds.length ? finish() : nextRound()), 2300);
 }
 function dots() {
   $('dots').innerHTML = G.rounds

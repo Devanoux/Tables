@@ -83,11 +83,9 @@ function keyItem(k) {
 }
 // les tables de × à ton niveau (celles vues dans le parcours, ou de 2 à 5 au début)
 function tableKeys(S) {
-  const p = S.path || {},
-    tabs = [];
-  for (let t = 2; t <= 12; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) tabs.push(t);
+  const tabs = seenTabs(S).filter(t => t >= 2 && t <= 12); // les tables vues (operations.js)
   const ks = new Set();
-  for (const t of tabs.length >= 2 ? tabs : [2, 3, 4, 5]) for (let n = 2; n <= 10; n++) ks.add(ck(t, n));
+  for (const t of tabs) for (let n = 2; n <= 10; n++) ks.add(ck(t, n));
   return [...ks];
 }
 // les calculs à ton niveau, dans l'opération de la partie (niveau 1)
@@ -692,10 +690,10 @@ function check() {
     // le nombre est trouvé (ou donné) : les bonds se montrent, et ton canard les fait un par un
     $('say').textContent = ok ? s.good : s.tip;
     R.P = drawPond(R, true);
-    return hopAlong(R.P, () => setTimeout(stepOn, ok ? 700 : 1600));
+    return hopAlong(R.P, () => gLater(stepOn, ok ? 700 : 1600));
   }
   if (!ok) $('say').textContent = s.tip;
-  setTimeout(stepOn, ok ? 350 : 2000);
+  gLater(stepOn, ok ? 350 : 2000);
 }
 function stepOn() {
   if (!G) return;
@@ -714,7 +712,7 @@ function roundDone() {
   sfx('done');
   G.n++;
   dots();
-  setTimeout(() => G && (G.n >= G.rounds.length ? finish() : nextRound()), 2000);
+  gLater(() => (G.n >= G.rounds.length ? finish() : nextRound()), 2000);
 }
 function dots() {
   $('dots').innerHTML = G.rounds

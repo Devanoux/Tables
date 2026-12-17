@@ -358,10 +358,7 @@ function put(r, c, ms) {
       `<b>${eqx(r, c)}.</b> La ligne de ${r} est finie : ${r}, ${2 * r}, ${3 * r}… de ${r} en ${r}.`;
   }
   G.n++;
-  setTimeout(
-    () => G && (G.n >= G.wall.bricks.length ? finish() : nextBrick()),
-    full ? 1500 : G.miss ? 1300 : 650
-  );
+  gLater(() => (G.n >= G.wall.bricks.length ? finish() : nextBrick()), full ? 1500 : G.miss ? 1300 : 650);
 }
 function finish() {
   const stars = G.err === 0 ? 3 : G.err <= 2 ? 2 : 1,

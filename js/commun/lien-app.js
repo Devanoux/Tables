@@ -18,6 +18,13 @@ if (document.prerendering) {
 
 const p2 = n => String(n).padStart(2, '0');
 
+// attendre ms, puis fn, seulement si la même partie (G, celle de chaque jeu) est encore en cours : relancer ou
+// quitter l'annule (audit v93 : la partie d'avant avançait ou finissait par-dessus la nouvelle)
+const gLater = (fn, ms) => {
+  const g = typeof G === 'undefined' ? null : G;
+  return setTimeout(() => g && G === g && fn(), ms);
+};
+
 const dkey = (n = 0) => {
   const d = new Date();
   d.setDate(d.getDate() + n);

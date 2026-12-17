@@ -1154,6 +1154,190 @@ test('horsligne', async ({ b, url }) => {
   await ctx.close();
 });
 
+// audit v93 : ce que l'audit a demandé de corriger, un test par point
+// une sauvegarde neuve : pseudo, tes opérations, ton temps ; leçons faites (ids) ; S0 : d'autres champs
+async function neuf(b, url, { ops = ['x'], min = 15, done = [], S0 = {} } = {}) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(url + 'index.html');
+  await p.evaluate(
+    ([ops, min, done, S0]) => {
+      localStorage.clear();
+      const S1 = blank();
+      Object.assign(
+        S1,
+        {
+          name: 'Test',
+          op: ops[0],
+          dna: 'k3x9a1z',
+          hatch: '2026-01-01',
+          pref: { ops, min },
+          place: { skip: 1 }
+        },
+        S0
+      );
+      for (const id of done) S1.path[id] = { done: 1, best: 1, bestTime: 40 };
+      localStorage.setItem(KEY, JSON.stringify(S1));
+    },
+    [ops, min, done, S0]
+  );
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelectorAll('.sheet.on').forEach(s => s.classList.remove('on')));
+  return { ctx, p };
+}
+const rate = (p, calcs) =>
+  p.evaluate(cs => {
+    for (const [op, a, b] of cs)
+      for (let i = 0; i < 3; i++) record({ op, a, b, t0: Date.now() - 3000 }, false, false, 'Canard Race', 1);
+    save();
+  }, calcs);
+
+// 1. débloquer les leçons : jeux libres sur les tables vues, porte par opération, jamais fermée plus de 3 jours
+test('audit-lecons', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '+'], done: ['t1-d', 't1-p', 't1-c'] });
+  // Canard Race en libre, après la seule table de 1 : rien d'une table pas encore vue
+  const hors = await p.evaluate(() => {
+    startSolo();
+    const T = seenTabs(S),
+      bad = R.qs.filter(q => !tabOk(T, q.a, q.b)).map(q => q.a + 'x' + q.b);
+    leaveRace(true);
+    return { T, bad };
+  });
+  if (hors.bad.length)
+    throw new Error(`course libre hors des tables vues ${hors.T} : ${hors.bad.slice(0, 5)}`);
+  // ratés sur des tables jamais vues, et des additions : la table de 2 n'est pas fermée pour autant
+  await rate(p, [
+    ['x', 4, 9],
+    ['x', 8, 7],
+    ['x', 6, 9],
+    ['+', 7, 8],
+    ['+', 6, 9],
+    ['+', 5, 8]
+  ]);
+  const g = await p.evaluate(() => gateFor('x', 2));
+  if (g.diff) throw new Error(`la porte de la table de 2 compte ${g.diff} ratés hors des leçons apprises`);
+  // une porte fermée (3 ratés dans la table de 2, apprise) le reste… mais pas plus de 3 jours
+  const porte = await p.evaluate(() => {
+    S.pref.ops = ['x'];
+    for (const id of ['t2-d', 't2-p', 't2-c']) S.path[id] = { done: 1 };
+    for (const n of [3, 4, 5])
+      for (let i = 0; i < 3; i++) record({ op: 'x', a: 2, b: n, t0: Date.now() - 3000 }, false);
+    const id = FIL[filCur()].id,
+      st = () => {
+        S[PK()] = null;
+        return prog().steps.some(s => s.k === 'lesson' && s.id === id);
+      },
+      avant = st(),
+      d = new Date();
+    d.setDate(d.getDate() - 3);
+    S.wait = {
+      id,
+      d: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    };
+    return { id, avant, apres: st() };
+  });
+  if (porte.id !== 't3-d' || porte.avant || !porte.apres)
+    throw new Error(`porte de la table de 3 : ${JSON.stringify(porte)}`);
+  sansErreur(p);
+  await ctx.close();
+  // Bulles en libre : les mêmes tables
+  const c2 = await b.newContext();
+  const q = await c2.newPage();
+  await q.goto(url + 'index.html');
+  await q.evaluate(() => {
+    const S1 = blank();
+    Object.assign(S1, { name: 'Test', op: 'x', pref: { ops: ['x'] } });
+    S1.path['t1-d'] = { done: 1 };
+    localStorage.setItem(KEY, JSON.stringify(S1));
+  });
+  await q.goto(url + 'bulles.html');
+  await q.waitForTimeout(300);
+  const bad = await q.evaluate(() => {
+    buildFacts();
+    const T = seenTabs(appLoad());
+    return FACTS.filter(f => !tabOk(T, f.a, f.b)).map(f => f.k);
+  });
+  if (bad.length) throw new Error(`Bulles en libre hors des tables vues : ${bad.slice(0, 5)}`);
+  await c2.close();
+});
+
+// 2. les bugs : séance bloquée, minuit, « Tout effacer » depuis +, résultats fantômes, retour du navigateur
+test('audit-bugs', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '+'], done: ['t1-d', 't1-p', 't1-c'] });
+  // une opération retirée en pleine séance : la suite reste jouable, dans tes opérations
+  const seance = await p.evaluate(() => {
+    S[PK()] = null;
+    const P = prog();
+    P.steps[0].done = true;
+    save();
+    S.pref.ops = ['x'];
+    const st = prog().steps,
+      nx = st.find(s => !stepDone(s));
+    return { ok: st[0].done, nx, mine: !nx.op || isMine(nx.op) };
+  });
+  if (!seance.ok || !seance.mine) throw new Error(`séance après avoir retiré + : ${JSON.stringify(seance)}`);
+  // minuit : une séance commencée hier soir, finie après minuit, continue la série
+  const nuit = await p.evaluate(() => {
+    const j = n => dkey(addDays(new Date(), n));
+    Object.assign(S, { lastDay: j(-2), streak: 4, best: 4, days: [j(-2)] });
+    startQuiz({ title: 'Test', items: [uItem(2, 'x')], retry: false });
+    Q.day = j(-1);
+    finish();
+    return { streak: S.streak, lastDay: S.lastDay, ok: S.lastDay === j(-1) };
+  });
+  if (nuit.streak !== 5 || !nuit.ok) throw new Error(`séance finie après minuit : ${JSON.stringify(nuit)}`);
+  // « Tout effacer » depuis + : on reste en +
+  const efface = await p.evaluate(() => {
+    S.pref.ops = ['x', '+'];
+    setOp('+');
+    go('settings');
+    $('resetBtn').click();
+    $('cfOk').click();
+    return { op: OP(), bouton: $('opName').textContent, parcours: L[0].id, nom: S.name, adn: S.dna };
+  });
+  if (
+    efface.op !== '+' ||
+    efface.bouton !== 'Plus' ||
+    !/^a/.test(efface.parcours) ||
+    !efface.nom ||
+    !efface.adn
+  )
+    throw new Error(`Tout effacer depuis + : ${JSON.stringify(efface)}`);
+  // le retour du navigateur pendant une leçon demande avant de quitter
+  await p.evaluate(() => startQuiz({ title: 'Test', items: [uItem(1, 'x'), uItem(1, 'x')] }));
+  await p.waitForTimeout(200);
+  await p.goBack();
+  await p.waitForTimeout(300);
+  const retour = await p.evaluate(() => ({
+    ecran: document.querySelector('.screen.on').id,
+    question: $('confirmSheet').classList.contains('on')
+  }));
+  if (retour.ecran !== 'quiz' || !retour.question)
+    throw new Error(`retour du navigateur dans une leçon : ${JSON.stringify(retour)}`);
+  sansErreur(p);
+  // résultats fantômes : relancer tout de suite ne montre pas la fin de la partie d'avant
+  for (const [page, fin] of [
+    ['bulles.html', 'finish()'],
+    ['phare.html', 'lightUp()'],
+    ['rectangles.html', 'G.n = G.rounds.length - 1; roundDone()']
+  ]) {
+    await p.goto(url + page);
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    await p.waitForTimeout(300);
+    await evalMax(p, fin);
+    await evalMax(p, 'start()');
+    await p.waitForTimeout(2800);
+    const vu = await p.evaluate(() => $('over').classList.contains('on'));
+    if (vu) throw new Error(`${page} : la fin de la partie d'avant s'affiche sur la nouvelle`);
+    sansErreur(p);
+  }
+  await ctx.close();
+});
+
 test('theme', async ({ b, url }) => {
   const ctx = await b.newContext({ colorScheme: 'light', viewport: { width: 390, height: 844 } });
   const p = await app(ctx, url, 'x');

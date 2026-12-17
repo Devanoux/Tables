@@ -69,11 +69,9 @@ function plain(it) {
 function oneItem(S, used) {
   const F = S.facts || {};
   if (OPR === 'x') {
-    const p = S.path || {},
-      tabs = [];
-    for (let t = 2; t <= 12; t++) if (p[`t${t}-d`] && p[`t${t}-d`].done) tabs.push(t);
+    const tabs = seenTabs(S).filter(t => t >= 2 && t <= 12); // les tables vues (operations.js)
     const ks = [];
-    for (const t of tabs.length >= 2 ? tabs : [2, 3, 4, 5])
+    for (const t of tabs)
       for (let n = 2; n <= 10; n++) if (!used.has(ck(t, n)) && !ks.includes(ck(t, n))) ks.push(ck(t, n));
     if (!ks.length) return null;
     return plain(opItem(wpick(ks, k => weight(F[k]))));
@@ -368,7 +366,7 @@ function answer(yes) {
   $('say').innerHTML = say;
   G.n++;
   dots();
-  setTimeout(() => G && (G.n >= G.cards.length ? finish() : nextCard()), wait);
+  gLater(() => (G.n >= G.cards.length ? finish() : nextCard()), wait);
 }
 function dots() {
   $('dots').innerHTML = G.cards

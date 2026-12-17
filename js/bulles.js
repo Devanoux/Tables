@@ -52,9 +52,10 @@ function seenMax() {
   return m;
 }
 const gameMax = () => (appLoad().beyond ? TMAX : seenMax());
+// les tables vues dans le parcours (seenTabs, operations.js) : les seules qu'on peut choisir ou qui sortent
 const okTabs = () => {
-  const mx = gameMax();
-  return ST.tables.filter(n => n <= mx);
+  const ok = seenTabs(appLoad());
+  return ST.tables.filter(n => ok.includes(n));
 };
 const recKey = () =>
   OPB !== 'x' ? 'op' + OPB : ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all';
@@ -149,24 +150,20 @@ function renderMenu() {
       : `${OPNAME[OPB]} : trouve la bonne bulle, vite !`;
   ST.tables = okTabs();
   const on = new Set(ST.tables),
-    mx = gameMax(),
-    sm = seenMax(),
-    S = appLoad();
+    S = appLoad(),
+    seen = seenTabs(S);
   $('tsel').innerHTML =
     TSEL.map(n =>
-      n > mx
+      !seen.includes(n)
         ? `<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`
         : `<button data-tb="${n}" class="${on.has(n) ? 'on' : ''}" aria-pressed="${on.has(n)}">${n}</button>`
     ).join('') +
     `<button data-tb="all" class="${on.size ? '' : 'on'}" aria-pressed="${!on.size}">Toutes</button>`;
   const bt = $('beyond');
-  bt.hidden = sm >= TMAX;
+  bt.hidden = !S.beyond && seen.length >= TMAX;
   bt.setAttribute('aria-pressed', !!S.beyond);
   bt.classList.toggle('on', !!S.beyond);
-  $('beyondTxt').textContent =
-    sm + 1 === TMAX
-      ? `Ajouter la table de ${TMAX} (pas encore vue)`
-      : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
+  $('beyondTxt').textContent = 'Ajouter les tables pas encore vues';
   $('tabsTxt').textContent = on.size ? [...on].sort((a, b) => a - b).join(', ') : 'toutes';
   $('how1').innerHTML = `Un calcul s'affiche en haut : ${EX[OPB][0].replace(/ /g, '&nbsp;')}`;
   drawArt();
@@ -254,7 +251,12 @@ function buildFacts() {
   };
   if (T.length) {
     for (const t of T) for (const b of BT) add(t, b, 1);
-  } else for (const a of BB) for (const b of BB) if (a <= b && a <= 12) add(a, b, W[a] * W[b]);
+  } else {
+    // « Toutes » : seulement les tables vues dans le parcours
+    const seen = seenTabs(appLoad());
+    for (const a of BB)
+      for (const b of BB) if (a <= b && a <= 12 && tabOk(seen, a, b)) add(a, b, W[a] * W[b]);
+  }
   FACTS = [...m.values()];
   VMAX = Math.max(...FACTS.map(f => f.v)) + 12;
   ASK = new Map();
@@ -605,7 +607,12 @@ function prefs() {
   const A = appLoad(); // son et vibrations : les réglages de l'app
   PREF = { muted: !!A.muted, noVibe: !!A.noVibe };
 }
+// la fin de partie s'affiche un peu après le dernier calcul : relancer entre-temps l'annule (audit v93 :
+// sinon la fin de la partie d'avant s'affichait par-dessus la nouvelle)
+let overT = 0;
 function start() {
+  clearTimeout(overT);
+  $('over').classList.remove('on');
   OPB = appOp();
   buildFacts();
   prefs();
@@ -700,7 +707,8 @@ function finish() {
   const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
   sfx(isRec && old ? 'perfect' : 'win');
   const les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
-  setTimeout(() => {
+  clearTimeout(overT);
+  overT = setTimeout(() => {
     $('resN').textContent = G.score;
     $('resTag').hidden = !isRec;
     const nb = `bulle${G.score > 1 ? 's' : ''}`;
@@ -726,6 +734,7 @@ function finish() {
   }, 900);
 }
 function toMenu() {
+  clearTimeout(overT);
   if (G) {
     G.playing = false;
     for (const b of G.bubs) b.el.remove();

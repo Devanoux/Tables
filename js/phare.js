@@ -339,7 +339,12 @@ addEventListener('storage', e => e.key === THEME_KEY && themeBar());
 
 // ---------- partie ----------
 let G = null;
+// la fin de partie s'affiche un peu après le dernier calcul : relancer entre-temps l'annule (audit v93 :
+// sinon la fin de la partie d'avant s'affichait par-dessus la nouvelle)
+let overT = 0;
 function start() {
+  clearTimeout(overT);
+  $('over').classList.remove('on');
   audioOn();
   prefs();
   G = { lv: LV, n: 0, err: 0, ok: 0, c: null, si: 0, inp: '', lock: false, t0: 0 };
@@ -473,7 +478,8 @@ function lightUp() {
   const coins = Duck.earn(3 + 2 * stars + (first ? 5 : 0));
   $('scene').classList.add('lit');
   sfx('light');
-  setTimeout(() => {
+  clearTimeout(overT);
+  overT = setTimeout(() => {
     $('resStars').innerHTML = [1, 2, 3]
       .map(k => `<em class="${k <= stars ? 'y' : ''}" style="--d:${k * 0.15}s">★</em>`)
       .join('');
@@ -495,6 +501,7 @@ function lightUp() {
   }, 1600);
 }
 function toMenu() {
+  clearTimeout(overT);
   G = null;
   $('over').classList.remove('on');
   renderMenu();

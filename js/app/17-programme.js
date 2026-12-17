@@ -149,20 +149,36 @@ const pairsNow = (op = OP()) =>
 
 // La porte avant une nouvelle table : on n'apprend pas du nouveau sur des bases fragiles.
 // Elle s'ouvre quand tout est vrai (cahier des charges, lot B) :
-//  1. aucune paire de calculs ne se gêne encore ;
+//  1. aucune paire de calculs ne se gêne encore (en × et en ÷ seulement : ce sont des multiplications) ;
 //  2. au plus 2 grosses difficultés (calculs ratés, pas encore rattrapés) ;
 //  3. la table d'avant tient : 80 % de ses calculs réussis vite un autre jour que celui où on les a appris (niveau 2) ;
 //  4. ce qu'on sait déjà tient : 85 % des calculs vus ont 80 % de chances ou plus d'être retrouvés aujourd'hui.
+// Tout se compte dans l'opération de la nouvelle unité, sur ce qui a été appris dans le parcours (audit v93 : trois
+// additions ratées fermaient la table de 3, et les ratés d'une table jamais vue fermaient la suivante). Pour une
+// division, ses tables de × comptent aussi. Et une porte ne reste jamais fermée plus de 3 jours (GATE_DAYS).
 // (Après une pause, pas de nouvelle table ce jour-là : voir buildProgram.)
 const GATE_DIFF = 2,
   GATE_SOLID = 0.8,
   GATE_KEEP = 0.85,
-  GATE_R = 0.8;
-const bigDiffs = () => hardFacts('*').filter(k => (S.facts[k].box ?? 0) <= 1);
+  GATE_R = 0.8,
+  GATE_DAYS = 3;
+// les calculs qui comptent pour la porte d'une unité de l'opération op : ceux des unités apprises de cette opération
+// (et des tables de × pour la division) ; op « * » : toutes tes opérations
+function gateKeys(op) {
+  const s = new Set(known(op));
+  if (op === ':' && isMine('x')) for (const k of known('x')) s.add(k);
+  return s;
+}
+const gateHard = op => {
+  const ks = gateKeys(op);
+  return hardFacts(op === ':' || op === '*' ? '*' : op).filter(k => ks.has(k));
+};
+const bigDiffs = (op = '*') => gateHard(op).filter(k => (S.facts[k].box ?? 0) <= 1);
+const gatePairs = op => (op === 'x' || op === ':' || op === '*' ? pairsNow('*') : []);
 // op, T : la nouvelle unité (la table d'avant est celle de la même opération)
 function gateFor(op, T) {
-  const diff = bigDiffs().length,
-    pairs = pairsNow('*'),
+  const diff = bigDiffs(op).length,
+    pairs = gatePairs(op),
     prev = T - 1,
     keys =
       op === 'x'
@@ -174,7 +190,7 @@ function gateFor(op, T) {
           : [],
     solid = keys.filter(k => S.facts[k] && S.facts[k].box >= 2).length,
     need = Math.ceil(keys.length * GATE_SOLID),
-    seen = trainPool('*').filter(k => S.facts[k] && S.facts[k].s != null),
+    seen = [...gateKeys(op)].filter(k => S.facts[k] && S.facts[k].s != null),
     held = seen.filter(k => recall(k) >= GATE_R).length,
     keep = seen.length ? held / seen.length : 1;
   return {
@@ -190,22 +206,38 @@ function gateFor(op, T) {
     ok: !pairs.length && diff <= GATE_DIFF && solid >= need && keep >= GATE_KEEP
   };
 }
+// depuis combien de jours la leçon id attend (S.wait = { id, d : le premier jour où elle a attendu }) ;
+// on : elle attend encore aujourd'hui. Une autre leçon, ou plus d'attente : on repart de zéro.
+function waitDays(id, on) {
+  if (!on || !id) {
+    delete S.wait;
+    return 0;
+  }
+  if (!S.wait || S.wait.id !== id) S.wait = { id, d: TODAY() };
+  return daysSince(S.wait.d) || 0;
+}
 function buildProgram() {
   const pool = trainPool('*'),
     hard = hardFacts('*'),
     pairs = pairsNow('*'),
     cur = filCur(),
     gap = daysSince(S.lastDay),
-    weak = pool.filter(k => S.facts[k] && S.facts[k].box === 0).length,
-    known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
-    heavy = hard.length >= 10 || weak >= 12, // trop de fragiles : on consolide avant tout, même la table en cours
-    back = gap != null && gap >= 3, // retour après une pause
     ni = progNext(cur), // la prochaine leçon de Mon programme (dans tes opérations)
     next = ni < FIL.length ? FIL[ni] : null,
+    nop = next ? next.op : '*', // le rattrapage et la porte se comptent dans l'opération de cette leçon
+    gk = gateKeys(nop),
+    weak = [...gk].filter(k => S.facts[k] && S.facts[k].box === 0).length,
+    known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
+    back = gap != null && gap >= 3, // retour après une pause
     gate = next && next.type === 'd' && ni > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
     steps = [];
-  const newTable = gate && gate.ok && !heavy && !back,
+  // trop de fragiles (dans ce qui a été appris) : on consolide avant tout, même la table en cours
+  let heavy = gateHard(nop).length >= 10 || weak >= 12;
+  // une leçon qui attend depuis 3 jours (porte fermée ou rattrapage) s'ouvre quand même, après le rattrapage
+  const late = waitDays(next && next.id, !back && (heavy || (gate && !gate.ok))) >= GATE_DAYS;
+  if (late && gate) gate.ok = true;
+  const newTable = gate && gate.ok && (!heavy || late) && !back,
     shut = gate && !gate.ok; // porte fermée
   // 1. après une pause : un échauffement en douceur, avec ce que tu sais bien (B7)
   if (back && known >= 8) steps.push({ k: 'warm', play: 'bulles', n: 12 });
@@ -215,9 +247,17 @@ function buildProgram() {
   let mixT = null,
     mixKind = null;
   if (heavy) {
-    steps.push({ k: 'hard', n: 20, heavy: true });
+    steps.push({ k: 'hard', n: late ? 12 : 20, heavy: true, op: nop });
+    if (late) heavy = false; // la leçon vient quand même, juste après
+  }
+  if (heavy) {
+    // rien d'autre : le rattrapage d'abord
   } else if (shut) {
-    steps.push({ k: 'hard', n: clamp(bigDiffs().length + 2 * pairs.length, 8, 16), gate: [gate.op, gate.T] });
+    steps.push({
+      k: 'hard',
+      n: clamp(gate.diff + 2 * gate.pairs.length + (gate.solid < gate.need ? 4 : 0), 8, 16),
+      gate: [gate.op, gate.T]
+    });
     if (gate.tot && gate.solid < gate.need) [mixT, mixKind] = [{ op: gate.op, t: gate.prev }, 'fix'];
   } else if (next && !(back && next.type === 'd')) {
     steps.push({ k: 'lesson', op: next.op, id: next.id });
@@ -235,7 +275,7 @@ function buildProgram() {
     if (next.type !== 'cp') [mixT, mixKind] = [{ op: next.op, t: next.t }, pool.length < 6 ? 'first' : 'own'];
   }
   // 4. l'atelier : ce qui coince (pas besoin s'il vient déjà d'être fait au 3)
-  if (!heavy && !shut && (hard.length >= 3 || pairs.length))
+  if (!heavy && !shut && !steps.some(s => s.k === 'hard') && (hard.length >= 3 || pairs.length))
     steps.push({ k: 'hard', n: clamp(Math.min(hard.length, 8) + 2 * pairs.length, 4, 12) });
   // 5. le mélange, en jeu
   if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakUnit(), 'weak'];
@@ -288,6 +328,17 @@ function prog() {
     S[k] = buildProgram();
     delete S.proga; // les anciens programmes par opération (avant le lot C)
     delete S.progs;
+    save();
+  }
+  // une opération retirée de « Ma séance » en pleine séance (audit v93 : « Continuer » ne faisait plus rien jusqu'au
+  // lendemain) : le programme est refait, en gardant les étapes déjà faites
+  const gone = st => !stepDone(st) && ((st.op && !isMine(st.op)) || (st.gate && !isMine(st.gate[0])));
+  if (!S[k].chest && S[k].steps.some(gone)) {
+    const kept = S[k].steps.filter(stepDone),
+      same = (a, b) => a.k === b.k && (a.id || a.play || a.g) === (b.id || b.play || b.g),
+      fresh = buildProgram();
+    fresh.steps = kept.concat(fresh.steps.filter(st => !kept.some(d => same(d, st))));
+    S[k] = fresh;
     save();
   }
   // jeux retirés (La Mosaïque, Le Radeau) : un programme déjà fixé aujourd'hui passe à Bulles
@@ -474,7 +525,7 @@ function gateHTML(P) {
   const g = gateFor(op, T),
     li = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${svg(ok ? 'ok' : 'lock')}<span>${txt}</span></li>`,
     pr = g.pairs[0];
-  return `<details class="porte"><summary><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince. Touche pour voir quoi.</small></span></summary><ul>${
+  return `<details class="porte"><summary><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince, ${gateLeft()}. Tu peux aussi l'ouvrir dans le parcours.</small></span></summary><ul>${
     g.pairs.length || isDone('t3-d')
       ? li(
           !pr,
@@ -501,6 +552,11 @@ function gateHTML(P) {
     g.keep >= GATE_KEEP,
     `Ce que tu sais tient en mémoire : ${Math.round(g.keep * 100)} %${g.keep >= GATE_KEEP ? '' : ` (il faut ${Math.round(GATE_KEEP * 100)} %)`}`
   )}</ul></details>`;
+}
+// « 2 jours au plus » : la porte s'ouvre seule au bout de GATE_DAYS jours d'attente
+function gateLeft() {
+  const n = Math.max(1, GATE_DAYS - (S.wait ? daysSince(S.wait.d) || 0 : 0));
+  return n > 1 ? `${n} jours au plus` : "aujourd'hui seulement";
 }
 const chestSVG = () =>
   `<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12h26v13H3z" fill="#C98F52" stroke="#7A5228" stroke-width="1.6"/><path d="M3 12a13 8 0 0 1 26 0z" fill="#E0A86A" stroke="#7A5228" stroke-width="1.6"/><path d="M14 11h4v6h-4z" fill="#FFC933" stroke="#7A5228" stroke-width="1.4"/></svg>`;
@@ -576,6 +632,39 @@ function atelierItems(n, op = '*') {
     );
   return out.concat(shuffle(hard.map(k => item(k, lab(k))).concat(rest.map(k => item(k, 'Révision')))));
 }
+// l'atelier « ce qui bloque » : ce qui ferme la porte de l'unité T de l'opération op, et seulement ça (audit v93) :
+// les paires qui se mélangent (× et ÷), les calculs ratés appris dans cette opération, puis la table d'avant
+function gateItems(n, op, T) {
+  const out = [],
+    lab = k => {
+      const f = S.facts[k];
+      return f && f.lt && f.lt !== 'autre' ? ERRT[f.lt].n : 'Calcul difficile';
+    };
+  for (const [a, b] of gatePairs(op).slice(0, 2))
+    for (const k of [a, b, a, b]) out.push(item(k, 'Paire qui se mélange'));
+  const hard = gateHard(op).slice(0, Math.max(0, n - out.length)),
+    prev =
+      T > 1
+        ? (op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(T - 1, n + 2)) : uKeysOf(op, T - 1)).filter(
+            k => !hard.includes(k) && !(S.facts[k] && S.facts[k].box >= 2)
+          )
+        : [],
+    pk = pickWeak(prev, Math.max(0, n - out.length - hard.length)),
+    rest = pickWeak(
+      [...gateKeys(op)].filter(k => !hard.includes(k) && !pk.includes(k)),
+      Math.max(0, n - out.length - hard.length - pk.length)
+    );
+  return out.concat(
+    shuffle(
+      hard
+        .map(k => item(k, lab(k)))
+        .concat(
+          pk.map(k => item(k, 'Avant ' + uIsOf(op, T))),
+          rest.map(k => item(k, 'Révision'))
+        )
+    )
+  );
+}
 // L'échauffement, les révisions et l'atelier se jouent dans ton opération (une seule choisie dans Réglages), sinon dans
 // l'opération choisie (en − : des soustractions ; en ALL IN : les quatre) ; ils ne mélangent les quatre
 // opérations que s'il n'y a encore rien à revoir dans celle-ci.
@@ -620,7 +709,7 @@ function runStep(s, i) {
   }
   if (s.k === 'hard') {
     // la porte d'une nouvelle unité : les calculs de son opération ; sinon, ceux de l'opération choisie
-    const items = atelierItems(s.n, s.gate ? s.gate[0] : op);
+    const items = s.gate ? gateItems(s.n, ...s.gate) : atelierItems(s.n, s.heavy && s.op ? s.op : op);
     return startQuiz({
       title: s.heavy ? 'Rattrapage' : 'Atelier',
       src: 'Programme du jour',

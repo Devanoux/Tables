@@ -50,9 +50,10 @@ function seenMax() {
   return m;
 }
 const gameMax = () => (appLoad().beyond ? TMAX : seenMax());
+// les tables vues dans le parcours (seenTabs, operations.js) : les seules qu'on peut choisir ou qui sortent
 const okTabs = () => {
-  const mx = gameMax();
-  return ST.tables.filter(n => n <= mx);
+  const ok = seenTabs(appLoad());
+  return ST.tables.filter(n => ok.includes(n));
 };
 const recKey = () => (ST.tables.length ? [...ST.tables].sort((a, b) => a - b).join('-') : 'all');
 
@@ -156,24 +157,20 @@ if (!reduce)
 function renderMenu() {
   ST.tables = okTabs();
   const on = new Set(ST.tables),
-    mx = gameMax(),
-    sm = seenMax(),
-    S = appLoad();
+    S = appLoad(),
+    seen = seenTabs(S);
   $('tsel').innerHTML =
     TSEL.map(n =>
-      n > mx
+      !seen.includes(n)
         ? `<button class="new" disabled aria-label="Table de ${n}, pas encore vue">${n}</button>`
         : `<button data-tb="${n}" class="${on.has(n) ? 'on' : ''}" aria-pressed="${on.has(n)}">${n}</button>`
     ).join('') +
     `<button data-tb="all" class="${on.size ? '' : 'on'}" aria-pressed="${!on.size}">Toutes</button>`;
   const bt = $('beyond');
-  bt.hidden = sm >= TMAX;
+  bt.hidden = !S.beyond && seen.length >= TMAX;
   bt.setAttribute('aria-pressed', !!S.beyond);
   bt.classList.toggle('on', !!S.beyond);
-  $('beyondTxt').textContent =
-    sm + 1 === TMAX
-      ? `Ajouter la table de ${TMAX} (pas encore vue)`
-      : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
+  $('beyondTxt').textContent = 'Ajouter les tables pas encore vues';
   $('tabsTxt').textContent = on.size ? [...on].sort((a, b) => a - b).join(', ') : 'toutes';
   // les chiffres : record avec ces tables, parties de la semaine (bilan de l'app), meilleure série
   const r = ST.rec[recKey()] || 0,
@@ -272,7 +269,11 @@ function buildFacts() {
     if (!m.size) for (const a of DIG) for (const b of DIG) if (a <= b && a <= 10) add(a, b, 1);
   } else if (T.length) {
     for (const t of T) for (const b of DIG) add(t, b, b === 10 ? 0.3 : 1);
-  } else for (const a of DIG) for (const b of DIG) if (a <= b) add(a, b, W[a] * W[b]);
+  } else {
+    // « Toutes » : seulement les tables vues dans le parcours
+    const seen = seenTabs(appLoad());
+    for (const a of DIG) for (const b of DIG) if (a <= b && tabOk(seen, a, b)) add(a, b, W[a] * W[b]);
+  }
   FACTS = [...m.values()];
 }
 // les paires de poissons qui forment N : [4, 9], [6, 6]… (les deux numéros sont des poissons possibles)

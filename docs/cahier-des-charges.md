@@ -97,10 +97,11 @@ L'app tient en 5 onglets ; chaque partie a un seul rôle, et toutes suivent le b
 
 ## Feuille de route
 
-Le travail est rangé en 10 lots. On les fait dans l'ordre de priorité ; chaque tâche a un code (A1, B3…) pour pouvoir dire « fais le lot B » ou « fais B2 et B3 ». Une tâche = une version publiée, cochée quand elle est vérifiée sur téléphone.
+Le travail est rangé en 11 lots. On les fait dans l'ordre de priorité ; chaque tâche a un code (A1, B3…) pour pouvoir dire « fais le lot B » ou « fais B2 et B3 ». Une tâche = une version publiée, cochée quand elle est vérifiée sur téléphone.
 
 | Lot                           | Ce qu'il apporte                                                  | Priorité       | Taille              | Il faut d'abord           | Statut                               |
 | ----------------------------- | ----------------------------------------------------------------- | -------------- | ------------------- | ------------------------- | ------------------------------------ |
+| K · L'audit v93               | Débloquer la progression, corriger les bugs, refaire l'argent     | 0 · d'abord    | Gros                | —                         | En cours                             |
 | A · Finir et fiabiliser       | Une base propre et testée avant d'ajouter quoi que ce soit        | 1 · maintenant | Moyen               | —                         | Fait                                 |
 | B · Comprendre l'élève        | L'app sait pourquoi l'élève se trompe et le relance au bon moment | 1 · maintenant | Gros                | A2 (tests)                | Fait, sauf B6                        |
 | C · Programme complet, avec ÷ | Un parcours par niveaux sur les 4 opérations, à tout âge          | 2 · ensuite    | Gros                | B1, B2                    | Fait, sauf vérification Éduscol (C2) |
@@ -119,6 +120,22 @@ Le lot C est fait (version 78) : la division comme 4e opération (violet, 9 éta
 Le lot B est fait (versions 75 et 76), sauf B6 qui attend le serveur de notifications (E4, F2) : mémoire de chaque calcul, type de chaque erreur, programme du jour joué en jeux, porte des nouvelles tables, test de départ, « Ce qui coince » dans Progrès, atelier lancé par le canard, quiz en couleur.
 
 Le lot A est terminé : la revue de l'app, le nouveau shop, le canard sur l'accueil, la cohérence du style et le nettoyage du CSS sont faits, ainsi que les tests, le thème, le script de version, les tuiles dessinées par le code et le retrait de Radeau et Mosaïque (versions 65 à 74, toutes sur main ; la 67 corrige aussi un blocage de Canard Race en + et −).
+
+### Lot K · L'audit v93
+
+But : appliquer [l'audit de la version 93](audit-v93.md), dans l'ordre de son plan de travail, une version par ligne.
+
+- [x] K1 · Débloquer les leçons : jeux libres limités aux tables vues (`seenTabs`), porte et rattrapage comptés dans l'opération de la leçon, sur ce qui a été appris (et les tables de × pour une division), atelier « ce qui bloque » sur ces calculs-là, une leçon jamais fermée plus de 3 jours (`S.wait`) (v94, test `audit-lecons`)
+- [x] K2 · Corriger la séance bloquée (programme refait si une opération est retirée, étapes faites gardées), minuit (la séance compte pour le jour où elle a commencé), « Tout effacer » (garde l'opération, les réglages et ton canard), les résultats fantômes (`gLater`, `overT`), le retour du navigateur (il demande avant de quitter une leçon ou une course) et les petits textes, avec un test pour chacun (`audit-bugs`) (v94)
+- [ ] K3 · Ajouter la copie de la progression et l'alerte si rien ne s'enregistre
+- [ ] K4 · Refaire la première semaine : table de 1 en une leçon, test de départ, premier lancement coupé
+- [ ] K5 · Passer au nouvel argent : barème, prix et reprise des pièces
+- [ ] K6 · Remplir vraiment le temps demandé
+- [ ] K7 · La Pêche : paire visible et nouvelle vitesse
+- [ ] K8 · Accueil : tables finies repliées, quatre verbes, bouton du milieu
+- [ ] K9 · Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché
+- [ ] K10 · Nouvel ordre du parcours mixte
+- [ ] K11 · Première idée : le retour du soir
 
 ### Lot A · Finir et fiabiliser
 

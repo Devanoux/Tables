@@ -46,6 +46,11 @@ description d'une ligne chacun (jamais coupés, même sur un petit téléphone).
 lundi en général), si la semaine passée a compté. Une fois par semaine (`S.semSeen`) ; « Passer », en haut à droite,
 le ferme tout de suite. Il compare chaque chiffre à la semaine d'avant (jours, calculs, par cœur, vitesse).
 
+**Le bouton retour** du navigateur (ou le geste) ramène à l'accueil au lieu de quitter l'app ; pendant une leçon ou
+une course, il demande d'abord (`histSync`, `06-navigation.js`). Une séance commencée avant minuit et finie après
+compte pour le jour où elle a commencé (`Q.day`). Dans les jeux, ce qui doit arriver un peu plus tard (calcul
+suivant, fin de partie) passe par `gLater` (`lien-app.js`) : relancer ou quitter la partie l'annule.
+
 Les vibrations (coupables dans Réglages) marquent une bonne réponse, une série, une partie gagnée ou parfaite, la
 flamme du jour, les pièces, le départ d'une course et le changement d'opération ; jamais un simple toucher.
 
@@ -224,6 +229,12 @@ encore 90 % de chances de le retrouver), `df` (difficulté, 1 à 10) et `lr` (de
 `box` (niveau 0 à 5) et `next` (prochaine révision) en sont tirés, et tout le reste de l'app les lit encore. Chaque
 erreur est classée (`f.et`, `f.lt` ; journal `S.errs`) : table voisine, opération confondue, chiffres inversés, calcul
 miroir, retenue oubliée, à 1 près, reste trop grand (division), paire qui se gêne (`S.conf`).
+
+**Les jeux libres** (sans `?prog`) ne posent que les tables vues dans le parcours (`seenTabs` dans
+`js/commun/operations.js`, au moins deux en plus de la table de 1) ; le réglage « Toutes les tables » (`S.beyond`)
+les ouvre toutes. **La porte d'une nouvelle unité** (`gateFor`, `17-programme.js`) et le rattrapage se comptent dans
+l'opération de cette leçon, sur ce qui a été appris (pour une division, ses tables de × aussi) ; une leçon n'attend
+jamais plus de 3 jours (`S.wait`).
 
 Le programme du jour confie ses révisions et son mélange aux jeux : il range la liste des calculs choisis dans `S.mis`
 et ouvre le jeu avec `?prog` (Bulles, La Pêche, Rectangles, Le nombre caché, Vrai ou faux express, Le mur) ou lance Canard Race en solo ; le jeu joue ces calculs et coche

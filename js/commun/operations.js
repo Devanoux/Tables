@@ -922,6 +922,19 @@ function opTip(op, a, b, gap, rest) {
 
 // ---------- pour les jeux : piocher un calcul à ton niveau ----------
 // Les étapes vues dans le parcours (découverte faite), ou la première si rien n'est vu.
+// Les tables de × vues dans le parcours (leçon Découverte faite) : les jeux libres ne posent que leurs calculs
+// (audit v93 : 4 × 9 après la seule table de 1, et ces ratés fermaient la leçon suivante). Au moins deux tables
+// en plus de celle de 1 : sinon les premières du parcours (2, puis 3). S.beyond (Réglages) : toutes les tables.
+function seenTabs(S) {
+  if (S && S.beyond) return Array.from({ length: 15 }, (_, i) => i + 1);
+  const p = (S && S.path) || {},
+    t = [];
+  for (let n = 1; n <= 15; n++) if (p[`t${n}-d`] && p[`t${n}-d`].done) t.push(n);
+  for (let n = 2; t.filter(x => x > 1).length < 2 && n <= 15; n++) if (!t.includes(n)) t.push(n);
+  return t.sort((a, b) => a - b);
+}
+// a × b fait partie d'une des tables permises (un des deux nombres est une table vue, l'autre va jusqu'à 12)
+const tabOk = (T, a, b) => (T.includes(a) && b <= 12) || (T.includes(b) && a <= 12);
 function opSeen(S, op) {
   const U = OPU[op] || [],
     p = (S && S.path) || {},

@@ -4,15 +4,11 @@ function renderRaceHome() {
   const l = rlvl(),
     b = getRec(l.id, S.raceTables);
   S.raceTables = okTabs(S.raceTables);
-  $('raceTables').innerHTML = tselHTML(S.raceTables, false, gameMax());
-  const sm = seenMax();
-  $('beyondRow').hidden = sm >= TMAX;
+  $('raceTables').innerHTML = tselHTML(S.raceTables, false, seenTabs(S));
+  $('beyondRow').hidden = !S.beyond && seenTabs(S).length >= TMAX;
   $('raceTabsBox').hidden = !isX() || ALL(); // addition, soustraction, ALL IN : les calculs suivent ton parcours
   $('raceTabsTxt').textContent = tabTxt(S.raceTables);
-  $('beyondTxt').textContent =
-    sm + 1 === TMAX
-      ? `Ajouter la table de ${TMAX} (pas encore vue)`
-      : `Ajouter les tables ${sm + 1} à ${TMAX} (pas encore vues)`;
+  $('beyondTxt').textContent = 'Ajouter les tables pas encore vues';
   $('raceRule').textContent = l.s
     ? "Le premier à 20 bonnes réponses gagne. Une erreur : 2 secondes d'arrêt."
     : 'Fais 20 bonnes réponses le plus vite possible. Ton record court à côté de toi !';
@@ -135,7 +131,7 @@ async function joinRace(code, host) {
 function renderLobby() {
   if (!R || R.solo) return;
   const ps = R.players.length ? R.players : [{ id: R.me, pseudo: S.name, color: R.color, host: R.host }];
-  $('lobbyTables').innerHTML = tselHTML(R.tables, !R.host, R.host ? gameMax() : TMAX);
+  $('lobbyTables').innerHTML = tselHTML(R.tables, !R.host, R.host ? seenTabs(S) : null);
   $('lobbyTabT').textContent = R.host ? 'Tables de la course' : "Tables choisies par l'hôte";
   $('who').innerHTML = ps
     .map(
@@ -154,7 +150,7 @@ function renderLobby() {
       : R.host
         ? ps.length < 2
           ? "En attente d'au moins un autre joueur…"
-          : `${ps.length} chevaux prêts. C'est toi qui lances !`
+          : `${ps.length} canards prêts. C'est toi qui lances !`
         : hostHere
           ? "En attente du départ donné par l'hôte…"
           : "Personne n'a encore créé ce salon. Vérifie le code.";

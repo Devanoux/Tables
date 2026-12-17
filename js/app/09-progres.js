@@ -100,8 +100,15 @@ $('resetBtn').onclick = () =>
     'Tout effacer ?',
     "Ton parcours, ta série de jours et tes stats seront supprimés (ton pseudo est gardé). Impossible d'annuler.",
     () => {
-      S = Object.assign(blank(), { name: S.name, muted: S.muted, noVibe: S.noVibe });
+      // on garde le pseudo, les réglages, l'opération choisie et ton canard (audit v93 : après un « Tout effacer »
+      // depuis +, le bouton du milieu disait « + » et le parcours montrait les tables)
+      const old = S,
+        keep = ['name', 'muted', 'noVibe', 'op', 'all', 'pref', 'beyond', 'dna', 'hatch'];
+      S = Object.assign(blank(), Object.fromEntries(keep.filter(k => old[k] != null).map(k => [k, old[k]])));
+      if (old.prog && old.prog.chest && old.prog.d === TODAY()) S.prog = old.prog; // pas de 2e coffre le même jour
+      L = buildL(opOf(S));
       save();
+      renderOpSw();
       go('home');
     }
   );

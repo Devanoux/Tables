@@ -10,6 +10,7 @@ function startQuiz(cfg) {
     total: cfg.items.length,
     missed: new Set(),
     start: Date.now(),
+    day: TODAY(),
     input: '',
     lock: false
   });
@@ -263,12 +264,14 @@ $('quitQuiz').onclick = () =>
   );
 
 // ================= Fin de séance =================
-function dayDone() {
-  if (doneToday()) return;
-  S.streak = S.lastDay === YEST() ? S.streak + 1 : 1;
-  S.lastDay = TODAY();
+// d : le jour où la séance a commencé (audit v93 : commencée à 23 h 57 et finie après minuit, elle compte pour
+// la veille, et la série continue)
+function dayDone(d = TODAY()) {
+  if (S.lastDay && S.lastDay >= d) return; // ce jour (ou un plus récent) compte déjà
+  S.streak = S.lastDay === dkey(addDays(new Date(d + 'T12:00'), -1)) ? S.streak + 1 : 1;
+  S.lastDay = d;
   S.best = Math.max(S.best, S.streak);
-  if (!S.days.includes(TODAY())) S.days.push(TODAY());
+  if (!S.days.includes(d)) S.days.push(d);
   S.days = S.days.slice(-120);
   save();
 }
@@ -277,8 +280,8 @@ function finish() {
   const secs = Math.round((Date.now() - Q.start) / 1000),
     score = Q.first / Q.total,
     pass = !Q.need || Q.first >= Q.need,
-    wasDone = doneToday();
-  dayDone(); // streak : toute séance terminée valide la journée
+    wasDone = S.lastDay >= Q.day;
+  dayDone(Q.day); // streak : toute séance terminée valide la journée (celle où elle a commencé)
   let newly = false;
   if (Q.jump && pass) {
     const t1 = Q.jump[1];
@@ -351,6 +354,7 @@ function finish() {
   $('kScore').textContent = Q.first + '/' + Q.total;
   $('kTime').textContent = fmt(secs);
   $('kStreak').textContent = S.streak;
+  $('kStreakT').textContent = S.streak > 1 ? 'jours de suite' : 'jour de suite';
   $('resMiss').textContent = Q.missed.size
     ? 'À retravailler : ' + [...Q.missed].join(', ') + '. Ils reviendront dans tes révisions.'
     : 'Aucune erreur. Chapeau.';

@@ -19,6 +19,7 @@ function go(id) {
     renderPrefRows();
   }
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
+  histSync(id);
   renderSnd();
   if (id === 'home') renderHome();
   if (id === 'duck') renderWard();
@@ -62,6 +63,44 @@ document.addEventListener('click', e => {
     document.querySelectorAll('.sheet').forEach(s => {
       if (!(s.id === 'nameSheet' && !S.name)) s.classList.remove('on');
     });
+});
+// Le bouton retour du navigateur (ou le geste de retour) : hors de l'accueil, il y ramène au lieu de quitter l'app ;
+// pendant une leçon ou une course, il demande d'abord, comme la croix (audit v93 : on sortait d'une leçon sans
+// question). Une entrée d'historique est ajoutée tant qu'on n'est pas sur l'accueil.
+const HIST_OFF = ['home', 'onb', 'egg']; // l'accueil, le premier lancement et l'éclosion : rien à intercepter
+let histSkip = false;
+// l'app rechargée sur une de ses entrées (pendant une leçon, par exemple) : elle repart de l'accueil, sans entrée
+if (history.state && history.state.app) history.replaceState(null, '');
+let histWant = false; // un écran ouvert pendant ce retour en arrière : son entrée est ajoutée juste après
+function histSync(id) {
+  const away = !HIST_OFF.includes(id);
+  if (histSkip) return (histWant = away); // history.back() pas encore fait : on attend
+  const mine = !!(history.state && history.state.app);
+  if (away && !mine) history.pushState({ app: 1 }, '');
+  else if (id === 'home' && mine) {
+    histSkip = true;
+    history.back();
+  }
+}
+addEventListener('popstate', () => {
+  if (histSkip) {
+    histSkip = false;
+    if (histWant) history.pushState({ app: 1 }, '');
+    histWant = false;
+    return;
+  }
+  const on = document.querySelector('.screen.on')?.id;
+  if (!on || HIST_OFF.includes(on)) return;
+  if (on === 'quiz' || on === 'race') {
+    history.pushState({ app: 1 }, '');
+    return $(on === 'quiz' ? 'quitQuiz' : 'raceQuit').click();
+  }
+  if (document.querySelector('.sheet.on')) {
+    history.pushState({ app: 1 }, '');
+    return document.querySelectorAll('.sheet.on').forEach(x => x.classList.remove('on'));
+  }
+  if (on === 'lobby' || on === 'podium') return $(on === 'lobby' ? 'lobbyQuit' : 'podQuit').click();
+  go('home');
 });
 function confirmBox(t, x, ok) {
   $('cfTitle').textContent = t;

@@ -118,7 +118,8 @@ function rng(seed) {
 // Calculs variés : peu de ×2 et de ×11, pas de ×1 ni de ×10 (sauf si tu choisis ces tables),
 // et jamais le même calcul deux fois de suite à moins de 8 questions d'écart
 // max : la plus grande table permise (10 tant que les tables d'après ne sont pas vues)
-function makeQs(seed, weak, tables, max = 12) {
+// allow : en solo libre, les tables vues dans le parcours (seenTabs) : un des deux nombres en est une
+function makeQs(seed, weak, tables, max = 12, allow = null) {
   const r = rng(seed),
     q = [],
     recent = [],
@@ -168,6 +169,12 @@ function makeQs(seed, weak, tables, max = 12) {
       a = pick();
       b = pick();
       if (a > 12 && b > 12) continue;
+      if (allow && !tabOk(allow, a, b)) {
+        // pas encore vue : on en tire un autre ; tables vues trop rares dans le tirage : on prend leurs calculs
+        if (!allow.some(t => B.includes(t)))
+          [a, b] = [allow[(r() * allow.length) | 0], BT[(r() * BT.length) | 0]];
+        else continue;
+      }
     } // 13 × 14 n'est dans aucune table (elles vont jusqu'à ×12)
     const k = ck(a, b);
     if (recent.includes(k) && tries++ < 30) continue;
@@ -216,7 +223,7 @@ function countdown(seed, ids, tables, max, op = 'x') {
     : R.solo && R.all
       ? misQs(R.all)
       : op === 'x'
-        ? makeQs(seed, weak, R.tables, R.max)
+        ? makeQs(seed, weak, R.tables, R.max, R.solo && !R.tables.length ? seenTabs(S) : null)
         : makeOpQs(seed, weak, op, R.max);
   R.n = 0;
   R.i = 0;
