@@ -79,7 +79,19 @@ function appRec(op, a, b, ok, ms, src, g = null, it = {}) {
   if (op === 'x' && !(a >= 1 && b >= 1 && a <= 15 && b <= 15)) return;
   const S = appLoad();
   wkLog(S, a, b, ok, ms, op, it.gap);
-  opRecord(S, op, a, b, ok, ms, src, false, it.gap && op !== ':' ? null : g, it.gap, it.rest ? it : null);
+  opRecord(
+    S,
+    op,
+    a,
+    b,
+    ok,
+    ms,
+    src,
+    false,
+    it.gap && op !== ':' ? null : g,
+    it.gap,
+    it.rest || it.nopay ? it : null
+  );
   appSave(S);
 }
 // l'opération choisie dans l'app (le bouton du milieu de la barre d'onglets)
@@ -154,13 +166,20 @@ const appCoinStart = () => (APP_E0 = appLoad().earned || 0);
 const appRunStart = () => (appCoinStart(), (APP_SNAP = memRunStart(appLoad())));
 // fin de partie : 2 pièces si c'est un des 2 premiers jeux différents du jour (payGame, operations.js), puis ce que
 // la partie a rapporté en tout (ses calculs aussi : opRecord). Rien pour gagner, un record ou la vitesse (audit v93).
-function appCoins(g) {
+// pay : false quand la partie ne mérite rien (Vrai ou faux joué au hasard)
+function appCoins(g, pay = true) {
   const S = appLoad(),
     e0 = APP_E0 ?? (S.earned || 0);
-  payGame(S, g);
+  if (pay) payGame(S, g);
   appSave(S);
   APP_E0 = null;
   return Math.max(0, (S.earned || 0) - e0);
+}
+// les calculs réussis d'une partie payés à la fin (Vrai ou faux : seulement si la partie n'a pas été jouée au hasard)
+function appPayOk(list) {
+  const S = appLoad();
+  for (const { op, a, b } of list) payCalc(S, opKey(op, a, b), false);
+  appSave(S);
 }
 function appLessonHTML() {
   const l = APP_SNAP ? memLesson(APP_SNAP, appLoad()) : null;

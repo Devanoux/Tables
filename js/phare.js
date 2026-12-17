@@ -385,7 +385,7 @@ function renderSteps() {
             : i > G.si && OP !== 'x' && OP !== ':'
               ? `… ${OPSYM[OP]} ${fmt(s.b)}`
               : s.t,
-        v = i < G.si ? fmt(s.v) : i === G.si ? G.inp || '' : '';
+        v = i < G.si ? (s.bad ? fixV(s) : fmt(s.v)) : i === G.si ? G.inp || '' : '';
       return `<li class="${st}"><span class="t">${txt}</span><span class="eq">=</span><span class="v">${v}</span></li>`;
     })
     .join('');
@@ -399,12 +399,14 @@ function key(k) {
   } else if (k === 'ok') {
     if (G.inp) check();
     return;
-  } else if (G.inp.length < String(s.v).length + 1) G.inp += k;
+  } else if (G.inp.length < String(s.v).length) G.inp += k;
   renderSteps(); // les touches sont muettes : seuls juste / faux font un son
-  if (G.inp.length === String(s.v).length && +G.inp === s.v)
-    check(); // juste : on avance tout seul
-  else if (G.inp.length > String(s.v).length) check();
+  // la réponse a le nombre de chiffres attendu : on valide, juste ou faux (audit v93 : on pouvait essayer des réponses
+  // jusqu'à tomber sur la bonne)
+  if (G.inp.length >= String(s.v).length) check();
 }
+// après une erreur : ta réponse barrée, la bonne à côté, en vert (audit v93)
+const fixV = s => `<s>${s.mine || '?'}</s> <b>${fmt(s.v)}</b>`;
 function check() {
   const s = G.c.steps[G.si],
     ok = +G.inp === s.v,
@@ -419,6 +421,7 @@ function check() {
   } else {
     // une erreur : la bonne réponse s'affiche avec l'astuce, et on continue
     s.bad = true;
+    s.mine = G.inp;
     G.err++;
     G.cerr++;
     sfx('bad');
@@ -427,7 +430,7 @@ function check() {
     $('tip').innerHTML = `<b>${s.t} = ${fmt(s.v)}</b>${tp ? '<br>' + tp : ''}`;
     const li = $('steps').children[G.si];
     li.classList.add('shake');
-    li.querySelector('.v').textContent = fmt(s.v);
+    li.querySelector('.v').innerHTML = fixV(s);
     setTimeout(stepOn, 1800);
   }
 }

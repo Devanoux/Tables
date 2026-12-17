@@ -74,6 +74,7 @@ flamme du jour, les pièces, le départ d'une course et le changement d'opérati
 - **L'app** (`index.html`) : le premier lancement, la séance du jour, le chemin des leçons de chaque opération (et
   Mon programme en ALL IN), les révisions, les progrès, « Mon canard » (la boutique d'habits) et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
+  Le bot « À ton rythme » garde le même niveau toute la partie ; il monte ou descend d'une partie à l'autre.
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (? × ? = 36) et des poissons numérotés nagent ; touche les deux
   qui le forment (4 et 9, ou 6 et 6) ; pour réviser les divisions. Une bonne paire est toujours à l'écran
@@ -93,9 +94,14 @@ flamme du jour, les pièces, le départ d'une course et le changement d'opérati
   question par manche. 3 niveaux, choisis dans le menu : les tables (ou jusqu'à 20), puis de grands bonds
   (13 × ? = 91) et un départ décalé (36 + 5 × ? = 61, 50 − 7 × ? = 29, ? + 5 × 3 = 46) ; en + et −, 2 chiffres puis
   3 chiffres (357 + ? = 700). Les quatre opérations ; prépare la division.
+
+Dans Rectangles, Le nombre caché et Le Phare, une réponse se valide dès qu'elle a le nombre de chiffres attendu (on ne
+peut pas essayer jusqu'à tomber juste) ; après une erreur, ta réponse est barrée et la bonne s'affiche en vert.
+
 - **Vrai ou faux express** (`vraifaux.html`, lot D) : 12 cartes, un calcul et un résultat (7 × 8 = 63) ; Vrai ou Faux ?
   Les faux résultats sont des pièges plausibles (table voisine, chiffres inversés, autre opération, à 1 près, dizaine
-  oubliée), d'abord ceux qui t'ont déjà eu. Dire « vrai » à un piège est noté comme cette réponse fausse.
+  oubliée), d'abord ceux qui t'ont déjà eu. Dire « vrai » à un piège est noté comme cette réponse fausse. Les pièces
+  ne viennent qu'avec 9 bonnes réponses sur 12, à la fin de la partie (au hasard, on n'y arrive presque jamais).
 - **Le mur** (`mur.html`, lot D) : 3 lignes, chacune une table (× 6 : 12, 18, 24…) ; des briques manquent. Une brique
   arrive (42) : touche sa case (ligne de 6, case 7). Une brique posée sur la mauvaise case est notée comme cette
   réponse (« 6 × 8 = 42 » : la table voisine). En ÷ : 42 ÷ 6 = 7, la case de 42 dans la ligne de 6. En + et −, la

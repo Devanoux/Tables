@@ -763,7 +763,7 @@ function renderSteps() {
   $('steps').innerHTML = R.steps
     .map((s, i) => {
       const st = i < G.si ? (s.bad ? 'done bad' : 'done') : i === G.si ? 'cur' : 'wait',
-        v = i < G.si ? s.v : i === G.si ? G.inp : '';
+        v = i < G.si ? (s.bad ? fixV(s) : s.v) : i === G.si ? G.inp : '';
       return `<li class="${st}"><span class="t">${i > G.si ? '…' : s.q}</span><span class="eq">=</span><span class="v">${v}</span></li>`;
     })
     .join('');
@@ -778,10 +778,14 @@ function key(k) {
   } else if (k === 'ok') {
     if (G.inp) check();
     return;
-  } else if (G.inp.length <= len) G.inp += k;
+  } else if (G.inp.length < len) G.inp += k;
   renderSteps();
-  if ((G.inp.length === len && +G.inp === s.v) || G.inp.length > len) check(); // juste : on avance tout seul
+  // la réponse a le nombre de chiffres attendu : on valide, juste ou faux (audit v93 : on pouvait essayer des réponses
+  // jusqu'à tomber sur la bonne, et l'app croyait que tu savais)
+  if (G.inp.length >= len) check();
 }
+// après une erreur : ta réponse barrée, la bonne à côté, en vert (audit v93)
+const fixV = s => `<s>${s.mine || '?'}</s> <b>${s.v}</b>`;
 function check() {
   const R = cur(),
     s = R.steps[G.si],
@@ -797,6 +801,7 @@ function check() {
   }
   // une erreur : la bonne réponse s'affiche avec l'explication, et on continue
   s.bad = true;
+  s.mine = G.inp;
   R.err++;
   G.err++;
   G.missed.set(s.q, `${s.q} = ${s.v}`);
@@ -805,7 +810,7 @@ function check() {
   $('say').textContent = s.tip;
   const li = $('steps').children[G.si];
   li.classList.add('shake');
-  li.querySelector('.v').textContent = s.v;
+  li.querySelector('.v').innerHTML = fixV(s);
   gLater(stepOn, 2200);
 }
 function stepOn() {

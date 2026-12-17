@@ -410,7 +410,13 @@ button:focus-visible {
 }
 .steps li.done.bad .v,
 .steps li.shake .v {
+  color: var(--okink);
+}
+/* ta réponse, barrée en rouge ; la bonne, à côté */
+.steps li .v s {
+  margin-right: 6px;
   color: var(--red);
+  text-decoration-thickness: 2px;
 }
 .steps li.shake {
   animation: shake 0.4s;

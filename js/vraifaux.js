@@ -7,7 +7,8 @@
 // Une barre de temps par carte : répondre juste avant qu'elle soit vide, c'est un éclair. Rien ne presse pour autant.
 // 12 cartes par partie, dans les quatre opérations. Le programme du jour peut confier ses calculs au jeu (« ?prog »).
 
-const N_CARD = 12;
+const N_CARD = 12,
+  FAIR = 9; // les bonnes réponses qu'il faut pour gagner des pièces (pas au hasard)
 const MIS = appMission('vf');
 let OPR = appOp(); // l'opération de la partie : celle choisie dans l'app
 
@@ -335,7 +336,7 @@ function answer(yes) {
   bar.style.transform = getComputedStyle(bar).transform; // la barre s'arrête où elle en est
   // dans ta mémoire : dire « vrai » à un piège, c'est comme répondre ce résultat ; dire « faux » à un calcul juste,
   // c'est ne pas le reconnaître
-  appRec(op, a, b, ok, ms, 'Vrai ou faux express', ok || !yes ? null : c.shown);
+  appRec(op, a, b, ok, ms, 'Vrai ou faux express', ok || !yes ? null : c.shown, { nopay: true });
   c.ok = ok;
   const fl = ok && ms <= c.lim;
   if (ok) {
@@ -381,8 +382,12 @@ function finish() {
   saveST();
   appDay('vf');
   if (MIS) appMissionDone(MIS);
-  // pièces : ses calculs, et 2 pour un jeu différent du jour (rien pour la vitesse ni les éclairs, audit v93)
-  const coins = appCoins('vf'),
+  // pièces : ses calculs, et 2 pour un jeu différent du jour (rien pour la vitesse ni les éclairs, audit v93). Au
+  // hasard, on a une chance sur deux à chaque carte : les pièces ne viennent qu'avec FAIR bonnes réponses sur 12
+  // (au hasard : 7 parties sur 100), payées à la fin de la partie.
+  const fair = G.ok >= FAIR;
+  if (fair) appPayOk(G.cards.filter(c => c.ok).map(c => c.it));
+  const coins = appCoins('vf', fair),
     les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   sfx('win');
   $('resStars').innerHTML = [1, 2, 3]
@@ -404,7 +409,9 @@ function finish() {
   appShowLesson(les, $('rev'));
   $('resC').innerHTML = coins
     ? `${Duck.coinSVG(18)} +${coins} pièce${coins > 1 ? 's' : ''} pour ton canard`
-    : '';
+    : fair
+      ? ''
+      : `Pas de pièces : il faut ${FAIR} bonnes réponses sur ${G.cards.length}. Prends le temps de lire chaque carte.`;
   $('over').classList.add('on');
 }
 function toMenu() {

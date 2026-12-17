@@ -39,7 +39,6 @@ function newGame(demo, net) {
     net: net || null,
     adapt,
     L: ST.lvl,
-    tuneT: 5,
     seq: 0,
     snapT: 0,
     lastSnap: performance.now(),

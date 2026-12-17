@@ -24,13 +24,8 @@ function step(dt) {
     G.p.el -= w.cost;
     launch(w.lane, w.a, w.b, w.mir);
   }
-  if (G.adapt && (G.tuneT -= dt) <= 0) {
-    G.tuneT = 5; // si tu mènes, le bot accélère un peu ; s'il mène, il ralentit
-    const hp = s => G.towers.filter(o => o.side === s).reduce((a, o) => a + o.hp / o.max, 0) / 3,
-      sc = hp('p') - hp('e') + (G.p.crowns - G.e.crowns) * 0.25;
-    G.L = Math.max(0, Math.min(1, G.L + Math.max(-0.06, Math.min(0.06, sc * 0.3)) + (sc >= 0 ? 0.003 : 0)));
-    tuneBot(G.ai.e.cfg, G.L);
-  }
+  // « À ton rythme » : le bot garde le même niveau toute la partie (audit v93 : il accélérait quand tu menais, et on
+  // ne gagnait qu'une partie sur trois) ; il change seulement d'une partie à l'autre (ST.lvl, 17-ecrans.js)
   for (const q of G.pend) {
     q.t -= dt;
     if (q.t > 0) continue;

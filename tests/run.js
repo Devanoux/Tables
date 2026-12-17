@@ -1726,6 +1726,94 @@ test('audit-accueil', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 9. les jeux : une réponse se valide dès qu'elle a le bon nombre de chiffres (on ne devine plus), ta réponse barrée
+// et la bonne en vert, Vrai ou faux au hasard ne paie rien, le bot de Clash garde son niveau, le rythme du Nombre caché
+test('audit-jeux', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d', 't2-p', 't3-d', 't3-p'] });
+  for (const [page, nom] of [
+    ['rectangles.html', 'Rectangles'],
+    ['cache.html', 'Le nombre caché'],
+    ['phare.html', 'Le Phare']
+  ]) {
+    await p.goto(url + page);
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    await p.waitForFunction(() => G && !G.lock && (G.c || G.rounds), null, { timeout: 8000 });
+    const r = await p.evaluate(() => {
+      const s = (G.c || cur()).steps[G.si],
+        v = String(s.v),
+        faux = v.replace(/.$/, d => (+d + 1) % 10); // le bon nombre de chiffres, mais faux
+      for (const d of faux) key(d);
+      const li = $('steps').children[G.si];
+      return {
+        err: G.err,
+        s: li.querySelector('.v s')?.textContent,
+        b: li.querySelector('.v b')?.textContent
+      };
+    });
+    if (r.err !== 1 || !r.s || !r.b)
+      throw new Error(`${nom} : réponse fausse pas validée (${JSON.stringify(r)})`);
+  }
+  // le rythme du Nombre caché : une bonne réponse, puis la question suivante en 5 secondes au plus
+  await p.goto(url + 'cache.html');
+  await p.waitForTimeout(300);
+  await evalMax(p, 'start()');
+  let t = 0;
+  for (let n = 0; n < 2; n++) {
+    await p.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+    const t0 = Date.now();
+    await p.evaluate(() => {
+      for (const d of String(cur().steps[G.si].v)) key(d);
+    });
+    // les autres étapes de la même question
+    for (;;) {
+      await p.waitForFunction(n0 => G && (!G.lock || G.n > n0), n, { timeout: 8000 });
+      if (await p.evaluate(n0 => G.n > n0, n)) break;
+      await p.evaluate(() => {
+        for (const d of String(cur().steps[G.si].v)) key(d);
+      });
+    }
+    await p.waitForFunction(() => G && !G.lock, null, { timeout: 8000 });
+    t = Math.max(t, Date.now() - t0);
+  }
+  if (t > 5500) throw new Error(`Le nombre caché : ${t} ms entre deux questions`);
+  // Vrai ou faux au hasard : pas de pièces
+  await p.goto(url + 'vraifaux.html');
+  await p.waitForTimeout(300);
+  const vf = await p.evaluate(() => {
+    const A = appLoad();
+    A.coins = A.earned = 0;
+    appSave(A);
+    start();
+    G.lock = false;
+    // une réponse sur deux juste, comme à pile ou face
+    for (let n = 0; n < G.cards.length; n++) {
+      G.lock = false;
+      G.n = n;
+      answer(n % 2 ? !cur().trap : !!cur().trap);
+    }
+    finish();
+    return { coins: appLoad().coins, txt: $('resC').textContent };
+  });
+  if (vf.coins || !/9 bonnes réponses/.test(vf.txt))
+    throw new Error(`Vrai ou faux au hasard : ${JSON.stringify(vf)}`);
+  // le bot de Clash « À ton rythme » : son niveau ne bouge pas pendant la partie, même quand tu mènes
+  await p.goto(url + 'clash.html');
+  await p.waitForTimeout(500);
+  const cl = await p.evaluate(() => {
+    ST.diff = 'adapt';
+    newGame();
+    const L0 = G.L;
+    for (const o of G.towers) if (o.side === 'e') o.hp = o.max / 4;
+    for (let i = 0; i < 300; i++) step(0.05);
+    return { L0, L: G.L };
+  });
+  if (cl.L !== cl.L0)
+    throw new Error(`Clash : le bot change de niveau pendant la partie (${JSON.stringify(cl)})`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();

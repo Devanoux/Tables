@@ -442,7 +442,8 @@ function hopAlong(P, done) {
     if (d) d.style.transform = `translate(${P[P.length - 1].x.toFixed(1)}px,${Y - 3}px)`;
     return done();
   }
-  const dt = Math.max(160, Math.min(380, 1800 / (P.length - 1)));
+  // les bonds tiennent en 1,3 seconde au plus (audit v93 : environ 5 secondes d'attente par question en tout)
+  const dt = Math.max(110, Math.min(300, 1300 / (P.length - 1)));
   let i = 0;
   const step = () => {
     if (!G || !d.isConnected) return;
@@ -631,7 +632,7 @@ function renderSteps() {
   $('steps').innerHTML = R.steps
     .map((s, i) => {
       const st = i < G.si ? (s.bad ? 'done bad' : 'done') : i === G.si ? 'cur' : 'wait',
-        v = i < G.si ? s.v : i === G.si ? G.inp : '';
+        v = i < G.si ? (s.bad ? fixV(s) : s.v) : i === G.si ? G.inp : '';
       return `<li class="${st}">${i > G.si ? '<span class="t">…</span>' : s.q.replace('?', `<span class="v">${v}</span>`)}</li>`;
     })
     .join('');
@@ -646,10 +647,14 @@ function key(k) {
   } else if (k === 'ok') {
     if (G.inp) check();
     return;
-  } else if (G.inp.length <= len) G.inp += k;
+  } else if (G.inp.length < len) G.inp += k;
   renderSteps();
-  if ((G.inp.length === len && +G.inp === s.v) || G.inp.length > len) check(); // juste : on avance tout seul
+  // la réponse a le nombre de chiffres attendu : on valide, juste ou faux (audit v93 : on pouvait essayer des réponses
+  // jusqu'à tomber sur la bonne, et l'app croyait que tu savais)
+  if (G.inp.length >= len) check();
 }
+// après une erreur : ta réponse barrée, la bonne à côté, en vert (audit v93)
+const fixV = s => `<s>${s.mine || '?'}</s> <b>${s.v}</b>`;
 function check() {
   const R = cur(),
     s = R.steps[G.si],
@@ -677,6 +682,7 @@ function check() {
   } else {
     // une erreur : la bonne réponse s'affiche, et le dessin (ou l'explication) montre pourquoi
     s.bad = true;
+    s.mine = G.inp;
     R.err++;
     G.err++;
     G.missed.set(s.q, s.q.replace('?', s.v));
@@ -684,13 +690,13 @@ function check() {
     vibrate([60, 40, 60], PREF.noVibe);
     const li = $('steps').children[G.si];
     li.classList.add('shake');
-    li.querySelector('.v').textContent = s.v;
+    li.querySelector('.v').innerHTML = fixV(s);
   }
   if (first) {
     // le nombre est trouvé (ou donné) : les bonds se montrent, et ton canard les fait un par un
     $('say').textContent = ok ? s.good : s.tip;
     R.P = drawPond(R, true);
-    return hopAlong(R.P, () => gLater(stepOn, ok ? 700 : 1600));
+    return hopAlong(R.P, () => gLater(stepOn, ok ? 450 : 1600));
   }
   if (!ok) $('say').textContent = s.tip;
   gLater(stepOn, ok ? 350 : 2000);
@@ -712,7 +718,7 @@ function roundDone() {
   sfx('done');
   G.n++;
   dots();
-  gLater(() => (G.n >= G.rounds.length ? finish() : nextRound()), 2000);
+  gLater(() => (G.n >= G.rounds.length ? finish() : nextRound()), R.err ? 2000 : 1200);
 }
 function dots() {
   $('dots').innerHTML = G.rounds

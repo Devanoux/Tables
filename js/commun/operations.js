@@ -1010,7 +1010,7 @@ function opRecord(S, op, a, b, ok, ms, src, slowAll, g, gap, rest) {
   S.facts = S.facts || {};
   const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null }),
     due = f.s != null && f.lr !== T && memR(f, T) < 0.9; // ta mémoire allait l'oublier
-  if (ok) payCalc(S, k, due, T);
+  if (ok && !(rest && rest.nopay)) payCalc(S, k, due, T); // nopay : le jeu paie à la fin (Vrai ou faux)
   if (ok) {
     f.ok++;
     f.w = Math.max(0, f.w - 1);
