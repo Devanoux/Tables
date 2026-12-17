@@ -539,12 +539,13 @@ button:focus-visible {
   margin: 0 -16px;
   overflow: hidden;
 }
+/* --sz : la taille du poisson (gros et lents, petits et rapides : peche.js, SIZES) */
 .fish {
   position: absolute;
   left: 0;
   top: 0;
-  width: var(--fw, 108px);
-  height: calc(var(--fw, 108px) * 0.62);
+  width: calc(var(--fw, 108px) * var(--sz, 1));
+  height: calc(var(--fw, 108px) * var(--sz, 1) * 0.62);
   padding: 0;
   touch-action: none;
   will-change: transform;
@@ -605,13 +606,13 @@ button:focus-visible {
   top: 50%;
   display: grid;
   place-items: center;
-  width: calc(var(--fw, 108px) * 0.4);
-  height: calc(var(--fw, 108px) * 0.4);
+  width: calc(var(--fw, 108px) * 0.4 * var(--sz, 1));
+  height: calc(var(--fw, 108px) * 0.4 * var(--sz, 1));
   border-radius: 50%;
   transform: translate(-50%, -50%);
   background: #ffffff;
   color: #1c1c1e;
-  font: 900 calc(var(--fw, 108px) * 0.2) / 1 Nunito;
+  font: 900 calc(var(--fw, 108px) * 0.2 * max(0.92, var(--sz, 1))) / 1 Nunito;
   font-variant-numeric: tabular-nums;
   transition:
     background 0.15s,

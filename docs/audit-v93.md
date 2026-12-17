@@ -263,7 +263,7 @@ Une ligne par version publiée, dans l’ordre :
 - [x] Refaire la première semaine (v96) : table de 1 en une leçon, test de départ, premier lancement coupé
 - [x] Passer au nouvel argent (v97) : barème, prix et reprise des pièces
 - [x] Remplir vraiment le temps demandé (v98)
-- [ ] La Pêche : paire visible et nouvelle vitesse
+- [x] La Pêche : paire visible et nouvelle vitesse (v99)
 - [ ] Accueil : tables finies repliées, quatre verbes, bouton du milieu
 - [ ] Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché
 - [ ] Nouvel ordre du parcours mixte

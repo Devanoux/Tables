@@ -304,7 +304,7 @@ let G = null,
 const game = $('game'),
   pond = $('pond');
 let FS = [], // les poissons : { el, lane, x, v }
-  LANES = [], // les lignes : { y, dir, sp }
+  LANES = [], // les lignes : { y, dir, sz, sp }
   FW = 108; // largeur d'un poisson
 function layoutPond() {
   const w = pond.clientWidth,
@@ -313,17 +313,24 @@ function layoutPond() {
   const fh = FW * 0.62,
     n = Math.max(3, Math.min(5, Math.floor(h / (fh + 26)))),
     gap = (h - n * fh) / (n + 1);
+  // gros poissons lents, petits poissons rapides (audit v93) : une taille par ligne
   for (let i = 0; i < n; i++) {
-    const L = LANES[i] || (LANES[i] = { dir: i % 2 ? -1 : 1, sp: rand(0.85, 1.15) });
-    L.y = gap + i * (fh + gap);
+    const sz = SIZES[i % SIZES.length],
+      L = LANES[i] || (LANES[i] = { dir: i % 2 ? -1 : 1, sz, sp: Math.pow(1 / sz, 1.5) * rand(0.95, 1.05) });
+    L.y = gap + i * (fh + gap) + (fh * (1 - L.sz)) / 2;
   }
   LANES.length = n;
   pond.style.setProperty('--fw', FW + 'px');
 }
+const SIZES = [1.15, 0.85, 1, 0.85, 1.15];
 addEventListener('resize', () => {
   if (!G) return;
   layoutPond();
-  for (const f of FS) if (f.lane >= LANES.length) f.lane = f.lane % LANES.length;
+  for (const f of FS)
+    if (f.lane >= LANES.length) {
+      f.lane = f.lane % LANES.length;
+      f.el.style.setProperty('--sz', LANES[f.lane].sz);
+    }
 });
 // la boucle d'une ligne : un poisson sort d'un côté et revient de l'autre
 const loopLen = () => pond.clientWidth + FW * 1.5;
@@ -334,6 +341,7 @@ function makeFish(lane, x) {
   const el = document.createElement('button'),
     L = LANES[lane];
   el.className = `fish ${L.dir > 0 ? 'r' : 'l'} c${ri(0, 2)}`;
+  el.style.setProperty('--sz', L.sz);
   el.innerHTML = `<span class="bob" style="--bd:${rand(2.2, 3.6).toFixed(2)}s;--bdl:${-rand(0, 3).toFixed(2)}s"><span class="in">${FISH}<span class="n"></span></span></span>`;
   const f = { id: ++uid, el, lane, x, v: 0 };
   el.addEventListener('pointerdown', e => {
@@ -363,8 +371,17 @@ function wrap(f) {
   while (f.x > hi) f.x -= Lp;
   while (f.x < lo) f.x += Lp;
 }
+// La vitesse (audit v93 : les poissons allaient trop lentement, et on attendait qu'ils reviennent) : de 43 à 94 px/s
+// sur un écran de 390 px, et plus vite sur un écran plus large. G.L (0 à 1) monte à chaque bonne réponse, plus vite
+// quand elle est rapide, et baisse après une erreur ; la partie suivante repart à 60 % (ST.lv).
+const V0 = 43,
+  VMAX = 94;
+function speed() {
+  const w = pond.clientWidth || 390;
+  return (V0 + (VMAX - V0) * (G ? G.L : 0)) * Math.min(1.8, Math.max(0.85, w / 390)) * (reduce ? 0.6 : 1);
+}
 function swim(dt) {
-  const v = (26 + 36 * (G ? G.L : 0)) * (reduce ? 0.6 : 1);
+  const v = speed();
   for (const f of FS) {
     const L = LANES[f.lane];
     f.x += L.dir * L.sp * v * dt;
@@ -394,6 +411,47 @@ function setV(f, v, fresh) {
     ],
     { duration: 500, easing: 'ease-out' }
   ).onfinish = () => sp.remove();
+}
+// Les deux bons poissons toujours à l'écran (audit v93 : une fois sur quatre, l'un d'eux était caché) : un poisson
+// qu'on voit en entier et qui y restera encore un moment, le temps de le toucher.
+function onScreen(f, sec = 1.5) {
+  if (f.el.style.visibility === 'hidden') return false;
+  const w = pond.clientWidth,
+    L = LANES[f.lane],
+    fw = FW * L.sz,
+    go = speed() * L.sp * sec;
+  if (f.x < -fw * 0.1 || f.x > w - fw * 0.9) return false;
+  return L.dir > 0 ? f.x + go <= w - fw * 0.6 : f.x - go >= -fw * 0.4;
+}
+// s'il n'y a pas de bonne paire à l'écran, des poissons à l'écran la prennent (un plouf : ils changent de numéro)
+function ensurePair() {
+  if (!G || !G.N || G.over || G.frozen > 0 || G.wait) return;
+  const on = FS.filter(f => onScreen(f));
+  let need, keep;
+  if (G.pick) {
+    // un premier poisson touché : il faut son partenaire
+    const b = G.N / G.pick.v;
+    if (!pairsOf(G.N).some(p => p.includes(G.pick.v)) || on.some(f => f !== G.pick && f.v === b)) return;
+    [need, keep] = [[b], [G.pick]];
+  } else {
+    if (pairIn(on, G.N)) return;
+    const vals = on.map(f => f.v),
+      p = pairsOf(G.N)
+        .map(p => [p, missing(vals, p)])
+        .sort((a, b) => a[1].length - b[1].length)[0];
+    if (!p) return;
+    need = p[1];
+    // les poissons qui portent déjà un numéro de la paire gardent le leur
+    const rest = [...vals];
+    keep = [];
+    for (const v of p[0].filter(v => !need.includes(v) || p[0][0] === p[0][1])) {
+      const f = on.find(x => x.v === v && !keep.includes(x));
+      if (f && rest.includes(v)) keep.push(f);
+    }
+  }
+  const free = on.filter(f => !keep.includes(f)).sort(() => Math.random() - 0.5);
+  if (free.length < need.length) return; // pas assez de poissons à l'écran : on réessaie un peu plus tard
+  need.forEach((v, i) => setV(free[i], v, G.playing));
 }
 // un numéro pour remplir : un nombre des tables, souvent un piège (un voisin d'un bon numéro)
 function filler(N) {
@@ -444,6 +502,7 @@ function newTarget(free, quiet) {
   $('q').className = 'q';
   $('fix').textContent = '';
   if (!quiet) renderEq(true);
+  ensurePair();
 }
 function renderEq(fresh) {
   const a = G.pick;
@@ -546,7 +605,8 @@ function good(a, b) {
     setTimeout(() => sfx('series'), 150);
     floatText(`+${BONUS} s`);
   }
-  G.L = Math.min(1, G.score / 24); // les poissons nagent un peu plus vite
+  // les poissons nagent plus vite, surtout après une réponse rapide
+  G.L = Math.min(1, G.L + (performance.now() - G.t0 < 3000 ? 0.08 : 0.03));
   setStreak();
   G.wait = true;
   setTimeout(() => {
@@ -559,6 +619,7 @@ function good(a, b) {
 function bad(a, b) {
   G.bad++;
   G.streak = 0;
+  G.L = Math.max(0, G.L - 0.1); // une erreur : les poissons ralentissent
   setStreak();
   const N = G.N,
     hp =
@@ -598,6 +659,11 @@ function loop(t) {
   last = t;
   if (!G || G.over) return;
   swim(dt); // les poissons nagent déjà pendant le compte à rebours
+  G.chk = (G.chk || 0) + dt;
+  if (G.chk > 0.25) {
+    G.chk = 0;
+    ensurePair();
+  }
   if (!G.playing) return;
   G.left -= dt;
   if (G.frozen > 0) {
@@ -637,7 +703,7 @@ function start() {
     streak: 0,
     bestS: 0,
     n: 0,
-    L: 0,
+    L: Math.min(1, (ST.lv || 0) * 0.6), // la partie d'avant : on repart à 60 % de sa vitesse
     miss: [],
     missed: new Map(),
     recent: [],
@@ -707,6 +773,7 @@ function finish() {
     old = ST.rec[k] || 0,
     isRec = !MIS && G.score > old; // une partie du programme (calculs choisis) ne compte pas pour le record
   if (isRec) ST.rec[k] = G.score;
+  ST.lv = G.L; // la vitesse atteinte : la partie suivante repart à 60 %
   ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.score) appDay('peche');

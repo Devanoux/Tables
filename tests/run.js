@@ -1602,6 +1602,57 @@ test('theme', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 7. La Pêche : les deux bons poissons toujours à l'écran, et la nouvelle vitesse
+test('audit-peche', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d', 't2-p', 't3-d', 't3-p', 't4-d', 't5-d'] });
+  await p.goto(url + 'peche.html');
+  await p.evaluate(() => {
+    ST.lv = 0;
+    start();
+  });
+  await p.waitForFunction(() => G && G.playing, null, { timeout: 8000 });
+  const v0 = await p.evaluate(() => Math.round(speed()));
+  if (Math.abs(v0 - 43) > 2) throw new Error(`vitesse de départ : ${v0} px/s`);
+  let cache = 0;
+  for (let i = 0; i < 24; i++) {
+    await p.waitForTimeout(350);
+    const ok = await p.evaluate(() => {
+      const on = FS.filter(f => onScreen(f, 0)),
+        pr = pairIn(on, G.N);
+      if (!pr) return false;
+      tap(pr[0]);
+      tap(pr[1]);
+      return true;
+    });
+    if (!ok) cache++;
+  }
+  const r = await p.evaluate(() => ({ L: G.L, score: G.score, v: speed() }));
+  if (cache > 1 || r.score < 20 || r.L < 0.9 || r.v < 85)
+    throw new Error(`paire cachée ${cache} fois sur 24, ${JSON.stringify(r)}`);
+  // une erreur ralentit
+  await p.waitForTimeout(400);
+  const e = await p.evaluate(() => {
+    const L0 = G.L,
+      on = FS.filter(f => onScreen(f, 0)),
+      a = on[0],
+      c = on.find(x => x !== a && a.v * x.v !== G.N);
+    tap(a);
+    tap(c);
+    return { L0, L: G.L };
+  });
+  if (!(e.L < e.L0)) throw new Error(`une erreur ne ralentit pas : ${JSON.stringify(e)}`);
+  // la partie suivante repart à 60 %
+  const n = await p.evaluate(() => {
+    finish();
+    const lv = ST.lv;
+    start();
+    return { lv, L: G.L };
+  });
+  if (Math.abs(n.L - n.lv * 0.6) > 0.01) throw new Error(`partie suivante : ${JSON.stringify(n)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();

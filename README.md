@@ -74,7 +74,9 @@ flamme du jour, les pièces, le départ d'une course et le changement d'opérati
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (? × ? = 36) et des poissons numérotés nagent ; touche les deux
-  qui le forment (4 et 9, ou 6 et 6) ; pour réviser les divisions.
+  qui le forment (4 et 9, ou 6 et 6) ; pour réviser les divisions. Une bonne paire est toujours à l'écran
+  (`ensurePair`) ; gros poissons lents, petits rapides ; la vitesse monte avec les bonnes réponses rapides, baisse après
+  une erreur et suit la largeur de l'écran.
 - **Le Phare** (`phare.html`) : un gros calcul (4370 × 43, 2486 + 739, 864 ÷ 4…) découpé en étapes ; chaque étape
   juste fait monter le canard, et 5 calculs allument le phare. 6 niveaux par opération.
 - **Rectangles** (`rectangles.html`, lot D) : chaque multiplication est un rectangle de cases (7 × 8 = 7 rangées
