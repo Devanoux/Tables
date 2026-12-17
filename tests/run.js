@@ -354,8 +354,7 @@ test('depart', async ({ b, url }) => {
   });
   await p.goto(url + 'index.html');
   await p.waitForTimeout(300);
-  if (!(await p.evaluate(() => ($('scTog').click(), !!$('placeGo')))))
-    throw new Error("le test de départ n'est pas proposé");
+  if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
   await p.evaluate(() => startPlace());
   // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3
   for (let n = 0; n < 120; n++) {
@@ -613,14 +612,14 @@ test('bienvenue', async ({ b, url }) => {
     return { open: !$('wrap').hidden, coince: /coince/i.test(t), map: !$('mapBox').hidden };
   });
   if (w.open || w.coince || w.map) throw new Error(`bilan passé, Progrès : ${JSON.stringify(w)}`);
-  // la séance du jour est repliée : la flèche déplie ses étapes
+  // la séance du jour montre ses étapes tout de suite, sous le bouton (version 106 : plus de liste à déplier)
   const sc = await p.evaluate(() => {
     go('home');
-    const a = document.querySelectorAll('#prog .sc-st').length;
-    $('scTog').click();
-    return [a, document.querySelectorAll('#prog .sc-st').length];
+    const g = $('progGo'),
+      l = document.querySelector('#prog .sc-list');
+    return [document.querySelectorAll('#prog .sc-st').length, !!(g && l && g.compareDocumentPosition(l) & 4)];
   });
-  if (sc[0] !== 0 || sc[1] < 1) throw new Error(`séance repliée puis dépliée : ${sc}`);
+  if (sc[0] < 1 || !sc[1]) throw new Error(`séance : ${sc}`);
   sansErreur(p);
   await ctx.close();
 });
@@ -1670,13 +1669,23 @@ test('audit-accueil', async ({ b, url }) => {
     fold: [...document.querySelectorAll('#pathBox .ch-fold')].map(f => f.textContent),
     done: document.querySelectorAll('#pathBox .ch-n.done').length,
     cur: Math.round($('pathBox').querySelector('.ch-n.cur').getBoundingClientRect().top + scrollY),
-    sum: document.querySelector('#prog .sc-sum').textContent
+    sum: [...document.querySelectorAll('#prog .sc-st b')].map(b =>
+      [...b.childNodes]
+        .filter(n => !(n.classList && n.classList.contains('ch-op')))
+        .map(n => n.textContent)
+        .join('')
+    )
   }));
   if (h.fold.length !== 1 || !/Tables de 1 à 4/.test(h.fold[0]) || h.done || h.cur > 1400)
     throw new Error(`tables finies : ${JSON.stringify(h)}`);
+  // chaque étape commence par un des verbes (les leçons gardent leur nom : Découverte, Pratique, Défi, Révision)
   if (
-    !/^(Apprendre|Réviser|T'entraîner|Jouer)/.test(h.sum) ||
-    /échauffement|atelier|mélange|rattrapage/i.test(h.sum)
+    !h.sum.length ||
+    h.sum.some(
+      t =>
+        !/^(Réviser|T'entraîner|Jouer|Découverte|Pratique|Défi|Révision)/.test(t.trim()) ||
+        /échauffement|atelier|mélange|rattrapage/i.test(t)
+    )
   )
     throw new Error(`les quatre verbes : ${h.sum}`);
   await p.click('#pathBox .ch-fold');
@@ -1701,14 +1710,14 @@ test('audit-accueil', async ({ b, url }) => {
   await p.waitForTimeout(250);
   if (await p.evaluate(() => $('opSl').classList.contains('on') || opSel() !== '+'))
     throw new Error('toucher ailleurs ne ferme pas la liste');
-  // petit écran : les étapes dépliées, « Commencer » reste au-dessus de la barre du bas
+  // petit écran, séance de 20 minutes : « Commencer » reste au-dessus de la barre du bas, avec toutes les étapes
   await p.evaluate(() => {
+    S.pref = Object.assign({}, S.pref, { min: 20 });
+    S[PK()] = null;
     setOp('x');
     window.scrollTo(0, 0);
   });
-  await p.waitForTimeout(200);
-  await p.click('#scTog');
-  await p.waitForTimeout(900);
+  await p.waitForTimeout(300);
   const c = await p.evaluate(() => ({
     go: Math.round($('progGo').getBoundingClientRect().bottom),
     bar: Math.round(document.querySelector('.tabs').getBoundingClientRect().top)
@@ -1834,12 +1843,14 @@ test('audit-ordre', async ({ b, url }) => {
   });
   if (r.sizes.some(n => n !== 9) || r.first > 15 || r.late.length || r.dup)
     throw new Error(`parcours mixte : ${JSON.stringify(r)}`);
+  // × seul : le niveau 1 de Mon programme ne compte que les leçons des tables
   const lv = await p.evaluate(() => {
-    scOpen = true;
-    renderProgram();
-    return document.querySelector('#filGo small').textContent;
+    S.all = true;
+    const m = pathModel()[0];
+    S.all = false;
+    return [m.dn + '/' + m.all, '0/' + FIL.filter(e => e.niv === 0 && e.op === 'x').length];
   });
-  if (!/sur 3 /.test(lv)) throw new Error(`× seul, niveau 1 : ${lv}`);
+  if (lv[0] !== lv[1]) throw new Error(`× seul, niveau 1 : ${lv}`);
   sansErreur(p);
   await ctx.close();
 });
@@ -1887,6 +1898,67 @@ test('audit-soir', async ({ b, url }) => {
   if (r.ks.sort().join() !== '14,24' || r.coins || !r.eve || r.carte)
     throw new Error(`retour du soir : ${JSON.stringify(r)}`);
   sansErreur(p);
+  await ctx.close();
+});
+
+// version 106 : l'accueil repensé (« je suis perdu ») : la séance montre ses étapes en clair, le bouton juste sous le
+// temps ; au-dessus du parcours, toutes les opérations d'un toucher (les autres s'ajoutent, après une question) ;
+// la leçon en cours dit « Tu es ici » (un seul « Commencer » à l'écran)
+test('accueil', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '-'], min: 10, S0: { all: true } });
+  const a = await p.evaluate(() => ({
+    chips: [...document.querySelectorAll('#opBar .opc')].map(
+      c => c.dataset.opc + (c.classList.contains('on') ? '*' : '') + (c.classList.contains('add') ? '+' : '')
+    ),
+    cap: document.querySelector('#opBar p').textContent,
+    steps: document.querySelectorAll('#prog .sc-st').length,
+    nx: document.querySelectorAll('#prog .sc-st.nx').length,
+    badge: !!document.querySelector('#prog .sc-st .ch-op'),
+    tag: document.querySelector('#pathBox .ch-tag').textContent,
+    go: [...document.querySelectorAll('button')].filter(
+      x => x.offsetParent && /^Commencer$/.test(x.textContent.trim())
+    ).length
+  }));
+  if (a.chips.join(' ') !== 'all* x - ++ :+' || !/mélangées/.test(a.cap))
+    throw new Error(`le choix du chemin : ${JSON.stringify(a)}`);
+  if (a.steps < 3 || a.nx !== 1 || !a.badge || a.tag !== 'Tu es ici' || a.go !== 1)
+    throw new Error(`la séance : ${JSON.stringify(a)}`);
+  // une de tes opérations : le chemin change, la phrase aussi
+  await p.click('#opBar [data-opc="-"]');
+  await p.waitForTimeout(300);
+  const m = await p.evaluate(() => [opSel(), document.querySelector('#opBar p').textContent]);
+  if (m[0] !== '-' || !/soustractions/.test(m[1])) throw new Error(`choisir − : ${m}`);
+  // une autre : une question d'abord ; « Annuler » ne change rien, « Oui » l'ajoute et montre son chemin
+  await p.click('#opBar [data-opc="+"]');
+  await p.waitForTimeout(300);
+  const q = await p.evaluate(() => [$('confirmSheet').classList.contains('on'), $('cfTitle').textContent]);
+  if (!q[0] || !/additions/.test(q[1])) throw new Error(`ajouter + : ${q}`);
+  await p.click('#confirmSheet [data-close]');
+  await p.waitForTimeout(200);
+  if ((await p.evaluate(() => myOps().join(''))) !== 'x-') throw new Error('Annuler a ajouté une opération');
+  await p.click('#opBar [data-opc="+"]');
+  await p.waitForTimeout(300);
+  await p.click('#cfOk');
+  await p.waitForTimeout(400);
+  const o = await p.evaluate(() => ({
+    ops: myOps().join(''),
+    sel: opSel(),
+    add: document.querySelectorAll('#opBar .opc.add').length,
+    sec: document.querySelector('#pathBox .ch-sec h2').textContent
+  }));
+  if (o.ops !== 'x+-' || o.sel !== '+' || o.add !== 1 || !/Chapitre 1/.test(o.sec))
+    throw new Error(`après l'ajout : ${JSON.stringify(o)}`);
+  // une seule opération : pas de « All in », les trois autres à ajouter
+  const { ctx: c2, p: p2 } = await neuf(b, url, { ops: [':'] });
+  const solo = await p2.evaluate(() =>
+    [...document.querySelectorAll('#opBar .opc')].map(
+      c => c.dataset.opc + (c.classList.contains('add') ? '+' : '')
+    )
+  );
+  if (solo.join(' ') !== ': x+ ++ -+') throw new Error(`une seule opération : ${solo}`);
+  sansErreur(p);
+  sansErreur(p2);
+  await c2.close();
   await ctx.close();
 });
 

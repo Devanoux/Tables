@@ -73,6 +73,8 @@ const uIs = t => uIsOf(OP(), t);
 // le nom court d'une unité, avec son opération quand ce n'est pas une table : « passer la dizaine (addition) »
 const uShort = (op, t) =>
   op === 'x' ? `table de ${t}` : `${uNameOf(op, t).toLowerCase()} (${OPNAME[op].toLowerCase()})`;
+// le même, sans l'opération : sur la carte de la séance, elle est dans une pastille de couleur devant (tb, op)
+const uBare = (op, t) => (op === 'x' ? `table de ${t}` : uNameOf(op, t).toLowerCase());
 // les unités découvertes, toutes opérations confondues
 const unitsSeen = () =>
   OPLIST.reduce(
@@ -457,6 +459,13 @@ function stepInfo(s) {
             ? `Révision des tables ${l.from} à ${l.to}`
             : `Révision · ${OPCH[l.op][l.ch].toLowerCase()} (${OPNAME[l.op].toLowerCase()})`
           : `${KIND[l.type].name} · ${uShort(l.op, l.t)}`,
+      tb:
+        l.type === 'cp'
+          ? l.op === 'x'
+            ? null
+            : `Révision · ${OPCH[l.op][l.ch].toLowerCase()}`
+          : `${KIND[l.type].name} · ${uBare(l.op, l.t)}`,
+      op: l.op,
       x:
         stepDone(s) || unlockedOf(s.op, s.id)
           ? `Niveau ${l.niv + 1} de Mon programme : ${NIV[l.niv].n.toLowerCase()}.`
@@ -467,6 +476,8 @@ function stepInfo(s) {
   if (s.k === 'mix')
     return {
       t: 'Jouer · ' + uShort(s.op, s.t) + inGame(s),
+      tb: 'Jouer · ' + uBare(s.op, s.t) + inGame(s),
+      op: s.op,
       x:
         (s.fix
           ? `${cap(uIsOf(s.op, s.t))} doit bien tenir avant d'apprendre du nouveau : une partie avec elle et les anciennes.`
@@ -570,17 +581,10 @@ function stepIcon(s) {
   if (s.play === 'race') return svg('flag');
   return svg('game');
 }
-// la carte de la séance : le gros chiffre des étapes faites, le temps, ton canard (il ouvre « Mon canard »), une barre,
-// une phrase sur ce qui t'attend et un seul bouton. « Voir les étapes » déplie la liste, la porte, le test et ton niveau.
-let scOpen = false;
-// « Apprendre, réviser et jouer » : les étapes qui restent, en une phrase, avec les quatre verbes (audit v93)
-const VERB = { lesson: 'apprendre', hard: "t'entraîner", mix: 'jouer', game: 'jouer' };
-function progSum(left) {
-  const n = [...new Set(left.map(s => VERB[s.k] || 'réviser'))];
-  if (!n.length) return '';
-  const t = n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : n[0];
-  return cap(t) + '.';
-}
+// La carte de la séance (accueil repensé, version 106 : « je suis perdu ») : le temps qu'il reste, un seul bouton, puis
+// les étapes en clair, une par ligne, la prochaine encadrée. Plus de gros chiffre ni de liste à déplier : on voit
+// tout de suite ce qu'on va faire. Le bouton vient juste sous le temps : il reste visible sur un petit écran, même avec
+// beaucoup d'étapes. Ton canard ouvre « Mon canard ». Sous les étapes, si besoin : la porte et le test.
 function renderProgram() {
   const P = prog(),
     st = P.steps,
@@ -596,41 +600,25 @@ function renderProgram() {
       `<div class="sc fin"><small>Séance du jour</small><b>Faite&nbsp;! Bravo.</b><p>Reviens demain pour la suivante.</p>${dk}</div>${eveHTML()}`;
     return save();
   }
-  // ton niveau dans Mon programme : une simple ligne (dans le détail)
-  const i = filCur(),
-    niv = filNiv(i),
-    nv = NIV[niv],
-    // seulement les étapes de tes opérations (audit v93 : avec × seul, « 0 étape sur 15 » alors que 5 te concernent)
-    us = nv ? nv.u.filter(([op]) => isMine(op)) : [],
-    dn = us.filter(([op, ref]) => unitDone(op, refT(op, ref))).length,
-    lv = us.length
-      ? `<button class="sc-lv" id="filGo"><span><b>Niveau ${niv + 1} · ${nv.n}</b><small>${dn} ${dn > 1 ? 'étapes' : 'étape'} sur ${us.length} · Mon programme</small></span><i class="sc-mini"><i style="width:${Math.round((dn / us.length) * 100)}%"></i></i>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`
-      : '';
   const list = st
     .map((s, k) => {
       const f = stepInfo(s),
-        ok = stepDone(s);
-      return `<button class="sc-st${ok ? ' ok' : k === next ? ' nx' : ''}" data-ps="${k}"><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${nbOp(f.t)}</b><small>${Math.max(1, Math.round(f.min))} min</small></button>`;
+        ok = stepDone(s),
+        nx = k === next;
+      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}</b><small>${ok ? 'Fait' : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
     })
     .join('');
-  const more = scOpen
-    ? `<div class="sc-more">${list}${gateHTML(P)}${
-        placeable()
-          ? `<button class="porte place" id="placeGo"><span class="gi">${svg('skip')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Un test de 5 minutes te place au bon niveau.</small></span></button>`
-          : ''
-      }${lv}</div>`
+  const place = placeable()
+    ? `<button class="porte place" id="placeGo"><span class="gi">${svg('skip')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Un test de 5 minutes te place au bon niveau.</small></span></button>`
     : '';
-  $('prog').innerHTML = `<div class="sc${scOpen ? ' open' : ''}"><small>Séance du jour</small>
-    <div class="sc-n"><b>${done}</b><span>/ ${st.length} étapes</span></div>
-    <p>${all ? 'Tout est fait&nbsp;! Ton coffre t’attend.' : `${done ? 'Encore ' : ''}${mins} minute${mins > 1 ? 's' : ''} environ`}</p>${dk}
-    <div class="sc-bar" aria-hidden="true">${st.map(s => `<i class="${stepDone(s) ? 'on' : ''}"></i>`).join('')}</div>
-    ${all ? '' : `<p class="sc-sum">${nbOp(progSum(left))}</p>`}
-    <button class="sc-tog" id="scTog" aria-expanded="${scOpen}">${scOpen ? 'Masquer les étapes' : 'Voir les étapes'}${svg('chev').replace('<svg', '<svg class="chev"')}</button>
-    ${more}${
+  const head = all ? 'Tout est fait&nbsp;!' : done ? `Encore ${mins}&nbsp;min` : `${mins}&nbsp;min`;
+  $('prog').innerHTML = `<div class="sc"><small>Séance du jour</small>
+    <p class="sc-h"><b>${head}</b><span>${all ? 'Ton coffre t’attend.' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length} faite${done > 1 ? 's' : ''}` : `${st.length} étapes, dans l’ordre`}`}</span></p>${dk}
+    ${
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }</div>${eveHTML()}`;
+    }<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
   save();
 }
 // toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
@@ -697,32 +685,6 @@ $('prog').addEventListener('click', e => {
   if (e.target.closest('#placeGo')) return startPlace();
   if (e.target.closest('#scDk')) return duckHop(e.target.closest('#scDk'));
   if (e.target.closest('#eveGo')) return startEve();
-  if (e.target.closest('#scTog')) {
-    sfx('tap');
-    scOpen = !scOpen;
-    renderProgram();
-    // les étapes dépliées : le bouton « Commencer » reste visible au-dessus de la barre du bas (audit v93 : petit iPhone)
-    const b = $('progGo') || $('progChest'),
-      bar = document.querySelector('.tabs');
-    if (scOpen && b && bar) {
-      const d = b.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 12;
-      if (d > 0)
-        window.scrollBy({
-          top: d,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-        });
-    }
-    return;
-  }
-  if (e.target.closest('#filGo')) {
-    // ton niveau : le parcours passe en ALL IN (Mon programme), et on descend jusqu'à la leçon en cours
-    sfx('tap');
-    if (!ALL()) setOp('all');
-    requestAnimationFrame(() =>
-      $('pathBox').querySelector('.ch-n.cur')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    );
-    return;
-  }
   const b = e.target.closest('[data-ps]');
   if (!b) return;
   const i = +b.dataset.ps,

@@ -3685,8 +3685,7 @@ body[data-op=':'] {
   margin: 0 4px 16px;
   font-size: 32px;
 }
-/* la séance du jour : le gros chiffre, ton canard, la barre des étapes, une phrase, un seul bouton ;
-   « Voir les étapes » déplie le détail */
+/* la séance du jour : le temps qu'il reste, ton canard, les étapes en clair, un seul bouton */
 .sc {
   position: relative;
   overflow: hidden;
@@ -3701,41 +3700,32 @@ body[data-op=':'] {
   text-transform: uppercase;
   color: var(--pg-acc);
 }
-.sc-n {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 2px;
-}
-.sc-n b {
-  font-size: 60px;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-.sc-n span,
 .sc > p {
+  margin: 2px 84px 0 0;
   color: light-dark(#3a3a3f, #d1d1d6);
-}
-.sc-n span {
-  font-size: 20px;
-  font-weight: 800;
-}
-.sc > p {
-  margin: 2px 96px 0 0;
   font-size: 15px;
+}
+/* l'en-tête : le temps qu'il reste, en gros, et où tu en es */
+.sc > p.sc-h {
+  display: grid;
+  margin: 4px 84px 0 0;
+}
+.sc-h b {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.sc-h span {
+  font-size: 15px;
+  font-weight: 700;
 }
 .sc.fin > b {
   display: block;
   margin: 4px 96px 0 0;
   font-size: 24px;
   font-weight: 900;
-}
-.sc > p.sc-sum {
-  margin: 12px 0 0;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 800;
 }
 /* le retour du soir : une carte de nuit, sous la séance du jour (dès 17 h, s'il y a des calculs ratés aujourd'hui) */
 .eve {
@@ -3806,8 +3796,8 @@ body[data-op=':'] {
   position: absolute;
   right: 10px;
   top: 10px;
-  width: 92px;
-  height: 92px;
+  width: 80px;
+  height: 80px;
   padding: 0;
 }
 .sc-dk svg {
@@ -3822,45 +3812,16 @@ body[data-op=':'] {
     transform: translateY(-14px) rotate(-6deg);
   }
 }
-.sc-tog {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-  margin-top: -2px;
-  padding: 0;
-  color: light-dark(#3a3a3f, #d1d1d6);
-  font-size: 14px;
-  font-weight: 800;
-}
-.sc-tog .chev {
-  width: 14px;
-  height: 14px;
-  transform: rotate(90deg);
-  transition: transform 0.2s;
-}
-.sc.open .sc-tog .chev {
-  transform: rotate(-90deg);
-}
-.sc-bar {
-  display: flex;
-  gap: 4px;
-  margin: 16px 0 0;
-}
-.sc-bar i {
-  flex: 1;
-  height: 8px;
-  border-radius: 4px;
-  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.14));
-}
-.sc-bar i.on {
-  background: var(--ink);
-}
-/* la partie dépliée : une ligne par étape (faite : coche), puis la porte, le test, ton niveau */
-.sc-more {
+/* les étapes, une par ligne (faite : coche et barrée ; la prochaine : en couleur et encadrée), puis la porte et le test */
+.sc-list {
   display: grid;
   gap: 6px;
-  margin-top: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sc > .porte {
+  margin-top: 6px;
 }
 .sc-st,
 .sc .porte {
@@ -3884,6 +3845,14 @@ body[data-op=':'] {
   color: var(--mute);
   font-size: 13px;
   font-weight: 800;
+}
+.sc-st .ch-op {
+  width: 22px;
+  height: 22px;
+  margin-right: 6px;
+  border-radius: 7px;
+  font-size: 16px;
+  vertical-align: 1px;
 }
 .sc-st.ok b {
   color: var(--mute);
@@ -3913,6 +3882,10 @@ body[data-op=':'] {
   border-radius: 10px;
   background: var(--bg);
   color: var(--ink);
+}
+.sc-st.nx {
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2px var(--ink);
 }
 .sc-st.nx .ic {
   background: var(--op);
@@ -3978,54 +3951,83 @@ body[data-op=':'] {
   width: 30px;
   height: 26px;
 }
-/* ton niveau dans Mon programme (dans la partie dépliée) : il ouvre le parcours ALL IN */
-.sc-lv {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 11px 12px;
-  border-radius: 16px;
-  background: light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
-  text-align: left;
+/* le chemin : des ronds à plat, des pointillés (noirs : fait), un halo sur la leçon en cours, ton canard à côté */
+/* le choix du chemin, au-dessus du parcours : All in, tes opérations, puis les autres en pointillés (+ : les ajouter) */
+.opbar {
+  margin: 28px 4px 0;
 }
-.sc-lv > span {
-  flex: 1;
-}
-.sc-lv b {
-  display: block;
-  font-size: 15px;
-  font-weight: 800;
-}
-.sc-lv small {
-  display: block;
-  margin-top: 1px;
-  color: var(--mute);
+.opbar h2 {
+  margin: 0;
   font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.opcs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.opc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: light-dark(color-mix(in srgb, var(--c) 28%, #fff), color-mix(in srgb, var(--c) 22%, #1c1c1e));
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+}
+.opc i {
+  font-size: 28px;
+  font-style: normal;
+  line-height: 1;
+}
+.opc.on {
+  background: var(--c);
+  color: #1c1c1e;
+  box-shadow: inset 0 0 0 2.5px #1c1c1e;
+}
+.opc[data-opc='all'] {
+  background: var(--card);
+}
+.opc[data-opc='all'].on {
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+}
+.opc.add {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--dot);
+  color: var(--mute);
+  border: none;
+  outline-offset: 2px;
+}
+.opc.add em {
+  position: absolute;
+  right: -5px;
+  top: -5px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-style: normal;
+  line-height: 20px;
+  text-align: center;
+}
+.opbar p {
+  margin: 8px 0 0;
+  color: var(--mute);
+  font-size: 14px;
   font-weight: 700;
 }
-.sc-mini {
-  flex: none;
-  width: 64px;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--dot);
-}
-.sc-mini i {
-  display: block;
-  height: 100%;
-  border-radius: 3px;
-  background: var(--ink);
-}
-.sc-lv .chev {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: light-dark(#c7c7cc, #48484a);
-}
-
-/* le chemin : des ronds à plat, des pointillés (noirs : fait), un halo sur la leçon en cours, ton canard à côté */
 .ch-sec {
   display: flex;
   justify-content: space-between;

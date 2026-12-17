@@ -1,6 +1,7 @@
 // Le premier lancement (4 écrans : ton pseudo, ce que tu veux travailler, ton temps par jour, le test de départ,
 // puis l'œuf qui éclot : 17d-oeuf.js) et ces mêmes choix dans Réglages (« Ma séance »). Ils sont rangés dans
-// S.pref ; l'app ne montre que les opérations choisies (myOps, 01-donnees.js) et le programme du jour tient dans
+// S.pref ; la séance et les jeux restent dans les opérations choisies (myOps, 01-donnees.js ; les autres
+// s'ajoutent d'un toucher au-dessus du parcours : 07-parcours.js) et le programme du jour tient dans
 // le temps choisi (17-programme.js : BUDGET).
 
 // ce que tu veux travailler : une ou plusieurs opérations
@@ -83,7 +84,7 @@ function onbShow() {
     () =>
       `${egg}<h2>Choisis ton pseudo</h2><p>C'est ton nom quand tu joues en ligne avec tes amis.</p><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
     () =>
-      `<h2>Tu veux travailler quoi&nbsp;?</h2><p>Une ou plusieurs. L'app ne te montre que ça.</p>${opChoices(OB.ops)}`,
+      `<h2>Tu veux travailler quoi&nbsp;?</h2><p>Une ou plusieurs. Tu pourras en ajouter plus tard.</p>${opChoices(OB.ops)}`,
     () =>
       `<h2>Combien de minutes par jour&nbsp;?</h2><p>Ta séance du jour tient dans ce temps.</p>${minChoices(OB.min)}`,
     () =>
@@ -159,7 +160,7 @@ function openPref(kind) {
     note = started ? '<p class="mute ob-note">Ça compte dès demain.</p>' : '';
   $('prefIn').innerHTML =
     kind === 'op'
-      ? `<h2>À travailler</h2><p class="mute">L'app ne te montre que ça.</p>${opChoices(myOps())}${note}`
+      ? `<h2>À travailler</h2><p class="mute">Ta séance du jour mélange ce que tu coches.</p>${opChoices(myOps())}${note}`
       : `<h2>Temps par jour</h2><p class="mute">Ta séance tient dans ce temps.</p>${minChoices(prefMin())}${note}`;
   $('prefSheet').classList.add('on');
   sfx('open');
