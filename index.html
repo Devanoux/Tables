@@ -703,12 +703,14 @@
     </nav>
     <div class="opsl" id="opSl" aria-hidden="true">
       <p id="opSlName">Multiplication</p>
-      <div>
-        <span data-op="x">×</span><span data-op="+">+</span><span data-op="-">−</span
-        ><span data-op=":">÷</span
-        ><span data-op="all"
-          ><i>ALL<br />IN</i></span
-        >
+      <div role="group" aria-label="Choisir l'opération">
+        <button type="button" data-op="x" aria-label="Multiplication">×</button
+        ><button type="button" data-op="+" aria-label="Addition">+</button
+        ><button type="button" data-op="-" aria-label="Soustraction">−</button
+        ><button type="button" data-op=":" aria-label="Division">÷</button
+        ><button type="button" data-op="all" aria-label="All in : tout mélangé">
+          <i>ALL<br />IN</i>
+        </button>
       </div>
     </div>
 

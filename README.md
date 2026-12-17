@@ -3,7 +3,8 @@
 Une application web pour s'entraîner au calcul mental (multiplications, additions, soustractions, divisions), avec un
 canard à habiller et des jeux. Elle s'installe sur le téléphone (PWA) et marche aussi sans réseau.
 
-Le bouton du milieu de la barre du bas choisit l'opération : **×** → **+** → **−** → **÷** → **ALL IN**. Le parcours,
+Le bouton du milieu de la barre du bas choisit l'opération : un toucher ouvre la liste (**×**, **+**, **−**, **÷**,
+**ALL IN**), on touche celle qu'on veut ; appui long : on glisse le doigt et on relâche. Le parcours,
 les révisions, les progrès, le bilan et les jeux suivent ce choix (La Pêche, « ? × ? = 36 », reste en multiplication et
 sert aussi pour la division). **ALL IN** (`S.all`) mélange les quatre : les révisions et la course prennent les
 calculs de toutes les opérations, les jeux s'ouvrent avec les plus fragiles de toutes (comme une partie du programme,
@@ -36,11 +37,12 @@ canard (15 jours). Un joueur d'avant la version 91 voit aussi l'œuf à sa proch
 
 **L'accueil** (onglet Parcours) : les pastilles (série, pièces) en haut, le grand bonjour dessous, puis la carte
 de la séance du jour : le gros chiffre des étapes faites, le temps qui reste, ton canard (il ouvre Mon canard), une
-barre, une phrase sur ce qui t'attend (« Révisions, rattrapage et le jeu du jour. ») et un seul bouton. « Voir les
+barre, une phrase sur ce qui t'attend avec les quatre verbes (« Apprendre, réviser et jouer. ») et un seul bouton. « Voir les
 étapes » déplie la liste des étapes, la porte de la nouvelle table, le test de niveau et ton niveau dans Mon
 programme ; replié par défaut, le parcours se voit dès l'ouverture. Puis le chemin des leçons : des pastilles rondes
 sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
-côté de la leçon en cours.
+côté de la leçon en cours. Les unités finies à la suite sont repliées sur une ligne (« Tables de 1 à 4 ») : la toucher
+les montre. Les zones à toucher font au moins 44 px.
 
 Le texte reste court mais utile (v88 à v90) : Réviser explique la séance et dit combien de fois chaque calcul a été
 raté ; Réglages garde un sous-titre quand il apprend quelque chose ; dans Jeux, chaque tuile a un nom et une

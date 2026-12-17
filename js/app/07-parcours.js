@@ -1,7 +1,8 @@
 // Le parcours (écran d'accueil) et le test pour sauter des tables.
 
 const ZIG = [0, 52, 76, 52, 0, -52, -76, -52]; // décalage en zigzag des leçons sur le chemin
-let homeKey = ''; // le chemin n'est reconstruit que s'il a changé (opération, leçons faites)
+let homeKey = '', // le chemin n'est reconstruit que s'il a changé (opération, leçons faites)
+  foldOpen = false; // les unités finies dépliées
 // un calcul ne se coupe jamais en fin de ligne : « 1 × 8 = 8 » reste d'un seul morceau
 // (et pas de « : » ou de nombre tout seul en début de ligne)
 const nbOp = s =>
@@ -90,7 +91,14 @@ function renderHome(jump = false) {
   if (won.length) setTimeout(() => meritToast(won[0]), mg ? 3200 : 500);
   $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
   renderStreak();
-  const key = (ALL() ? 'all' : OP()) + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());
+  const key =
+    (ALL() ? 'all' : OP()) +
+    '|' +
+    foldOpen +
+    '|' +
+    JSON.stringify(S.path) +
+    '|' +
+    JSON.stringify(Duck.skin());
   if (key === homeKey && $('pathBox').firstChild) {
     if (!$('pathBox').querySelector('.ch-road')) drawRoads();
     renderProgram();
@@ -101,34 +109,68 @@ function renderHome(jump = false) {
   let html = '',
     z = 0,
     allDone = true;
+  // une unité du chemin : son en-tête et ses leçons
+  const unitHTML = u => {
+    const head = u.ls.find(e => e.type !== 'cp');
+    if (head) {
+      // l'en-tête de l'unité : son nom seulement ; ouverte → l'ampoule ouvre les astuces, fermée → » un test pour sauter jusqu'ici
+      const op = u.op,
+        open = head.st !== 'lock',
+        sym = ALL() ? `<i class="ch-op" style="--c:${OPCOL[op]}">${OPSYM[op]}</i>` : '';
+      html += `<button class="ch-uh ${open ? '' : 'lock'}" ${open ? 'data-tips' : 'data-jump'}="${u.t}" data-op="${op}"><span><b>${sym}${op === 'x' ? uNameOf(op, u.t) : ALL() ? `${uNameOf(op, u.t)} <small>${OPNAME[op].toLowerCase()}</small>` : uNameOf(op, u.t)}</b></span><span class="ib" aria-hidden="true">${svg(open ? 'bulb' : 'skip')}</span></button>`;
+    }
+    let nodes = '';
+    for (const e of u.ls) {
+      if (e.st !== 'done') allDone = false;
+      const off = ZIG[z++ % ZIG.length],
+        cur = e.st === 'cur',
+        first = cur && !Object.keys(S.path).length,
+        name = KIND[e.type].name,
+        cpTxt =
+          e.type === 'cp'
+            ? e.op === 'x'
+              ? `Révision des tables ${e.l.from} à ${e.l.to}`
+              : `Révision · ${OPCH[e.op][e.l.ch].toLowerCase()}`
+            : '';
+      nodes += `<div class="ch-row" style="--x:${off}px">${cur ? `<span class="ch-tag">${first ? 'Commencer' : 'Continuer'}</span>` : ''}<button class="ch-n ${e.st}${e.type === 'cp' ? ' cp' : ''}" data-op="${e.op}" data-id="${e.id}" style="--c:${OPCOL[e.op]}" aria-label="${cur ? (first ? 'Commencer' : 'Continuer') + ' : ' : ''}${e.type === 'cp' ? cpTxt : name}${e.st === 'lock' ? ' (verrouillée)' : e.st === 'done' ? ' (faite)' : ''}">${lessonIcon(e.type, e.st)}${e.st === 'done' ? `<i class="ck">${svg('ok')}</i>` : ''}</button>${cur ? Duck.icon(Duck.skin(), { cls: 'ch-dk' + (off > 0 ? ' l' : ''), flip: off <= 0 }) : ''}${e.type === 'cp' ? '<small class="ch-cp">Révision</small>' : ''}</div>`;
+    }
+    html += `<div class="ch-lane">${nodes}</div>`;
+  };
+  // Les unités finies à la suite sont repliées sur une ligne (audit v93 : l'accueil s'ouvrait sur la table de 1, la
+  // leçon en cours 3 à 7 écrans plus bas). La toucher les montre toutes ; « Replier » les range à nouveau.
+  const fold = run => {
+    if (!run.length) return;
+    const ts = run.filter(u => u.t != null),
+      x = ts.every(u => u.op === 'x'),
+      one = ts.length < 2,
+      name = !ts.length
+        ? 'Révision'
+        : one
+          ? uNameOf(ts[0].op, ts[0].t)
+          : x
+            ? `Tables de ${ts[0].t} à ${ts[ts.length - 1].t}`
+            : `${ts.length} unités`;
+    if (foldOpen) {
+      html += `<button class="ch-fold on" data-fold aria-expanded="true"><span><b>${name}</b><small>Finies · replier</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`;
+      for (const u of run) unitHTML(u);
+      return;
+    }
+    z += run.reduce((n, u) => n + u.ls.length, 0); // le zigzag reste le même, replié ou non
+    html += `<button class="ch-fold" data-fold aria-expanded="false"><i class="ck">${svg('ok')}</i><span><b>${name}</b><small>${one ? 'Finie · touche pour la revoir' : 'Finies · touche pour les revoir'}</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`;
+  };
   for (const sec of pathModel()) {
     html += `<div class="ch-sec"><h2>${sec.h}</h2><small>${sec.dn}/${sec.all}</small></div>`;
+    let run = [];
     for (const u of sec.units) {
-      const head = u.ls.find(e => e.type !== 'cp');
-      if (head) {
-        // l'en-tête de l'unité : son nom seulement ; ouverte → l'ampoule ouvre les astuces, fermée → » un test pour sauter jusqu'ici
-        const op = u.op,
-          open = head.st !== 'lock',
-          sym = ALL() ? `<i class="ch-op" style="--c:${OPCOL[op]}">${OPSYM[op]}</i>` : '';
-        html += `<button class="ch-uh ${open ? '' : 'lock'}" ${open ? 'data-tips' : 'data-jump'}="${u.t}" data-op="${op}"><span><b>${sym}${op === 'x' ? uNameOf(op, u.t) : ALL() ? `${uNameOf(op, u.t)} <small>${OPNAME[op].toLowerCase()}</small>` : uNameOf(op, u.t)}</b></span><span class="ib" aria-hidden="true">${svg(open ? 'bulb' : 'skip')}</span></button>`;
+      if (u.ls.every(e => e.st === 'done')) {
+        run.push(u);
+        continue;
       }
-      let nodes = '';
-      for (const e of u.ls) {
-        if (e.st !== 'done') allDone = false;
-        const off = ZIG[z++ % ZIG.length],
-          cur = e.st === 'cur',
-          first = cur && !Object.keys(S.path).length,
-          name = KIND[e.type].name,
-          cpTxt =
-            e.type === 'cp'
-              ? e.op === 'x'
-                ? `Révision des tables ${e.l.from} à ${e.l.to}`
-                : `Révision · ${OPCH[e.op][e.l.ch].toLowerCase()}`
-              : '';
-        nodes += `<div class="ch-row" style="--x:${off}px">${cur ? `<span class="ch-tag">${first ? 'Commencer' : 'Continuer'}</span>` : ''}<button class="ch-n ${e.st}${e.type === 'cp' ? ' cp' : ''}" data-op="${e.op}" data-id="${e.id}" style="--c:${OPCOL[e.op]}" aria-label="${cur ? (first ? 'Commencer' : 'Continuer') + ' : ' : ''}${e.type === 'cp' ? cpTxt : name}${e.st === 'lock' ? ' (verrouillée)' : e.st === 'done' ? ' (faite)' : ''}">${lessonIcon(e.type, e.st)}${e.st === 'done' ? `<i class="ck">${svg('ok')}</i>` : ''}</button>${cur ? Duck.icon(Duck.skin(), { cls: 'ch-dk' + (off > 0 ? ' l' : ''), flip: off <= 0 }) : ''}${e.type === 'cp' ? '<small class="ch-cp">Révision</small>' : ''}</div>`;
-      }
-      html += `<div class="ch-lane">${nodes}</div>`;
+      fold(run);
+      run = [];
+      unitHTML(u);
     }
+    fold(run);
   }
   if (allDone)
     html += `<div class="ch-end"><b>${ALL() ? 'Mon programme est fini&nbsp;!' : 'Parcours terminé&nbsp;!'}</b></div>`;
@@ -173,6 +215,10 @@ function drawRoads() {
   }
 }
 $('pathBox').onclick = e => {
+  if (e.target.closest('[data-fold]')) {
+    foldOpen = !foldOpen;
+    return renderHome();
+  }
   const b = e.target.closest('[data-tips],[data-jump],.ch-n');
   if (!b) return;
   // ALL IN : on passe dans l'opération de cette leçon (le bouton du milieu reste sur ALL IN)

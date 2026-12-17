@@ -536,9 +536,10 @@ function stepIcon(s) {
 // la carte de la séance : le gros chiffre des étapes faites, le temps, ton canard (il ouvre « Mon canard »), une barre,
 // une phrase sur ce qui t'attend et un seul bouton. « Voir les étapes » déplie la liste, la porte, le test et ton niveau.
 let scOpen = false;
-// « Révisions, rattrapage et le jeu du jour » : les étapes qui restent, en une phrase
+// « Apprendre, réviser et jouer » : les étapes qui restent, en une phrase, avec les quatre verbes (audit v93)
+const VERB = { lesson: 'apprendre', hard: "t'entraîner", mix: 'jouer', game: 'jouer' };
 function progSum(left) {
-  const n = [...new Set(left.map(s => stepInfo(s).t.split(' · ')[0].toLowerCase()))];
+  const n = [...new Set(left.map(s => VERB[s.k] || 'réviser'))];
   if (!n.length) return '';
   const t = n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : n[0];
   return cap(t) + '.';
@@ -659,7 +660,19 @@ $('prog').addEventListener('click', e => {
   if (e.target.closest('#scTog')) {
     sfx('tap');
     scOpen = !scOpen;
-    return renderProgram();
+    renderProgram();
+    // les étapes dépliées : le bouton « Commencer » reste visible au-dessus de la barre du bas (audit v93 : petit iPhone)
+    const b = $('progGo') || $('progChest'),
+      bar = document.querySelector('.tabs');
+    if (scOpen && b && bar) {
+      const d = b.getBoundingClientRect().bottom - bar.getBoundingClientRect().top + 12;
+      if (d > 0)
+        window.scrollBy({
+          top: d,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+        });
+    }
+    return;
   }
   if (e.target.closest('#filGo')) {
     // ton niveau : le parcours passe en ALL IN (Mon programme), et on descend jusqu'à la leçon en cours

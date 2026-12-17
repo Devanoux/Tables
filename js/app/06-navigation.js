@@ -112,7 +112,7 @@ function confirmBox(t, x, ok) {
   $('confirmSheet').classList.add('on');
 }
 
-// ================= Le bouton du milieu : × → + → − → ÷ → ALL IN =================
+// ================= Le bouton du milieu : ×, +, −, ÷ ou ALL IN =================
 // ALL IN (clé « all ») n'est pas une opération : S.all = true, S.op garde l'opération de la leçon en cours.
 // Il ne passe que par les opérations que tu as choisies (myOps) ; ALL IN seulement s'il y en a plusieurs.
 // Une seule : le bouton la montre, et un toucher rappelle qu'on change ça dans Réglages.
@@ -120,7 +120,6 @@ const OPSHORT = { x: 'Fois', '+': 'Plus', '-': 'Moins', ':': 'Divisé', all: 'Al
 const OPSEL = () => (myOps().length > 1 ? [...myOps(), 'all'] : myOps());
 const OPSELNAME = o => (o === 'all' ? 'All in · tout mélangé' : OPNAME[o]);
 const opSel = () => (ALL() ? 'all' : OP()); // le choix du bouton du milieu
-const opSelNext = o => OPSEL()[(OPSEL().indexOf(o) + 1) % OPSEL().length];
 // tes choix ont changé (Réglages) : le bouton revient sur une opération à toi
 function fitOpSel() {
   if (OPSEL().includes(opSel())) return;
@@ -141,7 +140,7 @@ function renderOpSw() {
   $('opSw').dataset.op = o;
   $('opSw').setAttribute(
     'aria-label',
-    `${o === 'all' ? 'All in : les quatre opérations mélangées' : `${OPSYM[o]} ${OPSHORT[o]} : ${OPNAME[o].toLowerCase()}`}. Touche pour changer`
+    `${o === 'all' ? 'All in : les quatre opérations mélangées' : `${OPSYM[o]} ${OPSHORT[o]} : ${OPNAME[o].toLowerCase()}`}. Touche pour choisir l'opération`
   );
   document.body.dataset.op = o;
 }
@@ -161,9 +160,10 @@ function setOp(o) {
   clearTimeout(ctT);
   ctT = setTimeout(() => t.classList.remove('on'), 1600);
 }
-// Toucher : opération suivante. Appui long : un sélecteur s'ouvre au-dessus, on glisse le doigt, on relâche pour choisir.
-// Au clavier (Entrée, Espace) : opération suivante.
-const opPress = { t: 0, on: false, open: false, hv: null };
+// Le bouton du milieu (audit v93 : il changeait d'opération sans demander, et son × ressemblait à « Fermer ») : un
+// toucher ouvre la liste des opérations au-dessus, on touche celle qu'on veut (ailleurs : la liste se ferme). Appui
+// long : la liste s'ouvre, on glisse le doigt, on relâche pour choisir. Au clavier : Entrée ouvre, Échap ferme.
+const opPress = { t: 0, on: false, open: false, stay: false, shut: false, hv: null };
 function opChoose(op) {
   if (op === opSel()) {
     // une seule opération choisie : rien à changer ici
@@ -187,13 +187,17 @@ function opSlPaint() {
     .forEach(s => {
       s.classList.toggle('cur', s.dataset.op === opSel());
       s.classList.toggle('hv', s.dataset.op === opPress.hv);
+      s.setAttribute('aria-pressed', s.dataset.op === opSel());
     });
   $('opSlName').textContent = OPSELNAME(opPress.hv || opSel());
 }
-function opSlShow(on) {
+// stay : ouverte d'un toucher (elle reste ouverte jusqu'au choix)
+function opSlShow(on, stay = false) {
   opPress.open = on;
-  opPress.hv = on ? opSel() : null;
+  opPress.stay = on && stay;
+  opPress.hv = on && !stay ? opSel() : null;
   $('opSl').classList.toggle('on', on);
+  $('opSl').setAttribute('aria-hidden', !on);
   $('opSw').setAttribute('aria-expanded', on);
   if (on) {
     opSlPaint();
@@ -201,18 +205,27 @@ function opSlShow(on) {
     buzz(10);
   }
 }
+// un toucher sur le bouton : la liste s'ouvre (une seule opération : on dit où en ajouter)
+function opOpen(kb) {
+  if (OPSEL().length < 2) return opChoose(opSel());
+  opSlShow(true, true);
+  if (kb) $('opSl').querySelector('.cur:not([hidden])')?.focus();
+}
 $('opSw').addEventListener('pointerdown', e => {
   if (e.button) return;
+  clearTimeout(opPress.t);
+  // déjà ouverte d'un toucher : toucher le bouton la referme
+  opPress.shut = opPress.open && opPress.stay;
+  if (opPress.shut) return;
   try {
     $('opSw').setPointerCapture(e.pointerId);
   } catch (_) {}
-  clearTimeout(opPress.t);
   opPress.on = true;
   $('opSw').classList.add('press');
   if (OPSEL().length > 1) opPress.t = setTimeout(() => opSlShow(true), 320);
 });
 $('opSw').addEventListener('pointermove', e => {
-  if (!opPress.open) return;
+  if (!opPress.open || opPress.stay) return;
   const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('#opSl [data-op]');
   if (el && el.dataset.op !== opPress.hv) {
     opPress.hv = el.dataset.op;
@@ -224,22 +237,47 @@ $('opSw').addEventListener('pointermove', e => {
 $('opSw').addEventListener('pointerup', () => {
   clearTimeout(opPress.t);
   $('opSw').classList.remove('press');
+  if (opPress.shut) {
+    opPress.shut = false;
+    return opSlShow(false);
+  }
   if (!opPress.on) return;
   opPress.on = false;
   if (opPress.open) {
+    // appui long : on choisit en relâchant le doigt
     const o = opPress.hv;
     opSlShow(false);
     if (o && o !== opSel()) opChoose(o);
-  } else opChoose(opSelNext(opSel()));
+  } else opOpen(false);
 });
 $('opSw').addEventListener('pointercancel', () => {
   clearTimeout(opPress.t);
   $('opSw').classList.remove('press');
   opPress.on = false;
-  opSlShow(false);
+  if (!opPress.stay) opSlShow(false);
 });
 $('opSw').addEventListener('click', e => {
-  if (e.detail === 0) opChoose(opSelNext(opSel())); // le doigt et la souris sont gérés au relâcher
+  if (e.detail !== 0) return; // le doigt et la souris sont gérés au relâcher
+  if (opPress.open) opSlShow(false);
+  else opOpen(true);
+});
+// la liste ouverte d'un toucher : on touche une opération
+$('opSl').addEventListener('click', e => {
+  const b = e.target.closest('[data-op]');
+  if (!b || !opPress.stay) return;
+  opSlShow(false);
+  if (b.dataset.op !== opSel()) opChoose(b.dataset.op);
+  $('opSw').focus({ preventScroll: true });
+});
+// toucher ailleurs, ou Échap : la liste se ferme
+document.addEventListener('pointerdown', e => {
+  if (opPress.stay && !e.target.closest('#opSl, #opSw')) opSlShow(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && opPress.open) {
+    opSlShow(false);
+    $('opSw').focus({ preventScroll: true });
+  }
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
 // l'onglet Jeux : La Pêche (? × ? = 36), Rectangles et Le mur servent pour la multiplication et la division ;

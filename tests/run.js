@@ -1653,6 +1653,79 @@ test('audit-peche', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 8. l'accueil : les tables finies repliées, les quatre verbes, le bouton du milieu, « Commencer » visible
+test('audit-accueil', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '+'] });
+  await p.setViewportSize({ width: 375, height: 667 });
+  await p.evaluate(() => {
+    for (const l of L)
+      if (l.t <= 4 || (l.type === 'cp' && l.to <= 4)) S.path[l.id] = { done: 1, best: 1, bestTime: 40 };
+    save();
+    homeKey = '';
+    go('home');
+  });
+  await p.waitForTimeout(300);
+  const h = await p.evaluate(() => ({
+    fold: [...document.querySelectorAll('#pathBox .ch-fold')].map(f => f.textContent),
+    done: document.querySelectorAll('#pathBox .ch-n.done').length,
+    cur: Math.round($('pathBox').querySelector('.ch-n.cur').getBoundingClientRect().top + scrollY),
+    sum: document.querySelector('#prog .sc-sum').textContent
+  }));
+  if (h.fold.length !== 1 || !/Tables de 1 à 4/.test(h.fold[0]) || h.done || h.cur > 1400)
+    throw new Error(`tables finies : ${JSON.stringify(h)}`);
+  if (
+    !/^(Apprendre|Réviser|T'entraîner|Jouer)/.test(h.sum) ||
+    /échauffement|atelier|mélange|rattrapage/i.test(h.sum)
+  )
+    throw new Error(`les quatre verbes : ${h.sum}`);
+  await p.click('#pathBox .ch-fold');
+  await p.waitForTimeout(200);
+  const ouvert = await p.evaluate(() => document.querySelectorAll('#pathBox .ch-n.done').length);
+  await p.click('#pathBox .ch-fold');
+  await p.waitForTimeout(200);
+  const ferme = await p.evaluate(() => document.querySelectorAll('#pathBox .ch-n.done').length);
+  if (!ouvert || ferme) throw new Error(`déplier : ${ouvert}, replier : ${ferme}`);
+  // le bouton du milieu : un toucher ouvre la liste, sans changer d'opération ; on choisit dans la liste
+  await p.click('#opSw');
+  await p.waitForTimeout(250);
+  const o1 = await p.evaluate(() => ({ on: $('opSl').classList.contains('on'), op: opSel() }));
+  if (!o1.on || o1.op !== 'x') throw new Error(`bouton du milieu : ${JSON.stringify(o1)}`);
+  await p.click('#opSl [data-op="+"]');
+  await p.waitForTimeout(250);
+  const o2 = await p.evaluate(() => ({ on: $('opSl').classList.contains('on'), op: opSel() }));
+  if (o2.on || o2.op !== '+') throw new Error(`choisir dans la liste : ${JSON.stringify(o2)}`);
+  await p.click('#opSw');
+  await p.waitForTimeout(250);
+  await p.mouse.click(30, 200);
+  await p.waitForTimeout(250);
+  if (await p.evaluate(() => $('opSl').classList.contains('on') || opSel() !== '+'))
+    throw new Error('toucher ailleurs ne ferme pas la liste');
+  // petit écran : les étapes dépliées, « Commencer » reste au-dessus de la barre du bas
+  await p.evaluate(() => {
+    setOp('x');
+    window.scrollTo(0, 0);
+  });
+  await p.waitForTimeout(200);
+  await p.click('#scTog');
+  await p.waitForTimeout(900);
+  const c = await p.evaluate(() => ({
+    go: Math.round($('progGo').getBoundingClientRect().bottom),
+    bar: Math.round(document.querySelector('.tabs').getBoundingClientRect().top)
+  }));
+  if (c.go > c.bar) throw new Error(`« Commencer » sous la barre : ${JSON.stringify(c)}`);
+  // les zones à toucher : au moins 44 px
+  const petits = await p.evaluate(() => {
+    go('settings');
+    return [...document.querySelectorAll('#settings button, .tabs button')]
+      .filter(e => e.offsetParent)
+      .map(e => e.getBoundingClientRect())
+      .filter(r => r.width < 44 || r.height < 44).length;
+  });
+  if (petits) throw new Error(`${petits} zones à toucher de moins de 44 px dans Réglages`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();
