@@ -18,8 +18,11 @@ encore rien à revoir dans celle-ci. Le test de départ place chacun au bon nive
 **Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler (une ou plusieurs
 opérations, cochées) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. L'app ne
 montre ensuite que les opérations choisies (`S.pref.ops`, `myOps()`) : le bouton du milieu, ALL IN (seulement s'il y en
-a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La longueur de la séance suit le
-temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Tout se change dans Réglages, « Ma séance ».
+a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La séance remplit le temps
+choisi, en minutes réelles (`BUDGET`, `17-programme.js`) : des étapes plus longues, pas plus nombreuses (révisions, leçon,
+jeu sur la table du moment, atelier, les anciennes, les erreurs du jour, jeu du jour). Le nombre de calculs suit ton
+rythme (`S.rh`) ; une étape peut demander plusieurs parties (`r`), et Bulles ou La Pêche ne la cochent qu'avec 8 bonnes
+réponses. Tout se change dans Réglages, « Ma séance ».
 
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
 donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide

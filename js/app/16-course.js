@@ -1,6 +1,8 @@
 // Canard Race : la course elle-même (solo contre les bots ou en ligne) et le podium.
 
 let rbotT = null;
+// le nombre de bonnes réponses pour arriver : 20, ou ce que le programme du jour a prévu (mis.n, selon ton temps)
+const rGoal = () => (R && R.mis && R.mis.n) || GOAL;
 // mis : une course confiée par le programme du jour (les calculs choisis pour toi, l'étape cochée à l'arrivée)
 function startSolo(mis = null) {
   if (R) leaveRace(true);
@@ -91,7 +93,7 @@ function botTick() {
     if (p.bot && R.fins[p.id] == null && now >= R.bt[p.id]) {
       R.prog[p.id] = (R.prog[p.id] || 0) + 1;
       ch = true;
-      if (R.prog[p.id] >= GOAL) {
+      if (R.prog[p.id] >= rGoal()) {
         R.fins[p.id] = now - R.start;
         sfx('line');
       } else R.bt[p.id] = now + botDelay(p.bot);
@@ -240,7 +242,7 @@ function countdown(seed, ids, tables, max, op = 'x') {
   $('rq').textContent = '';
   $('ra').textContent = '';
   $('rfix').textContent = '';
-  $('rprog').textContent = `0 / ${GOAL}`;
+  $('rprog').textContent = `0 / ${rGoal()}`;
   $('rinfo').textContent = '';
   $('rclock').textContent = '0s';
   $('rcard').className = 'rcard';
@@ -336,10 +338,10 @@ function rcheck() {
     R.prog[R.me] = R.n;
     $('rcard').classList.add('good');
     sfx('hoof');
-    $('rprog').textContent = `${R.n} / ${GOAL}`;
+    $('rprog').textContent = `${R.n} / ${rGoal()}`;
     renderTrack();
     sendRoom('prog', { n: R.n });
-    if (R.n >= GOAL) {
+    if (R.n >= rGoal()) {
       finishRace();
       return;
     }
@@ -419,7 +421,7 @@ function renderTrack() {
         const n = R.prog[p.id] || 0,
           rk = order.indexOf(p.id),
           run = R.status === 'run' && rk < 0;
-        return `<div class="lane${p.id === R.me ? ' me' : ''}${run ? ' run' : ''}${p.bot && p.bot.ghost ? ' ghost' : ''}"><span class="nm">${rk >= 0 ? `<b>${rk + 1}${rk ? 'e' : 'er'}</b>` : ''}${esc(p.pseudo)}${p.id === R.me ? ' (toi)' : ''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n / GOAL})">${racerDuck(p)}</span></div>`;
+        return `<div class="lane${p.id === R.me ? ' me' : ''}${run ? ' run' : ''}${p.bot && p.bot.ghost ? ' ghost' : ''}"><span class="nm">${rk >= 0 ? `<b>${rk + 1}${rk ? 'e' : 'er'}</b>` : ''}${esc(p.pseudo)}${p.id === R.me ? ' (toi)' : ''}</span><span class="h" style="left:calc(22px + (100% - 98px) * ${n / rGoal()})">${racerDuck(p)}</span></div>`;
       })
       .join('');
 }
@@ -470,7 +472,7 @@ function renderPodium() {
   $('podList').innerHTML = rows
     .map(
       (r, i) =>
-        `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}<span class="pn">${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}</span><span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + GOAL}</span></div>`
+        `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}<span class="pn">${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}</span><span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + rGoal()}</span></div>`
     )
     .join('');
   $('podMain').textContent = R.mis

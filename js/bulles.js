@@ -702,7 +702,7 @@ function finish() {
   ST.serie = Math.max(ST.serie || 0, G.bestS);
   saveST();
   if (G.ok) appDay('bulles');
-  if (MIS && G.ok) appMissionDone(MIS);
+  if (MIS) appMissionDone(MIS, G.ok >= Math.min(8, MIS.keys.length)); // assez de bonnes réponses
   // pièces pour ton canard : 1 pour 2 bulles justes, +3 pour un record
   const coins = appCoins('bulles'); // pièces : ses calculs, et 2 pour un jeu différent du jour
   sfx(isRec && old ? 'perfect' : 'win');

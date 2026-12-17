@@ -99,12 +99,30 @@ function appMission(game) {
     ? M
     : null;
 }
-function appMissionDone(M) {
+// une partie de l'étape est jouée ; ok : elle compte (Bulles, La Pêche : assez de bonnes réponses, pas une partie
+// abandonnée tout de suite). Une étape peut demander plusieurs parties (r, selon ton temps par jour) : on les compte
+// (pl), et la fin de partie dit combien il en reste (appLessonHTML).
+let APP_MIS_LEFT = 0;
+function appMissionDone(M, ok = true) {
   const S = appLoad(),
-    P = S[M.pk];
-  if (P && P.d === M.d && P.steps && P.steps[M.i]) P.steps[M.i].done = true;
+    P = S[M.pk],
+    st = P && P.d === M.d && P.steps && P.steps[M.i];
+  APP_MIS_LEFT = 0;
+  if (!st || st.done) return;
+  if (ok) st.pl = (st.pl || 0) + 1;
+  if ((st.pl || 0) >= (st.r || 1)) st.done = true;
+  else APP_MIS_LEFT = ok ? (st.r || 1) - st.pl : -1;
   appSave(S);
 }
+// la phrase de fin de partie d'une étape pas encore finie
+const appMisHTML = () =>
+  APP_MIS_LEFT
+    ? `<div class="rev les"><h3>Programme du jour</h3><p>${
+        APP_MIS_LEFT < 0
+          ? 'Pas assez de bonnes réponses pour finir cette étape : rejoue une partie.'
+          : `Encore ${APP_MIS_LEFT} partie${APP_MIS_LEFT > 1 ? 's' : ''} pour finir cette étape.`
+      }</p></div>`
+    : '';
 // le bandeau « Programme du jour » sous le titre du menu, et « Suite du programme » à la place de « Menu »
 function appMissionUI(M, { after, hide = [], back }) {
   if (!M) return;
@@ -147,7 +165,9 @@ function appCoins(g) {
 function appLessonHTML() {
   const l = APP_SNAP ? memLesson(APP_SNAP, appLoad()) : null;
   APP_SNAP = null;
-  return l ? `<div class="rev les"><h3>${l.h}</h3><p>${l.t}</p></div>` : '';
+  const m = appMisHTML();
+  APP_MIS_LEFT = 0;
+  return m + (l ? `<div class="rev les"><h3>${l.h}</h3><p>${l.t}</p></div>` : '');
 }
 // pose l'encadré juste avant el (la liste « À revoir » de la feuille de fin), à la place de celui d'avant
 function appShowLesson(html, el) {

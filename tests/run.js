@@ -313,8 +313,19 @@ test('programme', async ({ b, url }) => {
       const n = await p.evaluate(() =>
         typeof FACTS !== 'undefined' ? FACTS.length : (G.rounds || G.cards || G.wall.bricks).length
       );
+      // trop peu de bonnes réponses : l'étape n'est pas cochée (audit v93 : 1 bonne réponse suffisait)
+      if (game === 'bulles' || game === 'peche') {
+        await p.evaluate(() => {
+          G.ok = G.score = 3;
+          finish();
+        });
+        if (await p.evaluate(i => !!appLoad()[appLoad().mis.pk].steps[i].done, iMix))
+          throw new Error(`${op} : ${game} coche l'étape avec 3 bonnes réponses`);
+        await evalMax(p, 'start()');
+        await p.waitForTimeout(500);
+      }
       await p.evaluate(() => {
-        G.ok = G.score = 3;
+        G.ok = G.score = 12;
         finish();
       });
       const done = await p.evaluate(i => {
@@ -547,9 +558,14 @@ test('bienvenue', async ({ b, url }) => {
     S.prog = null;
     const P = prog(),
       l = P.steps.find(s => s.k === 'lesson');
-    return { games: P.steps.filter(s => s.k === 'game').length, les: l && l.op };
+    return {
+      games: P.steps.filter(s => s.k === 'game').length,
+      min: P.steps.reduce((a, s) => a + stepInfo(s).min, 0),
+      les: l && l.op
+    };
   });
-  if (r2.games !== 2 || r2.les !== 'x') throw new Error(`séance de 20 minutes : ${JSON.stringify(r2)}`);
+  if (r2.games !== 1 || r2.les !== 'x' || Math.abs(r2.min - 20) > 1)
+    throw new Error(`séance de 20 minutes : ${JSON.stringify(r2)}`);
   // ALL IN : un jeu reçoit les calculs des quatre opérations (sans étape du programme à cocher)
   await p.evaluate(() => {
     for (const k of ['7x8', '6x9', '4x7', '3+8', '9+6', '14-6', '13-7', '56:8'])
@@ -1484,6 +1500,86 @@ test('audit-argent', async ({ b, url }) => {
   }));
   if (m.pc !== 450 || m.or !== 1000 || m.arc !== 700 || !m.disco || m.sept.ok || m.sept.need !== 9)
     throw new Error(`pièces, prix, À mériter : ${JSON.stringify(m)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// 6. la séance remplit le temps choisi : la somme des étapes fait 5, 10, 15 ou 20 minutes, avec des révisions ; la
+// course des révisions a la longueur prévue ; les erreurs du jour ; une faute n'efface plus un calcul bien su
+test('audit-temps', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url);
+  const r = await p.evaluate(() => {
+    // tables 1 à 5 apprises, leurs calculs sus depuis quelques jours
+    const end = FIL.findIndex(l => l.id === 't6-d');
+    for (const l of FIL.slice(0, end)) if (l.op === 'x') S.path[l.id] = { done: 1, best: 1, bestTime: 40 };
+    const T = TODAY();
+    for (let a = 1; a <= 5; a++)
+      for (let n = 1; n <= 10; n++)
+        S.facts[`${a}x${n}`] = {
+          ok: 4,
+          err: 0,
+          w: 0,
+          s: 4,
+          df: 5,
+          lr: wkAdd(T, -3),
+          up: wkAdd(T, -3),
+          box: 3,
+          next: T
+        };
+    save();
+    const out = {};
+    for (const m of [5, 10, 15, 20]) {
+      S.pref.min = m;
+      S[PK()] = null;
+      const st = prog().steps;
+      out[m] = {
+        min: st.reduce((a, s) => a + stepInfo(s).min, 0),
+        k: st.map(s => s.k).join(),
+        rev: (st.find(s => s.k === 'rev') || {}).n
+      };
+    }
+    return out;
+  });
+  for (const m of [5, 10, 15, 20]) {
+    const x = r[m];
+    if (Math.abs(x.min - m) > 1 || !/rev/.test(x.k))
+      throw new Error(`séance de ${m} minutes : ${JSON.stringify(x)}`);
+  }
+  if (!(r[20].rev > r[5].rev) || !/old/.test(r[15].k) || !/game/.test(r[10].k))
+    throw new Error(`séances : ${JSON.stringify(r)}`);
+  // la course des révisions : le nombre de bonnes réponses prévu (pas toujours 20)
+  const c = await p.evaluate(() => {
+    const st = prog().steps,
+      i = st.findIndex(s => s.k === 'rev');
+    runStep(st[i], i);
+    return { n: st[i].n, goal: rGoal() };
+  });
+  await p.waitForTimeout(300);
+  const txt = await p.evaluate(() => $('rprog').textContent);
+  if (c.goal !== c.n || txt !== `0 / ${c.n}`)
+    throw new Error(`course des révisions : ${JSON.stringify(c)} ${txt}`);
+  await p.evaluate(() => leaveRace(true));
+  // les erreurs du jour : cochée seule s'il n'y en a pas ; sinon, une séance avec les calculs ratés
+  const e = await p.evaluate(() => {
+    const P = prog(),
+      i = P.steps.findIndex(s => s.k === 'errs');
+    P.steps.slice(0, i).forEach(s => (s.done = true));
+    const seul = stepDone(P.steps[i]);
+    P.steps[i].done = false;
+    record({ op: 'x', a: 4, b: 7, t0: Date.now() - 3000 }, false, false, 'Test', 20);
+    const avec = stepDone(P.steps[i]);
+    runStep(P.steps[i], i);
+    return { seul, avec, quiz: Q && Q.items.some(it => it.a * it.b === 28), err: errsToday() };
+  });
+  if (!e.seul || e.avec || !e.quiz) throw new Error(`erreurs du jour : ${JSON.stringify(e)}`);
+  // une faute sur un calcul su depuis longtemps : il revient vite, sans repartir de zéro
+  const f = await p.evaluate(() => {
+    const T = TODAY(),
+      x = { ok: 20, err: 0, w: 0, s: 60, df: 3, lr: wkAdd(T, -30), box: 5 };
+    memReview(x, 'err', T);
+    return x;
+  });
+  if (f.s < 2 || f.s > 3 || f.box !== 1) throw new Error(`une faute efface tout : ${JSON.stringify(f)}`);
   sansErreur(p);
   await ctx.close();
 });

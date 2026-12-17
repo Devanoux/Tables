@@ -262,7 +262,7 @@ Une ligne par version publiée, dans l’ordre :
 - [x] Ajouter la copie de la progression (v95) et l’alerte si rien ne s’enregistre
 - [x] Refaire la première semaine (v96) : table de 1 en une leçon, test de départ, premier lancement coupé
 - [x] Passer au nouvel argent (v97) : barème, prix et reprise des pièces
-- [ ] Remplir vraiment le temps demandé
+- [x] Remplir vraiment le temps demandé (v98)
 - [ ] La Pêche : paire visible et nouvelle vitesse
 - [ ] Accueil : tables finies repliées, quatre verbes, bouton du milieu
 - [ ] Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché

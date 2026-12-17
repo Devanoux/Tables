@@ -1,7 +1,7 @@
 // Le premier lancement (4 écrans : ton pseudo, ce que tu veux travailler, ton temps par jour, le test de départ,
 // puis l'œuf qui éclot : 17d-oeuf.js) et ces mêmes choix dans Réglages (« Ma séance »). Ils sont rangés dans
 // S.pref ; l'app ne montre que les opérations choisies (myOps, 01-donnees.js) et le programme du jour tient dans
-// le temps choisi (17-programme.js : fitTime).
+// le temps choisi (17-programme.js : BUDGET).
 
 // ce que tu veux travailler : une ou plusieurs opérations
 const PREF_OPS = [
@@ -10,12 +10,12 @@ const PREF_OPS = [
   ['-', 'Soustractions', '15 − 8, 72 − 37'],
   [':', 'Divisions', '56 ÷ 7, avec ou sans reste']
 ];
-// ce que contient la séance selon le temps choisi (fitTime, 17-programme.js)
+// ce que contient la séance selon le temps choisi (BUDGET, 17-programme.js)
 const PREF_MINS = {
-  5: 'Révisions et leçon',
-  10: 'Révisions, leçon et jeu',
-  15: 'Révisions, leçon, atelier et jeux',
-  20: 'Tout, avec un jeu en plus'
+  5: 'Réviser et une leçon',
+  10: 'Réviser, une leçon et un jeu',
+  15: 'Réviser, une leçon, les anciennes et des jeux',
+  20: 'Tout, avec plus de parties'
 };
 const pastille = o => `<i class="ob-op" style="--c:${OPCOL[o]}">${OPSYM[o]}</i>`;
 // le résumé de Réglages : « Multiplications », « × + ÷ » ou « Tout »

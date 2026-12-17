@@ -108,12 +108,15 @@ function memR(f, T) {
 function memReview(f, res, T) {
   const D = f.df ?? 5;
   if (res === 'err') {
-    f.df = memClamp(D + 1.2, 1, 10);
-    f.s = f.s == null ? 0.4 : memClamp(f.s * 0.25, 0.3, 0.8);
+    // un calcul bien su (8 jours et plus) : une faute, c'est souvent un moment d'inattention. Il retombe à quelques
+    // jours (3 au plus) et revient demain, au lieu de repartir de zéro (audit v93 : « une seule faute efface tout »).
+    const well = f.s != null && f.s >= 8;
+    f.df = memClamp(D + (well ? 0.6 : 1.2), 1, 10);
+    f.s = f.s == null ? 0.4 : well ? Math.min(3, f.s * 0.25) : memClamp(f.s * 0.25, 0.3, 0.8);
     f.lr = T;
     f.up = null; // une réussite plus tard dans la journée le remet en route
-    f.box = 0;
-    f.next = T;
+    f.box = well ? 1 : 0;
+    f.next = well ? wkAdd(T, 1) : T;
     return;
   }
   if (f.s == null) {
