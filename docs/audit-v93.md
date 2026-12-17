@@ -266,11 +266,11 @@ Une ligne par version publiée, dans l’ordre :
 - [x] La Pêche : paire visible et nouvelle vitesse (v99)
 - [x] Accueil : tables finies repliées, quatre verbes, bouton du milieu (v100)
 - [x] Les jeux : réponse devinée, hasard, bot de Clash, rythme du Nombre caché (v101)
-- [x] Nouvel ordre du parcours mixte (v102 ; la table de 10 avant celle de 5 : v104)
+- [x] Nouvel ordre du parcours mixte (v102 ; × 10 essayée avant × 5 en v104, retirée en v105 : les tables restent dans l'ordre)
 - [x] Première idée : le retour du soir (v103)
 
 ## À décider
 
-- ~~Faut-il mettre × 10 avant × 5 et × 9, au prix de × 7 plus tard ?~~ Oui (v104).
+- ~~Faut-il mettre × 10 avant × 5 et × 9, au prix de × 7 plus tard ?~~ Non : les tables restent dans l'ordre, de 1 à 10 (v105).
 - Le mode histoire de Clash revient-il, ou reste-t-il caché ?
 - Le barème d’argent te convient-il, ou le veux-tu plus dur ? Une version stricte demande 350 jours avec la séance seule.

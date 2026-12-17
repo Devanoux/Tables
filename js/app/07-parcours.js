@@ -148,7 +148,7 @@ function renderHome(jump = false) {
         : one
           ? uNameOf(ts[0].op, ts[0].t)
           : x
-            ? `Tables de ${tabsTxt(ts.map(u => u.t))}`
+            ? `Tables de ${ts[0].t} à ${ts[ts.length - 1].t}`
             : `${ts.length} unités`;
     if (foldOpen) {
       html += `<button class="ch-fold on" data-fold aria-expanded="true"><span><b>${name}</b><small>Finies · replier</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`;
@@ -326,28 +326,22 @@ function jumpFrom() {
   const i = curIdx();
   if (i >= L.length) return UMAX() + 1;
   const l = L[i];
-  if (l.type !== 'cp') return l.t;
-  // une révision : les 3 dernières unités de son chapitre
-  const s = uSeq(OP()).filter(t => t >= l.from && t <= l.to);
-  return s[Math.max(0, s.length - 3)];
+  return l.type === 'cp' ? Math.max(l.from, l.to - 2) : l.t;
 }
-// t0 et t1 : la première et la dernière unité du test, dans l'ordre du parcours (× 10 vient avant × 5)
 function jumpPlan(t0, t1) {
-  const n = uRange(OP(), t0, t1).length,
+  const n = t1 - t0 + 1,
     total = n === 1 ? 10 : Math.min(24, 8 + 4 * n);
   return { total, need: total - Math.max(1, Math.round(total / 10)) };
 }
 function openJump(T) {
-  const op = OP(),
-    t1 = uPrev(op, T),
-    t0 = uRank(op, jumpFrom()) < uRank(op, T) ? jumpFrom() : t1,
-    ts = uRange(op, t0, t1),
+  const t0 = Math.min(jumpFrom(), T - 1),
+    t1 = T - 1,
     { total, need } = jumpPlan(t0, t1);
   $('lsTag').textContent = 'Test de passage';
   $('lsTag').style.background = '#F2D27A';
   $('lsTitle').textContent = isX() ? `Sauter à la table de ${T}` : `Sauter à « ${uName(T)} »`;
   $('lsText').textContent = isX()
-    ? `${total} calculs ${ts.length === 1 ? 'de la table de ' + t0 : 'des tables ' + tabsTxt(ts)}, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant la table de ${T} est validé.`
+    ? `${total} calculs ${t0 === t1 ? 'de la table de ' + t0 : 'des tables ' + t0 + ' à ' + t1}, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant la table de ${T} est validé.`
     : `${total} calculs des étapes d'avant, chronométrés, sans indice ni seconde chance. Avec ${need} bonnes réponses du premier coup, tout ce qui est avant est validé.`;
   $('lsBest').textContent = '';
   const g = $('lsGo');
@@ -361,13 +355,12 @@ function openJump(T) {
 }
 function startJump(t0, t1) {
   const { total, need } = jumpPlan(t0, t1),
-    ts = uRange(OP(), t0, t1),
-    n = ts.length,
+    n = t1 - t0 + 1,
     pool = {},
     items = [];
-  for (const t of ts) pool[t] = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]);
+  for (let t = t0; t <= t1; t++) pool[t] = shuffle([2, 3, 4, 5, 6, 7, 8, 9, 11, 12]);
   for (let i = 0; i < total; i++) {
-    const t = ts[i % n];
+    const t = t0 + (i % n);
     if (!isX()) {
       items.push(uItem(t, 'Test de passage'));
       continue;

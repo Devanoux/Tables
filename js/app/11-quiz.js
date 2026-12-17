@@ -286,16 +286,15 @@ function finish() {
   dayDone(Q.day); // streak : toute séance terminée valide la journée (celle où elle a commencé)
   let newly = false;
   if (Q.jump && pass) {
-    // tout ce qui est avant l'unité qui suit t1 (dans l'ordre du parcours) est validé
-    const nx = uNext(OP(), Q.jump[1]),
-      end = nx ? L.findIndex(l => l.type !== 'cp' && l.t === nx) : L.length;
+    const t1 = Q.jump[1];
     newly = true;
-    for (const l of L.slice(0, end < 0 ? L.length : end)) {
-      const r = S.path[l.id] || { done: false, best: 0, bestTime: null };
-      r.done = true;
-      r.best = Math.max(r.best, score);
-      S.path[l.id] = r;
-    }
+    for (const l of L)
+      if (l.type === 'cp' ? l.to <= t1 : l.t <= t1) {
+        const r = S.path[l.id] || { done: false, best: 0, bestTime: null };
+        r.done = true;
+        r.best = Math.max(r.best, score);
+        S.path[l.id] = r;
+      }
   }
   if (Q.lesson != null && pass) {
     const id = L[Q.lesson].id,
@@ -356,9 +355,9 @@ function finish() {
     : !pass
       ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
       : Q.jump
-        ? (!uNext(OP(), Q.jump[1])
+        ? (Q.jump[1] >= UMAX()
             ? 'Test réussi : tout le parcours est validé !'
-            : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + uNext(OP(), Q.jump[1]) : 'à « ' + uName(uNext(OP(), Q.jump[1])) + ' »'} !`) +
+            : `Test réussi : tu passes directement ${isX() ? 'à la table de ' + (Q.jump[1] + 1) : 'à « ' + uName(Q.jump[1] + 1) + ' »'} !`) +
           streakTxt
         : (newly && Q.lesson + 1 < L.length
             ? L[Q.lesson].id === 'cp10'

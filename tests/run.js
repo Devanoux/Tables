@@ -377,8 +377,8 @@ test('depart', async ({ b, url }) => {
   }
   await p.waitForTimeout(600);
   const r = await p.evaluate(() => ({ cur: FIL[filCur()].id, niv: filNiv(), again: placeable() }));
-  // (la première étape du niveau 3 : + compléments à 100)
-  if (r.cur !== 'a6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  // (la première étape du niveau 3 : − compléments à 100)
+  if (r.cur !== 's6-d' || r.niv !== 2 || r.again) throw new Error(`test de départ : ${JSON.stringify(r)}`);
   await p.evaluate(() => switchOp('x'));
   // une erreur « table voisine » : elle est reconnue, et l'atelier la reprend
   const cc = await p.evaluate(() => {
@@ -1840,35 +1840,6 @@ test('audit-ordre', async ({ b, url }) => {
     return document.querySelector('#filGo small').textContent;
   });
   if (!/sur 3 /.test(lv)) throw new Error(`× seul, niveau 1 : ${lv}`);
-  // la table de 10 avant celle de 5 (version 104) : le parcours, la porte et le test de passage suivent cet ordre
-  const x = await p.evaluate(() => {
-    const ids = L.map(l => l.id);
-    for (const id of ids.slice(0, ids.indexOf('t4-d'))) S.path[id] = { done: 1, best: 1, bestTime: 40 };
-    save();
-    return {
-      ordre: ids.slice(ids.indexOf('t4-c'), ids.indexOf('t5-d') + 1).join(),
-      cp: ids.indexOf('cp10') - ids.indexOf('t9-c'),
-      prev5: gateFor('x', 5).prev,
-      prev10: gateFor('x', 10).prev,
-      jump: (openJump(5), $('lsText').textContent)
-    };
-  });
-  if (
-    x.ordre !== 't4-c,t10-d,t10-p,t10-c,t5-d' ||
-    x.cp !== 1 ||
-    x.prev5 !== 10 ||
-    x.prev10 !== 4 ||
-    !/des tables 4 et 10,/.test(x.jump)
-  )
-    throw new Error(`table de 10 avant 5 : ${JSON.stringify(x)}`);
-  const sauté = await p.evaluate(() => {
-    $('lessonSheet').classList.remove('on');
-    startJump(4, 10);
-    Q.first = Q.total;
-    finish();
-    return ['t4-c', 't10-c', 't5-d'].map(id => isDone(id)).join();
-  });
-  if (sauté !== 'true,true,false') throw new Error(`test de passage jusqu'à la table de 5 : ${sauté}`);
   sansErreur(p);
   await ctx.close();
 });

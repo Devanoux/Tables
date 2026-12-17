@@ -11,9 +11,7 @@ calculs de toutes les opérations, les jeux s'ouvrent avec les plus fragiles de 
 `S.mis` avec `all`), et le parcours montre Mon programme (les 5 niveaux).
 
 **Mon programme** (lot C) relie les quatre parcours en un seul fil de 5 niveaux de 9 étapes (Les bases, Jusqu'à 100,
-Les grandes tables, La division, Calcul mental expert ; chaque division juste après ses tables) qui passe d'une
-opération à l'autre. En ×, la table de 10 vient avant celle de 5 (`XORD`, `01-donnees.js`) : les astuces de × 5, × 8 et
-× 9 partent de × 10. Le programme du jour est le
+Les grandes tables, La division, Calcul mental expert ; chaque division juste après ses tables) qui passe d'une opération à l'autre. Le programme du jour est le
 même pour toutes les opérations : sa leçon est la prochaine étape du fil. Ses révisions, son échauffement et son
 atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
 encore rien à revoir dans celle-ci. Le test de départ place chacun au bon niveau, toutes opérations confondues.

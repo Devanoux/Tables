@@ -133,13 +133,10 @@ function tipFor(a, b) {
 // (C7 : après la révision des tables 1 à 10, les tables de 11 et 12 en bonus, avec leur propre révision)
 const CP = { 3: [1, 3], 6: [1, 6], 10: [1, 10], 12: [11, 12], 15: [13, 15] },
   TMAX = 15;
-// L'ordre des tables dans le parcours (audit v93, décidé en version 104) : × 10 avant × 5, car les astuces de × 5
-// (la moitié de × 10), de × 8 et de × 9 (× 10 moins…) s'en servent. Une révision vient après la dernière de ses tables.
-const XORD = [1, 2, 3, 4, 10, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15];
 function buildL(op) {
   const r = [];
   if (op === 'x') {
-    for (const t of XORD) {
+    for (let t = 1; t <= TMAX; t++) {
       // la table de 1 : une seule leçon (audit v93 : 36 calculs de la table de 1 le premier jour)
       if (t === 1) r.push({ id: 't1-d', type: 'd', t });
       else
@@ -148,9 +145,7 @@ function buildL(op) {
           { id: `t${t}-p`, type: 'p', t },
           { id: `t${t}-c`, type: 'c', t }
         );
-      for (const [k, [from, to]] of Object.entries(CP))
-        if (XORD.filter(n => n >= from && n <= to).at(-1) === t)
-          r.push({ id: `cp${k}`, type: 'cp', from, to });
+      if (CP[t]) r.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
     }
     return r;
   }
@@ -189,26 +184,6 @@ const myOps = () => {
 const isMine = op => myOps().includes(op);
 // une « unité » du parcours : une table (×) ou une étape (+, −, ÷) ; les fonctions …Of prennent l'opération
 const umaxOf = op => (op === 'x' ? TMAX : OPU[op].length);
-// l'ordre des unités d'une opération dans son parcours (× : XORD ; +, −, ÷ : 1, 2, 3…), l'unité d'avant et d'après
-// (0 : aucune), et les unités de a à b dans cet ordre
-const uSeq = op => (op === 'x' ? XORD : Array.from({ length: umaxOf(op) }, (_, i) => i + 1));
-const uPrev = (op, t) => uSeq(op)[uSeq(op).indexOf(t) - 1] || 0;
-const uNext = (op, t) => uSeq(op)[uSeq(op).indexOf(t) + 1] || 0;
-const uRank = (op, t) => uSeq(op).indexOf(t);
-const uRange = (op, a, b) => uSeq(op).slice(uRank(op, a), uRank(op, b) + 1);
-// « 3, 4 et 10 », « 1 à 5 et 10 » : une liste de tables, les suites de 3 ou plus resserrées
-function tabsTxt(list) {
-  const s = [...list].sort((a, b) => a - b),
-    parts = [];
-  for (let i = 0; i < s.length; ) {
-    let j = i;
-    while (s[j + 1] === s[j] + 1) j++;
-    if (j - i >= 2) parts.push(`${s[i]} à ${s[j]}`);
-    else for (let k = i; k <= j; k++) parts.push(String(s[k]));
-    i = j + 1;
-  }
-  return parts.length > 1 ? parts.slice(0, -1).join(', ') + ' et ' + parts.at(-1) : parts[0] || '';
-}
 const uNameOf = (op, t) => (op === 'x' ? `Table de ${t}` : OPU[op][t - 1].n);
 const uColorOf = (op, t) => (op === 'x' ? COLORS[t] : OPU[op][t - 1].c);
 const uKeysOf = (op, t) =>
