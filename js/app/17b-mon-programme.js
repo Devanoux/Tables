@@ -91,6 +91,8 @@ const NIV = [
 ];
 // le numéro d'une unité dans son parcours (× : la table ; +, −, ÷ : le rang de l'étape)
 const refT = (op, ref) => (op === 'x' ? ref : OPU[op].findIndex(u => u.id === ref) + 1);
+// la dernière leçon d'une unité dans son parcours (le défi ; la découverte pour la table de 1)
+const unitEnd = (op, t) => LOF[op].findLastIndex(l => l.type !== 'cp' && l.t === t);
 // le fil : chaque leçon (et chaque révision) avec son opération, son niveau et son unité
 function buildFil() {
   const out = [],
@@ -99,7 +101,7 @@ function buildFil() {
     for (const [op, ref] of nv.u) {
       const t = refT(op, ref),
         Lo = LOF[op],
-        end = Lo.findIndex(l => l.type === 'c' && l.t === t);
+        end = unitEnd(op, t);
       for (let i = pos[op] || 0; i <= end; i++) out.push(Object.assign({}, Lo[i], { op, niv }));
       pos[op] = end + 1;
     }
@@ -132,8 +134,9 @@ function unlockedOf(op, id) {
   const i = LOF[op].findIndex(l => l.id === id);
   return i <= 0 || isDone(LOF[op][i - 1].id);
 }
-// une unité est faite quand ses trois leçons le sont (découverte, pratique, défi)
-const unitDone = (op, t) => ['d', 'p', 'c'].every(k => isDone(`${OPPRE[op]}${t}-${k}`));
+// une unité est faite quand ses leçons le sont (découverte, pratique, défi)
+// (la table de 1 n'a que sa découverte)
+const unitDone = (op, t) => LOF[op].filter(l => l.type !== 'cp' && l.t === t).every(l => isDone(l.id));
 
 // ================= Test de départ (lots B8 et C4) =================
 // Au tout début, un test d'environ 5 minutes place chacun au bon niveau, toutes opérations confondues : jamais de
@@ -141,6 +144,7 @@ const unitDone = (op, t) => ['d', 'p', 'c'].every(k => isDone(`${OPPRE[op]}${t}-
 // plus une erreur (aucune s'il est court) ; une réponse trop lente compte comme une erreur. Le test s'arrête à la fin
 // du premier niveau raté. Sont validés : les niveaux réussis, et dans le niveau raté les unités réussies, chaque
 // opération gardant son ordre (on ne saute pas une étape ratée). Leurs calculs ont reçu leur mémoire pendant le test.
+// Une unité ratée n'est jamais validée ; sa première faute a droit à une 2e chance (un autre calcul, plus tard).
 const PLACE = { ms: 10000 };
 // (« Je débute » au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
 const placeable = () => !(S.place && (S.place.fil || S.place.skip)) && filNiv() <= 1;
@@ -177,6 +181,16 @@ function startPlace() {
 function placeNext(good, ms, it) {
   const P = Q.place,
     ok = good && ms < placeMs(it);
+  // une première faute dans une unité (une faute de frappe, peut-être) : une 2e chance, avec un autre calcul de la
+  // même unité à la fin du niveau ; c'est elle qui compte (audit v93 : une seule faute renvoyait au niveau 1)
+  P.tried = P.tried || {};
+  if (!ok && it.pu && !P.tried[it.pu]) {
+    P.tried[it.pu] = 1;
+    const [op, t] = it.pu.split('|');
+    Q.items.push(Object.assign(uItemOf(op, +t, it.label), { pu: it.pu }));
+    Q.total = Q.items.length;
+    return;
+  }
   if (it.pu) P.res[it.pu] = P.res[it.pu] !== false && ok;
   if (!ok) P.err++;
   if (P.err > P.allow + 1) {
@@ -207,7 +221,8 @@ function placeDone() {
   NIV.forEach((nv, n) =>
     nv.u.forEach(([op, ref]) => {
       const k = op + '|' + refT(op, ref);
-      if (n <= P.best || (n === P.best + 1 && P.res[k])) okU.add(k);
+      // une unité ratée n'est jamais validée, même dans un niveau réussi (audit v93)
+      if ((n <= P.best && P.res[k] !== false) || (n === P.best + 1 && P.res[k])) okU.add(k);
     })
   );
   let n = 0;
@@ -218,7 +233,7 @@ function placeDone() {
       continue;
     }
     if (!isDone(e.id)) S.path[e.id] = { done: true, best: 1, bestTime: null };
-    if (e.type === 'c') n++;
+    if (e.type !== 'cp' && LOF[e.op][unitEnd(e.op, e.t)].id === e.id) n++;
   }
   return n;
 }

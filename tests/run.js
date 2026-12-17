@@ -1375,6 +1375,73 @@ test('audit-copie', async ({ b, url }) => {
   await ctx.close();
 });
 
+// 4. la première semaine : la table de 1 en une leçon, le test de départ juste, le premier lancement qui reprend
+test('audit-debut', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { min: 10 });
+  const j1 = await p.evaluate(() => {
+    S[PK()] = null;
+    return {
+      L: buildL('x')
+        .slice(0, 3)
+        .map(l => l.id),
+      st: prog()
+        .steps.filter(s => s.k === 'lesson')
+        .map(s => s.id)
+    };
+  });
+  if (j1.L.join() !== 't1-d,t2-d,t2-p' || j1.st.join() !== 't1-d,t2-d')
+    throw new Error(`premier jour : ${JSON.stringify(j1)}`);
+  // le test de départ, en × : une faute de frappe au début (2e chance), la table de 3 ratée deux fois, puis
+  // tout faux au niveau 3. La table de 3 n'est pas validée, même si son niveau est réussi.
+  await p.evaluate(() => {
+    S.path = {};
+    save();
+    startPlace();
+  });
+  let tape = 0;
+  for (let n = 0; n < 160; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock)
+      tape = await p.evaluate(tape => {
+        const it = Q.items[Q.i],
+          faux = !tape++ || it.pu === 'x|3' || Q.place.niv > 1;
+        String(opAns(it) + (faux ? 1 : 0))
+          .split('')
+          .forEach(key);
+        check();
+        return tape;
+      }, tape);
+    await p.waitForTimeout(60);
+  }
+  await p.waitForTimeout(600);
+  const r = await p.evaluate(() => ({ t2: isDone('t2-c'), t3: isDone('t3-d'), cur: FIL[filCur()].id }));
+  if (!r.t2 || r.t3 || r.cur !== 't3-d') throw new Error(`test de départ : ${JSON.stringify(r)}`);
+  sansErreur(p);
+  await ctx.close();
+  // le premier lancement fermé après le pseudo : il reprend à la question suivante
+  const c2 = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const q = await c2.newPage();
+  await q.goto(url + 'index.html');
+  await q.evaluate(() => localStorage.clear());
+  await q.goto(url + 'index.html');
+  await q.waitForTimeout(300);
+  await q.fill('#obName', 'Neuf');
+  await q.click('#obGo');
+  await q.waitForTimeout(200);
+  await q.goto(url + 'index.html');
+  await q.waitForTimeout(400);
+  const o = await q.evaluate(() => ({ onb: $('onb').classList.contains('on'), i: OB.i, nom: S.name }));
+  if (!o.onb || o.i !== 1 || o.nom !== 'Neuf')
+    throw new Error(`premier lancement repris : ${JSON.stringify(o)}`);
+  await c2.close();
+});
+
 test('theme', async ({ b, url }) => {
   const ctx = await b.newContext({ colorScheme: 'light', viewport: { width: 390, height: 844 } });
   const p = await app(ctx, url, 'x');

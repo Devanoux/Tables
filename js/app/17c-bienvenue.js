@@ -57,11 +57,14 @@ function applyPrefOps() {
 // ---------- le premier lancement ----------
 const OB = { i: 0, ops: ['x'], min: 10 };
 const OB_N = 4;
+// S.onb : le premier lancement pas encore fini (audit v93 : fermer l'app après le pseudo sautait les autres
+// questions) ; { i : l'écran où il s'est arrêté, ops, min : les choix déjà faits }. Il reprend là.
 function startOnb() {
+  const R = S.onb && typeof S.onb === 'object' ? S.onb : null;
   Object.assign(OB, {
-    i: 0,
-    ops: S.pref && S.pref.ops ? myOps() : ['x'],
-    min: prefMin() === 15 ? 10 : prefMin()
+    i: R ? Math.min(OB_N - 1, R.i | 0) : 0,
+    ops: R && Array.isArray(R.ops) && R.ops.length ? R.ops : S.pref && S.pref.ops ? myOps() : ['x'],
+    min: R && PREF_MIN.includes(R.min) ? R.min : prefMin() === 15 ? 10 : prefMin()
   });
   go('onb');
   onbShow();
@@ -92,6 +95,7 @@ function onbShow() {
 // attend sur l'accueil : il éclot dès qu'on y arrive (tout de suite, ou après le test)
 function onbEnd(test) {
   S.pref = { ops: [...OB.ops], min: OB.min };
+  delete S.onb;
   if (!test) (S.place = S.place || {}).skip = TODAY(); // « Je débute » : on ne propose plus le test
   if (!Duck.hatched()) S.egg = 1;
   S[PK()] = null;
@@ -109,6 +113,7 @@ $('obStep').addEventListener('click', e => {
   buzz(8);
   if (o) OB.ops = toggleOp(OB.ops, o.dataset.po);
   if (m) OB.min = +m.dataset.pm;
+  if (S.onb) onbKeep();
   onbShow();
 });
 $('obStep').addEventListener('keydown', e => {
@@ -123,11 +128,18 @@ $('obGo').onclick = () => {
   sfx('tap');
   if (OB.i === 3) return onbEnd(true);
   OB.i++;
+  onbKeep();
   onbShow();
 };
+// on garde où on en est, au cas où l'app serait fermée avant la fin
+function onbKeep() {
+  S.onb = { i: OB.i, ops: [...OB.ops], min: OB.min };
+  save();
+}
 $('obBack').onclick = () => {
   sfx('tap');
   OB.i = Math.max(0, OB.i - 1);
+  onbKeep();
   onbShow();
 };
 $('obSkip').onclick = () => {

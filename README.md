@@ -21,6 +21,10 @@ montre ensuite que les opérations choisies (`S.pref.ops`, `myOps()`) : le bouto
 a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La longueur de la séance suit le
 temps choisi (moins d'étapes à 5 minutes, un deuxième jeu à 20). Tout se change dans Réglages, « Ma séance ».
 
+Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
+donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide
+jamais une unité ratée. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
+
 **L'éclosion** (`17d-oeuf.js`) termine le premier lancement (après le test, s'il est fait) : un œuf, cinq touchers
 pour le fendre, il tombe sur le côté et le caneton sort : « Voici ton mini toi ». Ton canard est unique : son ADN
 (`S.dna`, dans `js/duck.js`) fixe sa couleur d'origine, sa houppette, ses joues, une marque, ses yeux et son bec, et lui
@@ -206,7 +210,7 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `vf-v1`             | Vrai ou faux express : nombre de cartes jouées et de pièges repérés                         |
 | `mur-v1`            | Le mur : nombre de briques posées et de murs sans erreur                                    |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
-| `tables-token`      | le jeton du compte en ligne (créé avec le pseudo)                                           |
+| `tables-token`      | le jeton du compte en ligne (créé à la première partie en ligne)                            |
 
 **Ma progression** (Réglages) garde une copie de toutes ces clés, sauf le jeton, dans un fichier JSON (partagé ou
 téléchargé), et la reprend (`copyData`, `restoreCopy` dans `09-progres.js`). Si une sauvegarde ne peut pas s'écrire
@@ -246,6 +250,7 @@ l'étape à la fin. Sans `?prog`, un jeu reste libre.
 
 ## Jeu en ligne
 
-Canard Race et Clash utilisent le même serveur (`https://table.devanoux.fr`) : un compte créé avec le pseudo,
+Canard Race et Clash utilisent le même serveur (`https://table.devanoux.fr`) : un compte créé avec le pseudo à la
+première partie en ligne (rien ne part au serveur avant),
 des salons à 4 lettres, des messages et un flux d'événements (SSE). Celui qui crée le salon fait tourner la partie
 et envoie l'état à l'autre joueur.

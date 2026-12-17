@@ -35,7 +35,7 @@ function setName(raw) {
     }
   }
   showName();
-  if (navigator.onLine) ensureAccount(false).catch(() => {}); // le compte en ligne est prêt pour plus tard
+  // (le compte en ligne n'est créé qu'à la première partie en ligne : rien ne part au serveur avant, audit v93)
   return '';
 }
 $('nameGo').onclick = () => {

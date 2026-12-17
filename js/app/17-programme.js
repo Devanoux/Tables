@@ -272,7 +272,11 @@ function buildProgram() {
       )
         steps.push({ k: 'lesson', op: FIL[j].op, id: FIL[j].id });
     }
-    if (next.type !== 'cp') [mixT, mixKind] = [{ op: next.op, t: next.t }, pool.length < 6 ? 'first' : 'own'];
+    // la table de 1 se fait en une leçon : la table de 2 suit le même jour, et c'est elle qu'on joue
+    const t2 = next.id === 't1-d' && FIL[ni + 1] && FIL[ni + 1].id === 't2-d' ? FIL[ni + 1] : null;
+    if (t2) steps.push({ k: 'lesson', op: 'x', id: 't2-d' });
+    if (next.type !== 'cp')
+      [mixT, mixKind] = [{ op: next.op, t: t2 ? 2 : next.t }, pool.length < 6 ? 'first' : 'own'];
   }
   // 4. l'atelier : ce qui coince (pas besoin s'il vient déjà d'être fait au 3)
   if (!heavy && !shut && !steps.some(s => s.k === 'hard') && (hard.length >= 3 || pairs.length))

@@ -31,7 +31,7 @@ if (location.hash === '#jeux') {
   go('games');
 }
 // la première fois : 4 écrans (pseudo, ce que tu veux travailler, ton temps par jour, le test de départ)
-if (!S.name) {
+if (!S.name || S.onb) {
   startOnb();
   if (token)
     api('/api/me')
@@ -42,7 +42,9 @@ if (!S.name) {
       .catch(() => {});
 } // ancien compte : on propose son pseudo
 // pour revoir l'éclosion : #oeuf (ton canard, sans rien changer) ou #oeuf-hasard (un canard au hasard)
-if (/^#oeuf/.test(location.hash) && S.name) {
+if (S.onb) {
+  // le premier lancement reprend : l'œuf attend qu'il soit fini
+} else if (/^#oeuf/.test(location.hash) && S.name) {
   const rnd = location.hash === '#oeuf-hasard';
   history.replaceState(null, '', location.pathname + location.search);
   startEgg(true, rnd ? { c: 'nat', d: Duck.random().d } : { c: 'nat', d: Duck.skin().d });

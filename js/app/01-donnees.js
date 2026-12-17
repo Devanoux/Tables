@@ -127,7 +127,7 @@ function tipFor(a, b) {
 }
 
 // ================= Le parcours =================
-// Multiplication : 3 leçons par table + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15.
+// Multiplication : 3 leçons par table (une seule pour la table de 1) + une révision (checkpoint) après les tables 3, 6, 10, 12 et 15.
 // Addition et soustraction : 3 leçons par étape (OPU, js/commun/operations.js) + une révision par chapitre.
 // L est le parcours de l'opération choisie : il est refait quand on change d'opération (setOp).
 // (C7 : après la révision des tables 1 à 10, les tables de 11 et 12 en bonus, avec leur propre révision)
@@ -137,11 +137,14 @@ function buildL(op) {
   const r = [];
   if (op === 'x') {
     for (let t = 1; t <= TMAX; t++) {
-      r.push(
-        { id: `t${t}-d`, type: 'd', t },
-        { id: `t${t}-p`, type: 'p', t },
-        { id: `t${t}-c`, type: 'c', t }
-      );
+      // la table de 1 : une seule leçon (audit v93 : 36 calculs de la table de 1 le premier jour)
+      if (t === 1) r.push({ id: 't1-d', type: 'd', t });
+      else
+        r.push(
+          { id: `t${t}-d`, type: 'd', t },
+          { id: `t${t}-p`, type: 'p', t },
+          { id: `t${t}-c`, type: 'c', t }
+        );
       if (CP[t]) r.push({ id: `cp${t}`, type: 'cp', from: CP[t][0], to: CP[t][1] });
     }
     return r;
