@@ -179,7 +179,7 @@ const gatePairs = op => (op === 'x' || op === ':' || op === '*' ? pairsNow('*') 
 function gateFor(op, T) {
   const diff = bigDiffs(op).length,
     pairs = gatePairs(op),
-    prev = T - 1,
+    prev = uPrev(op, T), // l'unité d'avant dans le parcours (× 10 vient avant × 5)
     keys =
       op === 'x'
         ? prev >= 2
@@ -787,12 +787,12 @@ function gateItems(n, op, T) {
   for (const [a, b] of gatePairs(op).slice(0, 2))
     for (const k of [a, b, a, b]) out.push(item(k, 'Paire qui se mélange'));
   const hard = gateHard(op).slice(0, Math.max(0, n - out.length)),
-    prev =
-      T > 1
-        ? (op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(T - 1, n + 2)) : uKeysOf(op, T - 1)).filter(
-            k => !hard.includes(k) && !(S.facts[k] && S.facts[k].box >= 2)
-          )
-        : [],
+    prev = uPrev(op, T)
+      ? (op === 'x'
+          ? Array.from({ length: 9 }, (_, n) => ck(uPrev(op, T), n + 2))
+          : uKeysOf(op, uPrev(op, T))
+        ).filter(k => !hard.includes(k) && !(S.facts[k] && S.facts[k].box >= 2))
+      : [],
     pk = pickWeak(prev, Math.max(0, n - out.length - hard.length)),
     rest = pickWeak(
       [...gateKeys(op)].filter(k => !hard.includes(k) && !pk.includes(k)),

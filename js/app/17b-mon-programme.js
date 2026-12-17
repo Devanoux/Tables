@@ -13,8 +13,8 @@
 // Repères scolaires (internes, jamais affichés ; à vérifier avec les attendus publiés par Éduscol) :
 // niveau 1 ≈ CP, 2 ≈ CE1, 3 ≈ CE2, 4 ≈ CM1, 5 ≈ CM2.
 // Le fil (audit v93) : 9 étapes par niveau, et chaque division peu après ses tables (avant : 2 à 15 étapes par
-// niveau, la première division en 27e). Chaque opération garde l'ordre de son parcours (× 10 reste après × 9, choisi
-// en version 78 : l'audit propose de la mettre avant × 5, c'est à trancher).
+// niveau, la première division en 27e). Chaque opération garde l'ordre de son parcours : en ×, la table de 10 vient
+// avant celle de 5 (XORD, 01-donnees.js), ce qui place ÷ 2, 5, 10 juste après.
 const NIV = [
   {
     n: 'Les bases',
@@ -33,31 +33,31 @@ const NIV = [
   },
   {
     n: 'Jusqu’à 100',
-    d: 'Les nombres à 2 chiffres, avec et sans retenue, les compléments à 100 ; les tables de 4 à 6, la première division.',
+    d: 'Les nombres à 2 chiffres, avec et sans retenue ; les tables de 4, 10 et 5, les premières divisions.',
     u: [
       ['+', '21s'],
       ['-', '21s'],
       ['x', 4],
+      ['x', 10],
       ['x', 5],
       [':', 'mf'],
+      [':', 'd25'],
       ['+', '21r'],
-      ['-', '21r'],
-      ['x', 6],
-      ['+', 'c100']
+      ['-', '21r']
     ]
   },
   {
     n: 'Les grandes tables',
-    d: 'Les tables de 7 à 10, 34 + 25 ; diviser par 2, 3, 4, 5 et 10.',
+    d: 'Les tables de 6 à 9, les compléments à 100, 34 + 25 ; diviser par 3 et 4.',
     u: [
+      ['+', 'c100'],
       ['-', 'c100'],
+      ['x', 6],
       ['x', 7],
       ['+', '22s'],
       ['-', '22s'],
       ['x', 8],
       ['x', 9],
-      ['x', 10],
-      [':', 'd25'],
       [':', 'd34']
     ]
   },
