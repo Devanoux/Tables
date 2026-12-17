@@ -958,11 +958,59 @@ function opPick(S, op, units) {
 // a, b : le calcul dans le sens où il était affiché ; g : la réponse donnée (pour comprendre une erreur).
 // La mémoire du calcul et le type d'erreur sont dans memoire.js (memNote) ; box et next en sont tirés.
 // gap : le calcul était montré à trou (37 + ? = 100, 5 × ? = 35) ; rest : { rest, rp } pour une division avec un reste
+// ---------- l'argent (audit v93) : l'app paie ce que tu retiens, pas la quantité ----------
+// Par jour (S.pay = { d, rev, ok : les calculs différents réussis, g : les jeux payés, c : { rev, ok } les pièces
+// gagnées par chaque règle }) :
+//  - un calcul revu au bon moment (ta mémoire allait l'oublier) et réussi : 1 pièce, 10 par jour au plus ;
+//  - des calculs différents réussis : 1 pièce pour 4, 12 par jour au plus ;
+//  - un jeu différent : 2 pièces, 2 jeux par jour au plus.
+// Ailleurs : un calcul su par cœur 5 (1 pour les tables de 1 et de 10, Duck.mastery), une leçon réussie 5 (une fois),
+// la séance du jour finie 10, plus 1 par jour de série (5 au plus), le bilan de la semaine 10 (dès 3 jours joués).
+// Rien pour les records, la vitesse ou les victoires.
+const PAY = { rev: 10, per: 4, okMax: 12, game: 2, games: 2 };
+function payToday(S, T = wkYmd(new Date())) {
+  if (!S.pay || S.pay.d !== T) S.pay = { d: T, rev: 0, ok: [], g: [], c: { rev: 0, ok: 0 } };
+  return S.pay;
+}
+function payCoins(S, n) {
+  if (n > 0) {
+    S.coins = (S.coins || 0) + n;
+    S.earned = (S.earned || 0) + n;
+  }
+  return Math.max(0, n);
+}
+// un calcul réussi : due, il était à revoir aujourd'hui
+function payCalc(S, k, due, T) {
+  const P = payToday(S, T);
+  let n = 0;
+  if (due && P.rev < PAY.rev) {
+    P.rev++;
+    P.c.rev++;
+    n++;
+  }
+  if (!P.ok.includes(k) && P.ok.length < PAY.per * PAY.okMax) {
+    P.ok.push(k);
+    if (P.ok.length % PAY.per === 0) {
+      P.c.ok++;
+      n++;
+    }
+  }
+  return payCoins(S, n);
+}
+// une partie d'un jeu (g) : 2 pièces, si c'est un jeu pas encore payé aujourd'hui (2 jeux par jour au plus)
+function payGame(S, g) {
+  const P = payToday(S);
+  if (P.g.includes(g) || P.g.length >= PAY.games) return 0;
+  P.g.push(g);
+  return payCoins(S, PAY.game);
+}
 function opRecord(S, op, a, b, ok, ms, src, slowAll, g, gap, rest) {
   const k = opKey(op, a, b, gap),
     T = wkYmd(new Date());
   S.facts = S.facts || {};
-  const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
+  const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null }),
+    due = f.s != null && f.lr !== T && memR(f, T) < 0.9; // ta mémoire allait l'oublier
+  if (ok) payCalc(S, k, due, T);
   if (ok) {
     f.ok++;
     f.w = Math.max(0, f.w - 1);

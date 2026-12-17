@@ -1174,7 +1174,8 @@ async function neuf(b, url, { ops = ['x'], min = 15, done = [], S0 = {} } = {}) 
           dna: 'k3x9a1z',
           hatch: '2026-01-01',
           pref: { ops, min },
-          place: { skip: 1 }
+          place: { skip: 1 },
+          migP: 1
         },
         S0
       );
@@ -1340,7 +1341,7 @@ test('audit-bugs', async ({ b, url }) => {
 
 // 3. garder une copie de sa progression, la reprendre ; un bandeau si rien ne s'enregistre
 test('audit-copie', async ({ b, url }) => {
-  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't1-p', 't1-c', 't2-d'], S0: { coins: 77 } });
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d', 't2-p', 't2-c'], S0: { coins: 77 } });
   const txt = await p.evaluate(() => {
     localStorage.setItem('phare-v1', '{"x":1}');
     const c = JSON.stringify(copyData());
@@ -1440,6 +1441,51 @@ test('audit-debut', async ({ b, url }) => {
   if (!o.onb || o.i !== 1 || o.nom !== 'Neuf')
     throw new Error(`premier lancement repris : ${JSON.stringify(o)}`);
   await c2.close();
+});
+
+// 5. l'argent : ce que tu retiens, pas la quantité ; un coffre par jour ; tes pièces d'avant × 3 ; À mériter
+test('audit-argent', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d'], S0: { coins: 0, earned: 0 } });
+  const r = await p.evaluate(() => {
+    // la table de 1 en boucle : 12 calculs différents au plus, donc 3 pièces, même 10 fois de suite
+    for (let i = 0; i < 10; i++)
+      for (let n = 1; n <= 12; n++) record({ op: 'x', a: 1, b: n, t0: Date.now() - 1500 }, true);
+    const boucle = S.coins;
+    // un coffre par jour, même si la séance est refaite
+    S[PK()] = null;
+    const P = prog();
+    P.steps.forEach(s => (s.done = true));
+    openChest();
+    const c1 = S.coins - boucle;
+    S[PK()] = null;
+    prog().steps.forEach(s => (s.done = true));
+    openChest();
+    const c2 = S.coins - boucle - c1;
+    // deux jeux différents par jour au plus, 2 pièces chacun
+    const g = [payGame(S, 'bulles'), payGame(S, 'bulles'), payGame(S, 'vf'), payGame(S, 'mur')];
+    return { boucle, c1, c2, g };
+  });
+  if (r.boucle !== 3 || r.c1 < 10 || r.c1 > 15 || r.c2 !== 0 || r.g.join() !== '2,0,2,0')
+    throw new Error(`barème : ${JSON.stringify(r)}`);
+  // une ancienne sauvegarde : pièces × 3 (jusqu'à 600) ; les prix de la boutique ; un habit à mériter
+  await p.evaluate(() => {
+    const A = JSON.parse(localStorage.getItem(KEY));
+    Object.assign(A, { coins: 150, migP: 0, best: 7 });
+    localStorage.setItem(KEY, JSON.stringify(A));
+  });
+  await p.reload();
+  await p.waitForTimeout(400);
+  const m = await p.evaluate(() => ({
+    pc: Duck.coins(),
+    or: Duck.CAT[0][2].or.p,
+    arc: Duck.CAT[0][2].arc.p,
+    disco: Duck.owns('h', 'afro'),
+    sept: Duck.merit('h', 'bandeau')
+  }));
+  if (m.pc !== 450 || m.or !== 1000 || m.arc !== 700 || !m.disco || m.sept.ok || m.sept.need !== 9)
+    throw new Error(`pièces, prix, À mériter : ${JSON.stringify(m)}`);
+  sansErreur(p);
+  await ctx.close();
 });
 
 test('theme', async ({ b, url }) => {

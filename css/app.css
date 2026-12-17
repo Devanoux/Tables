@@ -299,6 +299,21 @@ details ul {
 .coinwin:empty {
   display: none;
 }
+/* le détail des pièces (audit v93) : une ligne par règle, sous le total */
+.coinwin {
+  flex-wrap: wrap;
+}
+.coinwin small {
+  flex-basis: 100%;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--mute);
+  text-align: center;
+}
+.coinwin small b {
+  color: light-dark(#8a5a00, #ffc933);
+}
 .coinwin svg {
   width: 22px;
   height: 22px;

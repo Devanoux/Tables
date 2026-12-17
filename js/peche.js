@@ -712,7 +712,7 @@ function finish() {
   if (G.score) appDay('peche');
   if (MIS && G.score) appMissionDone(MIS);
   // pièces pour ton canard : 1 pour 2 justes, +3 pour un record (comme Bulles)
-  const coins = window.Duck ? Duck.earn(Math.round(G.ok / 2) + (isRec && G.score >= 5 ? 3 : 0)) : 0;
+  const coins = appCoins('peche'); // pièces : ses calculs, et 2 pour un jeu différent du jour
   sfx(isRec && old ? 'perfect' : 'win');
   const les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   setTimeout(() => {

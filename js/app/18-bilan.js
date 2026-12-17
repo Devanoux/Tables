@@ -318,7 +318,8 @@ function wrapSlides(B, P, preview) {
         : sp && sp > 2
           ? `Passer sous ${nf(Math.max(1.5, Math.floor(sp * 8.5) / 10))} s par calcul`
           : 'Apprendre 10 nouveaux calculs par cœur';
-  const gift = !preview && S.semGift !== B.w ? 10 + 2 * Math.min(7, nd) : 0,
+  // 10 pièces, dès 3 jours joués dans la semaine (audit v93)
+  const gift = !preview && S.semGift !== B.w && nd >= 3 ? 10 : 0,
     fav = games[0],
     // l'écart avec la semaine d'avant : vert si c'est mieux (moins de secondes pour la vitesse)
     dlt = (now, before, unit = '', lower = false) => {

@@ -83,9 +83,11 @@ const lessonIcon = (type, st) => svg(st === 'lock' ? 'lock' : type);
 
 // ---------- l'accueil : le bonjour, la séance du jour, puis le chemin ----------
 function renderHome(jump = false) {
-  const mg = Duck.mastery();
+  const mg = Duck.mastery(),
+    won = Duck.claimMerits(); // un habit « À mériter » que tu viens de mériter
   renderCoins();
-  if (mg) setTimeout(() => coinToast(mg, 'Calculs maîtrisés'), 500);
+  if (mg) setTimeout(() => coinToast(mg, 'Calculs sus par cœur'), 500);
+  if (won.length) setTimeout(() => meritToast(won[0]), mg ? 3200 : 500);
   $('hello').innerHTML = S.name ? `Salut ${esc(S.name)}&nbsp;!` : 'Salut&nbsp;!';
   renderStreak();
   const key = (ALL() ? 'all' : OP()) + '|' + JSON.stringify(S.path) + '|' + JSON.stringify(Duck.skin());

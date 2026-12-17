@@ -761,12 +761,13 @@ function openChest() {
     .concat(TODAY())
     .slice(-120);
   dayDone();
-  // 25 pièces, +2 par jour de série (jusqu'à +20) : revenir chaque jour rapporte plus
-  const n = 25 + 2 * Math.min(10, S.streak || 0);
-  Duck.earn(n);
+  // 10 pièces, +1 par jour de série (jusqu'à +5), une fois par jour (audit v93 : rater exprès le test de départ
+  // refaisait une séance, donc un 2e coffre)
+  const n = S.chestDay === TODAY() ? 0 : Duck.earn(10 + Math.min(5, S.streak || 0));
+  S.chestDay = TODAY();
   save();
   sfx('perfect');
-  coinToast(n, 'Coffre du jour');
+  if (n) coinToast(n, 'Coffre du jour');
   renderProgram();
   renderCoins();
 }

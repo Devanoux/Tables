@@ -104,6 +104,16 @@ function coinToast(n, why) {
   ctT = setTimeout(() => t.classList.remove('on'), 2600);
   renderCoins();
 }
+// un habit mérité (audit v93) : il arrive dans Mon canard
+function meritToast([cat, id]) {
+  const it = Duck.CAT.find(x => x[0] === cat)[2][id],
+    t = $('ctoast');
+  t.innerHTML = `${Duck.icon({ ...Duck.skin(), [cat]: id })}<span>Mérité : ${esc(it.n)}&nbsp;!</span>`;
+  t.classList.add('on');
+  sfx('perfect');
+  clearTimeout(ctT);
+  ctT = setTimeout(() => t.classList.remove('on'), 3200);
+}
 // le rayon ouvert, l'habit essayé (null : rien), l'écran d'où l'on vient (pour la flèche retour)
 let duckFrom = 'home';
 $('duckBack').onclick = () => go(duckFrom);
@@ -154,7 +164,7 @@ function renderWard() {
         tag = own
           ? `<span class="pr ok">${worn ? 'Porté' : 'À toi'}</span>`
           : it.x
-            ? `<span class="pr ex">${lockSVG}Clash</span>`
+            ? `<span class="pr ex">${lockSVG}À mériter</span>`
             : `<span class="pr${coins < it.p ? ' far' : ''}">${Duck.coinSVG(14)}${it.p}</span>`;
       return `<button class="dkit${worn ? ' worn' : ''}${on ? ' sel' : ''}${own ? '' : ' lockd'}" data-di="${id}" aria-pressed="${worn || on}">${Duck.icon({ ...sk, [cat]: id }, { cls: 'p' })}<span class="nm">${esc(it.n)}</span>${tag}</button>`;
     })
@@ -169,7 +179,11 @@ function renderWard() {
   if (sel == null) {
     b.dataset.a = '';
   } else if (it.x) {
-    b.textContent = `Bats ${it.x} dans Clash pour le gagner`;
+    // à mériter (audit v93) : il ne s'achète pas ; la condition et où tu en es
+    const m = Duck.merit(cat, sel);
+    b.textContent = m
+      ? `À mériter : ${m.n.replace(/\.$/, '')} (${m.have}/${m.need})`
+      : `Bats ${it.x} dans Clash`;
     b.disabled = true;
     b.dataset.a = '';
   } else {

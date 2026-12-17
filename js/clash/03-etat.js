@@ -24,6 +24,7 @@ const cv = $('cv'),
   br = document.createElement('canvas');
 
 function newGame(demo, net) {
+  if (!demo) appCoinStart(); // pour dire à la fin ce que la partie a rapporté
   sel = [];
   selSlot = -1;
   jpick = -1;

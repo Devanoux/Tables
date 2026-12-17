@@ -11,21 +11,21 @@
     nat: { n: 'Ta couleur', c: '#FFD23F', d: '#F0A500', k: '#6B4300', p: 0, o: 1 },
     jaune: { n: 'Jaune', c: '#FFD23F', d: '#F0A500', k: '#6B4300', p: 0 },
     menthe: { n: 'Menthe', c: '#8EE3C0', d: '#3FB58A', k: '#14553D', p: 0 },
-    rose: { n: 'Rose bonbon', c: '#FFB3C7', d: '#F27A9B', k: '#7A2840', p: 40 },
-    bleu: { n: 'Bleu ciel', c: '#9CCBFF', d: '#4A90E2', k: '#173F73', p: 40 },
-    orange: { n: 'Mandarine', c: '#FFB45E', d: '#F07D1A', k: '#6E3500', p: 40 },
-    vert: { n: 'Vert pomme', c: '#A8DD6E', d: '#5FA83A', k: '#2E5714', p: 50 },
-    violet: { n: 'Lavande', c: '#C9B0FF', d: '#8A63D2', k: '#3E2266', p: 50 },
-    noir: { n: 'Canard noir', c: '#3A3F4C', d: '#1C1F27', k: '#7A8194', p: 70 },
-    albinos: { n: 'Albinos', c: '#FFFFFF', d: '#DCDDE6', k: '#8C8FA3', e: '#D7263D', p: 90 },
-    arc: { n: 'Arc-en-ciel', c: 'url(#dkRain)', d: '#ffffff', k: '#7A4D9E', p: 150 },
-    or: { n: 'Canard en or', c: 'url(#dkGold)', d: '#D99A00', k: '#9A6A12', p: 200 }
+    rose: { n: 'Rose bonbon', c: '#FFB3C7', d: '#F27A9B', k: '#7A2840', p: 100 },
+    bleu: { n: 'Bleu ciel', c: '#9CCBFF', d: '#4A90E2', k: '#173F73', p: 100 },
+    orange: { n: 'Mandarine', c: '#FFB45E', d: '#F07D1A', k: '#6E3500', p: 100 },
+    vert: { n: 'Vert pomme', c: '#A8DD6E', d: '#5FA83A', k: '#2E5714', p: 180 },
+    violet: { n: 'Lavande', c: '#C9B0FF', d: '#8A63D2', k: '#3E2266', p: 180 },
+    noir: { n: 'Canard noir', c: '#3A3F4C', d: '#1C1F27', k: '#7A8194', p: 320 },
+    albinos: { n: 'Albinos', c: '#FFFFFF', d: '#DCDDE6', k: '#8C8FA3', e: '#D7263D', p: 320 },
+    arc: { n: 'Arc-en-ciel', c: 'url(#dkRain)', d: '#ffffff', k: '#7A4D9E', p: 700 },
+    or: { n: 'Canard en or', c: 'url(#dkGold)', d: '#D99A00', k: '#9A6A12', p: 1000 }
   };
   // les chapeaux sont dessinés autour de la tête (centre 4.2, -21.5, rayon 7.7)
   const HATS = {
     fleur: {
       n: 'Fleur',
-      p: 20,
+      p: 40,
       s:
         '<g transform="translate(-.5 -28.5)">' +
         [0, 1, 2, 3, 4]
@@ -38,52 +38,52 @@
     },
     casquette: {
       n: 'Casquette',
-      p: 25,
+      p: 40,
       s: '<path d="M-2.6-26.4Q4.2-35.2 11-26.4Z" fill="#E8504A" stroke="#9E2E22" stroke-width=".6"/><path d="M9.6-27.2h8q1 1.8-1.2 2.4H9.6z" fill="#C2412F"/><circle cx="4.2" cy="-31.2" r="1" fill="#fff"/>'
     },
     paille: {
       n: 'Chapeau de paille',
-      p: 25,
+      p: 40,
       s: '<ellipse cx="4.2" cy="-27.4" rx="11" ry="2.7" fill="#E9C46A" stroke="#A9822A" stroke-width=".7"/><path d="M-.9-27.8Q-.6-34.2 4.2-34.2T9.3-27.8Z" fill="#F2D27A" stroke="#A9822A" stroke-width=".7"/><path d="M-.6-29h9.6" stroke="#E8504A" stroke-width="1.5"/>'
     },
     marin: {
       n: 'Bonnet de marin',
-      p: 30,
+      p: 40,
       s: '<path d="M-2.2-27.2Q4.2-36.5 10.6-27.2Z" fill="#fff" stroke="#9AA7B8" stroke-width=".7"/><rect x="-2.6" y="-28.4" width="13.6" height="2.6" rx="1.2" fill="#2F6FD0"/><circle cx="4.2" cy="-33.4" r="1.7" fill="#E8504A"/>'
     },
     helice: {
       n: 'Bonnet à hélice',
-      p: 35,
+      p: 100,
       s: '<path d="M-2.6-26.4Q4.2-35.4 11-26.4Z" fill="#4FA3E3" stroke="#1F5E9E" stroke-width=".6"/><path d="M-2.2-27.4Q4.2-31.4 10.6-27.4" fill="none" stroke="#FFC933" stroke-width="1.4"/><path d="M4.2-33.4v-2.6" stroke="#56657A" stroke-width=".9"/><ellipse cx="1.4" cy="-36.2" rx="3" ry=".9" fill="#E8504A"/><ellipse cx="7" cy="-36.2" rx="3" ry=".9" fill="#4FB06A"/>'
     },
     toque: {
       n: 'Toque de chef',
-      p: 35,
+      p: 100,
       s: '<circle cx=".4" cy="-33.6" r="3.6" fill="#fff" stroke="#C9CED6" stroke-width=".6"/><circle cx="8" cy="-33.6" r="3.6" fill="#fff" stroke="#C9CED6" stroke-width=".6"/><circle cx="4.2" cy="-35.6" r="4.2" fill="#fff" stroke="#C9CED6" stroke-width=".6"/><path d="M-1.2-27.4h10.8v-4.6H-1.2z" fill="#fff" stroke="#C9CED6" stroke-width=".6"/>'
     },
     cowboy: {
       n: 'Chapeau de cowboy',
-      p: 40,
+      p: 100,
       s: '<path d="M-1.6-28.4Q-1-36 2-34Q4.2-35.2 6.4-34Q9.4-36 10-28.4Z" fill="#B37A48" stroke="#6E4524" stroke-width=".6"/><path d="M-1.4-29.4Q4.2-28 9.8-29.4v1.4Q4.2-26.6-1.4-28z" fill="#5E3A1C"/><path d="M-7.4-27.6Q4.2-23.4 15.8-27.6Q16.4-29.6 13.4-29.2Q4.2-26.8-5-29.2Q-8-29.6-7.4-27.6Z" fill="#A0673A" stroke="#6E4524" stroke-width=".6"/>'
     },
     pirate: {
       n: 'Tricorne de pirate',
-      p: 45,
+      p: 180,
       s: '<path d="M-6.5-26.8Q4.2-37.5 14.9-26.8Q4.2-30.2-6.5-26.8Z" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6" stroke-linejoin="round"/><path d="M-1.5-28.8Q4.2-36.6 9.9-28.8Z" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><circle cx="4.2" cy="-31" r="1.4" fill="#fff"/><path d="M3.2-30l2 2M5.2-30l-2 2" stroke="#2B2F3A" stroke-width=".5"/>'
     },
     haut: {
       n: 'Haut-de-forme',
-      p: 50,
+      p: 180,
       s: '<rect x="-1.2" y="-38.6" width="10.8" height="11" rx="1" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><rect x="-1.2" y="-30.6" width="10.8" height="2" fill="#E8504A"/><ellipse cx="4.2" cy="-27.6" rx="9" ry="1.9" fill="#2B2F3A" stroke="#7A8194" stroke-width=".6"/><path d="M.4-37.4v6" stroke="#fff" stroke-width=".8" opacity=".35"/>'
     },
     viking: {
       n: 'Casque de viking',
-      p: 60,
+      p: 320,
       s: '<path d="M-2.6-28Q-8-30-7.5-36Q-5-31-1.6-30.6Z" fill="#FFF4D6" stroke="#B8A47A" stroke-width=".6"/><path d="M11-28Q16.4-30 15.9-36Q13.4-31 10-30.6Z" fill="#FFF4D6" stroke="#B8A47A" stroke-width=".6"/><path d="M-3.2-25.6Q4.2-36.6 11.6-25.6Z" fill="#9AA7B8" stroke="#56657A" stroke-width=".7"/><rect x="-3.6" y="-26.8" width="15.6" height="2.2" rx="1" fill="#C9A24A"/>'
     },
     sorcier: {
       n: 'Chapeau de sorcier',
-      p: 70,
+      p: 320,
       s: '<path d="M-1.6-27.4L6.5-41.5 10-27.2Z" fill="#7B4FC0" stroke="#5B3596" stroke-width=".6" stroke-linejoin="round"/><path d="M-4.5-26.6Q4.2-23.8 12.9-26.6Q4.2-29.6-4.5-26.6Z" fill="#5B3596"/><path d="M5-34.4l.6 1.3 1.4.2-1 .9.3 1.4-1.3-.7-1.2.7.2-1.4-1-.9 1.4-.2z" fill="#FFC933"/>'
     },
     capitaine: {
@@ -113,7 +113,7 @@
     },
     couronne: {
       n: 'Couronne',
-      p: 90,
+      p: 320,
       s: '<path d="M-1.6-27.6l-1.2-6.4 3.4 3 3.6-4.8 3.6 4.8 3.4-3-1.2 6.4z" fill="#FFC933" stroke="#B88A23" stroke-width=".7" stroke-linejoin="round"/><circle cx="4.2" cy="-29.2" r="1" fill="#E8504A"/>'
     }
   };
@@ -122,40 +122,40 @@
   const EYES = {
     rondes: {
       n: 'Lunettes rondes',
-      p: 20,
+      p: 40,
       s:
         '<circle cx="6.9" cy="-23" r="3.3" fill="#fff" fill-opacity=".25" stroke="#2B2F3A" stroke-width=".9"/>' +
         arm
     },
     soleil: {
       n: 'Lunettes de soleil',
-      p: 30,
+      p: 40,
       s:
         '<rect x="3.3" y="-25.8" width="7.4" height="4.4" rx="1.8" fill="#14171F"/><path d="M4.4-25 l1.6 1.3" stroke="#fff" stroke-width=".7" opacity=".7"/>' +
         arm
     },
     coeur: {
       n: 'Lunettes cœur',
-      p: 35,
+      p: 100,
       s:
         '<path d="M6.9-19.9c-3.8-2.5-4.6-4.6-3.3-6 1-1.2 2.7-.8 3.3.5.6-1.3 2.3-1.7 3.3-.5 1.3 1.4.5 3.5-3.3 6z" fill="#FF5A8A" stroke="#B5285A" stroke-width=".7"/>' +
         arm
     },
     etoile: {
       n: 'Lunettes étoile',
-      p: 40,
+      p: 100,
       s:
         '<path d="M6.9-27.2l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#FFC933" stroke="#B88A23" stroke-width=".7" stroke-linejoin="round"/>' +
         arm
     },
     monocle: {
       n: 'Monocle',
-      p: 45,
+      p: 180,
       s: '<circle cx="6.9" cy="-23" r="3.2" fill="#fff" fill-opacity=".2" stroke="#C9A24A" stroke-width="1"/><path d="M6.9-19.8q-1.2 3.6-3.4 6" stroke="#C9A24A" stroke-width=".6" fill="none"/>'
     },
     cacheoeil: {
       n: 'Cache-œil',
-      p: 40,
+      p: 100,
       s: '<path d="M-3.2-27.8L11.8-20.4M-3-21.6L4-23.4" stroke="#1F232D" stroke-width=".9"/><ellipse cx="6.9" cy="-23.1" rx="3.3" ry="3.5" fill="#1F232D"/><path d="M5.6-25.2q1.2-.6 2.2.2" stroke="#fff" stroke-width=".5" opacity=".5" fill="none"/>'
     },
     moustache: {
@@ -170,7 +170,7 @@
     },
     masque: {
       n: 'Masque de ninja',
-      p: 55,
+      p: 180,
       s: '<path d="M-3.4-25.4Q4.2-27.2 11.8-24.8L11.6-21.2Q4.2-23.6-3.4-21.6Z" fill="#2B2F3A"/><path d="M-3-24l-4 1.6M-3-22.8l-3.6 3" stroke="#2B2F3A" stroke-width="1.3" stroke-linecap="round"/><ellipse cx="6.6" cy="-23.2" rx="2.3" ry="1.7" fill="#fff"/><circle cx="7.2" cy="-23.1" r="1.2" fill="#14171F"/>'
     }
   };
@@ -178,17 +178,17 @@
   const NECK = {
     noeud: {
       n: 'Nœud papillon',
-      p: 20,
+      p: 40,
       s: '<path d="M6-13.4l-4-2.4v4.8zM6-13.4l4-2.4v4.8z" fill="#E8504A" stroke="#9E2E22" stroke-width=".6" stroke-linejoin="round"/><circle cx="6" cy="-13.4" r="1.1" fill="#C2412F"/>'
     },
     echarpe: {
       n: 'Écharpe',
-      p: 30,
+      p: 40,
       s: '<path d="M-2-15.2Q4.2-11.6 11-15.4L11.4-12.6Q4.2-8.8-2.4-12.4Z" fill="#E8504A"/><path d="M-.8-13.4l-2.8 6 2.2.6 2.2-5.8z" fill="#C2412F"/><path d="M1-14.2l1.6.8M5-12.8l.2 1.8M8.6-13.4l-.2 1.8" stroke="#fff" stroke-width=".8"/>'
     },
     collier: {
       n: 'Collier de fleurs',
-      p: 35,
+      p: 100,
       s: [
         [-2, -14.6],
         [0.6, -12.6],
@@ -205,12 +205,12 @@
     },
     bouee: {
       n: 'Bouée canard',
-      p: 40,
+      p: 100,
       s: '<ellipse cx="-.5" cy="-5.6" rx="13" ry="4.4" fill="none" stroke="#fff" stroke-width="3.6"/><ellipse cx="-.5" cy="-5.6" rx="13" ry="4.4" fill="none" stroke="#E8504A" stroke-width="3.6" stroke-dasharray="6 6"/>'
     },
     medaille: {
       n: 'Médaille d’or',
-      p: 60,
+      p: 320,
       s: '<path d="M1-15l4 6.2 4-6.2" fill="none" stroke="#2F6FD0" stroke-width="1.6"/><circle cx="5" cy="-8.2" r="2.7" fill="#FFC933" stroke="#B88A23" stroke-width=".7"/><path d="M5-9.6v2.8" stroke="#B88A23" stroke-width=".7"/>'
     },
     ailes: {
@@ -221,7 +221,7 @@
     },
     cape: {
       n: 'Cape de héros',
-      p: 70,
+      p: 320,
       b: 1,
       s: '<path d="M-1-15.4Q-14-13-15.6 0Q-8-2.6 1-3.6Z" fill="#E8504A" stroke="#9E2E22" stroke-width=".7" stroke-linejoin="round"/><path d="M-4-12Q-11-9-12.4-2" stroke="#fff" stroke-width=".8" fill="none" opacity=".4"/>'
     }
@@ -233,6 +233,31 @@
     ['n', 'Accessoires', NECK]
   ];
   const catOf = k => CAT.find(x => x[0] === k)[2];
+  // Le rayon « À mériter » (audit v93) : ces habits ne s'achètent pas, ils montrent ce que tu sais. Chacun a sa
+  // condition : n, la phrase ; f(S), où tu en es : [fait, il faut]. (Le mode histoire de Clash les donne aussi.)
+  const sue = (S, k) => !!(S.facts && S.facts[k] && S.facts[k].box >= 4);
+  const tabsSues =
+    (...T) =>
+    S => {
+      const ks = [];
+      for (const t of T) for (let n = 2; n <= 10; n++) ks.push(t <= n ? t + 'x' + n : n + 'x' + t);
+      const u = [...new Set(ks)];
+      return [u.filter(k => sue(S, k)).length, u.length];
+    };
+  const nSues = n => S => [Math.min(n, Object.keys(S.facts || {}).filter(k => sue(S, k)).length), n];
+  const MERIT = {
+    'h:capitaine': { n: 'Les tables de 2, 3 et 4 sues par cœur.', f: tabsSues(2, 3, 4) },
+    'h:givre': { n: 'Les tables de 5 et de 6 sues par cœur.', f: tabsSues(5, 6) },
+    'h:bandeau': { n: 'La table de 7 sue par cœur.', f: tabsSues(7) },
+    'h:spatial': { n: 'Les tables de 8 et de 9 sues par cœur.', f: tabsSues(8, 9) },
+    'h:afro': { n: '7 jours de suite.', f: S => [Math.min(7, S.best || 0), 7] },
+    'e:moustache': { n: '50 calculs sus par cœur.', f: nSues(50) },
+    'e:barbe': { n: '150 calculs sus par cœur.', f: nSues(150) },
+    'n:ailes': {
+      n: '30 jours de séance.',
+      f: S => [Math.min(30, (Array.isArray(S.days) ? S.days : []).length), 30]
+    }
+  };
   const DEF = { c: 'jaune', h: '', e: '', n: '' };
 
   // ---------- ton canard unique (son ADN) ----------
@@ -503,6 +528,12 @@
     delete S.duck.g;
     if (!Array.isArray(S.own)) S.own = [];
     if (typeof S.coins !== 'number' || !(S.coins >= 0)) S.coins = 0;
+    // v97 : les prix ont changé (audit v93) ; tes habits restent, tes pièces sont multipliées par 3 (jusqu'à 600)
+    if (!S.migP) {
+      S.migP = 1;
+      S._dirty = 1;
+      S.coins = Math.max(S.coins, Math.min(600, S.coins * 3));
+    }
     if (!S.migR) {
       S.migR = 1;
       S._dirty = 1; // les pièces et les chapeaux déjà gagnés au Radeau rejoignent ton canard
@@ -596,7 +627,9 @@
       S.duck = clean(S.duck);
     });
   }
-  // apprendre ses tables rapporte aussi : 2 pièces par calcul maîtrisé (niveau 4 et plus), une seule fois par calcul
+  // un calcul su par cœur (niveau 4 et plus) rapporte 5 pièces, une seule fois par calcul ; 1 seulement pour les
+  // tables de 1 et de 10, trop faciles (audit v93)
+  const easy = k => /^(1|10)x\d+$|^\d+x(1|10)$/.test(k);
   function mastery() {
     return tx(S => {
       const m = S.mast || (S.mast = []);
@@ -604,7 +637,7 @@
       for (const [k, f] of Object.entries(S.facts || {}))
         if (f && f.box >= 4 && !m.includes(k)) {
           m.push(k);
-          n += 2;
+          n += easy(k) ? 1 : 5;
         }
       if (n) {
         S.coins += n;
@@ -656,6 +689,27 @@
     buy,
     wear,
     mastery,
+    // la condition d'un habit à mériter : { n, have, need, ok } (null : il s'achète)
+    merit(cat, id) {
+      const m = MERIT[cat + ':' + id];
+      if (!m) return null;
+      const [have, need] = m.f(view());
+      return { n: m.n, have, need, ok: have >= need };
+    },
+    // les habits mérités, pas encore à toi, te sont donnés : la liste [cat, id] de ceux qui arrivent
+    claimMerits() {
+      return tx(S => {
+        const got = [];
+        for (const [k, m] of Object.entries(MERIT)) {
+          const [have, need] = m.f(S);
+          if (have >= need && !S.own.includes(k)) {
+            S.own.push(k);
+            got.push(k.split(':'));
+          }
+        }
+        return got;
+      });
+    },
     coinSVG,
     use(get, save) {
       bound = { get, save };

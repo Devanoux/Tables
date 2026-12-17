@@ -381,10 +381,8 @@ function finish() {
   saveST();
   appDay('vf');
   if (MIS) appMissionDone(MIS);
-  // pièces pour ton canard : 2, +1 pour 3 réponses justes, +1 pour 3 éclairs, +3 sans erreur
-  const coins = window.Duck
-      ? Duck.earn(2 + Math.round(G.ok / 3) + Math.round(G.flash / 3) + (G.err ? 0 : 3))
-      : 0,
+  // pièces : ses calculs, et 2 pour un jeu différent du jour (rien pour la vitesse ni les éclairs, audit v93)
+  const coins = appCoins('vf'),
     les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   sfx('win');
   $('resStars').innerHTML = [1, 2, 3]

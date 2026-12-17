@@ -144,12 +144,8 @@ function showOver() {
   }
   saveST();
   sfx(res === 'lose' ? 'lose' : 'win');
-  // des pièces pour ton canard : un peu pour chaque calcul juste, un bonus si tu gagnes
-  const k = Duck.earn(
-    Math.min(15, Math.round(G.log.filter(x => x.ok).length / 2)) +
-      (res === 'win' ? (G.co ? 10 : G.net ? 8 : 5) : 0) +
-      newSt * 4
-  );
+  // pièces (audit v93) : ses calculs, et 2 pour un jeu différent du jour ; rien pour une victoire
+  const k = appCoins('clash');
   $('resK').innerHTML = k ? `${Duck.coinSVG(20)} +${k} pièce${k > 1 ? 's' : ''} pour ton canard` : '';
   $('resT').textContent = res === 'win' ? 'Victoire !' : res === 'lose' ? 'Défaite' : 'Égalité';
   $('resT').className = 'res cz' + (res === 'lose' ? ' lose' : '');

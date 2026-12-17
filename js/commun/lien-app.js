@@ -130,8 +130,20 @@ function appMissionUI(M, { after, hide = [], back }) {
 // ---------- après une partie : ce qui a progressé (lot D, D2, memoire.js) ----------
 // appRunStart() au début de la partie (une photo de la mémoire), appLessonHTML() à la fin : un encadré
 // « Ce qui a progressé » ou « À retenir », ou rien s'il n'y a rien à dire.
-let APP_SNAP = null;
-const appRunStart = () => (APP_SNAP = memRunStart(appLoad()));
+let APP_SNAP = null,
+  APP_E0 = null; // les pièces gagnées depuis toujours, au début de la partie
+const appCoinStart = () => (APP_E0 = appLoad().earned || 0);
+const appRunStart = () => (appCoinStart(), (APP_SNAP = memRunStart(appLoad())));
+// fin de partie : 2 pièces si c'est un des 2 premiers jeux différents du jour (payGame, operations.js), puis ce que
+// la partie a rapporté en tout (ses calculs aussi : opRecord). Rien pour gagner, un record ou la vitesse (audit v93).
+function appCoins(g) {
+  const S = appLoad(),
+    e0 = APP_E0 ?? (S.earned || 0);
+  payGame(S, g);
+  appSave(S);
+  APP_E0 = null;
+  return Math.max(0, (S.earned || 0) - e0);
+}
 function appLessonHTML() {
   const l = APP_SNAP ? memLesson(APP_SNAP, appLoad()) : null;
   APP_SNAP = null;

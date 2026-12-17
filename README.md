@@ -43,6 +43,14 @@ Le texte reste court mais utile (v88 à v90) : Réviser explique la séance et d
 raté ; Réglages garde un sous-titre quand il apprend quelque chose ; dans Jeux, chaque tuile a un nom et une
 description d'une ligne chacun (jamais coupés, même sur un petit téléphone).
 
+**Les pièces** (audit v93, v97) paient ce que tu retiens, pas la quantité : un calcul su par cœur 5 (1 pour les
+tables de 1 et de 10, `Duck.mastery`), un calcul revu au bon moment 1 (10 par jour), des calculs différents réussis
+1 pour 4 (12 par jour), une leçon réussie 5 (une fois), un jeu différent 2 (2 jeux par jour), la séance du jour 10
+plus la série (5 au plus, une fois par jour), le bilan de la semaine 10 (dès 3 jours joués). Rien pour un record, la
+vitesse ou une victoire. Les règles du jour sont dans `S.pay` (`payCalc`, `payGame`, `js/commun/operations.js`) ; un
+jeu dit à la fin ce que la partie a rapporté (`appCoins`, `lien-app.js`). Les 8 habits de Clash sont « À mériter »
+(`Duck.merit`) : une condition (tables sues par cœur, jours de suite…), et ils arrivent seuls dans Mon canard.
+
 **Progrès** montre ce qui est su par cœur, la série, la semaine en cours et, en multiplication, la carte des calculs
 (« Ce qui coince » et les étapes de +, − et ÷ en sont retirés en v87 : Réviser montre déjà ce qui est à revoir).
 

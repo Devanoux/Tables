@@ -218,6 +218,7 @@ function countdown(seed, ids, tables, max, op = 'x') {
           })
           .slice(0, 12);
   R.status = 'count';
+  R.e0 = S.earned || 0; // pour dire à l'arrivée ce que la course a rapporté
   R.qs = R.mis
     ? misQs(R.mis.keys)
     : R.solo && R.all
@@ -396,10 +397,11 @@ function finishRace() {
     R.recorded = true;
     api('/api/race-result', 'POST', { won, ms }).catch(() => {});
   }
-  // pièces : arriver, gagner, battre son record
-  R.coins = Duck.earn(
-    (R.solo ? 3 : 5) + (won && R.racers.length > 1 ? (R.solo ? 5 : 10) : 0) + (R.newRec ? 3 : 0)
-  );
+  // pièces (audit v93) : rien pour gagner ou battre un record ; les calculs de la course (opRecord) et 2 pièces si
+  // c'est un des 2 premiers jeux différents du jour
+  payGame(S, 'race');
+  save();
+  R.coins = Math.max(0, (S.earned || 0) - (R.e0 ?? (S.earned || 0)));
   $('rinfo').textContent = won ? '1er !' : 'Arrivé !';
   sfx(won || R.newRec ? 'win' : 'line');
   renderTrack();

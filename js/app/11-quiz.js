@@ -11,6 +11,8 @@ function startQuiz(cfg) {
     missed: new Set(),
     start: Date.now(),
     day: TODAY(),
+    pay0: { ...payToday(S).c }, // les pièces des calculs, pour dire à la fin ce que la séance a rapporté
+    mast0: (S.mast || []).length,
     input: '',
     lock: false
   });
@@ -306,13 +308,26 @@ function finish() {
   const placed = Q.place ? placeDone() : null;
   progAfterQuiz(Q); // coche l'étape du programme du jour
   wkRoll(S).s++; // une séance de plus pour le bilan de la semaine
-  // pièces : 1 par bonne réponse du premier coup, + leçon réussie, + sans-faute, + première séance du jour, + calculs maîtrisés
-  let coins = Q.first + (newly ? 5 : 0) + (pass && score === 1 && Q.total >= 5 ? 3 : 0) + (!wasDone ? 5 : 0);
-  Duck.earn(coins);
-  coins += Duck.mastery();
+  // pièces (audit v93 : ce que tu retiens, pas la quantité) : les calculs pendant la séance (opRecord : différents,
+  // revus au bon moment), la leçon réussie la première fois, les calculs sus par cœur ; chaque part est dite
+  const c0 = Q.pay0 || { rev: 0, ok: 0 },
+    c1 = payToday(S).c,
+    same = Q.day === payToday(S).d,
+    part = [
+      ['calculs différents', same ? c1.ok - c0.ok : c1.ok],
+      ['revus au bon moment', same ? c1.rev - c0.rev : c1.rev],
+      ['leçon réussie', newly && Q.lesson != null ? Duck.earn(5) : 0]
+    ],
+    mg = Duck.mastery(),
+    nm = mg ? (S.mast || []).length - (Q.mast0 || 0) : 0;
+  if (mg) part.push([`${nm} calcul${nm > 1 ? 's' : ''} su${nm > 1 ? 's' : ''} par cœur`, mg]);
+  const coins = part.reduce((a, [, n]) => a + n, 0);
   save();
   $('resCoins').innerHTML = coins
-    ? `${Duck.coinSVG()} +${coins} pièce${coins > 1 ? 's' : ''} pour ton canard`
+    ? `${Duck.coinSVG()} +${coins} pièce${coins > 1 ? 's' : ''}<small>${part
+        .filter(([, n]) => n > 0)
+        .map(([t, n]) => `${t} <b>+${n}</b>`)
+        .join('<br>')}</small>`
     : '';
   $('resFlame').innerHTML = pass ? flameSVG() : '';
   $('resFlame').style.display = pass ? 'block' : 'none';

@@ -855,7 +855,7 @@ function finish() {
   appDay('rect');
   if (MIS) appMissionDone(MIS);
   // pièces pour ton canard : 2, +1 pour 2 étapes justes, +2 par niveau au-dessus du 1er, +3 sans erreur
-  const coins = window.Duck ? Duck.earn(2 + Math.round(G.ok / 2) + (G.lv - 1) * 2 + (G.err ? 0 : 3)) : 0,
+  const coins = appCoins('rect'), // pièces : ses calculs, et 2 pour un jeu différent du jour
     les = appLessonHTML(); // D2 : ce qui a progressé pendant la partie
   sfx('win');
   $('resStars').innerHTML = [1, 2, 3]

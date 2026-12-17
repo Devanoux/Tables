@@ -344,6 +344,7 @@ let G = null;
 let overT = 0;
 function start() {
   clearTimeout(overT);
+  appCoinStart(); // pour dire à la fin ce que la partie a rapporté
   $('over').classList.remove('on');
   audioOn();
   prefs();
@@ -475,7 +476,7 @@ function lightUp() {
   if (G.lv >= M.top && G.lv < 6) M.top = G.lv + 1;
   saveST();
   appDay('phare');
-  const coins = Duck.earn(3 + 2 * stars + (first ? 5 : 0));
+  const coins = appCoins('phare'); // pièces : ses calculs, et 2 pour un jeu différent du jour
   $('scene').classList.add('lit');
   sfx('light');
   clearTimeout(overT);
