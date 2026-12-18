@@ -21,6 +21,7 @@
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
 //   - version 113 : Quelle opération ?, La chasse au nombre, les niveaux du mur, la coupe au choix de Rectangles et
 //     les cartes fragiles de Clash (idees) ;
+//   - version 114 : un défi ne répète plus le même calcul, et le calcul en grand ne sort plus de la carte (defi) ;
 //   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
 //   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard) ;
 //   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; Progrès sans « Ce qui coince » ;
@@ -1287,6 +1288,61 @@ test('idees', async ({ b, url }) => {
     if (errs.length) throw new Error(`Clash : ${errs.join(' | ')}`);
     await ctx.close();
   }
+});
+
+// version 114 : dans un défi, une compétence (une étape d'addition, par exemple) redonnait son dernier calcul raté
+// une fois sur deux : le même calcul revenait jusqu'à 11 fois sur 12, souvent à la suite. Maintenant, chaque calcul
+// une seule fois, et jamais deux fois de suite. Et le calcul en grand ne sort plus de la carte (« 46 ÷ 9 = 5 reste ? »)
+test('defi', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 320, height: 640 } });
+  const p = await app(ctx, url, '+');
+  const r = await p.evaluate(() => {
+    const out = [];
+    OPU['+'].forEach((u, i) => {
+      const ks = uKeysOf('+', i + 1);
+      for (const k of ks.filter(isSkill)) {
+        const it = opItem(k);
+        S.facts[k] = { box: 0, w: 2, s: 1, ex: it.a + ',' + it.b };
+      }
+      for (let n = 0; n < 20; n++) {
+        const L = noRepeat(itemsFor(ks, 12, 'Défi')),
+          c = {};
+        L.forEach((it, j) => {
+          c[itSig(it)] = (c[itSig(it)] || 0) + 1;
+          if (j && itSig(it) === itSig(L[j - 1])) out.push(`${u.id} : ${opQ(it)} deux fois de suite`);
+        });
+        const max = Math.max(...Object.values(c));
+        if (max > 1) out.push(`${u.id} : un calcul ${max} fois`);
+      }
+    });
+    // peu de calculs (3 pour 12 questions) : ils reviennent, mais jamais à la suite
+    const few = noRepeat(itemsFor(['2+3', '4+1', '5+2'], 12, 'Défi'));
+    few.forEach(
+      (it, j) => j && itSig(it) === itSig(few[j - 1]) && out.push(`3 calculs : ${opQ(it)} à la suite`)
+    );
+    return [...new Set(out)];
+  });
+  if (r.length) throw new Error(r.slice(0, 5).join(' ; '));
+  // un calcul trop grand pour la carte (mesure faite avant la police, par exemple) rapetisse
+  const f = await p.evaluate(() => {
+    S.op = ':';
+    save();
+    const t = OPU[':'].findIndex(u => u.sk === 'r') + 1;
+    startLesson(L.findIndex(l => l.type === 'c' && l.t === t));
+    $('qcard').style.setProperty('--qfs', '140px');
+    const it = Q.items[0];
+    showText(it);
+    const r = document.createRange();
+    r.selectNodeContents($('qText'));
+    return {
+      txt: $('qText').textContent,
+      w: r.getBoundingClientRect().width,
+      card: $('qcard').clientWidth - 32
+    };
+  });
+  if (!(f.w <= f.card)) throw new Error(`le calcul dépasse de la carte : ${JSON.stringify(f)}`);
+  sansErreur(p);
+  await ctx.close();
 });
 
 // en −, les révisions du programme du jour (la course) et son atelier restent en soustraction, même avec beaucoup
