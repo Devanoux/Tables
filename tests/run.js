@@ -823,8 +823,10 @@ test('cache', async ({ b, url }) => {
       faute = await p.evaluate(faute => {
         if (!G || G.lock || G.n >= G.rounds.length) return faute;
         const v = cur().steps[G.si].v;
-        // la première réponse est fausse d'une unité : 7 × ? = 56 répondu 9 (soit 7 × 9 = 63)
-        String(faute ? v : v + 1)
+        // la première réponse est fausse d'une unité : 7 × ? = 56 répondu 9 (soit 7 × 9 = 63) ; avec autant de
+        // chiffres que la bonne (version 101 : on ne tape pas plus de chiffres qu'elle, 9 + 1 = 10 devenait « 1 »)
+        const w = String(v + 1).length === String(v).length ? v + 1 : v - 1;
+        String(faute ? v : w)
           .split('')
           .forEach(key);
         if (!faute) key('ok');
@@ -1902,15 +1904,12 @@ test('audit-soir', async ({ b, url }) => {
 });
 
 // version 106 : l'accueil repensé (« je suis perdu ») : la séance montre ses étapes en clair, le bouton juste sous le
-// temps ; au-dessus du parcours, toutes les opérations d'un toucher (les autres s'ajoutent, après une question) ;
-// la leçon en cours dit « Tu es ici » (un seul « Commencer » à l'écran)
+// temps, l'opération dans une pastille ; la leçon en cours dit « Tu es ici » (un seul « Commencer » à l'écran).
+// Version 107 : le choix du parcours au-dessus du chemin est retiré (il doublait le bouton du milieu).
 test('accueil', async ({ b, url }) => {
   const { ctx, p } = await neuf(b, url, { ops: ['x', '-'], min: 10, S0: { all: true } });
   const a = await p.evaluate(() => ({
-    chips: [...document.querySelectorAll('#opBar .opc')].map(
-      c => c.dataset.opc + (c.classList.contains('on') ? '*' : '') + (c.classList.contains('add') ? '+' : '')
-    ),
-    cap: document.querySelector('#opBar p').textContent,
+    bar: !!document.getElementById('opBar'),
     steps: document.querySelectorAll('#prog .sc-st').length,
     nx: document.querySelectorAll('#prog .sc-st.nx').length,
     badge: !!document.querySelector('#prog .sc-st .ch-op'),
@@ -1919,46 +1918,9 @@ test('accueil', async ({ b, url }) => {
       x => x.offsetParent && /^Commencer$/.test(x.textContent.trim())
     ).length
   }));
-  if (a.chips.join(' ') !== 'all* x - ++ :+' || !/mélangées/.test(a.cap))
-    throw new Error(`le choix du chemin : ${JSON.stringify(a)}`);
-  if (a.steps < 3 || a.nx !== 1 || !a.badge || a.tag !== 'Tu es ici' || a.go !== 1)
-    throw new Error(`la séance : ${JSON.stringify(a)}`);
-  // une de tes opérations : le chemin change, la phrase aussi
-  await p.click('#opBar [data-opc="-"]');
-  await p.waitForTimeout(300);
-  const m = await p.evaluate(() => [opSel(), document.querySelector('#opBar p').textContent]);
-  if (m[0] !== '-' || !/soustractions/.test(m[1])) throw new Error(`choisir − : ${m}`);
-  // une autre : une question d'abord ; « Annuler » ne change rien, « Oui » l'ajoute et montre son chemin
-  await p.click('#opBar [data-opc="+"]');
-  await p.waitForTimeout(300);
-  const q = await p.evaluate(() => [$('confirmSheet').classList.contains('on'), $('cfTitle').textContent]);
-  if (!q[0] || !/additions/.test(q[1])) throw new Error(`ajouter + : ${q}`);
-  await p.click('#confirmSheet [data-close]');
-  await p.waitForTimeout(200);
-  if ((await p.evaluate(() => myOps().join(''))) !== 'x-') throw new Error('Annuler a ajouté une opération');
-  await p.click('#opBar [data-opc="+"]');
-  await p.waitForTimeout(300);
-  await p.click('#cfOk');
-  await p.waitForTimeout(400);
-  const o = await p.evaluate(() => ({
-    ops: myOps().join(''),
-    sel: opSel(),
-    add: document.querySelectorAll('#opBar .opc.add').length,
-    sec: document.querySelector('#pathBox .ch-sec h2').textContent
-  }));
-  if (o.ops !== 'x+-' || o.sel !== '+' || o.add !== 1 || !/Chapitre 1/.test(o.sec))
-    throw new Error(`après l'ajout : ${JSON.stringify(o)}`);
-  // une seule opération : pas de « All in », les trois autres à ajouter
-  const { ctx: c2, p: p2 } = await neuf(b, url, { ops: [':'] });
-  const solo = await p2.evaluate(() =>
-    [...document.querySelectorAll('#opBar .opc')].map(
-      c => c.dataset.opc + (c.classList.contains('add') ? '+' : '')
-    )
-  );
-  if (solo.join(' ') !== ': x+ ++ -+') throw new Error(`une seule opération : ${solo}`);
+  if (a.bar || a.steps < 3 || a.nx !== 1 || !a.badge || a.tag !== 'Tu es ici' || a.go !== 1)
+    throw new Error(`l'accueil : ${JSON.stringify(a)}`);
   sansErreur(p);
-  sansErreur(p2);
-  await c2.close();
   await ctx.close();
 });
 

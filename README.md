@@ -19,8 +19,7 @@ encore rien à revoir dans celle-ci. Le test de départ place chacun au bon nive
 **Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler (une ou plusieurs
 opérations, cochées) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. L'app
 reste ensuite dans les opérations choisies (`S.pref.ops`, `myOps()`) : le bouton du milieu, ALL IN (seulement s'il y en
-a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. Les autres restent visibles au-dessus
-du parcours, et s'ajoutent d'un toucher. La séance remplit le temps
+a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La séance remplit le temps
 choisi, en minutes réelles (`BUDGET`, `17-programme.js`) : des étapes plus longues, pas plus nombreuses (révisions, leçon,
 jeu sur la table du moment, atelier, les anciennes, les erreurs du jour, jeu du jour). Le nombre de calculs suit ton
 rythme (`S.rh`) ; une étape peut demander plusieurs parties (`r`), et Bulles ou La Pêche ne la cochent qu'avec 8 bonnes
@@ -39,9 +38,7 @@ canard (15 jours). Un joueur d'avant la version 91 voit aussi l'œuf à sa proch
 **L'accueil** (onglet Parcours) : les pastilles (série, pièces) en haut, le grand bonjour dessous, puis la carte
 de la séance du jour : le temps qui reste et le nombre d'étapes, ton canard (il ouvre Mon canard), un seul bouton,
 puis les étapes en clair, une par ligne (la prochaine encadrée, l'opération dans une pastille de couleur), la porte de
-la nouvelle table et le test de niveau quand il y a lieu. Dessous, « Ton parcours » (`renderOpBar`, `07-parcours.js`) :
-ALL IN et tes opérations d'un toucher, les autres en pointillés avec un + (une question, puis elles s'ajoutent à
-`S.pref.ops`), et une phrase qui dit quel chemin est montré. Puis le chemin des leçons : des pastilles rondes
+la nouvelle table et le test de niveau quand il y a lieu. Puis le chemin des leçons : des pastilles rondes
 sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
 côté de la leçon en cours (« Tu es ici »). Les unités finies à la suite sont repliées sur une ligne (« Tables de 1 à 4 ») : la toucher
 les montre. Les zones à toucher font au moins 44 px. **Le retour du soir** : dès 17 h, s'il y a des calculs ratés
