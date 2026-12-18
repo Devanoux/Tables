@@ -500,14 +500,24 @@ test('bienvenue', async ({ b, url }) => {
   if (!(await p.evaluate(() => $('onb').classList.contains('on'))))
     throw new Error("le premier lancement ne s'ouvre pas");
   await p.emulateMedia({ reducedMotion: 'reduce' }); // l'éclosion va vite
-  await p.fill('#obName', 'Lou');
+  // 8 écrans (version 111) : accueil, but, opérations, échelle, temps, chrono, pseudo (le test est sauté : « Pas encore »)
   await p.click('#obGo');
-  await p.click('[data-po=":"]'); // cochée (avec × par défaut)…
+  if (!(await p.evaluate(() => $('obGo').disabled))) throw new Error('but : Continuer sans réponse');
+  await p.click('[data-goal="tables"]');
+  await p.click('#obGo');
+  await p.click('[data-po=":"]'); // cochée (avec × par le but)…
   await p.click('[data-po="x"]'); // …puis × décochée : seulement les divisions
+  await p.click('#obGo');
+  if (!(await p.evaluate(() => $('obGo').disabled))) throw new Error('échelle : Continuer sans réponse');
+  await p.click('[data-seed=":|0"]');
   await p.click('#obGo');
   await p.click('[data-pm="5"]');
   await p.click('#obGo');
-  await p.click('#obSkip');
+  await p.click('#obGo'); // le chrono : « Ça me motive » par défaut
+  const der = await p.evaluate(() => $('obGo').textContent);
+  if (der !== 'Faire éclore mon œuf') throw new Error(`pseudo sans test : ${der}`);
+  await p.fill('#obName', 'Lou');
+  await p.click('#obGo');
   // l'œuf : 5 touchers, il éclot ; « Voici ton mini toi », puis l'accueil
   await p.waitForTimeout(300);
   if (!(await p.evaluate(() => $('egg').classList.contains('on')))) throw new Error("l'œuf ne s'ouvre pas");
@@ -544,7 +554,7 @@ test('bienvenue', async ({ b, url }) => {
   });
   if (
     r.name !== 'Lou' ||
-    r.pref !== '{"ops":[":"],"min":5}' ||
+    r.pref !== '{"ops":[":"],"min":5,"goal":"tables"}' ||
     r.op !== ':' ||
     !r.home ||
     r.place ||
@@ -1455,15 +1465,90 @@ test('audit-debut', async ({ b, url }) => {
   await q.evaluate(() => localStorage.clear());
   await q.goto(url + 'index.html');
   await q.waitForTimeout(300);
-  await q.fill('#obName', 'Neuf');
+  await q.click('#obGo');
+  await q.click('[data-goal="vite"]');
   await q.click('#obGo');
   await q.waitForTimeout(200);
   await q.goto(url + 'index.html');
   await q.waitForTimeout(400);
-  const o = await q.evaluate(() => ({ onb: $('onb').classList.contains('on'), i: OB.i, nom: S.name }));
-  if (!o.onb || o.i !== 1 || o.nom !== 'Neuf')
+  const o = await q.evaluate(() => ({
+    onb: $('onb').classList.contains('on'),
+    i: OB.i,
+    goal: OB.goal,
+    ops: OB.ops.join('')
+  }));
+  if (!o.onb || o.i !== 2 || o.goal !== 'vite' || o.ops !== 'x+-:')
     throw new Error(`premier lancement repris : ${JSON.stringify(o)}`);
   await c2.close();
+});
+
+// le test de départ part de l'échelle du premier lancement (version 111) : une opération à « Pas encore » n'est pas
+// testée ; × à « 8 × 9 » commence au niveau 3 (les tables d'avant sont comptées comme sues) ; chaque opération
+// s'arrête à son propre niveau raté. Sans chrono : pas d'horloge, la révision en calculs plutôt qu'en course.
+test('test-echelle', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, {
+    ops: ['x', '+', '-'],
+    min: 10,
+    S0: { place: { seed: { x: 3, '+': 0, '-': 2 } } }
+  });
+  await p.evaluate(() => {
+    S.pref.calm = true;
+    save();
+    startPlace();
+  });
+  const d = await p.evaluate(() => ({
+    niv: Q.place.niv,
+    ops: Object.keys(Q.place.ops).join(''),
+    clock: $('clock').textContent,
+    first: [...new Set(Q.items.map(it => it.op))].join('')
+  }));
+  // − à « 72 − 37 » : niveau 2 ; × à « 8 × 9 » : niveau 3 ; le test commence au plus bas des deux
+  if (d.niv !== 1 || d.ops !== 'x-' || d.clock !== '' || d.first !== '-')
+    throw new Error(`début du test : ${JSON.stringify(d)}`);
+  const seen = new Set();
+  for (let n = 0; n < 400; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock) {
+      const op = await p.evaluate(() => {
+        const it = Q.items[Q.i],
+          faux = it.op === '-' && Q.place.niv >= 2; // − ne passe pas le niveau 3
+        String(opAns(it) + (faux ? 1 : 0))
+          .split('')
+          .forEach(key);
+        check();
+        return it.op;
+      });
+      seen.add(op);
+    }
+    await p.waitForTimeout(30);
+  }
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => ({
+    seen: 0,
+    t6: isDone('t6-c'),
+    t9: isDone('t9-c'),
+    t12: isDone('t12-c'),
+    add: isDone('a1-d'),
+    sub: FIL.find(e => e.op === '-' && !isDone(e.id)).niv,
+    card: document.querySelectorAll('#resMiss .pc-op').length,
+    title: $('resTitle').textContent,
+    rev: prog()
+      .steps.filter(s => s.k === 'rev')
+      .map(s => s.play || 'quiz')
+      .join()
+  }));
+  if (seen.has('+')) throw new Error("l'addition (« Pas encore ») a été testée");
+  if (!r.t6 || !r.t9 || !r.t12 || r.add || r.sub !== 2 || r.card !== 3 || r.title !== 'Ton point de départ')
+    throw new Error(`fin du test : ${JSON.stringify(r)}`);
+  if (r.rev && r.rev !== 'quiz') throw new Error(`sans chrono, la révision est une course : ${r.rev}`);
+  sansErreur(p);
+  await ctx.close();
 });
 
 // 5. l'argent : ce que tu retiens, pas la quantité ; un coffre par jour ; tes pièces d'avant × 3 ; À mériter
@@ -2102,7 +2187,9 @@ test('progression', async ({ b, url }) => {
       )
     );
     load();
-    Q = { place: { best: 1, res: {} } };
+    const ops = {};
+    for (const o of OPLIST) ops[o] = { start: 0, best: 1 };
+    Q = { place: { ops, res: {} } };
     placeDone();
     const P = prog(),
       les = P.steps.filter(s => s.k === 'lesson').map(s => s.id);

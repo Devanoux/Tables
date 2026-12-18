@@ -157,53 +157,88 @@ function unlockedOf(op, id) {
 // (la table de 1 n'a que sa découverte)
 const unitDone = (op, t) => LOF[op].filter(l => l.type !== 'cp' && l.t === t).every(l => isDone(l.id));
 
-// ================= Test de départ (lots B8 et C4) =================
-// Au tout début, un test d'environ 5 minutes place chacun au bon niveau, toutes opérations confondues : jamais de
-// « choisis ta classe ». Il avance niveau par niveau (un ou deux calculs par unité). Un niveau est réussi avec au
-// plus une erreur (aucune s'il est court) ; une réponse trop lente compte comme une erreur. Le test s'arrête à la fin
-// du premier niveau raté. Sont validés : les niveaux réussis, et dans le niveau raté les unités réussies, chaque
-// opération gardant son ordre (on ne saute pas une étape ratée). Leurs calculs ont reçu leur mémoire pendant le test.
-// Une unité ratée n'est jamais validée ; sa première faute a droit à une 2e chance (un autre calcul, plus tard).
-const PLACE = { ms: 10000 };
-// (« Je débute » au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
+// ================= Test de départ (lots B8 et C4, version 111) =================
+// Au premier lancement, tu touches pour chaque opération le plus dur que tu fais de tête (S.place.seed, 17c) : le
+// test commence là pour cette opération (les niveaux d'avant sont comptés comme sus), et une opération à « Pas
+// encore » n'est pas testée (elle commence au début). Il avance niveau par niveau (un ou deux calculs par unité),
+// chaque opération à son compte : une opération s'arrête au premier niveau qu'elle rate (au plus une unité ratée si
+// elle a 4 calculs ou plus dans le niveau, aucune sinon), les autres continuent. Une première faute dans une unité a
+// droit à une 2e chance (un autre calcul, à la fin du niveau). Un calcul juste mais lent compte : sa mémoire le garde
+// « fragile » (memoire.js), il reviendra vite. Sont validés, par opération : les niveaux sous son point de départ,
+// les niveaux réussis, et dans le niveau raté les unités réussies (chaque opération gardant son ordre).
+// Sans S.place.seed (test relancé depuis Réglages, ancienne sauvegarde) : toutes tes opérations, depuis le début.
+const PLACE = { ms: 30000 };
+// (pas de test au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
 const placeable = () => !(S.place && (S.place.fil || S.place.skip)) && filNiv() <= 1;
-const placeMs = it => Math.max(PLACE.ms, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 1500);
-// (seulement les unités de tes opérations ; un niveau qui n'en a aucune est sauté)
-function placeItems(niv) {
-  const us = NIV[niv].u.filter(([op]) => isMine(op)),
+// au-delà de 30 secondes (ou 45 pour les calculs lents de nature), on considère que le calcul n'est pas su
+const placeMs = it => Math.max(PLACE.ms, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 4000);
+const placeItem = (op, t, label, pu) =>
+  Object.assign(
+    uItemOf(op, t, label),
+    // en ×, pas de × 11 ni × 12 dans le test (ils sont au niveau 5 : une faute sur 9 × 11 fermait la table de 9)
+    op === 'x' && t < 11 ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {},
+    { pu }
+  );
+// le point de départ de chaque opération testée : { op : niveau } (null : pas testée)
+function placeStart(op) {
+  const sd = S.place && S.place.seed;
+  if (!sd) return 0;
+  const r = sd[op] | 0;
+  return r > 0 && LADDER[op] ? LADDER[op][r - 1][1] : null;
+}
+// les calculs d'un niveau, pour les opérations encore en jeu
+function placeItems(niv, ops) {
+  const us = NIV[niv].u.filter(([op]) => ops[op] && !ops[op].stop && ops[op].start <= niv),
     per = us.length <= 4 ? 2 : 1;
   return shuffle(
     us.flatMap(([op, ref]) =>
       Array.from({ length: per }, () =>
-        Object.assign(
-          uItemOf(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`),
-          // en ×, pas de × 11 ni × 12 dans le test (ils sont au niveau 5 : une faute sur 9 × 11 fermait la table de 9)
-          op === 'x' ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {},
-          { pu: op + '|' + refT(op, ref) }
-        )
+        placeItem(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`, op + '|' + refT(op, ref))
       )
     )
   );
 }
 // combien de calculs le test devrait encore poser après ce niveau (pour une barre qui n'avance que vers la fin)
-const placeLeft = niv =>
+const placeLeft = (niv, ops) =>
   NIV.slice(niv + 1).reduce((n, nv) => {
-    const k = nv.u.filter(([op]) => isMine(op)).length;
+    const k = nv.u.filter(([op]) => ops[op] && !ops[op].stop).length;
     return n + (k <= 4 ? 2 * k : k);
   }, 0);
+// au début d'un niveau : combien d'erreurs chaque opération y a le droit
+function placeLevel(P, items) {
+  for (const op in P.ops) {
+    const n = items.filter(it => it.op === op).length;
+    Object.assign(P.ops[op], { err: 0, allow: n >= 4 ? 1 : 0, in: n > 0 });
+  }
+}
 function startPlace() {
   sfx('tap');
-  let niv = 0,
-    items = placeItems(0);
-  while (!items.length && niv < NIV.length - 1) items = placeItems(++niv);
+  const ops = {};
+  for (const op of myOps()) {
+    const st = placeStart(op);
+    if (st != null) ops[op] = { start: st, best: st - 1 };
+  }
+  let niv = Math.min(...Object.values(ops).map(o => o.start), NIV.length - 1),
+    items = Object.keys(ops).length ? placeItems(niv, ops) : [];
+  while (!items.length && niv < NIV.length - 1 && Object.keys(ops).length) items = placeItems(++niv, ops);
+  if (!items.length) return placeEmpty();
+  const P = { niv, ops, res: {} };
+  placeLevel(P, items);
   startQuiz({
     title: 'Test de départ',
     items,
     hints: false,
     retry: false,
-    timer: true,
-    place: { niv, err: 0, allow: items.length >= 8 ? 1 : 0, best: niv - 1, res: {} }
+    timer: !calm(),
+    place: P
   });
+}
+// rien à tester : on garde le test comme fait, la séance part du début
+function placeEmpty() {
+  (S.place = S.place || {}).fil = TODAY();
+  S[PK()] = null;
+  save();
+  go('home');
 }
 // après chaque réponse : le niveau continue, le suivant commence, ou le test s'arrête
 function placeNext(good, ms, it) {
@@ -216,31 +251,40 @@ function placeNext(good, ms, it) {
   if (!ok && it.pu && !P.tried[it.pu]) {
     P.tried[it.pu] = 1;
     const [op, t] = it.pu.split('|');
-    Q.items.push(
-      Object.assign(uItemOf(op, +t, it.label), op === 'x' ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {}, {
-        pu: it.pu
-      })
-    );
+    Q.items.push(placeItem(op, +t, it.label, it.pu));
     Q.total = Q.items.length;
     return;
   }
+  const O = P.ops[it.op];
   if (it.pu) P.res[it.pu] = P.res[it.pu] !== false && ok;
-  if (!ok) P.err++;
-  if (P.err > P.allow + 1) {
-    Q.items.length = Q.i + 1; // trop d'erreurs dans ce niveau : on s'arrête là
+  if (!ok && O) O.err++;
+  // trop d'erreurs pour cette opération dans ce niveau : elle s'arrête là, ses calculs suivants sont retirés
+  if (O && !O.stop && O.err > O.allow) {
+    O.stop = true;
+    const rest = Q.items.splice(Q.i + 1).filter(x => x.op !== it.op);
+    Q.items.push(...rest);
     Q.total = Q.items.length;
-    return;
   }
   if (Q.i < Q.items.length - 1) return;
-  if (P.err > P.allow) return; // niveau raté : c'était le dernier calcul
-  P.best = P.niv;
+  // fin du niveau : les opérations qui l'ont réussi passent au suivant ; un niveau où une opération n'a rien (ou
+  // qui est sous son point de départ) ne l'arrête pas
+  const pass = () => {
+    for (const op in P.ops) {
+      const O = P.ops[op];
+      if (!O.stop && (O.in || O.best === P.niv - 1)) O.best = Math.max(O.best, P.niv);
+    }
+  };
+  pass();
   let its = [];
   while (!its.length && P.niv < NIV.length - 1) {
-    its = placeItems(++P.niv);
-    if (!its.length) P.best = P.niv; // rien de tes opérations à ce niveau : il ne t'arrête pas
+    its = placeItems(++P.niv, P.ops);
+    if (!its.length) {
+      for (const op in P.ops) P.ops[op].in = false;
+      pass();
+    }
   }
   if (!its.length) return;
-  Object.assign(P, { err: 0, allow: its.length >= 8 ? 1 : 0 });
+  placeLevel(P, its);
   Q.items.push(...its);
   Q.total = Q.items.length;
 }
@@ -258,9 +302,11 @@ function placeDone() {
   S[PK()] = null; // le programme du jour est refait avec ce qu'on vient d'apprendre de toi
   NIV.forEach((nv, n) =>
     nv.u.forEach(([op, ref]) => {
-      const k = op + '|' + refT(op, ref);
+      const O = P.ops[op],
+        k = op + '|' + refT(op, ref);
+      if (!O) return; // pas testée : elle commence au début
       // une unité ratée n'est jamais validée, même dans un niveau réussi (audit v93)
-      if ((n <= P.best && P.res[k] !== false) || (n === P.best + 1 && P.res[k])) okU.add(k);
+      if (n < O.start || (n <= O.best && P.res[k] !== false) || (n === O.best + 1 && P.res[k])) okU.add(k);
     })
   );
   let n = 0;
@@ -275,6 +321,22 @@ function placeDone() {
     if (e.type === 'd') placeMem(e.op, e.t);
   }
   return n;
+}
+// l'écran de fin du test : par opération, ses 5 niveaux (pleins, commencés ou vides) et où tu commences
+// (version 111 : avant, « Bel effort ! » et une liste de ratés, sans voir où on se situe)
+function placeCard() {
+  return myOps()
+    .map(op => {
+      const lv = NIV.map((nv, n) => {
+          const us = nv.u.filter(([o]) => o === op);
+          if (!us.length) return 'x';
+          const k = us.filter(([o, r]) => unitDone(o, refT(o, r))).length;
+          return k === us.length ? 'on' : k ? 'mi' : '';
+        }),
+        nx = FIL.find(e => e.op === op && e.type !== 'cp' && !isDone(e.id));
+      return `<span class="pc-op">${pastille(op)}<span><b>${PREF_OPS.find(p => p[0] === op)[1]}</b><small>${nx ? 'Tu commences&nbsp;: ' + (op === 'x' ? `la table de ${nx.t}` : `«&nbsp;${uNameOf(op, nx.t)}&nbsp;»`) : 'Tout est validé'}</small></span><span class="pc-lv" aria-hidden="true">${lv.map(c => `<i class="${c}"></i>`).join('')}</span></span>`;
+    })
+    .join('');
 }
 // une unité validée par le test : ses calculs pas encore vus reçoivent une mémoire de « déjà su » (2 étoiles, à
 // revoir dans 3 jours). Sans ça, la séance ne les révisait jamais (pas vus) et la porte de l'unité suivante restait

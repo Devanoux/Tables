@@ -16,8 +16,14 @@ même pour toutes les opérations : sa leçon est la prochaine étape du fil. Se
 atelier se jouent dans l'opération choisie (en − : des soustractions) ; ils ne mélangent ×, +, − et ÷ que s'il n'y a
 encore rien à revoir dans celle-ci. Le test de départ place chacun au bon niveau, toutes opérations confondues.
 
-**Le premier lancement** (`17c-bienvenue.js`) demande le pseudo, ce qu'on veut travailler (une ou plusieurs
-opérations, cochées) et combien de minutes par jour (5, 10, 15 ou 20), puis propose le test de départ. L'app
+**Le premier lancement** (`17c-bienvenue.js`, version 111) : 8 écrans, l'œuf en haut de chacun, qui se fend un peu
+plus à chaque réponse. L'accueil (avec « J'ai déjà une copie de ma progression »), ce que tu veux faire (`S.pref.goal` :
+apprendre tes tables, calculer plus vite, revoir les bases, garder la forme ; il coche d'avance les opérations), les
+opérations (tuiles), le plus dur que tu fais de tête (une échelle de calculs par opération, de « Pas encore » à
+`12 × 11` : `S.place.seed`, le point de départ du test), le temps par jour (cartes), le chrono (« ça me stresse » :
+`S.pref.calm`, sans horloge, révision en calculs plutôt qu'en course, ni course ni Pêche dans la séance) avec les sons et
+les vibrations, ton pseudo, puis le test de départ (sauté si tout est à « Pas encore »). « Plus vite » prend le jeu du
+jour parmi les jeux de vitesse ; « garder la forme » donne la moitié du jeu du jour aux anciennes. L'app
 reste ensuite dans les opérations choisies (`S.pref.ops`, `myOps()`) : le bouton du milieu, ALL IN (seulement s'il y en
 a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La séance remplit le temps
 choisi, en minutes réelles (`BUDGET`, `17-programme.js`) : des étapes plus longues, pas plus nombreuses (révisions, leçon,
@@ -58,8 +64,12 @@ sous le bouton dit pourquoi la séance est faite comme ça. `npm run simu` fait 
   élève qui progresse (`apprend`), des calculs qui coincent (`cible`) et un jeu tous les 3 jours (`tous`).
 
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
-donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide
-jamais une unité ratée. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
+commence, pour chaque opération, au niveau du calcul touché sur l'échelle (les niveaux d'avant sont comptés comme sus ;
+une opération à « Pas encore » n'est pas testée) ; chaque opération s'arrête à son premier niveau raté, les autres
+continuent. Un calcul juste mais lent compte (sa mémoire le garde fragile). Il donne une 2e chance après une première
+faute dans une unité (un autre calcul, à la fin du niveau) et ne valide jamais une unité ratée. Sa fin montre « Ton point
+de départ » : les 5 niveaux de chaque opération et où tu commences. Relancé depuis Réglages, il teste tout depuis le
+début. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
 
 **L'éclosion** (`17d-oeuf.js`) termine le premier lancement (après le test, s'il est fait) : un œuf, cinq touchers
 pour le fendre, il tombe sur le côté et le caneton sort : « Voici ton mini toi ». Ton canard est unique : son ADN
@@ -281,7 +291,8 @@ chiffres avec retenue », « division avec un reste »…). `S.op` est l'opérat
 quatre opérations dans `S.path` (`t7-d` en ×, `a3-p` en +, `s3-c` en −, `d2-d` en ÷). Le programme du jour, commun aux
 quatre opérations, est dans `S.prog` ; `S.place.fil` note le jour du test de départ (`S.place.skip` : test passé au
 premier lancement). `S.all` vaut vrai en ALL IN ; `S.pref` garde les choix du premier lancement (`ops` : la liste des opérations
-choisies, parmi `x`, `+`, `-` et `:` ; `min` : 5, 10, 15 ou 20). `S.lf` note les leçons ratées (`{ id: { n : jours
+choisies, parmi `x`, `+`, `-` et `:` ; `min` : 5, 10, 15 ou 20 ; `goal` : `tables`, `vite`, `bases` ou `forme` ; `calm` :
+sans chrono) ; `S.place.seed` garde l'échelle du premier lancement (`{ op : 0 pour « Pas encore », 1 à 4 }`). `S.lf` note les leçons ratées (`{ id: { n : jours
 ratés, d : le dernier } }`) ; `S.rh` est ton rythme (secondes par calcul juste), réglé par le test de départ puis par
 les courses.
 

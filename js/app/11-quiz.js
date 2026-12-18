@@ -20,7 +20,7 @@ function startQuiz(cfg) {
   qSize();
   $('hintBtn').style.display = Q.hints ? 'block' : 'none';
   $('clock').textContent = '';
-  if (Q.timer) {
+  if (Q.timer && !calm()) {
     const tick = () => ($('clock').textContent = fmt(Math.round((Date.now() - Q.start) / 1000)));
     tick();
     clockT = setInterval(tick, 500);
@@ -58,7 +58,7 @@ function showQ() {
   // le test de départ ajoute des calculs en route : la barre se règle sur ce qu'il devrait encore poser, et ne
   // recule jamais (avant : elle reculait 2 à 4 fois par test)
   const pc = Q.place
-    ? (Q.pc = Math.max(Q.pc || 0, Q.i / (Q.items.length + placeLeft(Q.place.niv))))
+    ? (Q.pc = Math.max(Q.pc || 0, Q.i / (Q.items.length + placeLeft(Q.place.niv, Q.place.ops))))
     : Q.i / Q.items.length;
   $('progBar').style.width = pc * 100 + '%';
   $('progWrap').setAttribute('aria-valuenow', Math.round(pc * 100));
@@ -369,13 +369,15 @@ function finish() {
   $('resFlame').style.display = pass ? 'block' : 'none';
   $('resStars').innerHTML =
     (Q.lesson != null || Q.jump) && pass ? [1, 2, 3].map(n => star(n <= starsOf(score))).join('') : '';
-  $('resTitle').textContent = !pass
-    ? 'Presque !'
-    : score === 1
-      ? 'Parfait !'
-      : score >= 0.8
-        ? 'Bien joué !'
-        : 'Bel effort !';
+  $('resTitle').textContent = Q.place
+    ? 'Ton point de départ'
+    : !pass
+      ? 'Presque !'
+      : score === 1
+        ? 'Parfait !'
+        : score >= 0.8
+          ? 'Bien joué !'
+          : 'Bel effort !';
   const streakTxt = wasDone
     ? ''
     : S.streak === 1
@@ -386,8 +388,8 @@ function finish() {
     ? nv >= NIV.length
       ? 'Tu connais déjà tout ! Les révisions vont vérifier que ça tient.'
       : placed
-        ? `Ce que tu sais déjà est validé. Tu commences au niveau ${nv + 1} : ${nivName(nv).toLowerCase()}.`
-        : 'On commence au niveau 1, tranquillement.'
+        ? 'Ce que tu sais déjà est validé. Tes séances partent de là.'
+        : 'On commence au début, tranquillement.'
     : !pass
       ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
       : Q.jump
@@ -412,6 +414,7 @@ function finish() {
       (Q.missed.size > 1 ? '. Ils reviendront' : '. Il reviendra') +
       ' dans tes révisions.'
     : 'Aucune erreur. Chapeau.';
+  if (Q.place) $('resMiss').innerHTML = `<span class="pc">${placeCard()}</span>`;
   const main = $('resMain'),
     alt = $('resAlt'),
     retry = (Q.lesson != null || Q.jump) && !pass,

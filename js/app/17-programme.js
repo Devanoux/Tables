@@ -92,6 +92,10 @@ const recall = k => memR(S.facts[k], TODAY()); // chance de retrouver ce calcul 
 const PREF_MIN = [5, 10, 15, 20];
 const prefOp = () => (myOps().length === 1 ? myOps()[0] : null); // une seule opération choisie, ou null
 const prefMin = () => (S.pref && PREF_MIN.includes(S.pref.min) ? S.pref.min : 15);
+// « Le chrono, ça me stresse » (premier lancement, Réglages) : pas de chrono, ni course ni Pêche dans la séance
+const calm = () => !!(S.pref && S.pref.calm);
+// ce que tu veux faire (premier lancement) : tables, vite, bases ou forme
+const prefGoal = () => (S.pref && S.pref.goal) || null;
 
 // le jeu du mélange (lot D, D1) : celui qui aide pour ce qui coince en ce moment (memDiag, memoire.js), s'il sait
 // jouer les calculs choisis par le programme ; sinon Bulles, La Pêche, Rectangles, Le nombre caché, Vrai ou faux
@@ -107,19 +111,25 @@ function mixGame(op, t) {
     can = g => g === 'bulles' || (g === 'cache' ? small : g === 'vf' ? all : tab),
     d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && can(g));
   if (d) return { g: d.g, ty: d.ty };
-  const l = ['bulles', 'peche', 'rect', 'cache', 'vf', 'mur'].filter(can);
+  const l = ['bulles', 'peche', 'rect', 'cache', 'vf', 'mur'].filter(
+    g => can(g) && !(calm() && g === 'peche')
+  );
   return { g: l[dayNo() % l.length] };
 }
+const SPEED = ['peche', 'vf', 'bulles', 'race'];
 // le jeu du jour, pour le plaisir : Clash le week-end, sinon un jeu que la séance n'a pas encore utilisé
 function pickGame(used) {
   const day = new Date().getDay(); // 0 = dimanche
-  if (unitsSeen() < 3) return 'race'; // débutant : la course n'utilise que ce qu'on a vu
+  if (unitsSeen() < 3) return calm() ? 'bulles' : 'race'; // débutant : la course n'utilise que ce qu'on a vu
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
   if (day === 0 || day === 6) return 'clash';
   const list = ['phare', 'peche', 'rect', 'cache', 'vf', 'mur', 'bulles', 'race'].filter(
     g =>
       !used.includes(g) &&
+      // sans chrono : ni course ni Pêche ; « plus vite de tête » : les jeux de vitesse (premier lancement)
+      !(calm() && (g === 'race' || g === 'peche')) &&
+      !(prefGoal() === 'vite' && !calm() && !SPEED.includes(g)) &&
       JEUX[g].ops.some(isMine) &&
       !(g === 'phare' && filNiv() < 2) &&
       !(['peche', 'rect', 'mur'].includes(g) && !isDone('t3-d')) &&
@@ -261,7 +271,8 @@ function buildProgram() {
   if (pause && known >= 8) steps.push({ k: 'warm', play: 'bulles', n: 12, min: 1 });
   if (pool.length >= 6) {
     const m = Math.max(1, B.rev - (pause && known >= 8 ? 1 : 0));
-    steps.push({ k: 'rev', play: 'race', n: calcs(m), min: m, due, back: pause });
+    // (sans chrono : en calculs, à ton rythme, plutôt qu'en course)
+    steps.push({ k: 'rev', play: calm() ? null : 'race', n: calcs(m), min: m, due, back: pause });
   }
   // 2. leçon, ou ce qui bloque (débutant : le temps des révisions va aux leçons)
   let mixT = null,
@@ -333,7 +344,7 @@ function buildProgram() {
   const wu = B.old && pool.length >= 10 ? weakUnit() : null;
   if (wu) {
     const og = mixGame(wu.op, wu.t),
-      g = og.g === (mg && mg.g) ? ['vf', 'bulles', 'race'].find(x => x !== og.g) : og.g;
+      g = og.g === (mg && mg.g) ? ['vf', 'bulles', ...(calm() ? [] : ['race'])].find(x => x !== og.g) : og.g;
     steps.push({ k: 'old', op: wu.op, t: wu.t, play: g, n: 16, r: rounds(g, B.old), min: B.old });
   }
   // 6. les erreurs du jour : à la fin, les calculs ratés aujourd'hui (s'il n'y en a pas, l'étape se coche seule)
@@ -516,6 +527,11 @@ function budget(mode = 'normal') {
     B.hard += B.game / 2;
     B.game /= 2;
   }
+  // « Garder la forme » (premier lancement) : dès 10 minutes, la moitié du jeu du jour va au mélange des anciennes
+  if (prefGoal() === 'forme' && !B.old && B.game) {
+    B.old = B.game / 2;
+    B.game /= 2;
+  }
   return B;
 }
 // combien de calculs tiennent en m minutes, à ton rythme (S.rh : ta vitesse moyenne, mesurée en course), avec le temps
@@ -595,12 +611,13 @@ function stepInfo(s) {
   if (s.k === 'rev')
     return {
       t: 'Réviser' + inGame(s),
-      x:
-        (s.back
-          ? `Une course pour te remettre en route, avec les calculs qui en ont le plus besoin.`
-          : s.due
-            ? `Une course avec les calculs que ta mémoire doit revoir aujourd'hui, juste avant de les oublier.`
-            : `Une course pour garder en tête ce que tu sais.`) + ` ${s.n || GOAL} bonnes réponses.`,
+      x: !s.play
+        ? `Les calculs que ta mémoire doit revoir aujourd'hui, à ton rythme. ${s.n || GOAL} calculs.`
+        : (s.back
+            ? `Une course pour te remettre en route, avec les calculs qui en ont le plus besoin.`
+            : s.due
+              ? `Une course avec les calculs que ta mémoire doit revoir aujourd'hui, juste avant de les oublier.`
+              : `Une course pour garder en tête ce que tu sais.`) + ` ${s.n || GOAL} bonnes réponses.`,
       min: m(2)
     };
   if (s.k === 'lesson') {
@@ -736,6 +753,7 @@ function stepIcon(s) {
   if (s.k === 'lesson') return svg(filEntry(s.op, s.id).type);
   if (s.k === 'hard') return svg('bulb');
   if (s.play === 'race') return svg('flag');
+  if (s.k === 'rev' && !s.play) return svg('p');
   return svg('game');
 }
 // combien de parties demande une étape de jeu (dit dans la liste : « Partie suivante » n'est pas une surprise)
@@ -969,6 +987,15 @@ function runStep(s, i) {
           8 - keys.length
         )
       );
+    if (!s.play)
+      return startQuiz({
+        title: 'Réviser',
+        src: 'Programme du jour',
+        prog: i,
+        items: shuffle(keys).map(k => item(k, 'Réviser')),
+        hints: true,
+        retry: true
+      });
     return playStep(s, i, keys, 'Réviser', op);
   }
   if (s.k === 'mix') {
