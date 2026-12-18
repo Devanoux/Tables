@@ -3721,6 +3721,11 @@ body[data-op=':'] {
   font-size: 15px;
   font-weight: 700;
 }
+/* sous le bouton : pourquoi la séance est faite comme ça aujourd'hui (vite, normal, doux) */
+.sc > p.sc-why {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
 .sc.fin > b {
   display: block;
   margin: 4px 96px 0 0;

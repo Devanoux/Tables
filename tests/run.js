@@ -24,7 +24,7 @@
 //   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; Progrès sans « Ce qui coince » ;
 //     version 88 : le bilan du lundi au premier plan, « Passer », la séance repliée (bienvenue).
 //
-// Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible).
+// Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible), PILE=1 (la pile d’un échec).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
 
 const { execFileSync } = require('child_process');
@@ -2009,6 +2009,39 @@ test('seance', async ({ b, url }) => {
   await ctx.close();
 });
 
+// La séance du jour fait avancer (version 109) : trois élèves simulés jour après jour (tests/simulation.js, 10 min
+// par jour, les quatre opérations). À l'aise : du nouveau presque chaque jour, jusqu'à la division en 4 semaines.
+// Moyen : avance quand même. En difficulté : on consolide, sans jamais arrêter le programme.
+test('progression', async ({ b, url }) => {
+  const { simulate, resume } = require('./simulation');
+  const [vite, moyen, dur] = await Promise.all([
+    simulate(b, url, { p: 0.95, days: 28 }),
+    simulate(b, url, { p: 0.85, days: 21 }),
+    simulate(b, url, { p: 0.7, days: 21 })
+  ]);
+  const rv = resume(vite),
+    rm = resume(moyen),
+    rd = resume(dur),
+    news = log => log.map(j => j.kinds.filter(k => /^lesson:.*-d$/.test(k)).length),
+    voir = (nom, r) => `${nom} : ${JSON.stringify(r)}`;
+  if (!rv.division || rv.division > 28 || rv.sansNouveau > 2 || rv.fragiles > 10 || (rv.modes.vite || 0) < 20)
+    throw new Error(voir('à l’aise', rv));
+  if (rm.lecons < 25 || rm.sansNouveau > 6 || rm.fragiles > 15) throw new Error(voir('moyen', rm));
+  // en difficulté : la séance consolide (doux), mais une leçon est proposée presque chaque jour, et jamais
+  // plus d'une nouvelle unité par jour (deux tables de × d'un coup, la 1 et la 2, comptent pour une)
+  const avecLecon = dur.filter(j => j.kinds.some(k => k.startsWith('lesson'))).length;
+  if ((rd.modes.doux || 0) < 15 || avecLecon < 15 || rd.lecons < 5 || news(dur).some(n => n > 2))
+    throw new Error(voir('en difficulté', rd) + `, ${avecLecon} jours avec une leçon`);
+  // la carte dit pourquoi la séance est faite comme ça
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }),
+    p = await app(ctx, url, 'x');
+  const why = await p.evaluate(() => $('prog').querySelector('.sc-why')?.textContent);
+  if (why !== 'Du nouveau chaque jour, et de quoi le retenir.')
+    throw new Error(`phrase de la séance : ${why}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();
@@ -2022,6 +2055,7 @@ test('seance', async ({ b, url }) => {
     } catch (e) {
       ko++;
       console.log(`  ÉCHEC ${t.nom} : ${(e.stderr || e.stdout || e.message).toString().trim()}`);
+      if (process.env.PILE) console.log(e.stack);
     }
   }
   await b.close();

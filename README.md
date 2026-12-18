@@ -31,6 +31,15 @@ jusqu'au bout compte, quel que soit le score. Tout se change dans Réglages, « 
 (sauf Clash) ; sa fin de partie ajoute ce grand bouton (`lien-app.js`), qui rouvre l'app sur `#suite`. Revenir à
 l'accueil arrête l'enchaînement (`progRun`).
 
+**La séance qui fait avancer** (version 109) : chaque jour du nouveau, autant que ta forme le permet. La forme se
+mesure sur tes 3 derniers jours d'activité (`S.jr`, `semaine.js`) et sur les calculs fragiles (`progMode`,
+`17-programme.js`) : « vite » (90 % de bonnes réponses et peu de fragiles : la moitié du temps pour les leçons),
+« normal » (un bon tiers), « doux » (moins de 78 %, ou beaucoup de fragiles : un quart, plus de rattrapage, une seule
+nouvelle unité par jour). Les leçons suivent le fil de Mon programme : une nouvelle unité dont la porte est fermée
+(`gateFor`) est sautée, et la séance prend la suivante dans le fil, dans une autre opération (`pickLessons`). Une phrase
+sous le bouton dit pourquoi la séance est faite comme ça. `npm run simu` fait vivre 30 jours à trois élèves (95, 85 et
+70 % de bonnes réponses, `tests/simulation.js`) et le test `progression` vérifie qu'ils avancent.
+
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
 donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide
 jamais une unité ratée. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
@@ -154,6 +163,7 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 | `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                |
 | `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                               |
 | `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                     |
+| `npm run simu`        | trois élèves simulés, 30 jours de séances : leçons apprises, jour de la première division, calculs fragiles (`JOURS=20 MIN=15 DETAIL=1`)                                                  |
 | `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                     |
 | `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                   |
 
@@ -246,7 +256,7 @@ téléchargé), et la reprend (`copyData`, `restoreCopy` dans `09-progres.js`). 
 
 Les jeux lisent et écrivent aussi `tables-du-jour-v1` (via `js/commun/lien-app.js`) : les calculs joués comptent dans
 l'entraînement de l'app, et les pièces gagnées servent pour le canard. Ils notent aussi chaque calcul et chaque partie
-pour le bilan de la semaine (`S.sem`, la semaine en cours, et `S.semH`, les 12 dernières semaines résumées).
+pour le bilan de la semaine (`S.sem`, la semaine en cours, et `S.semH`, les 12 dernières semaines résumées) ; `S.jr` garde tes 7 derniers jours d'activité (`[jour, réponses, bonnes réponses]`), pour la forme de la séance.
 
 Dans `S.facts`, la clé dit l'opération : `7x8` (multiplication), `3+8` (petite addition), `14-6` (petite soustraction),
 `56:8` (division des tables), `+@32`, `-@22r` ou `:@r` (une compétence : « 3 chiffres + 2 chiffres », « 2 chiffres − 2

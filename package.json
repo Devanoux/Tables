@@ -9,6 +9,7 @@
     "style:ref": "node tests/style.js ref",
     "style:check": "node tests/style.js check",
     "equilibrage": "node tests/equilibrage-histoire.js",
-    "format": "npx prettier@3 --write \"**/*.{html,css,js}\""
+    "format": "npx prettier@3 --write \"**/*.{html,css,js}\"",
+    "simu": "node tests/simulation.js"
   }
 }

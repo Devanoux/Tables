@@ -3,6 +3,7 @@
 // Les quatre opérations comptent (clés de js/commun/operations.js : « 7x8 », « 7+8 », « +@21r »…).
 //   S.sem  = la semaine en cours : { w: lundi, b0: niveaux des calculs au début, n, ok, ms, nt, f: {calcul: [justes, erreurs]}, g: {jeu: parties}, s: séances,
 //            d: calculs répondus chaque jour, du lundi au dimanche }
+//   S.jr   = les 7 derniers jours d'activité : [jour, réponses, justes] (la forme du moment, pour la séance du jour)
 //   S.semH = les 12 dernières semaines terminées, résumées par wkClose (c'est ce que le canard raconte dans le bilan)
 
 const wkYmd = d =>
@@ -42,6 +43,15 @@ function wkLog(S, a, b, ok, ms, op = 'x', gap) {
     k = opKey(op, a, b, gap),
     r = big ? [0, 0] : W.f[k] || (W.f[k] = [0, 0]);
   W.n++;
+  // les derniers jours d'activité (7 au plus) : [jour, réponses, justes] ; la séance du jour en tire ta forme
+  // (17-programme.js : progMode) : peu d'erreurs, on avance plus vite ; beaucoup, on consolide
+  const J = S.jr || (S.jr = []),
+    T = wkYmd(new Date());
+  let e = J[J.length - 1];
+  if (!e || e[0] !== T) J.push((e = [T, 0, 0]));
+  if (J.length > 7) J.splice(0, J.length - 7);
+  e[1]++;
+  if (ok) e[2]++;
   const dd = W.d || (W.d = [0, 0, 0, 0, 0, 0, 0]);
   dd[(new Date().getDay() + 6) % 7]++;
   if (ok) {

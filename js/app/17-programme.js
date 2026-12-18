@@ -22,7 +22,7 @@
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
 
-const PV = 7, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
+const PV = 8, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
   SEC = 6; // secondes par calcul, en comptant la correction : pour estimer la durée
 const GAMES = {
   race: { n: 'Canard Race', why: n => `${n} courses en solo : 20 calculs le plus vite possible.` },
@@ -152,7 +152,7 @@ const pairsNow = (op = OP()) =>
 // La porte avant une nouvelle table : on n'apprend pas du nouveau sur des bases fragiles.
 // Elle s'ouvre quand tout est vrai (cahier des charges, lot B) :
 //  1. aucune paire de calculs ne se gêne encore (en × et en ÷ seulement : ce sont des multiplications) ;
-//  2. au plus 2 grosses difficultés (calculs ratés, pas encore rattrapés) ;
+//  2. au plus 2 grosses difficultés (calculs ratés, pas encore rattrapés), ou 6 % des calculs appris de l'opération ;
 //  3. la table d'avant tient : 80 % de ses calculs réussis vite un autre jour que celui où on les a appris (niveau 2) ;
 //  4. ce qu'on sait déjà tient : 85 % des calculs vus ont 80 % de chances ou plus d'être retrouvés aujourd'hui.
 // Tout se compte dans l'opération de la nouvelle unité, sur ce qui a été appris dans le parcours (audit v93 : trois
@@ -160,6 +160,7 @@ const pairsNow = (op = OP()) =>
 // division, ses tables de × comptent aussi. Et une porte ne reste jamais fermée plus de 3 jours (GATE_DAYS).
 // (Après une pause, pas de nouvelle table ce jour-là : voir buildProgram.)
 const GATE_DIFF = 2,
+  GATE_DIFFP = 0.06,
   GATE_SOLID = 0.8,
   GATE_KEEP = 0.85,
   GATE_R = 0.8,
@@ -180,6 +181,9 @@ const gatePairs = op => (op === 'x' || op === ':' || op === '*' ? pairsNow('*') 
 // op, T : la nouvelle unité (la table d'avant est celle de la même opération)
 function gateFor(op, T) {
   const diff = bigDiffs(op).length,
+    // au plus 2 grosses difficultés, ou 6 % de ce qui a été appris dans l'opération (version 109 : avec 15 % d'erreurs,
+    // il y en avait presque toujours plus de 2, et la porte restait fermée)
+    dmax = Math.max(GATE_DIFF, Math.round(gateKeys(op).size * GATE_DIFFP)),
     pairs = gatePairs(op),
     prev = T - 1,
     keys =
@@ -205,7 +209,8 @@ function gateFor(op, T) {
     tot: keys.length,
     need,
     keep,
-    ok: !pairs.length && diff <= GATE_DIFF && solid >= need && keep >= GATE_KEEP
+    dmax,
+    ok: !pairs.length && diff <= dmax && solid >= need && keep >= GATE_KEEP
   };
 }
 // depuis combien de jours la leçon id attend (S.wait = { id, d : le premier jour où elle a attendu }) ;
@@ -233,15 +238,16 @@ function buildProgram() {
     back = gap != null && gap >= 3, // retour après une pause
     gate = next && next.type === 'd' && ni > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
+    mode = progMode(),
     steps = [];
-  // trop de fragiles (dans ce qui a été appris) : on consolide avant tout, même la table en cours
-  let heavy = gateHard(nop).length >= 10 || weak >= 12;
+  // trop de fragiles (dans ce qui a été appris) : on consolide avant tout, même la table en cours ; seulement quand on
+  // consolide (version 109 : un élève à 85 % de bonnes réponses passait 3 jours sur 4 à rattraper, sans rien de nouveau)
+  let heavy = mode === 'doux' && (gateHard(nop).length >= 10 || weak >= 12);
   // une leçon qui attend depuis 3 jours (porte fermée ou rattrapage) s'ouvre quand même, après le rattrapage
   const late = waitDays(next && next.id, !back && (heavy || (gate && !gate.ok))) >= GATE_DAYS;
   if (late && gate) gate.ok = true;
-  const newTable = gate && gate.ok && (!heavy || late) && !back,
-    shut = gate && !gate.ok; // porte fermée
-  const B = budget(),
+  const shut = gate && !gate.ok; // porte fermée
+  const B = budget(mode),
     stepsOf = k => steps.filter(st => st.k === k);
   // 1. révisions : les calculs les plus près d'être oubliés, en course (après une pause : un échauffement d'abord)
   if (back && known >= 8) steps.push({ k: 'warm', play: 'bulles', n: 12, min: 1 });
@@ -253,41 +259,37 @@ function buildProgram() {
   let mixT = null,
     mixKind = null;
   const lesB = B.les + (pool.length < 6 ? B.rev : 0);
+  // trop de fragiles : le rattrapage d'abord ; ensuite, seulement les leçons des unités déjà commencées (pratique, défi,
+  // révision) : on apprend encore, sur ce qui est vu. Une leçon qui attend depuis 3 jours vient quand même.
+  let hm = 0;
   if (heavy) {
-    steps.push({
-      k: 'hard',
-      n: calcs(late ? lesB / 2 : lesB, 3),
-      min: late ? lesB / 2 : lesB,
-      heavy: true,
-      op: nop
-    });
-    if (late) heavy = false; // la leçon vient quand même, juste après
+    hm = late ? lesB / 2 : lesB * 0.6;
+    steps.push({ k: 'hard', n: calcs(hm, 3), min: hm, heavy: true, op: nop });
   }
-  if (heavy) {
-    // rien d'autre : le rattrapage d'abord
-  } else if (shut) {
-    steps.push({ k: 'hard', n: calcs(lesB, 3), min: lesB, gate: [gate.op, gate.T] });
-    if (gate.tot && gate.solid < gate.need) [mixT, mixKind] = [{ op: gate.op, t: gate.prev }, 'fix'];
-  } else if (next && !(back && next.type === 'd')) {
-    steps.push({ k: 'lesson', op: next.op, id: next.id });
-    // débutant, ou nouvelle unité : découverte puis pratique le même jour (sans entamer l'unité suivante), tant que
-    // le temps de la leçon n'est pas rempli
-    let used = lesMin(next);
-    if (pool.length < 6 || newTable)
-      for (
-        let j = ni + 1;
-        j < FIL.length && FIL[j].type !== 'd' && FIL[j].op === next.op && used + lesMin(FIL[j]) / 2 <= lesB;
-        j++
-      ) {
-        steps.push({ k: 'lesson', op: FIL[j].op, id: FIL[j].id });
-        used += lesMin(FIL[j]);
-      }
+  if (next) {
+    // les leçons du jour : la suite du fil, tant que le temps des leçons le permet (pickLessons) ; porte fermée : un
+    // moment pour l'ouvrir (les calculs qui la bloquent), et on avance ailleurs dans le fil en attendant
+    const gs = shut && !heavy;
+    let gm = gs ? (lesB - hm) * 0.4 : 0;
+    const plan = pickLessons(ni, lesB - hm - gm, { mode, back, late, noNew: heavy && !late });
+    if (gs && !plan.length) gm = lesB - hm;
     // la table de 1 se fait en une leçon : la table de 2 suit le même jour, et c'est elle qu'on joue
     // (dans le fil mixte, d'autres opérations passent entre les deux : on la prend dans le parcours des ×)
-    const t2 = next.id === 't1-d' && !isDone('t2-d') && LOF.x.some(l => l.id === 't2-d');
-    if (t2) steps.push({ k: 'lesson', op: 'x', id: 't2-d' });
-    if (next.type !== 'cp')
-      [mixT, mixKind] = [{ op: next.op, t: t2 ? 2 : next.t }, pool.length < 6 ? 'first' : 'own'];
+    const i1 = plan.findIndex(e => e.id === 't1-d');
+    if (i1 >= 0 && !isDone('t2-d') && !plan.some(e => e.id === 't2-d') && LOF.x.some(l => l.id === 't2-d'))
+      plan.splice(
+        i1 + 1,
+        0,
+        LOF.x.find(l => l.id === 't2-d')
+      );
+    for (const e of plan) steps.push({ k: 'lesson', op: e.op || 'x', id: e.id });
+    if (gs) steps.push({ k: 'hard', n: calcs(gm, 3), min: gm, gate: [gate.op, gate.T] });
+    // le jeu : la plus nouvelle unité apprise aujourd'hui ; sinon, porte fermée : la table d'avant, pour l'ouvrir
+    const nw =
+      [...plan].reverse().find(e => e.type === 'd') || [...plan].reverse().find(e => e.type !== 'cp');
+    if (nw) [mixT, mixKind] = [{ op: nw.op || 'x', t: nw.t }, pool.length < 6 ? 'first' : 'own'];
+    else if (shut && gate.tot && gate.solid < gate.need)
+      [mixT, mixKind] = [{ op: gate.op, t: gate.prev }, 'fix'];
   }
   // 3. le jeu sur la table du moment (ou la plus fragile)
   if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakUnit(), 'weak'];
@@ -351,10 +353,78 @@ function buildProgram() {
     else if (k.k === 'rev') k.n = calcs(k.min);
     else if (k.k === 'mix') k.r = rounds(k.play, k.min);
   }
-  return { v: PV, d: TODAY(), steps, chest: false, gate: gate && { op: gate.op, T: gate.T, ok: !!newTable } };
+  return {
+    v: PV,
+    d: TODAY(),
+    mode,
+    steps,
+    chest: false,
+    gate: gate && { op: gate.op, T: gate.T, ok: !!(gate.ok && !back) }
+  };
 }
 // la prochaine leçon : celle du fil, parmi les opérations que tu as choisies (filCur s'en charge)
 const progNext = (cur = filCur()) => cur;
+
+// ---------- la forme du moment (version 109) ----------
+// « Le but de l'app, c'est que chaque jour tu apprennes » : la séance règle la part du nouveau selon ta forme, mesurée
+// sur tes 3 derniers jours d'activité (S.jr, semaine.js) et sur ce qui est fragile dans ce que tu as appris :
+//   vite   : 90 % de bonnes réponses ou plus, et peu de calculs fragiles → la moitié du temps pour du nouveau ;
+//   normal : entre les deux (ou pas encore assez de réponses : moins de 20) → un bon tiers ;
+//   doux   : moins de 78 % de bonnes réponses, ou beaucoup de fragiles (15 et 30 % de ce que tu as vu) → un quart, et
+//            on consolide ce qui est vu (trop de fragiles : le rattrapage d'abord, et seulement les leçons des unités
+//            déjà commencées ; pas plus d'une nouvelle unité par jour).
+const MODE = { vite: 0.9, doux: 0.78, n: 20, jours: 3, frag: 0.3, fragVite: 0.15 };
+// la phrase sous le bouton de la séance : pourquoi elle est faite comme ça aujourd'hui
+const MODE_TXT = {
+  vite: 'Tu fais peu d’erreurs : on avance plus vite.',
+  normal: 'Du nouveau chaque jour, et de quoi le retenir.',
+  doux: 'Pas mal d’erreurs ces jours-ci : on consolide ce que tu as vu.'
+};
+function progForme() {
+  const J = (S.jr || []).filter(e => e[0] < TODAY()).slice(-MODE.jours),
+    n = J.reduce((a, e) => a + e[1], 0),
+    ok = J.reduce((a, e) => a + e[2], 0),
+    seen = trainPool('*').filter(k => S.facts[k] && S.facts[k].s != null).length,
+    hard = gateHard('*').length;
+  return { n, acc: n ? ok / n : null, seen, hard, frag: seen ? hard / seen : 0 };
+}
+function progMode() {
+  const f = progForme();
+  if (f.n < MODE.n) return 'normal';
+  if (f.acc < MODE.doux || (f.hard >= 15 && f.frag > MODE.frag)) return 'doux';
+  if (f.acc >= MODE.vite && f.frag <= MODE.fragVite) return 'vite';
+  return 'normal';
+}
+// Les leçons du jour : on suit le fil (Mon programme) à partir de la prochaine leçon, tant que le temps des leçons le
+// permet (la première vient toujours). Une nouvelle unité (une découverte) ne vient que si sa porte est ouverte
+// (gateFor) ; fermée, on continue plus loin dans le fil, dans une autre opération, au lieu de s'arrêter là. Pas de
+// nouvelle unité après une pause, ni plus d'une quand on consolide. LOOK : jusqu'où on regarde dans le fil.
+const LOOK = 12;
+function pickLessons(ni, lesB, { mode, back, late, noNew }) {
+  const plan = [],
+    on = new Set(),
+    ready = e => {
+      const i = LOF[e.op].findIndex(l => l.id === e.id);
+      return i <= 0 || isDone(LOF[e.op][i - 1].id) || on.has(LOF[e.op][i - 1].id);
+    };
+  let used = 0,
+    news = 0;
+  for (let j = ni; j < FIL.length && j <= ni + LOOK; j++) {
+    const e = FIL[j],
+      m = lesMin(e);
+    if (!isMine(e.op) || isDone(e.id) || on.has(e.id) || !ready(e)) continue;
+    if (plan.length && used + m / 2 > lesB) break;
+    if (e.type === 'd') {
+      if (back || noNew || (news && mode === 'doux')) continue;
+      if (j > 0 && !(j === ni && late) && !gateFor(e.op, e.t).ok) continue;
+      news++;
+    }
+    plan.push(e);
+    on.add(e.id);
+    used += m;
+  }
+  return plan;
+}
 // Le temps de la séance (audit v93 : réglée sur 15 minutes, elle en durait 5). Des étapes plus longues, pas plus
 // nombreuses, en minutes réelles, selon ton temps par jour (S.pref.min) :
 //              rev  les  mix  hard  old  errs  game
@@ -370,7 +440,21 @@ const BUDGET = {
   15: { rev: 2.5, les: 2.5, mix: 1.5, hard: 1.5, old: 2.5, errs: 1, game: 3.5 },
   20: { rev: 3, les: 2.5, mix: 1.5, hard: 2, old: 4.5, errs: 1.5, game: 5 }
 };
-const budget = () => Object.assign({ tot: prefMin() }, BUDGET[prefMin()]);
+// la part du temps pour les leçons selon ta forme (progMode) ; le reste garde ses proportions. On consolide : la moitié
+// du jeu du jour va à l'atelier.
+const LES_PART = { vite: 0.5, normal: 0.35, doux: 0.25 };
+function budget(mode = 'normal') {
+  const B = Object.assign({ tot: prefMin() }, BUDGET[prefMin()]),
+    les = Math.max(B.les, B.tot * LES_PART[mode]),
+    f = (B.tot - les) / (B.tot - B.les);
+  for (const k of ['rev', 'mix', 'hard', 'old', 'errs', 'game']) B[k] *= f;
+  B.les = les;
+  if (mode === 'doux') {
+    B.hard += B.game / 2;
+    B.game /= 2;
+  }
+  return B;
+}
 // combien de calculs tiennent en m minutes, à ton rythme (S.rh : ta vitesse moyenne, mesurée en course), avec le temps
 // de lire la correction ; plus (secondes) : un calcul expliqué prend plus de temps (atelier, rattrapage)
 const pace = () => clamp((S.rh || 3) + 1.5, 3, 9);
@@ -620,7 +704,7 @@ function renderProgram() {
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
+    }${all ? '' : `<p class="sc-why">${MODE_TXT[P.mode] || MODE_TXT.normal}</p>`}<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
   save();
 }
 // toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
@@ -656,10 +740,10 @@ function gateHTML(P) {
         )
       : ''
   }${li(
-    g.diff <= GATE_DIFF,
-    g.diff <= GATE_DIFF
+    g.diff <= g.dmax,
+    g.diff <= g.dmax
       ? 'Grosses difficultés réglées'
-      : `Calculs qui coincent : ${g.diff} (il en faut ${GATE_DIFF} au plus)`
+      : `Calculs qui coincent : ${g.diff} (il en faut ${g.dmax} au plus)`
   )}${
     g.tot
       ? li(
