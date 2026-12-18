@@ -289,9 +289,11 @@ function go_race() {
 function showRQ() {
   const q = R.qs[R.i % R.qs.length];
   q.t0 = Date.now();
+  // une seule taille pour toute la course : celle du calcul le plus long
+  const n = Math.max(...R.qs.map(x => opQ(x).length));
   $('rq').textContent = opQ(q);
-  $('rq').classList.toggle('long', opQ(q).length > 9);
-  $('rq').classList.toggle('xlong', opQ(q).length > 14);
+  $('rq').classList.toggle('long', n > 9);
+  $('rq').classList.toggle('xlong', n > 14);
   R.input = '';
   $('ra').textContent = '';
   $('rfix').textContent = '';

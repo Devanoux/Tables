@@ -225,4 +225,8 @@ const KIND = {
   }
 };
 // le défi : 11 sur 12 pour les tables et les calculs jusqu'à 20, 10 sur 12 pour les grands calculs
-const cNeed = l => (isX() || !OPU[OP()][l.t - 1].sk ? 11 : 10);
+// le défi : 11 bonnes réponses sur 12 (10 pour une compétence) ; un de moins après 3 jours ratés, deux de moins après
+// 6 (S.lf, 11-quiz.js : un défi raté jour après jour ne doit pas bloquer des semaines)
+const lfN = id => (S.lf && S.lf[id] ? S.lf[id].n : 0);
+const lfEase = id => (lfN(id) >= 6 ? 2 : lfN(id) >= 3 ? 1 : 0);
+const cNeed = l => (isX() || !OPU[OP()][l.t - 1].sk ? 11 : 10) - lfEase(l.id);

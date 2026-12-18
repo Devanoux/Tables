@@ -132,13 +132,13 @@
         <h2 class="sec">Ma séance</h2>
         <div class="slist">
           <button id="prefOpBtn">
-            <span>À travailler<small>Ta séance en fait plus</small></span
+            <span>À travailler<small>Les opérations de ta séance et des jeux</small></span
             ><span class="v" id="setPrefOp"></span></button
           ><button id="prefMinBtn">
             <span>Temps par jour<small>Ta séance tient dans ce temps</small></span
             ><span class="v" id="setPrefMin"></span></button
           ><button id="placeBtn">
-            <span>Test de niveau<small>5 minutes pour te placer au bon niveau</small></span>
+            <span>Test de départ<small>5 minutes pour te placer au bon niveau</small></span>
           </button>
         </div>
         <h2 class="sec">Affichage</h2>
@@ -233,8 +233,8 @@
                 <path d="M7 21c0-5 10-4 10-9S7 8 7 3" /></svg
             ></i>
             <span
-              ><b>Parcours et révisions</b> : 1 pièce par bonne réponse du premier coup, plus un bonus en fin
-              de leçon.</span
+              ><b>Tes calculs</b> : 1 pièce pour 4 calculs différents réussis, 1 par calcul revu au bon moment
+              ; 5 par leçon réussie, 10 pour la séance du jour finie.</span
             >
           </li>
           <li>
@@ -247,7 +247,10 @@
                 stroke-linejoin="round">
                 <path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg
             ></i>
-            <span><b>Tes tables</b> : 2 pièces pour chaque calcul que tu sais par cœur.</span>
+            <span
+              ><b>Par cœur</b> : 5 pièces pour chaque calcul que tu sais par cœur (1 pour les tables de 1 et
+              de 10).</span
+            >
           </li>
           <li>
             <i
@@ -261,7 +264,7 @@
                 <rect x="3" y="7" width="18" height="11" rx="5.5" />
                 <path d="M8 10.5v4M6 12.5h4" /></svg
             ></i>
-            <span><b>Les jeux</b> : chaque partie rapporte des pièces, encore plus avec un record.</span>
+            <span><b>Les jeux</b> : 2 pièces pour chacun de tes 2 premiers jeux différents du jour.</span>
           </li>
         </ol>
         <p class="dknote mute">
@@ -391,7 +394,7 @@
           <p class="miss mute" id="resMiss"></p>
           <p class="coinwin" id="resCoins"></p>
           <button class="btn" id="resMain">Continuer</button>
-          <button class="btn soft" id="resAlt">Retour au parcours</button>
+          <button class="btn soft" id="resAlt">Accueil</button>
         </div>
         <div class="conf" id="conf"></div>
       </section>

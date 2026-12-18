@@ -1930,13 +1930,6 @@ body[data-op='-'] .ctoast .opt {
 body[data-op=':'] .ctoast .opt {
   background: #c7a6f7;
 }
-#qText.long {
-  font-size: min(10.5vw, 46px, 7vh);
-  white-space: nowrap;
-}
-#qText.xlong {
-  font-size: min(7.6vw, 34px, 5.4vh);
-}
 
 #race #rq.long {
   font-size: min(10.5vw, 46px, 7vh);
@@ -2762,7 +2755,7 @@ body[data-op] .ctoast .opt {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   padding: 8px 16px min(40px, 5vh);
   margin: 0 0 min(12px, 1.4vh);
 }
@@ -2775,9 +2768,29 @@ body[data-op] .ctoast .opt {
 }
 .qcard .q,
 .fit .qcard .q {
-  font-size: min(76px, 19vw, 9vh);
+  /* une seule taille pour tout le test (--qfs, startQuiz : le calcul le plus long tient sur une ligne) */
+  font-size: var(--qfs, min(76px, 19vw, 9vh));
   line-height: 1;
   letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+/* rien ne s'écrase ni ne disparaît par le haut : centré quand ça tient, sinon depuis le haut */
+.fit .qcard > * {
+  flex-shrink: 0;
+}
+.fit .qcard > .phase {
+  margin-top: auto;
+}
+.fit .qcard > .how {
+  margin-bottom: auto;
+}
+/* l'astuce ne passe pas sous ton canard (en bas à droite) ; la ligne de la correction, vide, ne prend pas de place */
+.qcard .how {
+  padding: 0 min(48px, 7vh);
+  line-height: 1.25;
+}
+.fit .qcard .fix:empty {
+  display: none;
 }
 .qcard .q {
   font-weight: 900;
@@ -3057,6 +3070,27 @@ body[data-op] .ctoast .opt {
   gap: 4px 14px;
   font-size: 13px;
   color: light-dark(#3a3a3f, #d1d1d6);
+}
+/* en ALL IN : où en est chaque opération (sa pastille, puis « par cœur / en tout ») */
+.pg-ops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.pg-ops span {
+  display: flex;
+  align-items: center;
+}
+.pg-ops .ch-op {
+  width: 24px;
+  height: 24px;
+  margin-right: 6px;
+  border-radius: 7px;
+  font-size: 17px;
+  vertical-align: 0;
 }
 .pg-lg span {
   display: flex;
@@ -4025,12 +4059,24 @@ body[data-op=':'] {
 }
 .ch-up {
   display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: none;
+  color: var(--ink);
+}
+.ch-upc {
+  display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   background: var(--card);
-  color: var(--ink);
+}
+.ch-up small {
+  color: var(--mute);
+  font-size: 13px;
+  font-weight: 800;
 }
 .ch-up .chev {
   width: 18px;

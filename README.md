@@ -40,6 +40,23 @@ nouvelle unité par jour). Les leçons suivent le fil de Mon programme : une nou
 sous le bouton dit pourquoi la séance est faite comme ça. `npm run simu` fait vivre 30 jours à trois élèves (95, 85 et
 70 % de bonnes réponses, `tests/simulation.js`) et le test `progression` vérifie qu'ils avancent.
 
+**Chaque jour, une leçon qui fait avancer** (version 110, après un audit du programme du jour) :
+
+- si les portes sont fermées, la séance prend quand même la leçon suivante du fil, avec l'entraînement de la porte
+  juste avant (`pickLessons`) ; seule une vraie pause (7 jours et plus) donne une séance sans nouveau ;
+- une leçon ratée n'est pas « faite » : on peut la refaire ou « Passer à la suite » (l'étape dit « Demain »), et les
+  leçons qui en dépendent sont passées ce jour-là (`stepDone`) ;
+- une leçon ratée 2 jours (`S.lf`) ne bloque plus : un entraînement sur ses calculs vient avant, et la séance avance
+  aussi ailleurs dans le fil ; le défi demande une bonne réponse de moins après 3 jours ratés, deux après 6 ;
+- en rattrapage (beaucoup de fragiles), le rattrapage vient après la leçon, et une nouvelle unité attend un jour au
+  plus ;
+- le test de départ donne une mémoire aux calculs des unités qu'il valide (`placeMem`) : la porte suivante est ouverte
+  dès le premier jour ;
+- la phrase sous le bouton dit ce qui est vraiment prévu (`P.why`) : pause, programme fini, ou un jour pour faire
+  tenir ce qui est appris.
+  `tests/simulation.js` joue les leçons comme l'app (le défi à 11 sur 12, la révision à 16 sur 20) et sait simuler un
+  élève qui progresse (`apprend`), des calculs qui coincent (`cible`) et un jeu tous les 3 jours (`tous`).
+
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
 donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide
 jamais une unité ratée. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
@@ -263,8 +280,10 @@ Dans `S.facts`, la clé dit l'opération : `7x8` (multiplication), `3+8` (petite
 chiffres avec retenue », « division avec un reste »…). `S.op` est l'opération choisie ; le parcours garde les leçons des
 quatre opérations dans `S.path` (`t7-d` en ×, `a3-p` en +, `s3-c` en −, `d2-d` en ÷). Le programme du jour, commun aux
 quatre opérations, est dans `S.prog` ; `S.place.fil` note le jour du test de départ (`S.place.skip` : test passé au
-premier lancement). `S.all` vaut vrai en ALL IN ; `S.pref` garde les choix du premier lancement (`op` : `x`, `+`, `-`,
-`:` ou `*` pour tout, `min` : 5, 10, 15 ou 20).
+premier lancement). `S.all` vaut vrai en ALL IN ; `S.pref` garde les choix du premier lancement (`ops` : la liste des opérations
+choisies, parmi `x`, `+`, `-` et `:` ; `min` : 5, 10, 15 ou 20). `S.lf` note les leçons ratées (`{ id: { n : jours
+ratés, d : le dernier } }`) ; `S.rh` est ton rythme (secondes par calcul juste), réglé par le test de départ puis par
+les courses.
 
 La division se montre de trois façons : `56 ÷ 8`, le nombre caché `8 × ? = 56` (`gap`, compétence `:@mf`) et la
 division avec un reste `38 ÷ 7 = ? reste ?` (`rest`) : dans le quiz, on donne le nombre de fois, puis le reste ; dans

@@ -38,7 +38,14 @@ function pathModel() {
       if (!isMine(e.op)) return; // Mon programme ne montre que tes opérations
       if (!sec || sec.niv !== e.niv) {
         const nv = NIV[e.niv];
-        sec = { niv: e.niv, h: `Niveau ${e.niv + 1} · ${nv.n}`, p: nv.d, units: [], all: 0, dn: 0 };
+        sec = {
+          niv: e.niv,
+          h: `Niveau ${e.niv + 1} · ${nivName(e.niv)}`,
+          p: nivDesc(e.niv),
+          units: [],
+          all: 0,
+          dn: 0
+        };
         secs.push(sec);
         unit = null;
       }
@@ -93,6 +100,8 @@ function renderHome(jump = false) {
   renderStreak();
   const key =
     (ALL() ? 'all' : OP()) +
+    '|' +
+    myOps().join('') + // tes opérations ont changé (Réglages) : le chemin ALL IN se redessine
     '|' +
     foldOpen +
     '|' +
@@ -149,7 +158,8 @@ function renderHome(jump = false) {
       return n;
     })();
   if (lead)
-    html += `<div class="ch-upw"><button class="ch-up${foldOpen ? ' on' : ''}" data-fold aria-expanded="${foldOpen}" aria-label="${foldOpen ? 'Cacher les leçons finies' : 'Revoir les leçons finies'}">${svg('chev').replace('<svg', '<svg class="chev"')}</button></div>`;
+    // la flèche ronde et, dessous, ce qu'elle fait en quelques mots (le tout est un seul bouton)
+    html += `<div class="ch-upw"><button class="ch-up${foldOpen ? ' on' : ''}" data-fold aria-expanded="${foldOpen}"><span class="ch-upc">${svg('chev').replace('<svg', '<svg class="chev" aria-hidden="true"')}</span><small>${foldOpen ? 'Cacher les leçons finies' : 'Revoir les leçons finies'}</small></button></div>`;
   let k = 0;
   for (const sec of secs) {
     const shown = sec.units.filter(u => {
@@ -305,7 +315,7 @@ function startLesson(i) {
       ),
       hints: false,
       retry: true,
-      need: 16
+      need: 16 - lfEase(l.id) // un de moins après 3 jours ratés, deux après 6
     });
   }
 }

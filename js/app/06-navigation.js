@@ -128,7 +128,13 @@ const OPSELNAME = o => (o === 'all' ? 'All in · tout mélangé' : OPNAME[o]);
 const opSel = () => (ALL() ? 'all' : OP()); // le choix du bouton du milieu
 // tes choix ont changé (Réglages) : le bouton revient sur une opération à toi
 function fitOpSel() {
-  if (OPSEL().includes(opSel())) return;
+  // en ALL IN aussi, S.op (l'opération de la leçon en cours, celle des jeux sans mission) doit rester une des tiennes
+  if (OPSEL().includes(opSel()) && isMine(S.op)) return;
+  if (ALL() && myOps().length > 1) {
+    S.op = myOps()[0];
+    L = buildL(S.op);
+    return save();
+  }
   S.all = false;
   S.op = myOps()[0];
   L = buildL(S.op);
@@ -146,12 +152,13 @@ function renderOpSw() {
   $('opSw').dataset.op = o;
   $('opSw').setAttribute(
     'aria-label',
-    `${o === 'all' ? 'All in : les quatre opérations mélangées' : `${OPSYM[o]} ${OPSHORT[o]} : ${OPNAME[o].toLowerCase()}`}. Touche pour choisir l'opération`
+    `${o === 'all' ? 'All in : tes opérations mélangées' : `${OPSYM[o]} ${OPSHORT[o]} : ${OPNAME[o].toLowerCase()}`}. Touche pour choisir l'opération`
   );
   document.body.dataset.op = o;
 }
 function setOp(o) {
   S.all = o === 'all';
+  if (S[PK()]) delete S[PK()].sop; // tu as choisi une autre opération : la séance la suit (stepOp)
   if (o !== 'all') {
     S.op = o;
     L = buildL(o);
@@ -288,11 +295,10 @@ document.addEventListener('keydown', e => {
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
 // l'onglet Jeux : La Pêche (? × ? = 36), Rectangles et Le mur servent pour la multiplication et la division ;
 // si les tuiles montrées sont en nombre impair, la dernière prend toute la largeur (pas de trou dans la grille)
-// Seuls les jeux de tes opérations sont montrés (Clash ne joue que des multiplications).
+// Seuls les jeux de tes opérations sont montrés (Clash joue les quatre : il est toujours là).
 function renderGames() {
   const x = ALL() ? isMine('x') || isMine(':') : isX() || OP() === ':';
   document.querySelectorAll('#games .xonly').forEach(g => (g.hidden = !x));
-  document.querySelectorAll('#games [data-g="clash"]').forEach(g => (g.hidden = !isMine('x')));
   const shown = [...document.querySelectorAll('#games .gtiles > .gtile')].filter(g => !g.hidden);
   shown.forEach((g, i) => g.classList.toggle('wide', shown.length % 2 === 1 && i === shown.length - 1));
   // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »

@@ -56,9 +56,13 @@ function renderTrain() {
       (n
         ? `calcul${n > 1 ? 's' : ''} à retravailler. On commence par les plus fragiles : 15 calculs, environ 3 minutes.`
         : due.length
-          ? 'Aucune erreur à corriger. Une séance garde en tête ce que tu as appris.'
+          ? 'Aucune erreur à corriger. Une révision garde en tête ce que tu as appris.'
           : 'Tout est à jour. Tu peux quand même t’entraîner.') +
-      (ALL() ? ' Tes quatre opérations sont mélangées.' : '');
+      (ALL()
+        ? ` Tes opérations sont mélangées : ${myOps()
+            .map(o => OPSYM[o])
+            .join(' ')}.`
+        : '');
     go_.textContent = n ? 'Réviser mes erreurs' : 'Révision mélangée';
   }
   $('hardTitle').textContent = hard.length

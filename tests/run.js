@@ -1239,16 +1239,20 @@ test('audit-lecons', async ({ b, url }) => {
   ]);
   const g = await p.evaluate(() => gateFor('x', 2));
   if (g.diff) throw new Error(`la porte de la table de 2 compte ${g.diff} ratés hors des leçons apprises`);
-  // une porte fermée (3 ratés dans la table de 2, apprise) le reste… mais pas plus de 3 jours
+  // une porte fermée (4 ratés dans la table de 2, apprise) : la table de 3 vient quand même (une leçon par jour,
+  // version 110), mais après l'entraînement de la porte ; au bout de 3 jours, la porte s'ouvre et l'entraînement part
   const porte = await p.evaluate(() => {
     S.pref.ops = ['x'];
     for (const id of ['t2-d', 't2-p', 't2-c']) S.path[id] = { done: 1 };
-    for (const n of [3, 4, 5])
+    for (const n of [3, 4, 5, 6])
       for (let i = 0; i < 3; i++) record({ op: 'x', a: 2, b: n, t0: Date.now() - 3000 }, false);
     const id = FIL[filCur()].id,
       st = () => {
         S[PK()] = null;
-        return prog().steps.some(s => s.k === 'lesson' && s.id === id);
+        const ks = prog()
+          .steps.map(s => (s.k === 'lesson' && s.id === id ? 'L' : s.k === 'hard' && s.gate ? 'G' : ''))
+          .join('');
+        return ks.includes('L') && (ks.includes('GL') ? 'porte puis leçon' : 'leçon');
       },
       avant = st(),
       d = new Date();
@@ -1259,7 +1263,7 @@ test('audit-lecons', async ({ b, url }) => {
     };
     return { id, avant, apres: st() };
   });
-  if (porte.id !== 't3-d' || porte.avant || !porte.apres)
+  if (porte.id !== 't3-d' || porte.avant !== 'porte puis leçon' || porte.apres !== 'leçon')
     throw new Error(`porte de la table de 3 : ${JSON.stringify(porte)}`);
   sansErreur(p);
   await ctx.close();
@@ -2014,30 +2018,98 @@ test('seance', async ({ b, url }) => {
 // Moyen : avance quand même. En difficulté : on consolide, sans jamais arrêter le programme.
 test('progression', async ({ b, url }) => {
   const { simulate, resume } = require('./simulation');
-  const [vite, moyen, dur] = await Promise.all([
+  const [vite, moyen, dur, tous3, cible] = await Promise.all([
     simulate(b, url, { p: 0.95, days: 28 }),
     simulate(b, url, { p: 0.85, days: 21 }),
-    simulate(b, url, { p: 0.7, days: 21 })
+    simulate(b, url, { p: 0.7, days: 21 }),
+    // joue tous les 3 jours (version 110 : avant, plus jamais rien de nouveau)
+    simulate(b, url, { p: 0.9, tous: 3, days: 10 }),
+    // les tables de 7 et 8 ratées une fois sur deux : il avance quand même ailleurs
+    simulate(b, url, { p: 0.95, days: 30, cible: '^(7x|8x|\\d+x[78]$)' })
   ]);
   const rv = resume(vite),
     rm = resume(moyen),
     rd = resume(dur),
+    r3 = resume(tous3),
+    rc = resume(cible),
     news = log => log.map(j => j.kinds.filter(k => /^lesson:.*-d$/.test(k)).length),
     voir = (nom, r) => `${nom} : ${JSON.stringify(r)}`;
-  if (!rv.division || rv.division > 28 || rv.sansNouveau > 2 || rv.fragiles > 10 || (rv.modes.vite || 0) < 20)
+  if (
+    !rv.division ||
+    rv.division > 28 ||
+    rv.sansNouveau > 1 ||
+    rv.sansLecon ||
+    rv.fragiles > 10 ||
+    (rv.modes.vite || 0) < 20
+  )
     throw new Error(voir('à l’aise', rv));
-  if (rm.lecons < 25 || rm.sansNouveau > 6 || rm.fragiles > 15) throw new Error(voir('moyen', rm));
-  // en difficulté : la séance consolide (doux), mais une leçon est proposée presque chaque jour, et jamais
-  // plus d'une nouvelle unité par jour (deux tables de × d'un coup, la 1 et la 2, comptent pour une)
-  const avecLecon = dur.filter(j => j.kinds.some(k => k.startsWith('lesson'))).length;
-  if ((rd.modes.doux || 0) < 15 || avecLecon < 15 || rd.lecons < 5 || news(dur).some(n => n > 2))
-    throw new Error(voir('en difficulté', rd) + `, ${avecLecon} jours avec une leçon`);
-  // la carte dit pourquoi la séance est faite comme ça
+  if (rm.lecons < 30 || rm.sansNouveau > 3 || rm.sansLecon || rm.fragiles > 15)
+    throw new Error(voir('moyen', rm));
+  // en difficulté : la séance consolide (doux), mais une leçon presque chaque jour, et jamais plus d'une nouvelle
+  // unité par jour (deux tables de × d'un coup, la 1 et la 2, comptent pour une)
+  if ((rd.modes.doux || 0) < 15 || rd.sansLecon > 3 || rd.lecons < 12 || news(dur).some(n => n > 2))
+    throw new Error(voir('en difficulté', rd));
+  if (r3.sansNouveau > 1 || r3.lecons < 15) throw new Error(voir('tous les 3 jours', r3));
+  if (rc.lecons < 35 || rc.sansLecon > 1) throw new Error(voir('7 et 8 difficiles', rc));
+  if ([vite, moyen, dur, tous3, cible].some(l => resume(l).bloquees))
+    throw new Error('une leçon bloquée dans la séance');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }),
     p = await app(ctx, url, 'x');
+  // la carte dit pourquoi la séance est faite comme ça
   const why = await p.evaluate(() => $('prog').querySelector('.sc-why')?.textContent);
   if (why !== 'Du nouveau chaque jour, et de quoi le retenir.')
     throw new Error(`phrase de la séance : ${why}`);
+  // une leçon ratée dans la séance : « Passer à la suite », l'étape dit « Demain », la suite se lance
+  const rate = await p.evaluate(() => {
+    S.pref = { ops: ['x'], min: 10 };
+    S[PK()] = null;
+    const P = prog(),
+      i = P.steps.findIndex(s => s.k === 'lesson');
+    if (i < 0) return 'pas de leçon';
+    const s = P.steps[i];
+    runStep(s, i);
+    Q.first = 0;
+    Q.need = Q.need || 11;
+    finish();
+    return { alt: $('resAlt').textContent, i, id: s.id };
+  });
+  if (rate.alt !== 'Passer à la suite') throw new Error(`leçon ratée : ${JSON.stringify(rate)}`);
+  await p.click('#resAlt');
+  await p.waitForTimeout(500);
+  const apres = await p.evaluate(i => {
+    const P = S[PK()];
+    return {
+      fait: stepDone(P.steps[i]),
+      lf: !!(S.lf && S.lf[P.steps[i].id]),
+      ecran: document.querySelector('.screen.on').id
+    };
+  }, rate.i);
+  if (!apres.fait || !apres.lf || apres.ecran === 'result')
+    throw new Error(`après « Passer » : ${JSON.stringify(apres)}`);
+  // juste après le test de départ (niveau 2 validé) : une leçon nouvelle dès aujourd'hui, et la porte ouverte
+  const test = await p.evaluate(() => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify(
+        Object.assign(blank(), {
+          name: 'T',
+          dna: 'k3x9a1z',
+          hatch: '2026-01-01',
+          pref: { ops: ['x', '+', '-', ':'], min: 10 },
+          all: true,
+          migP: 1
+        })
+      )
+    );
+    load();
+    Q = { place: { best: 1, res: {} } };
+    placeDone();
+    const P = prog(),
+      les = P.steps.filter(s => s.k === 'lesson').map(s => s.id);
+    return { les, ok: P.gate ? P.gate.ok : null, why: P.why };
+  });
+  if (!test.les.length || test.ok === false)
+    throw new Error(`après le test de départ : ${JSON.stringify(test)}`);
   sansErreur(p);
   await ctx.close();
 });

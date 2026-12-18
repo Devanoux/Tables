@@ -15,8 +15,9 @@ const { serve, playwright } = require('./serveur');
 
 // le code joué dans la page : un jour de séance, jusqu'au bout
 const DAY = `
-(function simDay(p) {
-  const rnd = window.__rnd;
+(function simDay(p, o) {
+  const rnd = window.__rnd,
+    cible = o.cible ? new RegExp(o.cible) : null;
   const P = prog();
   // les portes fermées dans le fil, devant (pour comprendre une journée sans nouveau)
   const c0 = filCur(),
@@ -24,13 +25,17 @@ const DAY = `
       .filter(e => isMine(e.op) && e.type === 'd' && !isDone(e.id))
       .map(e => {
         const g = gateFor(e.op, e.t);
-        return g.ok ? null : e.op + e.t + ':' + [g.pairs.length ? 'paire' : '', g.diff > 2 ? 'diff' + g.diff : '', g.solid < g.need ? 'solide' + g.solid + '/' + g.need : '', g.keep < 0.85 ? 'tient' + Math.round(g.keep * 100) : ''].filter(Boolean).join(',');
+        return g.ok ? null : e.op + e.t + ':' + [g.pairs.length ? 'paire' : '', g.diff > g.dmax ? 'diff' + g.diff : '', g.solid < g.need ? 'solide' + g.solid + '/' + g.need : '', g.keep < 0.85 ? 'tient' + Math.round(g.keep * 100) : ''].filter(Boolean).join(',');
       })
       .filter(Boolean);
   const kinds = P.steps.map(s => s.k + (s.k === 'lesson' ? ':' + s.id : ''));
+  // la chance de répondre juste : p ; « apprend » : elle monte avec la mémoire du calcul (box) ; « cible » : les
+  // calculs qui coincent pour de bon (pc, 50 % par défaut) ; sinon un peu plus quand le calcul est bien su
   const rec = (k, discover) => {
     const f = S.facts[k],
-      pk = f && f.box >= 3 ? Math.min(0.98, p + 0.15) : p,
+      b = (f && f.box) || 0,
+      pc = o.pc ?? 0.5,
+      pk = cible && cible.test(k) ? (o.apprend ? pc + (0.98 - pc) * Math.min(1, b / 5) : pc) : o.apprend ? p + (0.98 - p) * Math.min(1, b / 4) : b >= 3 ? Math.min(0.98, p + 0.15) : p,
       g = rnd() < pk,
       it = item(k, 'Simulation');
     it.t0 = Date.now() - (g ? 2500 : 7000);
@@ -38,26 +43,48 @@ const DAY = `
     return g;
   };
   const sample = (ks, n) => ks.slice().sort(() => rnd() - 0.5).slice(0, n);
-  let learned = 0, failed = 0;
+  // (pour rejouer une ancienne version de l'app, qui n'avait pas encore ces fonctions)
+  const ease = id => (typeof lfEase === 'function' ? lfEase(id) : 0),
+    cpKeys = l => [...new Set(Array.from({ length: l.to - l.from + 1 }, (_, i) => uKeysOf(l.op, l.from + i)).flat())];
+  let learned = 0, failed = 0, locked = 0;
   for (let guard = 0; guard < 40; guard++) {
     const i = P.steps.findIndex(s => !stepDone(s));
     if (i < 0) break;
     const s = P.steps[i];
     if (s.k === 'lesson') {
       const l = filEntry(s.op, s.id);
-      if (!unlockedOf(s.op, s.id)) { s.done = true; continue; }
-      // comme l'app (startLesson) : 12 calculs de l'unité, les plus fragiles d'abord (pickWeak) ; le canard (d) aussi
-      const keys = l.type === 'cp' ? sample(trainPool(s.op), 12) : pickWeak(uKeysOf(s.op, l.t), 12);
+      if (!unlockedOf(s.op, s.id)) {
+        s.done = true; // ne devrait pas arriver (stepDone passe une leçon bloquée derrière une leçon ratée)
+        locked++;
+        continue;
+      }
+      // comme l'app (startLesson, finish) : la découverte et la pratique se valident en allant au bout ; le défi
+      // demande cNeed bonnes réponses sur 12, la révision 16 sur 20 (un de moins après 3 jours ratés, S.lf) ;
+      // deux essais par jour, puis « Passer à la suite »
+      switchOp(s.op);
+      const nK = l.type === 'cp' ? 20 : 12,
+        ks = l.type === 'cp' ? sample(cpKeys(l), nK) : pickWeak(uKeysOf(s.op, l.t), nK),
+        // comme itemsFor : une unité de peu de calculs (une compétence) les répète jusqu'à 12
+        keys = Array.from({ length: nK }, (_, i) => ks[i % ks.length]),
+        need = l.type === 'c' ? cNeed(l) : l.type === 'cp' ? 16 - ease(l.id) : 0;
       let pass = false;
       for (let t = 0; t < 2 && !pass; t++) {
         let ok = 0;
         for (const k of keys) ok += rec(k, l.type === 'd' && t === 0) ? 1 : 0;
-        pass = ok >= Math.ceil(keys.length * 0.8);
+        pass = ok >= need;
+        if (!pass) {
+          const lf = S.lf || (S.lf = {});
+          if (!lf[l.id] || lf[l.id].d !== TODAY()) lf[l.id] = { n: ((lf[l.id] && lf[l.id].n) || 0) + 1, d: TODAY() };
+        }
       }
       if (pass) {
         S.path[s.id] = { done: 1, best: 1, bestTime: 40 };
+        if (S.lf) delete S.lf[s.id];
         learned++;
-      } else failed++;
+      } else {
+        failed++;
+        s.miss = 2;
+      }
       s.done = true;
       continue;
     }
@@ -84,12 +111,19 @@ const DAY = `
     niv: filNiv(cur),
     next: cur < FIL.length ? FIL[cur].op + FIL[cur].id : 'fin',
     fragile: gateHard('*').length,
+    locked,
     blk
   };
 })`;
 
 // un profil : p (bonnes réponses), jours, opérations, minutes par jour, graine
-async function simulate(b, url, { p = 0.9, days = 30, ops = ['x', '+', '-', ':'], min = 10, seed = 7 } = {}) {
+// apprend : progresse avec la pratique ; cible (regex de clés, ex. '^(7x|8x|\\d+x[78]$)') et pc : des calculs qui
+// coincent ; tous : joue un jour sur « tous » (2 : un jour sur deux)
+async function simulate(
+  b,
+  url,
+  { p = 0.9, days = 30, ops = ['x', '+', '-', ':'], min = 10, seed = 7, apprend, cible, pc, tous = 1 } = {}
+) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(seed => {
     // l'horloge : décalée de __off jours (le jour simulé), à midi pour ne pas tomber sur minuit
@@ -143,9 +177,10 @@ async function simulate(b, url, { p = 0.9, days = 30, ops = ['x', '+', '-', ':']
   await page.goto(url + 'index.html');
   await page.waitForTimeout(200);
   const log = [];
-  for (let d = 0; d < days; d++) {
+  const o = JSON.stringify({ apprend, cible, pc });
+  for (let d = 0; d < days * tous; d += tous) {
     await page.evaluate(d => window.__day(d), d);
-    log.push(await page.evaluate(`${DAY}(${p})`));
+    log.push(Object.assign(await page.evaluate(`${DAY}(${p}, ${o})`), { jour: d + 1 }));
   }
   await ctx.close();
   if (errs.length) throw new Error('erreurs JavaScript : ' + errs.join(' | '));
@@ -154,10 +189,12 @@ async function simulate(b, url, { p = 0.9, days = 30, ops = ['x', '+', '-', ':']
 // le résumé d'un profil : leçons apprises, jour de la première division, calculs fragiles à la fin
 const resume = log => ({
   lecons: log[log.length - 1].done,
-  division: log.findIndex(j => j.div) + 1 || null,
+  division: (log.find(j => j.div) || {}).jour || null, // le jour (pas la séance) de la première division
   fragiles: log[log.length - 1].fragile,
   niveau: log[log.length - 1].niv + 1,
   sansNouveau: log.filter(j => !j.learned).length,
+  sansLecon: log.filter(j => !j.kinds.some(k => k.startsWith('lesson'))).length,
+  bloquees: log.reduce((n, j) => n + j.locked, 0),
   modes: log.reduce((m, j) => ((m[j.mode] = (m[j.mode] || 0) + 1), m), {})
 });
 

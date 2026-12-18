@@ -93,6 +93,22 @@ const NIV = [
   }
 ];
 // le numéro d'une unité dans son parcours (× : la table ; +, −, ÷ : le rang de l'étape)
+// Le nom et la description d'un niveau, d'après tes opérations : sans ×, le niveau 3 ne s'appelle pas « Les grandes
+// tables » ; sans ÷, le niveau 4 n'est pas « La division ». Si le niveau a des unités d'opérations que tu ne fais pas,
+// la description cite seulement les tiennes (leurs noms, comme dans le chemin).
+function nivName(i) {
+  const nv = NIV[i],
+    has = op => nv.u.some(([o]) => o === op && isMine(o));
+  if (i === 2 && !has('x')) return 'Plus loin';
+  if (i === 3 && !has(':')) return 'Les grands calculs';
+  return nv.n;
+}
+function nivDesc(i) {
+  const nv = NIV[i];
+  if (nv.u.every(([o]) => isMine(o))) return nv.d;
+  const names = [...new Set(nv.u.filter(([o]) => isMine(o)).map(([o, r]) => uBare(o, refT(o, r))))];
+  return names.length ? cap(names.join(', ')) + '.' : '';
+}
 const refT = (op, ref) => (op === 'x' ? ref : OPU[op].findIndex(u => u.id === ref) + 1);
 // la dernière leçon d'une unité dans son parcours (le défi ; la découverte pour la table de 1)
 const unitEnd = (op, t) => LOF[op].findLastIndex(l => l.type !== 'cp' && l.t === t);
@@ -159,13 +175,22 @@ function placeItems(niv) {
   return shuffle(
     us.flatMap(([op, ref]) =>
       Array.from({ length: per }, () =>
-        Object.assign(uItemOf(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`), {
-          pu: op + '|' + refT(op, ref)
-        })
+        Object.assign(
+          uItemOf(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`),
+          // en ×, pas de × 11 ni × 12 dans le test (ils sont au niveau 5 : une faute sur 9 × 11 fermait la table de 9)
+          op === 'x' ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {},
+          { pu: op + '|' + refT(op, ref) }
+        )
       )
     )
   );
 }
+// combien de calculs le test devrait encore poser après ce niveau (pour une barre qui n'avance que vers la fin)
+const placeLeft = niv =>
+  NIV.slice(niv + 1).reduce((n, nv) => {
+    const k = nv.u.filter(([op]) => isMine(op)).length;
+    return n + (k <= 4 ? 2 * k : k);
+  }, 0);
 function startPlace() {
   sfx('tap');
   let niv = 0,
@@ -184,13 +209,18 @@ function startPlace() {
 function placeNext(good, ms, it) {
   const P = Q.place,
     ok = good && ms < placeMs(it);
+  if (good) (P.ts = P.ts || []).push(ms / 1000); // ton rythme (S.rh), réglé à la fin du test
   // une première faute dans une unité (une faute de frappe, peut-être) : une 2e chance, avec un autre calcul de la
   // même unité à la fin du niveau ; c'est elle qui compte (audit v93 : une seule faute renvoyait au niveau 1)
   P.tried = P.tried || {};
   if (!ok && it.pu && !P.tried[it.pu]) {
     P.tried[it.pu] = 1;
     const [op, t] = it.pu.split('|');
-    Q.items.push(Object.assign(uItemOf(op, +t, it.label), { pu: it.pu }));
+    Q.items.push(
+      Object.assign(uItemOf(op, +t, it.label), op === 'x' ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {}, {
+        pu: it.pu
+      })
+    );
     Q.total = Q.items.length;
     return;
   }
@@ -220,6 +250,11 @@ function placeDone() {
     okU = new Set(),
     stop = {};
   (S.place = S.place || {}).fil = TODAY();
+  // ton rythme : le temps médian de tes bonnes réponses (avant : 3 s pour tout le monde, jusqu'à une Canard Race)
+  if (S.rh == null && P.ts && P.ts.length >= 5) {
+    const t = P.ts.slice().sort((a, b) => a - b);
+    S.rh = Math.min(8, Math.max(0.6, t[t.length >> 1]));
+  }
   S[PK()] = null; // le programme du jour est refait avec ce qu'on vient d'apprendre de toi
   NIV.forEach((nv, n) =>
     nv.u.forEach(([op, ref]) => {
@@ -237,6 +272,19 @@ function placeDone() {
     }
     if (!isDone(e.id)) S.path[e.id] = { done: true, best: 1, bestTime: null };
     if (e.type !== 'cp' && LOF[e.op][unitEnd(e.op, e.t)].id === e.id) n++;
+    if (e.type === 'd') placeMem(e.op, e.t);
   }
   return n;
+}
+// une unité validée par le test : ses calculs pas encore vus reçoivent une mémoire de « déjà su » (2 étoiles, à
+// revoir dans 3 jours). Sans ça, la séance ne les révisait jamais (pas vus) et la porte de l'unité suivante restait
+// fermée (« bien en tête : 0 sur 9 » juste après un test réussi) : 3 jours sans rien de nouveau (version 110).
+function placeMem(op, t) {
+  const T = TODAY(),
+    keys = op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t);
+  for (const k of keys) {
+    const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
+    if (f.s != null) continue;
+    Object.assign(f, { s: 3, df: 5, lr: T, box: memBox(3), next: wkAdd(T, 3) });
+  }
 }

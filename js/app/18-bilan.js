@@ -150,7 +150,7 @@ function wrapSlides(B, P, preview) {
     : '';
   slide(
     'green',
-    `<p class="wk in">Régularité</p><div class="wmega in" style="--d:.1s;--fs:200"><b data-n="${nd}">0</b><span>/7</span></div><h3 class="wh in" style="--d:.2s">${plur(nd, "jour<br>d'entraînement", "jours<br>d'entraînement")}</h3><div class="wsticks">${sticks}</div>${dCmp ? `<p class="wcmp in" style="--d:1s">${dCmp}</p>` : ''}${B.prog ? `<p class="wcmp in" style="--d:1.1s">Programme du jour fini ${B.prog} fois</p>` : ''}`,
+    `<p class="wk in">Régularité</p><div class="wmega in" style="--d:.1s;--fs:200"><b data-n="${nd}">0</b><span>/7</span></div><h3 class="wh in" style="--d:.2s">${plur(nd, "jour<br>d'entraînement", "jours<br>d'entraînement")}</h3><div class="wsticks">${sticks}</div>${dCmp ? `<p class="wcmp in" style="--d:1s">${dCmp}</p>` : ''}${B.prog ? `<p class="wcmp in" style="--d:1.1s">Séance du jour finie ${B.prog} fois</p>` : ''}`,
     nd >= 7
       ? "Tous les jours&nbsp;! Un peu chaque jour, c'est le secret."
       : nd >= 5
@@ -277,7 +277,7 @@ function wrapSlides(B, P, preview) {
               .join(', ')}</p>`
           : ''
       }`,
-      `On va le dompter&nbsp;: il revient dans ton programme du jour jusqu'à ce qu'il soit par cœur.`,
+      `On va le dompter&nbsp;: il revient dans ta séance du jour jusqu'à ce qu'il soit par cœur.`,
       { sfx: 'hint' }
     );
   } else if (B.n >= 20)

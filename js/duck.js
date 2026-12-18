@@ -254,7 +254,7 @@
     'e:moustache': { n: '50 calculs sus par cœur.', f: nSues(50) },
     'e:barbe': { n: '150 calculs sus par cœur.', f: nSues(150) },
     'n:ailes': {
-      n: '30 jours de séance.',
+      n: '30 jours joués.',
       f: S => [Math.min(30, (Array.isArray(S.days) ? S.days : []).length), 30]
     }
   };

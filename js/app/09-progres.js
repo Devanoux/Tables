@@ -1,8 +1,29 @@
 // Écran Progrès : ce qui est su par cœur, la semaine en cours et, en multiplication, la carte des calculs.
 // (« Ce qui coince » et les étapes de +, − et ÷ sont retirés en v87 : Réviser montre déjà ce qui est à revoir.)
 
+// les opérations montrées : celle du parcours, ou en ALL IN toutes celles que tu travailles (pas seulement celle de la
+// leçon en cours, qui faisait écrire « Division » en ALL IN)
+const pgOps = () => (ALL() ? myOps() : [OP()]);
+const pgX = () => pgOps().includes('x');
+function pgKeysOf(op) {
+  if (op !== 'x') return OPU[op].flatMap((u, i) => uKeysOf(op, i + 1));
+  const N = heatN(),
+    keys = [];
+  for (let r = 1; r <= N; r++) for (let c = 1; c <= Math.min(N, 12); c++) keys.push(ck(r, c));
+  return keys;
+}
+// par cœur (boîte 4 et plus), en cours, ratés (boîte 0 : la dernière réponse était fausse), pas vus
+function pgCount(keys) {
+  const cnt = [0, 0, 0, 0];
+  keys.forEach(k => {
+    const f = S.facts[k],
+      b = f && f.box != null ? f.box : null;
+    cnt[b == null ? 3 : b >= 4 ? 0 : b >= 1 ? 1 : 2]++;
+  });
+  return cnt;
+}
 function renderStats() {
-  const x = isX();
+  const x = pgX();
   $('mapH').hidden = $('mapBox').hidden = !x;
   $('cellInfo').hidden = true;
   renderStatsX();
@@ -13,29 +34,34 @@ function renderStats() {
 const PG_C = [
   ['par cœur', LEVEL[5]],
   ['en cours', LEVEL[2]],
-  ['à revoir', LEVEL[0]],
+  ['ratés', LEVEL[0]],
   ['pas vus', 'var(--card2)']
 ];
 function renderHero() {
-  const x = isX(),
-    N = x ? heatN() : 0,
-    keys = [];
-  if (x) for (let r = 1; r <= N; r++) for (let c = 1; c <= Math.min(N, 12); c++) keys.push(ck(r, c));
-  else OPU[OP()].forEach((u, i) => keys.push(...uKeys(i + 1)));
-  const cnt = [0, 0, 0, 0];
-  keys.forEach(k => {
-    const f = S.facts[k],
-      b = f && f.box != null ? f.box : null;
-    cnt[b == null ? 3 : b >= 4 ? 0 : b >= 1 ? 1 : 2]++;
-  });
+  const ops = pgOps(),
+    per = ops.map(op => ({ op, keys: pgKeysOf(op) })),
+    keys = per.flatMap(o => o.keys),
+    cnt = pgCount(keys),
+    tit =
+      ops.length > 1 ? 'All in · tout mélangé' : ops[0] === 'x' ? `Tables de 1 à ${heatN()}` : OPNAME[ops[0]],
+    // en ALL IN : une ligne par opération, avec sa pastille de couleur
+    det =
+      ops.length > 1
+        ? `<div class="pg-ops">${per
+            .map(
+              o =>
+                `<span><i class="ch-op" style="--c:${OPCOL[o.op]}" aria-label="${OPNAME[o.op]}">${OPSYM[o.op]}</i>${pgCount(o.keys)[0]} / ${o.keys.length}</span>`
+            )
+            .join('')}</div>`
+        : '';
   $('pgHero').innerHTML =
-    `<small>${x ? `Tables de 1 à ${N}` : OPNAME[OP()]}</small><div class="n"><b>${cnt[0]}</b><span>/ ${keys.length}</span></div><p>${plur(cnt[0], 'calcul connu', 'calculs connus')} par cœur</p>${Duck.icon(Duck.skin(), { cls: 'pg-dk' })}<div class="pg-bar">${cnt
+    `<small>${tit}</small><div class="n"><b>${cnt[0]}</b><span>/ ${keys.length}</span></div><p>${plur(cnt[0], 'calcul connu', 'calculs connus')} par cœur</p>${Duck.icon(Duck.skin(), { cls: 'pg-dk' })}<div class="pg-bar">${cnt
       .map((n, i) => (n ? `<i style="flex:${n};background:${PG_C[i][1]}"></i>` : ''))
       .join('')}</div><div class="pg-lg">${cnt
       .map((n, i) =>
         n && i < 3 ? `<span><i style="background:${PG_C[i][1]}"></i>${PG_C[i][0]} ${n}</span>` : ''
       )
-      .join('')}</div>`;
+      .join('')}</div>${det}`;
   const W = wkRoll(S),
     pc = W.n ? Math.round((W.ok / W.n) * 100) : null;
   $('pgStats').innerHTML =
@@ -43,7 +69,7 @@ function renderHero() {
 }
 const heatN = () => (isDone('cp10') || isDone('t11-d') ? Math.max(12, seenMax()) : 10);
 function renderStatsX() {
-  if (!isX()) return;
+  if (!pgX()) return;
   const N = heatN(),
     C = Math.min(N, 12);
   const h = $('heat');
@@ -89,7 +115,7 @@ $('heat').onclick = e => {
   b.classList.add('sel');
   const [a, c] = b.dataset.k.split('x').map(Number),
     f = S.facts[ck(a, c)];
-  const lv = f && f.box != null ? `niveau ${f.box}/5` : 'pas encore vu';
+  const lv = f && f.box != null ? `${f.box} étoile${f.box > 1 ? 's' : ''} sur 5` : 'pas encore vu';
   $('cellInfo').hidden = false;
   $('cellInfo').innerHTML =
     `<b>${a} × ${c} = ${a * c}</b><br><span class="mute">${lv}${f ? ` · ${f.ok} juste${f.ok > 1 ? 's' : ''}, ${f.err} erreur${f.err > 1 ? 's' : ''}` : ''}</span><br>`;

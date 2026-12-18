@@ -147,7 +147,9 @@ function renderWard() {
   if (G)
     $('dkAge').innerHTML =
       `<b>${Duck.STNAME[g]} n°&nbsp;${G.no}</b>` +
-      (left > 0 ? ` · encore ${left} jour${left > 1 ? 's' : ''} de séance pour grandir` : '');
+      (left > 0
+        ? ` · encore ${left} jour${left > 1 ? 's' : ''} joué${left > 1 ? 's' : ''} pour grandir`
+        : '');
   $('dkTabs').innerHTML = Duck.CAT.map(
     ([k, n]) =>
       `<button role="tab" aria-selected="${k === cat}" data-dc="${k}" class="${k === cat ? 'on' : ''}">${n}</button>`

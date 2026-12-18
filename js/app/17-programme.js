@@ -22,7 +22,7 @@
 // Tout fini : le coffre du jour (des pièces, plus si ta série est longue).
 // Le programme est fixé pour la journée (S.prog) : il ne change pas pendant que tu le fais.
 
-const PV = 8, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
+const PV = 9, // version du programme : un programme d'une ancienne version est refait (s'il n'est pas fini)
   SEC = 6; // secondes par calcul, en comptant la correction : pour estimer la durée
 const GAMES = {
   race: { n: 'Canard Race', why: n => `${n} courses en solo : 20 calculs le plus vite possible.` },
@@ -37,7 +37,7 @@ const GAMES = {
     href: 'peche.html'
   },
   clash: {
-    n: 'Clash des Tables',
+    n: 'Clash',
     why: () => 'Une partie (le mode histoire, par exemple).',
     href: 'clash.html'
   },
@@ -52,12 +52,12 @@ const GAMES = {
     href: 'rectangles.html'
   },
   cache: {
-    n: 'Le nombre caché',
+    n: 'Nombre caché',
     why: () => '1 partie : 8 nombres cachés à retrouver.',
     href: 'cache.html'
   },
   vf: {
-    n: 'Vrai ou faux express',
+    n: 'Vrai ou faux',
     why: () => '1 partie : 12 cartes, vrai ou faux ?',
     href: 'vraifaux.html'
   },
@@ -68,7 +68,7 @@ const GAMES = {
   }
 };
 const PK = () => 'prog'; // où est rangé le programme du jour (le même pour les quatre opérations)
-const uIsOf = (op, t) => (op === 'x' ? `la table de ${t}` : `« ${uNameOf(op, t)} »`);
+const uIsOf = (op, t) => (op === 'x' ? `la table de\u00a0${t}` : `«\u00a0${uNameOf(op, t)}\u00a0»`);
 const uIs = t => uIsOf(OP(), t);
 // le nom court d'une unité, avec son opération quand ce n'est pas une table : « passer la dizaine (addition) »
 const uShort = (op, t) =>
@@ -116,13 +116,15 @@ function pickGame(used) {
   if (unitsSeen() < 3) return 'race'; // débutant : la course n'utilise que ce qu'on a vu
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
-  if ((day === 0 || day === 6) && isMine('x')) return 'clash';
+  if (day === 0 || day === 6) return 'clash';
   const list = ['phare', 'peche', 'rect', 'cache', 'vf', 'mur', 'bulles', 'race'].filter(
     g =>
       !used.includes(g) &&
       JEUX[g].ops.some(isMine) &&
       !(g === 'phare' && filNiv() < 2) &&
-      !(['peche', 'rect', 'cache', 'mur'].includes(g) && !isDone('t3-d'))
+      !(['peche', 'rect', 'mur'].includes(g) && !isDone('t3-d')) &&
+      // Le nombre caché : en × et ÷, après la table de 3 ; en + et −, tout de suite
+      !(g === 'cache' && !isDone('t3-d') && !isMine('+') && !isMine('-'))
   );
   return list[dayNo() % list.length] || 'bulles';
 }
@@ -152,14 +154,15 @@ const pairsNow = (op = OP()) =>
 // La porte avant une nouvelle table : on n'apprend pas du nouveau sur des bases fragiles.
 // Elle s'ouvre quand tout est vrai (cahier des charges, lot B) :
 //  1. aucune paire de calculs ne se gêne encore (en × et en ÷ seulement : ce sont des multiplications) ;
-//  2. au plus 2 grosses difficultés (calculs ratés, pas encore rattrapés), ou 6 % des calculs appris de l'opération ;
+//  2. au plus 3 grosses difficultés (calculs ratés, pas encore rattrapés), ou 6 % des calculs appris de l'opération ;
 //  3. la table d'avant tient : 80 % de ses calculs réussis vite un autre jour que celui où on les a appris (niveau 2) ;
 //  4. ce qu'on sait déjà tient : 85 % des calculs vus ont 80 % de chances ou plus d'être retrouvés aujourd'hui.
 // Tout se compte dans l'opération de la nouvelle unité, sur ce qui a été appris dans le parcours (audit v93 : trois
 // additions ratées fermaient la table de 3, et les ratés d'une table jamais vue fermaient la suivante). Pour une
 // division, ses tables de × comptent aussi. Et une porte ne reste jamais fermée plus de 3 jours (GATE_DAYS).
-// (Après une pause, pas de nouvelle table ce jour-là : voir buildProgram.)
-const GATE_DIFF = 2,
+// (Après une vraie pause, pas de nouvelle table ce jour-là : voir buildProgram. Et chaque jour, une leçon qui fait
+// avancer, même porte fermée : l'entraînement de la porte d'abord, voir pickLessons.)
+const GATE_DIFF = 3,
   GATE_DIFFP = 0.06,
   GATE_SOLID = 0.8,
   GATE_KEEP = 0.85,
@@ -181,7 +184,7 @@ const gatePairs = op => (op === 'x' || op === ':' || op === '*' ? pairsNow('*') 
 // op, T : la nouvelle unité (la table d'avant est celle de la même opération)
 function gateFor(op, T) {
   const diff = bigDiffs(op).length,
-    // au plus 2 grosses difficultés, ou 6 % de ce qui a été appris dans l'opération (version 109 : avec 15 % d'erreurs,
+    // au plus 3 grosses difficultés, ou 6 % de ce qui a été appris dans l'opération (version 109 : avec 15 % d'erreurs,
     // il y en avait presque toujours plus de 2, et la porte restait fermée)
     dmax = Math.max(GATE_DIFF, Math.round(gateKeys(op).size * GATE_DIFFP)),
     pairs = gatePairs(op),
@@ -235,37 +238,42 @@ function buildProgram() {
     gk = gateKeys(nop),
     weak = [...gk].filter(k => S.facts[k] && S.facts[k].box === 0).length,
     known = pool.filter(k => S.facts[k] && S.facts[k].box >= 3).length,
-    back = gap != null && gap >= 3, // retour après une pause
+    // retour après quelques jours : un échauffement d'abord ; après une vraie pause (7 jours et plus), pas de nouvelle
+    // unité ce jour-là (version 110 : avec « 3 jours », qui jouait tous les 3 jours n'apprenait plus jamais rien)
+    pause = gap != null && gap >= 3,
+    back = gap != null && gap >= 7,
     gate = next && next.type === 'd' && ni > 0 ? gateFor(next.op, next.t) : null, // elle ouvre une nouvelle unité
     due = pool.filter(k => S.facts[k] && S.facts[k].s != null && recall(k) < 0.9).length,
-    mode = progMode(),
+    old = S[PK()],
+    mode = progMode(old && old.d !== TODAY() ? old.mode : null),
     steps = [];
   // trop de fragiles (dans ce qui a été appris) : on consolide avant tout, même la table en cours ; seulement quand on
   // consolide (version 109 : un élève à 85 % de bonnes réponses passait 3 jours sur 4 à rattraper, sans rien de nouveau)
   let heavy = mode === 'doux' && (gateHard(nop).length >= 10 || weak >= 12);
   // une leçon qui attend depuis 3 jours (porte fermée ou rattrapage) s'ouvre quand même, après le rattrapage
-  const late = waitDays(next && next.id, !back && (heavy || (gate && !gate.ok))) >= GATE_DAYS;
+  // (en rattrapage, elle n'attend qu'un jour : un jour pour consolider, le suivant on avance, version 110)
+  const late = waitDays(next && next.id, heavy || (gate && !gate.ok)) >= (heavy ? 1 : GATE_DAYS);
   if (late && gate) gate.ok = true;
   const shut = gate && !gate.ok; // porte fermée
   const B = budget(mode),
     stepsOf = k => steps.filter(st => st.k === k);
   // 1. révisions : les calculs les plus près d'être oubliés, en course (après une pause : un échauffement d'abord)
-  if (back && known >= 8) steps.push({ k: 'warm', play: 'bulles', n: 12, min: 1 });
+  if (pause && known >= 8) steps.push({ k: 'warm', play: 'bulles', n: 12, min: 1 });
   if (pool.length >= 6) {
-    const m = Math.max(1, B.rev - (back && known >= 8 ? 1 : 0));
-    steps.push({ k: 'rev', play: 'race', n: calcs(m), min: m, due, back });
+    const m = Math.max(1, B.rev - (pause && known >= 8 ? 1 : 0));
+    steps.push({ k: 'rev', play: 'race', n: calcs(m), min: m, due, back: pause });
   }
   // 2. leçon, ou ce qui bloque (débutant : le temps des révisions va aux leçons)
   let mixT = null,
     mixKind = null;
   const lesB = B.les + (pool.length < 6 ? B.rev : 0);
-  // trop de fragiles : le rattrapage d'abord ; ensuite, seulement les leçons des unités déjà commencées (pratique, défi,
+  // trop de fragiles : un rattrapage, et seulement les leçons des unités déjà commencées (pratique, défi,
   // révision) : on apprend encore, sur ce qui est vu. Une leçon qui attend depuis 3 jours vient quand même.
+  // (version 110 : le rattrapage vient juste après la leçon, plus avant : qui s'arrête après 2 étapes a appris quelque
+  // chose)
   let hm = 0;
-  if (heavy) {
-    hm = late ? lesB / 2 : lesB * 0.6;
-    steps.push({ k: 'hard', n: calcs(hm, 3), min: hm, heavy: true, op: nop });
-  }
+  if (heavy) hm = late ? lesB / 2 : lesB * 0.6;
+  const heavyStep = () => heavy && steps.push({ k: 'hard', n: calcs(hm, 3), min: hm, heavy: true, op: nop });
   if (next) {
     // les leçons du jour : la suite du fil, tant que le temps des leçons le permet (pickLessons) ; porte fermée : un
     // moment pour l'ouvrir (les calculs qui la bloquent), et on avance ailleurs dans le fil en attendant
@@ -282,8 +290,18 @@ function buildProgram() {
         0,
         LOF.x.find(l => l.id === 't2-d')
       );
-    for (const e of plan) steps.push({ k: 'lesson', op: e.op || 'x', id: e.id });
-    if (gs) steps.push({ k: 'hard', n: calcs(gm, 3), min: gm, gate: [gate.op, gate.T] });
+    const forced = gs && plan.some(e => e.id === next.id);
+    if (forced) {
+      steps.push({ k: 'hard', n: calcs(gm || 1.5, 3), min: gm || 1.5, gate: [gate.op, gate.T] });
+      gate.ok = true; // la carte ne dit plus « … attend » : elle vient aujourd'hui, après l'entraînement
+    }
+    for (const e of plan) {
+      // une leçon qui coince depuis 2 jours : d'abord ses calculs, avec les astuces
+      if (stuckL(e)) steps.push({ k: 'hard', n: calcs(1.5, 3), min: 1.5, before: [e.op || 'x', e.id] });
+      steps.push({ k: 'lesson', op: e.op || 'x', id: e.id });
+    }
+    if (gs && !forced) steps.push({ k: 'hard', n: calcs(gm, 3), min: gm, gate: [gate.op, gate.T] });
+    heavyStep();
     // le jeu : la plus nouvelle unité apprise aujourd'hui ; sinon, porte fermée : la table d'avant, pour l'ouvrir
     const nw =
       [...plan].reverse().find(e => e.type === 'd') || [...plan].reverse().find(e => e.type !== 'cp');
@@ -291,6 +309,7 @@ function buildProgram() {
     else if (shut && gate.tot && gate.solid < gate.need)
       [mixT, mixKind] = [{ op: gate.op, t: gate.prev }, 'fix'];
   }
+  if (!next) heavyStep();
   // 3. le jeu sur la table du moment (ou la plus fragile)
   if (!mixT && pool.length >= 10) [mixT, mixKind] = [weakUnit(), 'weak'];
   const mg = mixT && mixGame(mixT.op, mixT.t);
@@ -353,10 +372,21 @@ function buildProgram() {
     else if (k.k === 'rev') k.n = calcs(k.min);
     else if (k.k === 'mix') k.r = rounds(k.play, k.min);
   }
+  // la phrase sous le bouton : d'après ce qui est vraiment prévu aujourd'hui
+  const why = !steps.some(st => st.k === 'lesson')
+    ? back
+      ? 'back'
+      : !next
+        ? 'fin'
+        : 'tenir'
+    : mode === 'doux' && (progForme().acc ?? 0) >= MODE.doux
+      ? 'neuf'
+      : mode;
   return {
     v: PV,
     d: TODAY(),
     mode,
+    why,
     steps,
     chest: false,
     gate: gate && { op: gate.op, T: gate.T, ok: !!(gate.ok && !back) }
@@ -378,7 +408,12 @@ const MODE = { vite: 0.9, doux: 0.78, n: 20, jours: 3, frag: 0.3, fragVite: 0.15
 const MODE_TXT = {
   vite: 'Tu fais peu d’erreurs : on avance plus vite.',
   normal: 'Du nouveau chaque jour, et de quoi le retenir.',
-  doux: 'Pas mal d’erreurs ces jours-ci : on consolide ce que tu as vu.'
+  doux: 'Pas mal d’erreurs ces jours-ci : on consolide, et on avance doucement.',
+  neuf: 'Beaucoup de calculs tout neufs : on les fait tenir, et on avance doucement.',
+  // les jours sans leçon (P.why, buildProgram) : la phrase dit ce qui se passe vraiment
+  back: 'Tu reviens après une pause : on réveille ce que tu sais.',
+  fin: 'Tu as fini tout le programme : on garde tout en tête.',
+  tenir: 'Aujourd’hui, on fait tenir ce que tu as appris.'
 };
 function progForme() {
   const J = (S.jr || []).filter(e => e[0] < TODAY()).slice(-MODE.jours),
@@ -388,10 +423,14 @@ function progForme() {
     hard = gateHard('*').length;
   return { n, acc: n ? ok / n : null, seen, hard, frag: seen ? hard / seen : 0 };
 }
-function progMode() {
+// prev : le mode de la veille. Pour sortir du mode doux, il faut un peu mieux que pour y entrer (82 %), sinon la
+// séance changerait d'un jour à l'autre. Les fragiles ne comptent qu'à partir de 40 calculs vus (au début, tout est
+// encore fragile : un élève à 85 % passait en doux dès le 3e jour).
+function progMode(prev) {
   const f = progForme();
   if (f.n < MODE.n) return 'normal';
-  if (f.acc < MODE.doux || (f.hard >= 15 && f.frag > MODE.frag)) return 'doux';
+  const neuf = f.seen >= 40 && f.hard >= 15 && f.frag > MODE.frag;
+  if (f.acc < MODE.doux + (prev === 'doux' ? 0.04 : 0) || neuf) return 'doux';
   if (f.acc >= MODE.vite && f.frag <= MODE.fragVite) return 'vite';
   return 'normal';
 }
@@ -403,9 +442,11 @@ const LOOK = 12;
 function pickLessons(ni, lesB, { mode, back, late, noNew }) {
   const plan = [],
     on = new Set(),
+    // la leçon d'avant est faite, ou prévue aujourd'hui (pas une leçon qui coince : elle risque de rester bloquée)
     ready = e => {
-      const i = LOF[e.op].findIndex(l => l.id === e.id);
-      return i <= 0 || isDone(LOF[e.op][i - 1].id) || on.has(LOF[e.op][i - 1].id);
+      const i = LOF[e.op].findIndex(l => l.id === e.id),
+        pr = i > 0 && LOF[e.op][i - 1];
+      return !pr || isDone(pr.id) || (on.has(pr.id) && !stuckL(pr));
     };
   let used = 0,
     news = 0;
@@ -423,8 +464,30 @@ function pickLessons(ni, lesB, { mode, back, late, noNew }) {
     on.add(e.id);
     used += m;
   }
+  // Chaque jour, au moins une leçon qui fait avancer (« le but de l'app, c'est que chaque jour tu apprennes ») : si le
+  // plan est vide (portes fermées) ou ne contient qu'une leçon qui coince depuis 2 jours (lfN, un défi raté), on prend
+  // la suivante dans le fil, même porte fermée (l'entraînement de la porte vient alors avant). Pas après une vraie
+  // pause, ni quand on rattrape (noNew) : alors seulement les leçons des unités déjà commencées.
+  if (!plan.some(e => !stuckL(e)))
+    for (let j = ni; j < FIL.length && j <= ni + LOOK; j++) {
+      const e = FIL[j];
+      if (!isMine(e.op) || isDone(e.id) || on.has(e.id) || !ready(e) || stuckL(e)) continue;
+      if (e.type === 'd' && (back || noNew)) continue;
+      plan.push(e);
+      break;
+    }
   return plan;
 }
+// le nom de la leçon qui coince, dans « T'entraîner · avant … »
+const beforeName = e =>
+  e.type === 'cp' ? 'la révision' : `${e.type === 'c' ? 'le défi' : 'la pratique'} · ${uBare(e.op, e.t)}`;
+// une leçon (pratique, défi, révision) ratée 2 jours au moins : elle ne doit plus bloquer la séance
+const stuckL = e => e.type !== 'd' && lfN(e.id) >= 2;
+// les calculs d'une leçon (pour s'entraîner avant de la retenter)
+const lessonKeys = e =>
+  e.type === 'cp'
+    ? [...new Set(Array.from({ length: e.to - e.from + 1 }, (_, i) => uKeysOf(e.op, e.from + i)).flat())]
+    : uKeysOf(e.op, e.t);
 // Le temps de la séance (audit v93 : réglée sur 15 minutes, elle en durait 5). Des étapes plus longues, pas plus
 // nombreuses, en minutes réelles, selon ton temps par jour (S.pref.min) :
 //              rev  les  mix  hard  old  errs  game
@@ -491,6 +554,12 @@ function prog() {
 function stepDone(s) {
   if (s.done) return true;
   if (s.k === 'lesson' && isDone(s.id)) return (s.done = true);
+  // une leçon qui attend une leçon ratée aujourd'hui (le défi raté, puis la révision du chapitre) : elle ne peut pas
+  // se faire, on la passe (avant : « Continuer » ne faisait plus rien, et pas de coffre ce jour-là)
+  if (s.k === 'lesson' && !unlockedOf(s.op, s.id)) {
+    const P = S[PK()];
+    if (P && P.steps.some(x => x.k === 'lesson' && x.miss && x !== s)) return (s.done = s.skip = true);
+  }
   // les erreurs du jour : rien à refaire quand tu y arrives (les étapes d'avant faites, aucune erreur) : elle se coche
   if (s.k === 'errs' && !errsToday().length) {
     const P = S[PK()],
@@ -552,7 +621,7 @@ function stepInfo(s) {
       op: l.op,
       x:
         stepDone(s) || unlockedOf(s.op, s.id)
-          ? `Niveau ${l.niv + 1} de Mon programme : ${NIV[l.niv].n.toLowerCase()}.`
+          ? `Niveau ${l.niv + 1} de Mon programme : ${nivName(l.niv).toLowerCase()}.`
           : "Après la leçon d'avant.",
       min: lesMin(l)
     };
@@ -595,18 +664,22 @@ function stepInfo(s) {
   if (s.k === 'hard') {
     const pr = pairsNow('*')[0];
     return {
-      t: s.heavy
-        ? "T'entraîner · ce qui est fragile"
-        : s.gate
-          ? `T'entraîner · avant ${uIsOf(...s.gate)}`
-          : "T'entraîner · ce qui coince",
-      x: s.gate
-        ? `On règle ce qui coince avant ${uIsOf(...s.gate)}, avec les astuces.`
+      t: s.before
+        ? `T'entraîner · avant ${beforeName(filEntry(...s.before))}`
         : s.heavy
-          ? `Beaucoup de calculs sont encore fragiles : on les consolide avant d'apprendre du nouveau.`
-          : pr
-            ? `${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent : on les travaille ensemble, avec les astuces.`
-            : `Tes calculs ratés récemment, avec les astuces.`,
+          ? "T'entraîner · ce qui est fragile"
+          : s.gate
+            ? `T'entraîner · avant ${uIsOf(...s.gate)}`
+            : "T'entraîner · ce qui coince",
+      x: s.before
+        ? `Cette leçon a coincé : on retravaille ses calculs avant de la retenter.`
+        : s.gate
+          ? `On règle ce qui coince avant ${uIsOf(...s.gate)}, avec les astuces.`
+          : s.heavy
+            ? `Beaucoup de calculs sont encore fragiles : on les consolide avant d'apprendre du nouveau.`
+            : pr
+              ? `${opLabel(pr[0])} et ${opLabel(pr[1])} se mélangent : on les travaille ensemble, avec les astuces.`
+              : `Tes calculs ratés récemment, avec les astuces.`,
       min: m(qmin(s.n))
     };
   }
@@ -691,7 +764,7 @@ function renderProgram() {
       const f = stepInfo(s),
         ok = stepDone(s),
         nx = k === next;
-      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? 'Fait' : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
+      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : s.k === 'lesson' && !unlockedOf(s.op, s.id) ? svg('lock') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? (s.k === 'lesson' && !isDone(s.id) ? 'Demain' : 'Fait') : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
     })
     .join('');
   const place = placeable()
@@ -704,7 +777,7 @@ function renderProgram() {
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }${all ? '' : `<p class="sc-why">${MODE_TXT[P.mode] || MODE_TXT.normal}</p>`}<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
+    }${all ? '' : `<p class="sc-why">${MODE_TXT[P.why || P.mode] || MODE_TXT.normal}</p>`}<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
   save();
 }
 // toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
@@ -730,7 +803,7 @@ function gateHTML(P) {
   const g = gateFor(op, T),
     li = (ok, txt) => `<li class="${ok ? 'ok' : ''}">${svg(ok ? 'ok' : 'lock')}<span>${txt}</span></li>`,
     pr = g.pairs[0];
-  return `<details class="porte"><summary><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>D'abord, on règle ce qui coince, ${gateLeft()}. Tu peux aussi l'ouvrir dans le parcours.</small></span></summary><ul>${
+  return `<details class="porte"><summary><span class="gi">${svg('lock')}</span><span><b>${cap(uIs(T))} attend</b><small>${gateLeft()} D'abord, on règle ce qui coince. Tu peux aussi l'ouvrir dans le parcours.</small></span></summary><ul>${
     g.pairs.length || isDone('t3-d')
       ? li(
           !pr,
@@ -758,10 +831,10 @@ function gateHTML(P) {
     `Ce que tu sais tient en mémoire : ${Math.round(g.keep * 100)} %${g.keep >= GATE_KEEP ? '' : ` (il faut ${Math.round(GATE_KEEP * 100)} %)`}`
   )}</ul></details>`;
 }
-// « 2 jours au plus » : la porte s'ouvre seule au bout de GATE_DAYS jours d'attente
+// « Elle s'ouvre dans 2 jours au plus. » : la porte s'ouvre seule au bout de GATE_DAYS jours d'attente
 function gateLeft() {
   const n = Math.max(1, GATE_DAYS - (S.wait ? daysSince(S.wait.d) || 0 : 0));
-  return n > 1 ? `${n} jours au plus` : "aujourd'hui seulement";
+  return n > 1 ? `Elle s'ouvre dans ${n} jours au plus.` : 'Elle s’ouvre demain au plus tard.';
 }
 const chestSVG = () =>
   `<svg viewBox="0 0 32 28" aria-hidden="true"><path d="M3 12h26v13H3z" fill="#C98F52" stroke="#7A5228" stroke-width="1.6"/><path d="M3 12a13 8 0 0 1 26 0z" fill="#E0A86A" stroke="#7A5228" stroke-width="1.6"/><path d="M14 11h4v6h-4z" fill="#FFC933" stroke="#7A5228" stroke-width="1.4"/></svg>`;
@@ -775,7 +848,17 @@ $('prog').addEventListener('click', e => {
   if (!b) return;
   const i = +b.dataset.ps,
     s = prog().steps[i];
-  if (!s || (stepDone(s) && s.k !== 'game') || (s.k === 'lesson' && !unlockedOf(s.op, s.id))) return;
+  if (!s || (stepDone(s) && s.k !== 'game')) return;
+  // une leçon pas encore ouverte (la leçon d'avant est plus haut dans la liste) : on le dit, au lieu de ne rien faire
+  if (s.k === 'lesson' && !unlockedOf(s.op, s.id)) {
+    const pr = prog().steps.find(x => x.k === 'lesson' && x.op === s.op && !stepDone(x) && x !== s),
+      t = $('ctoast');
+    t.innerHTML = `${svg('lock')}<span>D'abord : ${pr ? esc(stepInfo(pr).t) : 'la leçon d’avant, dans le parcours'}</span>`;
+    t.classList.add('on');
+    clearTimeout(ctT);
+    ctT = setTimeout(() => t.classList.remove('on'), 2600);
+    return;
+  }
   sfx('tap');
   runStep(s, i);
 });
@@ -857,11 +940,14 @@ function gateItems(n, op, T) {
     )
   );
 }
-// L'échauffement, les révisions et l'atelier se jouent dans ton opération (une seule choisie dans Réglages), sinon dans
-// l'opération choisie (en − : des soustractions ; en ALL IN : les quatre) ; ils ne mélangent les quatre
-// opérations que s'il n'y a encore rien à revoir dans celle-ci.
+// L'échauffement, les révisions, les anciennes et l'atelier se jouent dans ton opération (une seule choisie dans
+// Réglages), sinon dans celle du bouton du milieu (en ALL IN : toutes), telle qu'elle était au début de la séance
+// (P.sop). Avant : une leçon de + changeait le bouton, et « les anciennes » prévues en × se jouaient en additions.
+// Ils ne mélangent les opérations que s'il n'y a encore rien à revoir dans celle-ci.
 const stepOp = () => {
-  const o = prefOp() || POOL();
+  const P = S[PK()];
+  if (P && P.d === TODAY() && !P.sop) P.sop = POOL();
+  const o = prefOp() || (P && P.sop) || POOL();
   return o === '*' || trainPool(o).some(k => S.facts[k] && S.facts[k].s != null) ? o : '*';
 };
 function runStep(s, i) {
@@ -927,7 +1013,11 @@ function runStep(s, i) {
   }
   if (s.k === 'hard') {
     // la porte d'une nouvelle unité : les calculs de son opération ; sinon, ceux de l'opération choisie
-    const items = s.gate ? gateItems(s.n, ...s.gate) : atelierItems(s.n, s.heavy && s.op ? s.op : op);
+    const items = s.before
+      ? itemsFor(lessonKeys(filEntry(...s.before)), s.n, 'Avant de retenter la leçon')
+      : s.gate
+        ? gateItems(s.n, ...s.gate)
+        : atelierItems(s.n, s.heavy && s.op ? s.op : op);
     return startQuiz({
       title: "T'entraîner",
       src: 'Programme du jour',
@@ -975,6 +1065,17 @@ function progSuite() {
   sfx('tap');
   runStep(s, i);
 }
+// une leçon ratée pendant la séance, « Passer à la suite » : l'étape est passée (elle reviendra demain)
+function progSkip(li) {
+  const P = S[PK()],
+    s = P && P.d === TODAY() && P.steps.find(x => x.k === 'lesson' && L[li] && x.id === L[li].id);
+  if (s) {
+    s.miss = s.miss || 1;
+    s.done = true;
+    save();
+  }
+  progSuite();
+}
 // appelé à la fin d'une séance (11-quiz.js) : coche l'étape du programme qui correspond
 function progAfterQuiz(q) {
   if (q.eve) {
@@ -984,11 +1085,12 @@ function progAfterQuiz(q) {
   const P = S[PK()];
   if (!P || P.d !== TODAY()) return;
   for (const [i, s] of P.steps.entries()) {
-    if (
-      (q.prog === i && s.k !== 'lesson') ||
-      (s.k === 'lesson' && q.lesson != null && L[q.lesson].id === s.id)
-    )
-      s.done = true;
+    if (q.prog === i && s.k !== 'lesson') s.done = true;
+    // une leçon : faite si elle est réussie ; ratée deux fois, on passe à la suite (elle revient demain)
+    if (s.k === 'lesson' && q.lesson != null && L[q.lesson].id === s.id) {
+      if (isDone(s.id)) s.done = true;
+      else if ((s.miss = (s.miss || 0) + 1) >= 2) s.done = true;
+    }
   }
   save();
 }

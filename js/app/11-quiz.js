@@ -17,6 +17,7 @@ function startQuiz(cfg) {
     lock: false
   });
   go('quiz');
+  qSize();
   $('hintBtn').style.display = Q.hints ? 'block' : 'none';
   $('clock').textContent = '';
   if (Q.timer) {
@@ -52,22 +53,48 @@ function showQ() {
   $('phase').textContent = it.retry
     ? 'On retente celle-ci'
     : it.rest
-      ? `D'abord : combien de fois ${it.b} dans ${it.a} ?`
+      ? `D'abord : combien de fois ${it.b} dans\u00a0${it.a}\u00a0?`
       : it.label;
-  $('progBar').style.width = (Q.i / Q.items.length) * 100 + '%';
-  $('progWrap').setAttribute('aria-valuenow', Math.round((Q.i / Q.items.length) * 100));
-  $('progWrap').setAttribute('aria-valuetext', `Calcul ${Q.i + 1} sur ${Q.items.length}`);
+  // le test de départ ajoute des calculs en route : la barre se règle sur ce qu'il devrait encore poser, et ne
+  // recule jamais (avant : elle reculait 2 à 4 fois par test)
+  const pc = Q.place
+    ? (Q.pc = Math.max(Q.pc || 0, Q.i / (Q.items.length + placeLeft(Q.place.niv))))
+    : Q.i / Q.items.length;
+  $('progBar').style.width = pc * 100 + '%';
+  $('progWrap').setAttribute('aria-valuenow', Math.round(pc * 100));
+  $('progWrap').setAttribute(
+    'aria-valuetext',
+    Q.place ? `Calcul ${Q.i + 1}` : `Calcul ${Q.i + 1} sur ${Q.items.length}`
+  );
   $('pad').style.display = 'grid';
   $('nextBtn').style.display = 'none';
   Q.lock = false;
   it.t0 = Date.now();
 }
-// le calcul en grand (la taille baisse pour les longs : 38 ÷ 7 = 5 reste ?)
+// Une seule taille de calcul pour tout le test (avant, elle changeait d'un calcul à l'autre, et « 724 − 365 » passait
+// sur deux lignes) : on mesure le calcul le plus long du test, et il doit tenir sur une ligne dans la carte.
+function qSize() {
+  const el = $('qText'),
+    c = $('qcard'),
+    long = Q.items
+      .flatMap(it =>
+        it.rest ? [{ ask: true, rp: 0 }, { rp: 1 }].map(v => opQ(Object.assign({}, it, v))) : [opQ(it)]
+      )
+      .reduce((a, t) => (t.length > a.length ? t : a), ''),
+    max = Math.min(76, innerWidth * 0.19, innerHeight * 0.09);
+  c.style.removeProperty('--qfs');
+  el.style.fontSize = '100px';
+  el.textContent = long;
+  const r = document.createRange();
+  r.selectNodeContents(el);
+  const w = r.getBoundingClientRect().width,
+    room = c.clientWidth - 40;
+  el.style.fontSize = '';
+  if (w && room > 0) c.style.setProperty('--qfs', Math.floor(Math.min(max, (100 * room) / w)) + 'px');
+}
+// le calcul en grand
 function showText(it) {
-  const t = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
-  $('qText').textContent = t;
-  $('qText').classList.toggle('long', t.length > 9);
-  $('qText').classList.toggle('xlong', t.length > 14);
+  $('qText').textContent = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
 }
 $('pad').innerHTML =
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
@@ -261,8 +288,10 @@ function next() {
 }
 $('nextBtn').onclick = next;
 $('quitQuiz').onclick = () =>
-  confirmBox('Quitter ?', 'Cette séance ne comptera pas pour ta série de jours ni pour le parcours.', () =>
-    go('home')
+  confirmBox(
+    'Quitter ?',
+    'Ce que tu as fait ici ne comptera pas pour ta série de jours ni pour le parcours.',
+    () => go('home')
   );
 
 // ================= Fin de séance =================
@@ -304,6 +333,13 @@ function finish() {
     r.best = Math.max(r.best, score);
     if (Q.timer && (!r.bestTime || secs < r.bestTime)) r.bestTime = secs;
     S.path[id] = r;
+  }
+  // une leçon ratée : on note les jours où elle a coincé (S.lf), pour que la séance ne bloque pas dessus (17-programme.js)
+  if (Q.lesson != null) {
+    const id = L[Q.lesson].id,
+      lf = S.lf || (S.lf = {});
+    if (pass) delete lf[id];
+    else if (!lf[id] || lf[id].d !== Q.day) lf[id] = { n: ((lf[id] && lf[id].n) || 0) + 1, d: Q.day };
   }
   const placed = Q.place ? placeDone() : null;
   progAfterQuiz(Q); // coche l'étape du programme du jour
@@ -350,7 +386,7 @@ function finish() {
     ? nv >= NIV.length
       ? 'Tu connais déjà tout ! Les révisions vont vérifier que ça tient.'
       : placed
-        ? `Ce que tu sais déjà est validé. Tu commences au niveau ${nv + 1} : ${NIV[nv].n.toLowerCase()}.`
+        ? `Ce que tu sais déjà est validé. Tu commences au niveau ${nv + 1} : ${nivName(nv).toLowerCase()}.`
         : 'On commence au niveau 1, tranquillement.'
     : !pass
       ? `Il faut ${Q.need} sur ${Q.total} du premier coup, tu en as ${Q.first}. ${Q.jump ? 'Continue le parcours normalement, ou retente plus tard.' : 'Relis les astuces et retente.'}`
@@ -371,7 +407,10 @@ function finish() {
   $('kStreak').textContent = S.streak;
   $('kStreakT').textContent = S.streak > 1 ? 'jours de suite' : 'jour de suite';
   $('resMiss').textContent = Q.missed.size
-    ? 'À retravailler : ' + [...Q.missed].join(', ') + '. Ils reviendront dans tes révisions.'
+    ? 'À retravailler : ' +
+      [...Q.missed].join(', ') +
+      (Q.missed.size > 1 ? '. Ils reviendront' : '. Il reviendra') +
+      ' dans tes révisions.'
     : 'Aucune erreur. Chapeau.';
   const main = $('resMain'),
     alt = $('resAlt'),
@@ -379,9 +418,11 @@ function finish() {
     li = Q.lesson,
     jp = Q.jump;
   // une étape de la séance (version 108) : « Étape suivante » la lance tout de suite ; l'accueil reste à côté
-  const suite = !retry && progRun != null;
+  const suite = !retry && progRun != null,
+    // une leçon ratée pendant la séance : réessayer, ou passer à la suite (elle reviendra demain)
+    skip = retry && Q.lesson != null && progRun != null && progLeft() >= 0;
   main.textContent = retry ? 'Réessayer' : suite ? suiteTxt() : 'Continuer';
-  alt.textContent = suite ? 'Accueil' : 'Retour au parcours';
+  alt.textContent = skip ? 'Passer à la suite' : 'Accueil';
   alt.style.display = retry || suite ? 'block' : 'none';
   main.onclick = () =>
     retry
@@ -390,8 +431,8 @@ function finish() {
         : startLesson(li)
       : suite
         ? progSuite()
-        : go(Q.title === 'Révision' ? 'train' : 'home');
-  alt.onclick = () => go('home');
+        : go(Q.lesson == null && Q.title === 'Révision' ? 'train' : 'home');
+  alt.onclick = () => (skip ? progSkip(Q.lesson) : go('home'));
   $('conf').innerHTML = pass
     ? Array.from(
         { length: 40 },

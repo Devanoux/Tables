@@ -172,7 +172,7 @@ addEventListener('DOMContentLoaded', () => {
   const play = document.getElementById('play');
   if (play && !/clash/.test(location.pathname)) play.click();
 });
-// le bandeau « Programme du jour » sous le titre du menu, et « Suite du programme » à la place de « Menu »
+// le bandeau « Séance du jour » sous le titre du menu, et « Suite du programme » à la place de « Menu »
 function appMissionUI(M, { after, hide = [], back }) {
   if (!M) return;
   const p = document.createElement('div');
@@ -182,7 +182,7 @@ function appMissionUI(M, { after, hide = [], back }) {
   // ALL IN (le bouton du milieu de l'app) : tes opérations mélangées, pas une étape du programme
   p.innerHTML = M.all
     ? `<b>All in · tout mélangé</b><span>${M.keys.length} calculs de tes opérations, les plus fragiles d'abord.</span>`
-    : `<b>Programme du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.${why}</span>`;
+    : `<b>Séance du jour · ${M.t}</b><span>${M.keys.length} calculs choisis pour toi, d'après tes révisions.${why}</span>`;
   after.after(p);
   for (const el of hide) el.hidden = true;
   if (back && !M.all) {
