@@ -1341,6 +1341,39 @@ test('defi', async ({ b, url }) => {
     };
   });
   if (!(f.w <= f.card)) throw new Error(`le calcul dépasse de la carte : ${JSON.stringify(f)}`);
+  // le test de départ ajoute en route des calculs plus longs (« 8900 − 1200 », « 69 ÷ 9 = ? reste ? ») : avant
+  // (v113), ils sortaient de la carte ; ils doivent tous tenir
+  await p.evaluate(() => {
+    S.pref = Object.assign({}, S.pref, { ops: ['x', '+', '-', ':'], calm: true });
+    S.place = { seed: { x: 1, '+': 1, '-': 1, ':': 1 } };
+    save();
+    startPlace();
+  });
+  const sortis = [];
+  for (let n = 0; n < 600; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q && Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock) {
+      const o = await p.evaluate(() => {
+        const C = $('qcard').getBoundingClientRect(),
+          rg = document.createRange();
+        rg.selectNodeContents($('qText'));
+        const R = rg.getBoundingClientRect(),
+          txt = $('qText').textContent;
+        String(opAns(Q.items[Q.i])).split('').forEach(key);
+        check();
+        return R.left < C.left || R.right > C.right ? txt : null;
+      });
+      if (o) sortis.push(o);
+    }
+    await p.waitForTimeout(20);
+  }
+  if (sortis.length) throw new Error(`test de départ, calculs hors de la carte : ${sortis.join(' ; ')}`);
   sansErreur(p);
   await ctx.close();
 });
