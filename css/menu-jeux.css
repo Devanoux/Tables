@@ -872,3 +872,13 @@ body:has(#menu.ac.on) {
 [data-theme='dark'] body:has(#menu.ac.on) {
   color-scheme: dark;
 }
+
+/* la séance enchaînée (version 108) : sous les boutons de fin de partie, le grand bouton « Étape suivante »
+   (ou « Partie suivante » quand l'étape en demande encore) ; lien-app.js l'ajoute */
+.ac-next {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background: #1c1c1e !important;
+  color: #ffffff !important;
+}

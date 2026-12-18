@@ -22,8 +22,14 @@ reste ensuite dans les opérations choisies (`S.pref.ops`, `myOps()`) : le bouto
 a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La séance remplit le temps
 choisi, en minutes réelles (`BUDGET`, `17-programme.js`) : des étapes plus longues, pas plus nombreuses (révisions, leçon,
 jeu sur la table du moment, atelier, les anciennes, les erreurs du jour, jeu du jour). Le nombre de calculs suit ton
-rythme (`S.rh`) ; une étape peut demander plusieurs parties (`r`), et Bulles ou La Pêche ne la cochent qu'avec 8 bonnes
-réponses. Tout se change dans Réglages, « Ma séance ».
+rythme (`S.rh`) ; une étape peut demander plusieurs parties (`r`, « 2 parties » dans la liste) ; une partie jouée
+jusqu'au bout compte, quel que soit le score. Tout se change dans Réglages, « Ma séance ».
+
+**La séance enchaînée** (version 108) : « Commencer » lance la première étape, et la fin de chaque étape propose
+« Étape suivante » (ou « Partie suivante »), qui lance la suivante sans repasser par l'accueil (`progSuite`,
+`17-programme.js`). Un jeu ouvert par la séance (`?prog`, ou `?suite` pour le jeu du jour) commence sans son menu
+(sauf Clash) ; sa fin de partie ajoute ce grand bouton (`lien-app.js`), qui rouvre l'app sur `#suite`. Revenir à
+l'accueil arrête l'enchaînement (`progRun`).
 
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
 donne une 2e chance après une première faute dans une unité (un autre calcul, à la fin du niveau) et ne valide
@@ -40,8 +46,8 @@ de la séance du jour : le temps qui reste et le nombre d'étapes, ton canard (i
 puis les étapes en clair, une par ligne (la prochaine encadrée, l'opération dans une pastille de couleur), la porte de
 la nouvelle table et le test de niveau quand il y a lieu. Puis le chemin des leçons : des pastilles rondes
 sur une route en pointillés, groupées par table ou par étape (le nom seul, l'ampoule ouvre les astuces), le canard à
-côté de la leçon en cours (« Tu es ici »). Les unités finies à la suite sont repliées sur une ligne (« Tables de 1 à 4 ») : la toucher
-les montre. Les zones à toucher font au moins 44 px. **Le retour du soir** : dès 17 h, s'il y a des calculs ratés
+côté de la leçon en cours (« Tu es ici »). Le chemin part de là où tu en es : les unités finies avant la leçon en cours ne sont pas
+montrées, une petite flèche en haut du chemin les fait revoir. Les zones à toucher font au moins 44 px. **Le retour du soir** : dès 17 h, s'il y a des calculs ratés
 aujourd'hui, une carte de nuit sous la séance propose de les reprendre (une minute, sans pièces, une fois par jour :
 `S.eve`).
 

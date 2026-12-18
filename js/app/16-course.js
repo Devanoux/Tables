@@ -475,22 +475,24 @@ function renderPodium() {
         `<div class="${r.p.id === R.me ? 'me' : ''}"><span class="p ${r.ms != null && i < 3 ? 'm' + (i + 1) : ''}">${r.ms != null ? i + 1 : '…'}</span>${racerDuck(r.p)}<span class="pn">${esc(r.p.pseudo)}${r.p.id === R.me ? ' (toi)' : ''}</span><span class="t">${r.ms != null ? (r.ms / 1000).toFixed(1).replace('.', ',') + ' s' : r.gone ? 'abandon' : r.n + ' / ' + rGoal()}</span></div>`
     )
     .join('');
-  $('podMain').textContent = R.mis
-    ? 'Suite du programme'
-    : R.solo
-      ? 'Rejouer'
-      : !R.host
-        ? "L'hôte peut lancer une revanche"
-        : left
-          ? 'Revanche (attends les autres)'
-          : 'Revanche';
+  $('podMain').textContent =
+    R.mis || progRun != null
+      ? suiteTxt()
+      : R.solo
+        ? 'Rejouer'
+        : !R.host
+          ? "L'hôte peut lancer une revanche"
+          : left
+            ? 'Revanche (attends les autres)'
+            : 'Revanche';
   $('podMain').disabled = !R.solo && (!R.host || left > 0);
 }
 $('podMain').onclick = () => {
   if (!R) return;
-  if (R.mis) {
+  // une course de la séance (ou le jeu du jour) : l'étape suivante, tout de suite (version 108)
+  if (R.mis || (R.solo && progRun != null)) {
     leaveRace(true);
-    go('home');
+    progSuite();
     return;
   }
   if (R.solo) {

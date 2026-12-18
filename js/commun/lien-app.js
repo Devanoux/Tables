@@ -58,6 +58,7 @@ function appDay(game) {
     S.gd.g[game] = (S.gd.g[game] || 0) + 1;
     wkGame(S, game);
   }
+  if (game && APP_FREE) appNextPaint(appFreeLeft(S, game));
   if (S.lastDay === T) return appSave(S);
   S.streak = S.lastDay === dkey(-1) ? (S.streak || 0) + 1 : 1;
   S.lastDay = T;
@@ -111,30 +112,66 @@ function appMission(game) {
     ? M
     : null;
 }
-// une partie de l'étape est jouée ; ok : elle compte (Bulles, La Pêche : assez de bonnes réponses, pas une partie
-// abandonnée tout de suite). Une étape peut demander plusieurs parties (r, selon ton temps par jour) : on les compte
-// (pl), et la fin de partie dit combien il en reste (appLessonHTML).
+// une partie de l'étape est jouée jusqu'au bout : elle compte, quel que soit le score (version 108 : Bulles et La
+// Pêche demandaient 8 bonnes réponses, une de moins et tout était à refaire). Une étape peut demander plusieurs
+// parties (r, selon ton temps par jour) : on les compte (pl), et la fin de partie dit combien il en reste.
 let APP_MIS_LEFT = 0;
-function appMissionDone(M, ok = true) {
+function appMissionDone(M) {
   const S = appLoad(),
     P = S[M.pk],
     st = P && P.d === M.d && P.steps && P.steps[M.i];
   APP_MIS_LEFT = 0;
-  if (!st || st.done) return;
-  if (ok) st.pl = (st.pl || 0) + 1;
-  if ((st.pl || 0) >= (st.r || 1)) st.done = true;
-  else APP_MIS_LEFT = ok ? (st.r || 1) - st.pl : -1;
+  if (!st || st.done) return appNextPaint(0);
+  st.pl = (st.pl || 0) + 1;
+  if (st.pl >= (st.r || 1)) st.done = true;
+  else APP_MIS_LEFT = (st.r || 1) - st.pl;
   appSave(S);
+  appNextPaint(APP_MIS_LEFT);
 }
 // la phrase de fin de partie d'une étape pas encore finie
 const appMisHTML = () =>
   APP_MIS_LEFT
-    ? `<div class="rev les"><h3>Programme du jour</h3><p>${
-        APP_MIS_LEFT < 0
-          ? 'Pas assez de bonnes réponses pour finir cette étape : rejoue une partie.'
-          : `Encore ${APP_MIS_LEFT} partie${APP_MIS_LEFT > 1 ? 's' : ''} pour finir cette étape.`
-      }</p></div>`
+    ? `<div class="rev les"><h3>Séance du jour</h3><p>Encore ${APP_MIS_LEFT} partie${APP_MIS_LEFT > 1 ? 's' : ''} pour finir cette étape.</p></div>`
     : '';
+
+// ---------- la séance enchaînée (version 108) ----------
+// Un jeu ouvert par la séance du jour (« ?prog » : des calculs choisis ; « ?suite » : le jeu du jour) commence tout de
+// suite, sans son menu (sauf Clash, où l'on choisit le mode). Sa fin de partie ajoute un grand bouton : « Partie
+// suivante » quand l'étape en demande encore, sinon « Étape suivante » : l'app s'ouvre sur « #suite » et lance
+// l'étape d'après (19-demarrage.js).
+const APP_FREE = /[?&]suite\b/.test(location.search);
+function appSeance() {
+  if (APP_FREE) return true;
+  if (!/[?&]prog\b/.test(location.search)) return false;
+  const M = appLoad().mis;
+  return !!(M && !M.all && M.d === dkey());
+}
+let APP_LEFT = 0; // les parties qui restent dans cette étape
+function appNextPaint(left) {
+  APP_LEFT = left;
+  const b = document.getElementById('appNext');
+  if (b) b.textContent = left > 0 ? 'Partie suivante' : 'Étape suivante';
+}
+// le jeu du jour (« ?suite ») : combien de parties il demande encore (le jeu vient de compter la sienne : appDay)
+function appFreeLeft(S, game) {
+  const P = S.prog,
+    st = P && P.d === dkey() && !P.chest && (P.steps || []).find(x => x.k === 'game' && x.g === game);
+  return st ? Math.max(0, (st.n || 1) - ((S.gd && S.gd.g[game]) || 0)) : 0;
+}
+addEventListener('DOMContentLoaded', () => {
+  if (!appSeance()) return;
+  const again = document.getElementById('again');
+  if (again) {
+    const b = document.createElement('button');
+    b.id = 'appNext';
+    b.className = (again.classList.contains('play') ? 'play' : 'btn') + ' ac-next';
+    b.textContent = 'Étape suivante';
+    b.onclick = () => (APP_LEFT > 0 ? again.click() : (location.href = './#suite'));
+    again.parentNode.after(b);
+  }
+  const play = document.getElementById('play');
+  if (play && !/clash/.test(location.pathname)) play.click();
+});
 // le bandeau « Programme du jour » sous le titre du menu, et « Suite du programme » à la place de « Menu »
 function appMissionUI(M, { after, hide = [], back }) {
   if (!M) return;
@@ -152,7 +189,7 @@ function appMissionUI(M, { after, hide = [], back }) {
     const a = document.createElement('a');
     a.className = back.className;
     a.href = './';
-    a.textContent = 'Suite du programme';
+    a.textContent = 'Accueil';
     back.replaceWith(a);
   }
 }

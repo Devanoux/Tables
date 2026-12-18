@@ -184,6 +184,13 @@ async function leaveRace(silent) {
   if (!silent) go('raceHome');
 }
 $('lobbyQuit').onclick = () => leaveRace();
-$('podQuit').onclick = () => leaveRace();
+// une course de la séance : « Quitter » ramène à l'accueil (pas au menu de la course)
+$('podQuit').onclick = () => {
+  if (R && (R.mis || (R.solo && progRun != null))) {
+    leaveRace(true);
+    return go('home');
+  }
+  leaveRace();
+};
 $('raceQuit').onclick = () =>
   confirmBox('Abandonner la course ?', "Ton canard s'arrêtera là où il est.", () => leaveRace());

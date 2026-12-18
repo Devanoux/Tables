@@ -56,5 +56,9 @@ if (S.onb) {
   }
   if (S.egg) go('home'); // l'œuf s'ouvre (ou reprend, si l'app a été fermée pendant l'éclosion)
 }
-// le lundi : le bilan de la semaine passée s'ouvre au premier plan (une fois, et « Passer » le ferme)
-autoWrap();
+// retour d'un jeu de la séance (« Étape suivante », lien-app.js) : l'étape d'après se lance tout de suite ;
+// sinon, le lundi : le bilan de la semaine passée s'ouvre au premier plan (une fois, et « Passer » le ferme)
+if (location.hash === '#suite') {
+  history.replaceState(null, '', location.pathname + location.search);
+  if (S.name && !S.onb && !S.egg) progSuite();
+} else autoWrap();

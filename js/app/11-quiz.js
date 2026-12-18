@@ -378,10 +378,19 @@ function finish() {
     retry = (Q.lesson != null || Q.jump) && !pass,
     li = Q.lesson,
     jp = Q.jump;
-  main.textContent = retry ? 'Réessayer' : 'Continuer';
-  alt.style.display = retry ? 'block' : 'none';
+  // une étape de la séance (version 108) : « Étape suivante » la lance tout de suite ; l'accueil reste à côté
+  const suite = !retry && progRun != null;
+  main.textContent = retry ? 'Réessayer' : suite ? suiteTxt() : 'Continuer';
+  alt.textContent = suite ? 'Accueil' : 'Retour au parcours';
+  alt.style.display = retry || suite ? 'block' : 'none';
   main.onclick = () =>
-    retry ? (jp ? startJump(jp[0], jp[1]) : startLesson(li)) : go(Q.title === 'Révision' ? 'train' : 'home');
+    retry
+      ? jp
+        ? startJump(jp[0], jp[1])
+        : startLesson(li)
+      : suite
+        ? progSuite()
+        : go(Q.title === 'Révision' ? 'train' : 'home');
   alt.onclick = () => go('home');
   $('conf').innerHTML = pass
     ? Array.from(

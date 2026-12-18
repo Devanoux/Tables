@@ -1,5 +1,8 @@
 // Navigation entre les écrans et fenêtres de confirmation.
 
+// l'étape de la séance du jour en cours (17-programme.js : runStep, progSuite), oubliée en revenant à l'accueil
+let progRun = null;
+
 function go(id) {
   // juste après le premier lancement (et le test de départ) : l'œuf éclot avant d'entrer dans l'app (17d-oeuf.js)
   if (id === 'home' && S.egg && !eggHold) return startEgg();
@@ -21,7 +24,10 @@ function go(id) {
   document.body.classList.toggle('fit', ['quiz', 'race'].includes(id));
   histSync(id);
   renderSnd();
-  if (id === 'home') renderHome();
+  if (id === 'home') {
+    progRun = null; // revenu à l'accueil : la séance ne s'enchaîne plus toute seule
+    renderHome();
+  }
   if (id === 'duck') renderWard();
   if (id === 'settings') $('setDuck').innerHTML = Duck.icon(Duck.skin(), { cls: 'sd' });
   if (['train', 'games', 'stats'].includes(id)) {

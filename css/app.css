@@ -4012,58 +4012,28 @@ body[data-op=':'] {
   width: 19px;
   height: 19px;
 }
-/* les unités finies, repliées sur une ligne (audit v93) ; touchée, elle se déplie */
-.ch-fold {
+/* la petite flèche en haut du chemin : revoir (ou cacher) les leçons finies d'avant la leçon en cours */
+.ch-upw {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 56px;
-  margin: 12px 0 0;
-  padding: 8px 14px 8px 10px;
-  border-radius: 18px;
-  background: var(--card);
-  text-align: left;
+  justify-content: center;
+  margin: 18px 0 -6px;
 }
-.ch-fold > span {
-  flex: 1;
-  min-width: 0;
-}
-.ch-fold b {
-  display: block;
-  font-size: 17px;
-  font-weight: 900;
-}
-.ch-fold small {
-  display: block;
-  color: var(--mute);
-  font-size: 14px;
-  font-weight: 800;
-}
-.ch-fold .ck {
-  flex: none;
+.ch-up {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--card);
+  color: var(--ink);
 }
-.ch-fold .ck svg {
-  width: 16px;
-  height: 16px;
-  stroke-width: 3.4;
-}
-.ch-fold .chev {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  color: var(--mute);
-  transform: rotate(90deg);
-}
-.ch-fold.on .chev {
+.ch-up .chev {
+  width: 18px;
+  height: 18px;
   transform: rotate(-90deg);
+}
+.ch-up.on .chev {
+  transform: rotate(90deg);
 }
 .ch-op {
   display: inline-grid;

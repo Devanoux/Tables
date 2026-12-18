@@ -301,7 +301,7 @@ test('programme', async ({ b, url }) => {
       await p.waitForTimeout(400);
       const g = await p.evaluate(() => ({
         ban: !!document.querySelector('.ac-mis'),
-        suite: [...document.querySelectorAll('#over a')].some(a => /Suite du programme/.test(a.textContent)),
+        suite: !!document.querySelector('#over #appNext'),
         mis: !!MIS
       }));
       if (!g.ban || !g.suite || !g.mis)
@@ -313,25 +313,26 @@ test('programme', async ({ b, url }) => {
       const n = await p.evaluate(() =>
         typeof FACTS !== 'undefined' ? FACTS.length : (G.rounds || G.cards || G.wall.bricks).length
       );
-      // trop peu de bonnes réponses : l'étape n'est pas cochée (audit v93 : 1 bonne réponse suffisait)
-      if (game === 'bulles' || game === 'peche') {
-        await p.evaluate(() => {
+      // une partie jouée jusqu'au bout compte, même avec 3 bonnes réponses (version 108 : il en fallait 8, une de
+      // moins et tout était à refaire) ; l'étape est cochée quand toutes ses parties (r) sont jouées
+      let done = false;
+      for (let k = 0; k < 4 && !done; k++) {
+        const pl = await p.evaluate(i => {
           G.ok = G.score = 3;
           finish();
-        });
-        if (await p.evaluate(i => !!appLoad()[appLoad().mis.pk].steps[i].done, iMix))
-          throw new Error(`${op} : ${game} coche l'étape avec 3 bonnes réponses`);
-        await evalMax(p, 'start()');
-        await p.waitForTimeout(500);
+          const A = appLoad();
+          return A[A.mis.pk].steps[i].pl || 0;
+        }, iMix);
+        if (pl !== k + 1) throw new Error(`${op} : ${game}, partie ${k + 1} pas comptée (${pl})`);
+        done = await p.evaluate(i => {
+          const A = appLoad();
+          return !!A[A.mis.pk].steps[i].done;
+        }, iMix);
+        if (!done) {
+          await evalMax(p, 'start()');
+          await p.waitForTimeout(400);
+        }
       }
-      await p.evaluate(() => {
-        G.ok = G.score = 12;
-        finish();
-      });
-      const done = await p.evaluate(i => {
-        const A = appLoad();
-        return !!A[A.mis.pk].steps[i].done;
-      }, iMix);
       if (!n || !done) throw new Error(`${op} : ${game} (${n} calculs) ne coche pas l'étape du mélange`);
     }
     sansErreur(p);
@@ -787,7 +788,7 @@ test('lotd', async ({ b, url }) => {
     over: $('over').classList.contains('on'),
     err: G.err,
     done: !!appLoad().prog.steps[0].done,
-    suite: [...document.querySelectorAll('#over a')].some(a => /Suite du programme/.test(a.textContent)),
+    suite: !!document.querySelector('#over #appNext'),
     vu: !!appLoad().facts['7x8']
   }));
   if (!fin.over || fin.err || !fin.done || !fin.suite || !fin.vu)
@@ -1668,7 +1669,8 @@ test('audit-accueil', async ({ b, url }) => {
   });
   await p.waitForTimeout(300);
   const h = await p.evaluate(() => ({
-    fold: [...document.querySelectorAll('#pathBox .ch-fold')].map(f => f.textContent),
+    up: document.querySelectorAll('#pathBox .ch-up').length,
+    first: document.querySelector('#pathBox .ch-uh b').textContent,
     done: document.querySelectorAll('#pathBox .ch-n.done').length,
     cur: Math.round($('pathBox').querySelector('.ch-n.cur').getBoundingClientRect().top + scrollY),
     sum: [...document.querySelectorAll('#prog .sc-st b')].map(b =>
@@ -1678,7 +1680,8 @@ test('audit-accueil', async ({ b, url }) => {
         .join('')
     )
   }));
-  if (h.fold.length !== 1 || !/Tables de 1 à 4/.test(h.fold[0]) || h.done || h.cur > 1400)
+  // version 108 : le chemin part de la table en cours (pas de barre « Tables de 1 à 4 »), une petite flèche au-dessus
+  if (h.up !== 1 || h.first !== 'Table de 5' || h.done || h.cur > 1400)
     throw new Error(`tables finies : ${JSON.stringify(h)}`);
   // chaque étape commence par un des verbes (les leçons gardent leur nom : Découverte, Pratique, Défi, Révision)
   if (
@@ -1690,10 +1693,10 @@ test('audit-accueil', async ({ b, url }) => {
     )
   )
     throw new Error(`les quatre verbes : ${h.sum}`);
-  await p.click('#pathBox .ch-fold');
+  await p.click('#pathBox .ch-up');
   await p.waitForTimeout(200);
   const ouvert = await p.evaluate(() => document.querySelectorAll('#pathBox .ch-n.done').length);
-  await p.click('#pathBox .ch-fold');
+  await p.click('#pathBox .ch-up');
   await p.waitForTimeout(200);
   const ferme = await p.evaluate(() => document.querySelectorAll('#pathBox .ch-n.done').length);
   if (!ouvert || ferme) throw new Error(`déplier : ${ouvert}, replier : ${ferme}`);
@@ -1920,6 +1923,88 @@ test('accueil', async ({ b, url }) => {
   }));
   if (a.bar || a.steps < 3 || a.nx !== 1 || !a.badge || a.tag !== 'Tu es ici' || a.go !== 1)
     throw new Error(`l'accueil : ${JSON.stringify(a)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// version 108 : la séance enchaînée. Commencer, puis à la fin de chaque étape « Étape suivante » lance la suivante,
+// sans repasser par l'accueil : un quiz, un jeu (Bulles, 2 parties : « Partie suivante »), le jeu du jour (« ?suite »),
+// puis l'accueil et le coffre. Un jeu de la séance démarre sans son menu ; une partie jouée jusqu'au bout compte,
+// même avec peu de bonnes réponses (avant : 8 au moins dans Bulles et La Pêche)
+test('seance', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, {
+    ops: ['x'],
+    done: ['t1-d', 't2-d', 't2-p', 't2-c', 't3-d', 't3-p']
+  });
+  await p.evaluate(() => {
+    S[PK()] = {
+      v: PV,
+      d: TODAY(),
+      chest: false,
+      gate: null,
+      steps: [
+        { k: 'hard', n: 4, min: 1 },
+        { k: 'mix', op: 'x', t: 3, play: 'bulles', n: 14, min: 3, r: 2 },
+        { k: 'game', g: 'cache', n: 1, min: 2 }
+      ]
+    };
+    save();
+    renderProgram();
+  });
+  await p.click('#progGo');
+  // 1. le quiz : tout juste, puis « Étape suivante »
+  for (let n = 0; n < 60; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock)
+      await p.evaluate(() => {
+        String(opAns(Q.items[Q.i])).split('').forEach(key);
+        check();
+      });
+    await p.waitForTimeout(60);
+  }
+  await p.waitForTimeout(400);
+  const r1 = await p.evaluate(() => [$('result').classList.contains('on'), $('resMain').textContent]);
+  if (!r1[0] || r1[1] !== 'Étape suivante') throw new Error(`fin du quiz : ${r1}`);
+  await Promise.all([p.waitForURL(/bulles\.html\?prog=1/), p.click('#resMain')]);
+  // 2. Bulles : la partie a commencé toute seule ; finie avec 2 bonnes réponses, elle compte (1 sur 2)
+  await p.waitForTimeout(400);
+  const fin = async () =>
+    p.evaluate(() => {
+      G.ok = 2;
+      finish();
+      return { menu: $('menu').classList.contains('on'), next: $('appNext') && $('appNext').textContent };
+    });
+  const g1 = await fin();
+  if (g1.menu || g1.next !== 'Partie suivante') throw new Error(`Bulles, partie 1 : ${JSON.stringify(g1)}`);
+  await p.click('#appNext');
+  await p.waitForTimeout(400);
+  const g2 = await fin();
+  if (g2.next !== 'Étape suivante') throw new Error(`Bulles, partie 2 : ${JSON.stringify(g2)}`);
+  // 3. retour dans l'app (#suite) : le jeu du jour s'ouvre tout seul
+  await Promise.all([p.waitForURL(/cache\.html\?suite/), p.click('#appNext')]);
+  await p.waitForTimeout(500);
+  const g3 = await p.evaluate(() => {
+    const m = $('menu').classList.contains('on');
+    finish();
+    return { menu: m, next: $('appNext').textContent };
+  });
+  if (g3.menu || g3.next !== 'Étape suivante') throw new Error(`le jeu du jour : ${JSON.stringify(g3)}`);
+  await Promise.all([p.waitForURL(/index\.html|\/$/), p.click('#appNext')]);
+  await p.waitForTimeout(600);
+  const end = await p.evaluate(() => ({
+    home: $('home').classList.contains('on'),
+    hash: location.hash,
+    done: S[PK()].steps.map(stepDone),
+    chest: !!$('progChest')
+  }));
+  if (!end.home || end.hash || end.done.some(d => !d) || !end.chest)
+    throw new Error(`fin de la séance : ${JSON.stringify(end)}`);
   sansErreur(p);
   await ctx.close();
 });

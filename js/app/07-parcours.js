@@ -2,7 +2,7 @@
 
 const ZIG = [0, 52, 76, 52, 0, -52, -76, -52]; // décalage en zigzag des leçons sur le chemin
 let homeKey = '', // le chemin n'est reconstruit que s'il a changé (opération, leçons faites)
-  foldOpen = false; // les unités finies dépliées
+  foldOpen = false; // les unités finies d'avant la leçon en cours montrées (la petite flèche en haut du chemin)
 // un calcul ne se coupe jamais en fin de ligne : « 1 × 8 = 8 » reste d'un seul morceau
 // (et pas de « : » ou de nombre tout seul en début de ligne)
 const nbOp = s =>
@@ -135,41 +135,32 @@ function renderHome(jump = false) {
     }
     html += `<div class="ch-lane">${nodes}</div>`;
   };
-  // Les unités finies à la suite sont repliées sur une ligne (audit v93 : l'accueil s'ouvrait sur la table de 1, la
-  // leçon en cours 3 à 7 écrans plus bas). La toucher les montre toutes ; « Replier » les range à nouveau.
-  const fold = run => {
-    if (!run.length) return;
-    const ts = run.filter(u => u.t != null),
-      x = ts.every(u => u.op === 'x'),
-      one = ts.length < 2,
-      name = !ts.length
-        ? 'Révision'
-        : one
-          ? uNameOf(ts[0].op, ts[0].t)
-          : x
-            ? `Tables de ${ts[0].t} à ${ts[ts.length - 1].t}`
-            : `${ts.length} unités`;
-    if (foldOpen) {
-      html += `<button class="ch-fold on" data-fold aria-expanded="true"><span><b>${name}</b><small>Finies · replier</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`;
-      for (const u of run) unitHTML(u);
-      return;
-    }
-    z += run.reduce((n, u) => n + u.ls.length, 0); // le zigzag reste le même, replié ou non
-    html += `<button class="ch-fold" data-fold aria-expanded="false"><i class="ck">${svg('ok')}</i><span><b>${name}</b><small>${one ? 'Finie · touche pour la revoir' : 'Finies · touche pour les revoir'}</small></span>${svg('chev').replace('<svg', '<svg class="chev"')}</button>`;
-  };
-  for (const sec of pathModel()) {
+  // Le chemin part de là où tu en es (version 108) : les unités finies avant la leçon en cours (et les chapitres
+  // finis, titre compris) ne sont pas montrées. Une petite flèche, en haut, les fait revoir ; touchée encore, elle les
+  // cache. (Avant : une barre « Tables de 1 à 4 · Finies » par groupe, trop grande.)
+  const secs = pathModel(),
+    lead = (() => {
+      let n = 0;
+      for (const sec of secs)
+        for (const u of sec.units) {
+          if (!u.ls.every(e => e.st === 'done')) return n;
+          n++;
+        }
+      return n;
+    })();
+  if (lead)
+    html += `<div class="ch-upw"><button class="ch-up${foldOpen ? ' on' : ''}" data-fold aria-expanded="${foldOpen}" aria-label="${foldOpen ? 'Cacher les leçons finies' : 'Revoir les leçons finies'}">${svg('chev').replace('<svg', '<svg class="chev"')}</button></div>`;
+  let k = 0;
+  for (const sec of secs) {
+    const shown = sec.units.filter(u => {
+      if (k++ >= lead || foldOpen) return true;
+      for (const e of u.ls) if (e.st !== 'done') allDone = false;
+      z += u.ls.length; // le zigzag reste le même, caché ou non
+      return false;
+    });
+    if (!shown.length) continue; // un chapitre fini avant la leçon en cours : rien, pas même son titre
     html += `<div class="ch-sec"><h2>${sec.h}</h2><small>${sec.dn}/${sec.all}</small></div>`;
-    let run = [];
-    for (const u of sec.units) {
-      if (u.ls.every(e => e.st === 'done')) {
-        run.push(u);
-        continue;
-      }
-      fold(run);
-      run = [];
-      unitHTML(u);
-    }
-    fold(run);
+    shown.forEach(unitHTML);
   }
   if (allDone)
     html += `<div class="ch-end"><b>${ALL() ? 'Mon programme est fini&nbsp;!' : 'Parcours terminé&nbsp;!'}</b></div>`;

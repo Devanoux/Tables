@@ -581,6 +581,8 @@ function stepIcon(s) {
   if (s.play === 'race') return svg('flag');
   return svg('game');
 }
+// combien de parties demande une étape de jeu (dit dans la liste : « Partie suivante » n'est pas une surprise)
+const stepParts = s => (s.k === 'game' ? (s.g === 'clash' ? 1 : s.n || 1) : s.play ? s.r || 1 : 1);
 // La carte de la séance (accueil repensé, version 106 : « je suis perdu ») : le temps qu'il reste, un seul bouton, puis
 // les étapes en clair, une par ligne, la prochaine encadrée. Plus de gros chiffre ni de liste à déplier : on voit
 // tout de suite ce qu'on va faire. Le bouton vient juste sous le temps : il reste visible sur un petit écran, même avec
@@ -605,7 +607,7 @@ function renderProgram() {
       const f = stepInfo(s),
         ok = stepDone(s),
         nx = k === next;
-      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}</b><small>${ok ? 'Fait' : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
+      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? 'Fait' : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
     })
     .join('');
   const place = placeable()
@@ -779,6 +781,7 @@ const stepOp = () => {
   return o === '*' || trainPool(o).some(k => S.facts[k] && S.facts[k].s != null) ? o : '*';
 };
 function runStep(s, i) {
+  progRun = i; // lancée depuis la séance : sa fin proposera « Étape suivante »
   const op = stepOp(),
     pool = trainPool(op),
     seen = pool.filter(k => S.facts[k] && S.facts[k].s != null);
@@ -855,9 +858,38 @@ function runStep(s, i) {
     switchOp(s.op);
     return startLesson(L.findIndex(l => l.id === s.id));
   }
+  // le jeu du jour : ouvert avec « ?suite », sa fin de partie propose l'étape suivante (lien-app.js) ; la course part
+  // tout de suite
   const g = GAMES[s.g] || GAMES.bulles;
-  if (g.href) location.href = g.href;
-  else go('raceHome');
+  if (g.href) location.href = g.href + '?suite';
+  else startSolo();
+}
+// La séance enchaînée (version 108 : « faut pas revenir cliquer à chaque fois sur Continuer ») : à la fin d'une étape
+// lancée depuis la séance, le bouton principal lance la suivante, sans repasser par l'accueil (leçon et quiz :
+// l'écran de fin ; course : le podium ; jeux : leur fin de partie, puis l'app s'ouvre sur « #suite »). Plus rien à
+// faire : l'accueil, avec le coffre. progRun (06-navigation.js) : l'étape lancée depuis la séance.
+const progLeft = () => {
+  const P = S[PK()];
+  return P && P.d === TODAY() && !P.chest ? P.steps.findIndex(st => !stepDone(st)) : -1;
+};
+// le texte du bouton : la même étape demande encore une partie, l'étape d'après, ou c'est fini
+function suiteTxt() {
+  const i = progLeft();
+  return i < 0 ? 'Finir la séance' : i === progRun ? 'Partie suivante' : 'Étape suivante';
+}
+function progSuite() {
+  const P = prog(),
+    i = progLeft(),
+    s = i >= 0 && P.steps[i];
+  if (!s || (s.k === 'lesson' && !unlockedOf(s.op, s.id))) return go('home');
+  // les erreurs du jour, sans erreur aujourd'hui : rien à faire, on passe
+  if (s.k === 'errs' && !errsToday().length) {
+    s.done = true;
+    save();
+    return progSuite();
+  }
+  sfx('tap');
+  runStep(s, i);
 }
 // appelé à la fin d'une séance (11-quiz.js) : coche l'étape du programme qui correspond
 function progAfterQuiz(q) {
