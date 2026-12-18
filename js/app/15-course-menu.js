@@ -133,6 +133,15 @@ function renderLobby() {
   const ps = R.players.length ? R.players : [{ id: R.me, pseudo: S.name, color: R.color, host: R.host }];
   $('lobbyTables').innerHTML = tselHTML(R.tables, !R.host, R.host ? seenTabs(S) : null);
   $('lobbyTabT').textContent = R.host ? 'Tables de la course' : "Tables choisies par l'hôte";
+  // à côté (14b-a-cote.js) : pas de code à taper ; l'hôte ajoute les joueurs un par un, avec leur QR code
+  $('roomCode').textContent = R.lan ? `${ps.length} / ${AC_MAX}` : R.code;
+  $('roomTxt').textContent = R.lan
+    ? R.host
+      ? 'Chaque joueur touche « Rejoindre » dans Jouer à côté, puis tu scannes son code.'
+      : 'Tu es dans la course. Les autres joueurs passent par le téléphone de l’hôte.'
+    : 'Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre';
+  $('shareCode').hidden = R.lan && !R.host;
+  $('shareCode').textContent = R.lan ? 'Ajouter un joueur' : 'Partager le code';
   $('who').innerHTML = ps
     .map(
       p =>
@@ -156,10 +165,12 @@ function renderLobby() {
           : "Personne n'a encore créé ce salon. Vérifie le code.";
 }
 $('shareCode').onclick = () =>
-  shareText(
-    `Course de multiplications ! Ouvre l'app Tables → Jeux → Canard Race → Rejoindre, code : ${R.code}`,
-    $('shareCode')
-  );
+  R && R.lan
+    ? R.host && acStep('scan')
+    : shareText(
+        `Course de multiplications ! Ouvre l'app Tables → Jeux → Canard Race → Rejoindre, code : ${R.code}`,
+        $('shareCode')
+      );
 $('startRace').onclick = async () => {
   if (!R || R.players.length < 2) return;
   const seed = (Math.random() * 2 ** 31) | 0,
@@ -174,8 +185,9 @@ $('startRace').onclick = async () => {
 async function leaveRace(silent) {
   clearInterval(rclockT);
   clearInterval(rbotT);
-  if (R && !R.solo && R.joined) api(`/api/rooms/${R.code}/leave`, 'POST', {}).catch(() => {});
-  if (R && !R.solo && es) {
+  if (R && R.lan) acClose();
+  else if (R && !R.solo && R.joined) api(`/api/rooms/${R.code}/leave`, 'POST', {}).catch(() => {});
+  if (R && !R.solo && !R.lan && es) {
     es.close();
     es = null;
   }

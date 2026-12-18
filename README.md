@@ -322,3 +322,14 @@ Canard Race et Clash utilisent le même serveur (`https://table.devanoux.fr`) : 
 première partie en ligne (rien ne part au serveur avant),
 des salons à 4 lettres, des messages et un flux d'événements (SSE). Celui qui crée le salon fait tourner la partie
 et envoie l'état à l'autre joueur.
+
+**À côté, sans internet** (`14b-a-cote.js`, version 112) : Canard Race jusqu'à 25 joueurs sur le même Wi-Fi (ou le
+partage de connexion d'un téléphone), sans serveur. Les téléphones se parlent directement (WebRTC, un canal de
+données) ; celui qui crée la course est le centre et fait suivre les messages, comme le serveur en ligne (mêmes
+messages : `onEvent`, `sendRoom`, `track`). Pour se trouver, deux QR codes par joueur : le joueur montre le sien
+(« Rejoindre »), l'hôte le scanne et montre sa réponse, le joueur la scanne. Un code ne garde que ce qui change d'un
+téléphone à l'autre (environ 130 caractères : un petit QR code facile à lire) ; la description complète est refaite à
+l'arrivée. Lecture : `BarcodeDetector` (Android), sinon `js/vendor/jsqr.js` (chargé seulement à ce moment) ; dessin :
+`js/vendor/qrcode.js`. Sans caméra, chaque code se copie et se colle. À plus de 8 canards, la piste montre ton
+couloir et les 7 plus avancés (« +N canards »). Les bibliothèques de `js/vendor/` (licences en tête de fichier) ne sont
+pas reformatées (`.prettierignore`).

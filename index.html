@@ -561,6 +561,56 @@
             Tu joues en ligne sous le pseudo <b id="raceMe"></b>.
           </p>
         </details>
+        <details class="more" id="acMore">
+          <summary>Jouer à côté, sans internet</summary>
+          <p class="mute" style="font-size: 14px; margin: 0 4px 10px">
+            Jusqu'à 25 joueurs sur le même Wi-Fi (ou le partage de connexion d'un téléphone). Chacun se
+            connecte en scannant un QR code.
+          </p>
+          <div class="acts">
+            <button class="btn soft" id="acNew">Créer la course</button
+            ><button class="btn soft" id="acJoin">Rejoindre</button>
+          </div>
+          <p class="err" id="acErr"></p>
+        </details>
+      </section>
+
+      <!-- ================= À CÔTÉ : les QR codes (14b-a-cote.js) ================= -->
+      <section class="screen" id="acote">
+        <div class="head">
+          <button class="back" id="acBack" aria-label="Retour">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <h1 id="acTitle">Jouer à côté</h1>
+        </div>
+        <p class="ac-txt" id="acTxt"></p>
+        <div class="ac-box">
+          <div class="ac-qr" id="acQR" hidden></div>
+          <video class="ac-cam" id="acCam" playsinline muted hidden></video>
+        </div>
+        <p class="ac-state" id="acState" aria-live="polite"></p>
+        <button class="btn" id="acMain" hidden></button>
+        <button class="btn soft" id="acAlt" hidden></button>
+        <details class="more ac-hand" id="acHand">
+          <summary id="acHandT">Pas de caméra&nbsp;?</summary>
+          <p class="mute" id="acHandTxt"></p>
+          <button class="btn soft" id="acCopy">Copier mon code</button>
+          <div class="field" id="acPaste">
+            <input id="acIn" placeholder="Colle le code ici" autocomplete="off" /><button
+              class="btn"
+              id="acInGo">
+              OK
+            </button>
+          </div>
+        </details>
       </section>
 
       <!-- ================= SALON ================= -->
@@ -582,7 +632,7 @@
         <div class="room">
           <svg class="gart" id="raceArt3" viewBox="0 0 358 134" aria-hidden="true"></svg>
           <div class="c" id="roomCode">----</div>
-          <p>Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre</p>
+          <p id="roomTxt">Tes amis tapent ce code dans Jeux → Canard Race → Rejoindre</p>
           <button class="btn" id="shareCode">Partager le code</button>
         </div>
         <h2 class="sec" id="lobbyTabT">Tables de la course</h2>
@@ -742,6 +792,8 @@
     <script src="js/app/13-canards.js"></script>
     <script src="js/app/14-pseudo-serveur.js"></script>
     <script src="js/app/15-course-menu.js"></script>
+    <script src="js/vendor/qrcode.js"></script>
+    <script src="js/app/14b-a-cote.js"></script>
     <script src="js/app/16-course.js"></script>
     <script src="js/app/17-programme.js"></script>
     <script src="js/app/17b-mon-programme.js"></script>

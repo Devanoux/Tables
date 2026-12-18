@@ -1551,6 +1551,117 @@ test('test-echelle', async ({ b, url }) => {
   await ctx.close();
 });
 
+// Canard Race à côté (version 112) : trois téléphones, sans serveur ; les codes passent par « Pas de caméra ? »
+// (copier, coller), la course se joue, chacun voit le même podium. Le QR code affiché se relit bien (jsQR, iPhone).
+test('a-cote', async ({ b, url }) => {
+  const ps = [];
+  for (const n of ['Hote', 'Lou', 'Max']) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); // pas d'internet
+    const p = await ctx.newPage();
+    p.errs = [];
+    p.on('pageerror', e => p.errs.push(e.message));
+    await p.goto(url + 'index.html');
+    await p.evaluate(n => {
+      localStorage.clear();
+      const S1 = blank();
+      Object.assign(S1, {
+        name: n,
+        dna: 'k3x9a1z',
+        hatch: '2026-01-01',
+        pref: { ops: ['x'], min: 10 },
+        place: { skip: 1 },
+        migP: 1,
+        op: 'x'
+      });
+      localStorage.setItem(KEY, JSON.stringify(S1));
+    }, n);
+    await p.goto(url + 'index.html');
+    await p.waitForTimeout(300);
+    ps.push(p);
+  }
+  const [h, ...gs] = ps;
+  await h.evaluate(() => {
+    go('raceHome');
+    $('acNew').click();
+  });
+  for (const g of gs) {
+    await g.evaluate(() => {
+      go('raceHome');
+      $('acJoin').click();
+    });
+    await g.waitForFunction(() => LAN.mine, null, { timeout: 8000 });
+    const code = await g.evaluate(() => LAN.mine);
+    if (code.length > 220) throw new Error(`code trop long pour un petit QR code : ${code.length}`);
+    // le QR code du joueur se relit (jsQR : la lecture sur iPhone)
+    const lu = await g.evaluate(async () => {
+      await acLoad('js/vendor/jsqr.js');
+      const img = new Image();
+      img.src = 'data:image/svg+xml,' + encodeURIComponent($('acQR').innerHTML);
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = c.height = 360;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0, 360, 360);
+      const r = jsQR(x.getImageData(0, 0, 360, 360).data, 360, 360);
+      return r && r.data;
+    });
+    if (lu !== code) throw new Error('le QR code ne se relit pas');
+    await h.evaluate(c => {
+      $('acIn').value = c;
+      $('acInGo').click();
+    }, code);
+    await h.waitForFunction(() => LAN.step === 'answer', null, { timeout: 8000 });
+    const rep = await h.evaluate(() => LAN.copy);
+    await g.evaluate(c => {
+      $('acMain').click();
+      $('acIn').value = c;
+      $('acInGo').click();
+    }, rep);
+    await g.waitForFunction(() => R && R.joined && $('lobby').classList.contains('on'), null, {
+      timeout: 15000
+    });
+    await h.evaluate(() => $('acMain').click());
+  }
+  await h.evaluate(() => $('acAlt').click());
+  await h.waitForFunction(() => R.players.length === 3, null, { timeout: 5000 });
+  await gs[1].waitForFunction(() => R.players.length === 3, null, { timeout: 5000 });
+  const salon = await h.evaluate(() => ({ c: $('roomCode').textContent, b: $('shareCode').textContent }));
+  if (salon.c !== '3 / 25' || salon.b !== 'Ajouter un joueur')
+    throw new Error(`salon : ${JSON.stringify(salon)}`);
+  await h.evaluate(() => $('startRace').click());
+  await gs[0].waitForFunction(() => R.status === 'run', null, { timeout: 6000 });
+  for (let k = 0; k < 22; k++) {
+    for (const [i, p] of ps.entries())
+      if (k >= i)
+        await p.evaluate(() => {
+          if (R.status !== 'run' || R.lock) return;
+          String(opAns(R.qs[R.i % R.qs.length]))
+            .split('')
+            .forEach(rkey);
+          rkey('ok');
+        });
+    await h.waitForTimeout(300);
+  }
+  await h.waitForTimeout(2000);
+  const fin = await Promise.all(
+    ps.map(p =>
+      p.evaluate(() => ({ st: R.status, fins: Object.keys(R.fins).length, t: $('podTitle').textContent }))
+    )
+  );
+  if (
+    fin.some(f => f.st !== 'podium' || f.fins !== 3) ||
+    fin[0].t !== 'Victoire !' ||
+    fin[2].t !== '3e place'
+  )
+    throw new Error(`podium : ${JSON.stringify(fin)}`);
+  // l'hôte quitte : les joueurs le voient
+  await h.evaluate(() => leaveRace());
+  await gs[0].waitForFunction(() => R && !R.joined, null, { timeout: 8000 });
+  for (const p of ps) sansErreur(p);
+  for (const p of ps) await p.context().close();
+});
+
 // 5. l'argent : ce que tu retiens, pas la quantité ; un coffre par jour ; tes pièces d'avant × 3 ; À mériter
 test('audit-argent', async ({ b, url }) => {
   const { ctx, p } = await neuf(b, url, { done: ['t1-d'], S0: { coins: 0, earned: 0 } });

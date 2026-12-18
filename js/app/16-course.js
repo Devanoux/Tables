@@ -237,7 +237,7 @@ function countdown(seed, ids, tables, max, op = 'x') {
   R.racers = R.players.filter(p => ids.includes(p.id));
   track('run');
   go('race');
-  $('track').style.setProperty('--n', R.racers.length);
+  $('track').style.setProperty('--n', Math.min(LANES, R.racers.length));
   renderTrack();
   $('rq').textContent = '';
   $('ra').textContent = '';
@@ -397,7 +397,7 @@ function finishRace() {
     R.newRec = !B[k] || ms < B[k];
     if (R.newRec) B[k] = ms;
     save();
-  } else if (!R.recorded) {
+  } else if (!R.recorded && !R.lan) {
     R.recorded = true;
     api('/api/race-result', 'POST', { won, ms }).catch(() => {});
   }
@@ -411,14 +411,31 @@ function finishRace() {
   renderTrack();
   setTimeout(showPodium, 900); // petit temps pour voir son canard franchir la ligne
 }
+// à plus de 8 (une course à côté va jusqu'à 25) : ton couloir et les 7 canards les plus avancés, dans leur ordre de
+// départ ; les autres sont comptés sous la piste
+const LANES = 8;
 function renderTrack() {
   if (!R || !R.racers.length) return;
   const order = Object.entries(R.fins)
     .sort((a, b) => a[1] - b[1])
     .map(x => x[0]);
+  let shown = R.racers;
+  if (R.racers.length > LANES) {
+    const far = p => (R.fins[p.id] != null ? 1e9 - R.fins[p.id] : R.prog[p.id] || 0),
+      top = new Set(
+        R.racers
+          .filter(p => p.id !== R.me)
+          .sort((a, b) => far(b) - far(a))
+          .slice(0, LANES - 1)
+          .map(p => p.id)
+      );
+    shown = R.racers.filter(p => p.id === R.me || top.has(p.id));
+  }
+  const more = R.racers.length - shown.length;
   $('track').innerHTML =
     '<i class="gate"></i><i class="finish"></i>' +
-    R.racers
+    (more ? `<span class="tmore">+${more} canard${more > 1 ? 's' : ''}</span>` : '') +
+    shown
       .map(p => {
         const n = R.prog[p.id] || 0,
           rk = order.indexOf(p.id),

@@ -123,7 +123,7 @@ function openEvents() {
   };
   // reconnexion automatique du navigateur : on se réinscrit dans le salon en cours
   es.onopen = () => {
-    if (R && !R.solo && R.joined)
+    if (R && !R.solo && !R.lan && R.joined)
       api(`/api/rooms/${R.code}/join`, 'POST', {
         color: R.color,
         host: R.host,
@@ -185,10 +185,17 @@ function sendSkin(now) {
   clearTimeout(skinT);
   skinT = setTimeout(() => sendRoom('skin', { k: Duck.pack(Duck.skin()), ask: 1 }), now ? 50 : 400);
 }
+// (une course « à côté » passe par les téléphones eux-mêmes : 14b-a-cote.js)
 const sendRoom = (event, payload) =>
-  R && !R.solo && api(`/api/rooms/${R.code}/send`, 'POST', { event, payload }).catch(() => {});
+  R &&
+  !R.solo &&
+  (R.lan
+    ? acSend(event, payload)
+    : api(`/api/rooms/${R.code}/send`, 'POST', { event, payload }).catch(() => {}));
 const track = status =>
-  R && !R.solo && api(`/api/rooms/${R.code}/status`, 'POST', { status }).catch(() => {});
+  R &&
+  !R.solo &&
+  (R.lan ? acTrack(status) : api(`/api/rooms/${R.code}/status`, 'POST', { status }).catch(() => {}));
 async function shareText(text, btn) {
   try {
     if (navigator.share) {
