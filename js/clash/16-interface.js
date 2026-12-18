@@ -109,7 +109,9 @@ function renderHand() {
       '|' +
       selSlot +
       '|' +
-      G.bar.map(r => (r ? r.P : 0)).join();
+      G.bar.map(r => (r ? r.P : 0)).join() +
+      '|' +
+      Object.keys(G.frg || {}).length;
   if (key === handKey) return;
   handKey = key;
   $('bar').innerHTML = G.bar
@@ -126,6 +128,11 @@ function renderHand() {
       : S.next === MIR
         ? `<div class="card mini mr">${MIRSVG}</div>`
         : `<div class="card mini jk"><b>J</b></div>`);
+  // une carte qui, avec celle choisie, fait un calcul qui t'a déjà piégé : badge « +10 »
+  const fp = i =>
+    sel.length === 1
+      ? i !== sel[0] && fragile(hv(S, sel[0]), hv(S, i))
+      : sel.length === 2 && sel.includes(i) && fragile(hv(S, sel[0]), hv(S, sel[1]));
   $('cards').innerHTML = S.hand
     .map((d, i) => {
       const o = sel.indexOf(i);
@@ -133,8 +140,9 @@ function renderHand() {
         return `<button class="card mr${mirMode === i ? ' sel' : ''}" data-i="${i}" aria-label="Carte miroir : copie un soldat ennemi">${MIRSVG}<i>MIROIR</i></button>`;
       if (d === 0)
         return `<button class="card jk" data-i="${i}" aria-label="Joker : choisis son chiffre">${dropSVG('?')}<b aria-hidden="true">J</b><i>JOKER</i></button>`;
-      const ice = S.ice && S.ice.i === i;
-      return `<button class="card${o >= 0 ? ' sel' : ''}${ice ? ' ice' : ''}${d > 9 ? ' big' : ''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}${ice ? ', gelée' : ''}">${dropSVG(d)}<b>${d}</b>${o >= 0 ? `<em aria-hidden="true">${o + 1}</em>` : ''}${ice ? '<i class="frz"></i>' : ''}</button>`;
+      const ice = S.ice && S.ice.i === i,
+        fr = !ice && fp(i);
+      return `<button class="card${o >= 0 ? ' sel' : ''}${ice ? ' ice' : ''}${fr ? ' frg' : ''}${d > 9 ? ' big' : ''}" data-i="${i}" style="--c:${DIG[d]}" aria-label="Carte ${d}${ice ? ', gelée' : ''}${fr ? ', calcul fragile : +' + FRG : ''}">${dropSVG(d)}<b>${d}</b>${o >= 0 ? `<em aria-hidden="true">${o + 1}</em>` : ''}${fr ? `<u aria-hidden="true">+${FRG}</u>` : ''}${ice ? '<i class="frz"></i>' : ''}</button>`;
     })
     .join('');
 }
@@ -198,7 +206,7 @@ function ui() {
       b = h[sel[1]],
       c = a + b,
       free = G.bar.includes(null);
-    t = `<b>${CL_OP === 'x' ? `${a} × ${b}` : `Force ${a * b}`}</b> · coût <em>${c}</em> · ${spdTag(a * b)}${S.el >= c ? '' : free ? ` · manque ${Math.ceil(c - S.el)} : caserne` : ` · manque ${Math.ceil(c - S.el)}`}`;
+    t = `<b>${CL_OP === 'x' ? `${a} × ${b}` : `Force ${a * b}`}</b> · coût <em>${c}</em> · ${fragile(a, b) ? `<em>déjà piégé : +${FRG}</em>` : spdTag(a * b)}${S.el >= c ? '' : free ? ` · manque ${Math.ceil(c - S.el)} : caserne` : ` · manque ${Math.ceil(c - S.el)}`}`;
   } else if (sel.length === 1)
     t = `<b>${h[sel[0]]}${CL_OP === 'x' ? ' × …' : ''}</b> choisis une 2<sup>e</sup> carte`;
   else if (G.myLane >= 0 && !S.hand.includes(0) && !S.hand.includes(MIR))
@@ -217,6 +225,19 @@ function ui() {
       [0, 1, 2].map(i => `<i class="${i < n ? 'on' : ''}"></i>`).join('') + `<b>${fmtB(G.boost)}</b>`;
     $('efill').classList.toggle('boost', G.boost > 0);
   });
+}
+
+// Cartes fragiles (idée de l'audit v93) : un calcul qui t'a déjà piégé (dans Clash ou dans l'app) donne une troupe
+// plus forte, +10, quand tu le réussis. Une fois par calcul et par partie, et seulement avec ×.
+const FRG = 10;
+function fragile(a, b) {
+  if (CL_OP !== 'x' || !G || G.demo || !(a >= 2 && b >= 2)) return false;
+  const k = ck(a, b);
+  if (G.frg && G.frg[k]) return false;
+  if (ST.miss[k]) return true;
+  if (!G.appF) G.appF = appLoad().facts || {};
+  const f = G.appF[k];
+  return !!f && f.w > 0 && f.box != null && f.box <= 1;
 }
 
 function tapCard(i) {
@@ -303,17 +324,17 @@ function sendReady(lane) {
   selSlot = -1;
   if (S.el >= r.cost && !G.wait.length) {
     S.el -= r.cost;
-    launch(lane, r.a, r.b);
-  } else G.wait.push({ a: r.a, b: r.b, lane, cost: r.cost });
+    launch(lane, r.a, r.b, false, r.bo);
+  } else G.wait.push({ a: r.a, b: r.b, lane, cost: r.cost, bo: r.bo });
 }
-// envoie une troupe : en ligne chez l'invité, c'est l'hôte qui la fait apparaître
-function launch(lane, a, b, mir) {
+// envoie une troupe : en ligne chez l'invité, c'est l'hôte qui la fait apparaître (bo : bonus d'un calcul fragile)
+function launch(lane, a, b, mir, bo) {
   if (G.net === 'guest') {
-    netSend('act', { k: 'troop', lane, a, b, m: mir ? 1 : 0 });
+    netSend('act', { k: 'troop', lane, a, b, m: mir ? 1 : 0, bo: bo ? FRG : 0 });
     const p = spawnPos('p', lane);
     dust(p.x, p.y + 8, 10);
     sfx('spawn');
-  } else spawn('p', lane, a, b, false, mir);
+  } else spawn('p', lane, a, b, false, mir, bo);
 }
 function deploy(lane) {
   const [i, j] = sel,
@@ -386,6 +407,7 @@ function openPad(q) {
     const it = opPick(appLoad(), CL_OP);
     Object.assign(q, { qa: it.a, qb: it.b, qop: it.op, gap: it.gap, rest: it.rest, ans: opAns(it) });
   }
+  if (q.kind === 'troop' || q.kind === 'prep') q.frg = fragile(q.a, q.b);
   if (q.kind === 'troop') think(q);
   $('pad').classList.add('on');
   $('qt').className = '';
@@ -403,7 +425,7 @@ function markKeys() {
 } // le miroir se tape avec deux cartes de 1 à 9
 function showQ(extra) {
   const q = pad,
-    sub = `<small>${q.kind === 'prep' ? 'pour la caserne · ' : q.kind === 'mirror' ? 'miroir · deux cartes · ' : ''}vitesse ${fmtB(G.boost)} · ${G.streak % 3}/3</small>`;
+    sub = `<small>${q.kind === 'prep' ? 'pour la caserne · ' : q.kind === 'mirror' ? 'miroir · deux cartes · ' : ''}${q.frg ? `déjà piégé : +${FRG} · ` : ''}vitesse ${fmtB(G.boost)} · ${G.streak % 3}/3</small>`;
   if (q.kind === 'mirror') {
     const d = extra != null ? [q.sa, q.sb] : [q.in[0] || '?', q.in[1] || '?'];
     $('qtxt').innerHTML = `<i>${d[0]}</i> × <i>${d[1]}</i> = ${q.N}${extra || sub}`;
@@ -485,6 +507,11 @@ function submit() {
       if (!ST.miss[fk]) delete ST.miss[fk];
     }
   } else if (fk) ST.miss[fk] = (ST.miss[fk] || 0) + 1;
+  const bo = ok && q.frg ? FRG : 0;
+  if (bo) {
+    (G.frg || (G.frg = {}))[ck(q.a, q.b)] = 1;
+    G.frgN = (G.frgN || 0) + 1;
+  }
   // Vitesse : 3 bonnes réponses d'affilée = l'élixir monte plus vite (jusqu'à ×2,2) ; une erreur = retour à ×1
   if (ok) {
     G.streak++;
@@ -511,7 +538,7 @@ function submit() {
     sel = [];
     if (ok) {
       useCards(S, ...q.cards);
-      G.bar[q.slot] = { a: q.a, b: q.b, P: q.a * q.b, cost: q.a + q.b };
+      G.bar[q.slot] = { a: q.a, b: q.b, P: q.a * q.b + bo, cost: q.a + q.b, bo };
     } else S.el = Math.max(0, S.el - 3);
   } else if (q.kind === 'troop') {
     sel = [];
@@ -521,8 +548,8 @@ function submit() {
       const c = q.a + q.b;
       if (S.el >= c && !G.wait.length) {
         S.el -= c;
-        launch(q.lane, q.a, q.b);
-      } else G.wait.push({ a: q.a, b: q.b, lane: q.lane, cost: c });
+        launch(q.lane, q.a, q.b, false, bo);
+      } else G.wait.push({ a: q.a, b: q.b, lane: q.lane, cost: c, bo });
     } else {
       S.el = Math.max(0, S.el - 3);
       G.net === 'guest' ? netSend('act', { k: 'fizz', lane: q.lane, a: q.a, b: q.b }) : fizzle(p.x, p.y);
@@ -540,6 +567,7 @@ function submit() {
   if (ok) {
     $('qt').className = 'ok';
     sfx('ok');
+    if (bo) banner(`Piège déjoué : +${FRG} de force`);
     setTimeout(() => {
       if (pad === q) closePad();
     }, 260);

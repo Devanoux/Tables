@@ -17,7 +17,7 @@ let OPA = appOp(), // l'opération choisie dans l'app
 
 // ---------- sauvegarde du jeu : briques posées, murs sans erreur ----------
 const SK = 'mur-v1';
-let ST = { tot: 0, perf: 0 };
+let ST = { tot: 0, perf: 0, lvl: {} };
 try {
   Object.assign(ST, JSON.parse(localStorage.getItem(SK)) || {});
 } catch (e) {}
@@ -26,6 +26,16 @@ const saveST = () => {
     localStorage.setItem(SK, JSON.stringify(ST));
   } catch (e) {}
 };
+// le niveau (audit v93, le mur nu), pour × et pour ÷ ; une mission du programme : niveau 1
+//  1. 4 cases vides par ligne ; 2. le mur nu : seules les cases 5 et 10 sont posées ; 3. aucune brique posée
+const level = () => (MIS ? 1 : (ST.lvl || {})[OPR] || 1);
+const LVL = [
+  { n: 'Le mur', d: 'Des briques sont déjà posées : elles t’aident à trouver les autres.' },
+  { n: 'Le mur nu', d: 'Seules les cases 5 et 10 sont posées : à toi de compter le reste.' },
+  { n: 'Sans repère', d: 'Aucune brique posée : seuls les numéros des cases te guident.' }
+];
+const HOLES = [0, 4, 7, 9], // les cases vides par ligne, selon le niveau
+  KEEP = [[], [], [5, 10], []]; // les cases toujours posées
 let PREF = { muted: false, noVibe: false };
 const prefs = () => {
   const A = appLoad();
@@ -120,24 +130,42 @@ function makeWall() {
   }
   for (const t of seen.concat([2, 3, 4, 5, 10])) if (rows.length < 3 && !rows.includes(t)) rows.push(t);
   rows.sort((x, y) => x - y);
-  // les cases vides : celles du programme d'abord, puis les plus fragiles ; 4 par ligne
-  const empty = [],
+  // les cases vides : celles du programme d'abord, puis les plus fragiles ; 4 par ligne au niveau 1 (le mur nu :
+  // toutes sauf 5 et 10 ; sans repère : toutes)
+  const L = level(),
+    nh = HOLES[L],
+    open = c => !KEEP[L].includes(c),
+    empty = [],
     has = (r, c) => empty.some(e => e[0] === r && e[1] === c),
     per = r => empty.filter(e => e[0] === r).length;
-  for (const [r, c] of shuffle(want)) if (!has(r, c) && per(r) < 4) empty.push([r, c]);
+  for (const [r, c] of shuffle(want)) if (open(c) && !has(r, c) && per(r) < nh) empty.push([r, c]);
+  const first = empty.slice(); // les cases du programme : leurs briques viennent en premier
   for (const r of rows) {
-    const free = COLS.filter(c => !has(r, c));
-    while (per(r) < 4 && free.length) {
+    const free = COLS.filter(c => open(c) && !has(r, c));
+    while (per(r) < nh && free.length) {
       const c = wpick(free, c => wf(r, c));
       free.splice(free.indexOf(c), 1);
       empty.push([r, c]);
     }
   }
-  // les briques à poser : les valeurs des cases vides, dans le désordre
+  // les briques à poser : les valeurs des cases vides, dans le désordre. Plus de cases que de briques (niveaux 2
+  // et 3) : celles du programme, puis les plus fragiles, 4 par ligne
+  let pick = empty;
+  if (empty.length > N_BRICK) {
+    pick = first.slice(0, N_BRICK);
+    const rest = empty.filter(e => !pick.includes(e)),
+      inRow = r => pick.filter(e => e[0] === r).length;
+    while (pick.length < N_BRICK && rest.length) {
+      const fair = rest.filter(e => inRow(e[0]) < N_BRICK / rows.length),
+        e = wpick(fair.length ? fair : rest, ([r, c]) => wf(r, c));
+      rest.splice(rest.indexOf(e), 1);
+      pick.push(e);
+    }
+  }
   return {
     rows,
     empty,
-    bricks: shuffle(empty.map(([r, c]) => r * c)).slice(0, N_BRICK)
+    bricks: shuffle(pick.map(([r, c]) => r * c)).slice(0, N_BRICK)
   };
 }
 // « 6, 12, 18… 42 » : compter de n en n jusqu'à v
@@ -222,6 +250,7 @@ function renderMenu() {
       ? 'Division : 42 ÷ 6, c’est la place de 42 dans la ligne de 6.'
       : 'Chaque ligne est une table. Pose chaque brique à sa place.';
   ['how1', 'how2', 'how3'].forEach((id, i) => ($(id).innerHTML = HOW[OPR][i]));
+  renderLevels();
   drawArt();
   const S = appLoad(),
     Wk = S.sem && S.sem.w === wkKey() ? S.sem.g || {} : {},
@@ -233,6 +262,15 @@ function renderMenu() {
   $('stWk').textContent = wk;
   $('stWkT').textContent = `partie${wk > 1 ? 's' : ''} cette semaine`;
   sndBtn();
+}
+function renderLevels() {
+  // une partie du programme du jour se joue au niveau 1 : pas de choix
+  $('lvl').hidden = $('lvlTxt').hidden = $('lvl').previousElementSibling.hidden = !!MIS;
+  appLevelUI($('lvl'), $('lvlTxt'), LVL, level(), l => {
+    ST.lvl = Object.assign({}, ST.lvl, { [OPR]: l });
+    saveST();
+    renderLevels();
+  });
 }
 function sndBtn() {
   const on = !appLoad().muted;

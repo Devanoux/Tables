@@ -882,3 +882,55 @@ body:has(#menu.ac.on) {
   background: #1c1c1e !important;
   color: #ffffff !important;
 }
+/* Quelle opération ? : la tuile vert d'eau ; dans la bannière, des œufs, une boîte et les quatre opérations */
+#menu.ac-qop {
+  --ac-tile: light-dark(#e3f4ec, #16302a);
+}
+#menu.ac-qop .ac-art .os {
+  fill: #1c1c1e;
+  font:
+    900 24px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-qop .ac-art .qm {
+  fill: var(--m-ink);
+  font:
+    900 30px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+/* La chasse au nombre : la tuile sable ; dans la bannière, 24 dans sa cible et ses deux rectangles */
+#menu.ac-chasse {
+  --ac-tile: light-dark(#fff1d2, #3a2e17);
+}
+#menu.ac-chasse .ac-art .tg {
+  fill: #ff9f43;
+}
+#menu.ac-chasse .ac-art .tg2 {
+  fill: var(--m-bg);
+}
+#menu.ac-chasse .ac-art .tn {
+  fill: var(--m-ink);
+  font:
+    900 32px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-chasse .ac-art .tl {
+  fill: var(--m-ink);
+  font:
+    900 14px Nunito,
+    system-ui,
+    sans-serif;
+  text-anchor: middle;
+}
+#menu.ac-chasse .ac-art .a1 {
+  fill: var(--op);
+}
+#menu.ac-chasse .ac-art .a2 {
+  fill: #ff9f43;
+}

@@ -95,8 +95,43 @@ function tileMur() {
     `<g transform="translate(240 22) rotate(-10)"><rect x="0" y="0" width="38" height="31" rx="6" fill="#ffc933"/><text x="19" y="21" font-size="15px" font-weight="900" text-anchor="middle" fill="#1c1c1e">35</text></g>`
   );
 }
+// Quelle opération ? : une boîte de 6 œufs et les quatre boutons d'opération, le × choisi
+function tileQop() {
+  const btn = (x, y, t, c, on) =>
+    `<g transform="translate(${x} ${y})"><rect x="-18" y="-18" width="36" height="36" rx="10" fill="${c}"${on ? ' stroke="#1c1c1e" stroke-width="3"' : ''}/>` +
+    `<text y="8" font-size="23px" font-weight="900" text-anchor="middle" fill="#1c1c1e">${t}</text></g>`;
+  let o = `<rect x="92" y="58" width="84" height="56" rx="12" style="fill:light-dark(#ffffff, #000000)"/>`;
+  for (let i = 0; i < 6; i++)
+    o += `<ellipse cx="${106 + (i % 3) * 28}" cy="${74 + Math.floor(i / 3) * 24}" rx="8" ry="10" style="fill:light-dark(#f3dfc1, #e9d3b0)"/>`;
+  return (
+    o +
+    btn(206, 68, '+', '#7fd6a0') +
+    btn(248, 68, '−', '#9cc2ff') +
+    btn(206, 108, '×', '#ffc933', true) +
+    btn(248, 108, '÷', '#c7a6f7')
+  );
+}
+// La chasse au nombre : la cible 24 et deux de ses rectangles, 3 × 8 et 4 × 6
+function tileChasse() {
+  const grid = (x, y, r, c, f) => {
+    let o = '';
+    for (let i = 0; i < r; i++)
+      for (let j = 0; j < c; j++)
+        o += `<rect x="${x + j * 9}" y="${y + i * 9}" width="8" height="8" rx="1.5" fill="${f}"/>`;
+    return o;
+  };
+  return (
+    `<circle cx="128" cy="86" r="32" fill="none" stroke-width="6" style="stroke:light-dark(#f2b84b, #b98420)"/>` +
+    `<circle cx="128" cy="86" r="23" style="fill:light-dark(#ffffff, #000000)"/>` +
+    `<text x="128" y="95" font-size="25px" font-weight="900" text-anchor="middle" style="fill:light-dark(#5a3d0a, #f7e4bd);display:block">24</text>` +
+    grid(178, 56, 3, 8, '#f58f6b') +
+    grid(178, 90, 4, 6, '#6bb8f5')
+  );
+}
 
 const TILES = {
+  qop: tileQop(),
+  chasse: tileChasse(),
   mur: tileMur(),
   rect: tileRect(),
   cache: tileCache(),

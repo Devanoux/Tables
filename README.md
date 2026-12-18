@@ -117,6 +117,9 @@ flamme du jour, les pièces, le départ d'une course et le changement d'opérati
 - **L'app** (`index.html`) : le premier lancement, la séance du jour, le chemin des leçons de chaque opération (et
   Mon programme en ALL IN), les révisions, les progrès, « Mon canard » (la boutique d'habits) et la course **Canard Race**.
 - **Clash des Tables** (`clash.html`) : deux cartes multipliées donnent un soldat ; mode histoire avec une grande carte et 4 arènes.
+  Cartes fragiles (version 113) : deux cartes dont le calcul t'a déjà piégé (dans Clash, `ST.miss`, ou dans l'app :
+  une erreur et une mémoire basse) portent un badge « +10 » ; réussi, ce calcul donne une troupe de 10 plus forte,
+  une fois par calcul et par partie, en × seulement.
   Le bot « À ton rythme » garde le même niveau toute la partie ; il monte ou descend d'une partie à l'autre.
 - **Bulles** (`bulles.html`) : éclate la bulle qui porte la bonne réponse.
 - **La Pêche** (`peche.html`) : un nombre s'affiche (? × ? = 36) et des poissons numérotés nagent ; touche les deux
@@ -128,7 +131,10 @@ flamme du jour, les pièces, le départ d'une course et le changement d'opérati
 - **Rectangles** (`rectangles.html`, lot D) : chaque multiplication est un rectangle de cases (7 × 8 = 7 rangées
   de 8). On le tourne (8 × 7, le calcul miroir), on lui ajoute une rangée (6 × 8 + 8, la table voisine) ou on le
   coupe (7 × 5 + 7 × 3), selon l'erreur faite sur ce calcul. En division : 56 cases en rangées de 8, combien de
-  rangées ? En + et −, la partie se joue en multiplication (le menu le dit). 3 niveaux, choisis dans le menu :
+  rangées ? Pour couper (version 113), tu glisses la ligne là où tu veux (au doigt ou avec ← →) : elle part d'une
+  coupe facile (à 5, à 10, ou en deux moitiés) et les étapes suivent ta coupe, jusqu'au premier chiffre tapé. Le
+  calcul visé (« 7 × 8 = ? ») reste affiché au-dessus du rectangle. En + et −, la partie se joue en multiplication
+  (le menu le dit). 3 niveaux, choisis dans le menu :
   les tables, puis 2 chiffres × 1 (7 × 24 = 7 × 20 + 7 × 4 ; 7 × 19 = 7 × 20 − 7) et 2 chiffres × 2 (18 × 15 =
   10 × 15 + 8 × 15) ; en division, jusqu'à 300 puis plus grand (96 ÷ 8 = 80 ÷ 8 + 16 ÷ 8). Les blocs sont dessinés
   à l'échelle, le nombre de cases écrit dedans.
@@ -148,11 +154,22 @@ peut pas essayer jusqu'à tomber juste) ; après une erreur, ta réponse est bar
 - **Le mur** (`mur.html`, lot D) : 3 lignes, chacune une table (× 6 : 12, 18, 24…) ; des briques manquent. Une brique
   arrive (42) : touche sa case (ligne de 6, case 7). Une brique posée sur la mauvaise case est notée comme cette
   réponse (« 6 × 8 = 42 » : la table voisine). En ÷ : 42 ÷ 6 = 7, la case de 42 dans la ligne de 6. En + et −, la
+  partie se joue en multiplication (le menu le dit). 3 niveaux (version 113) : 4 cases vides par ligne ; le mur nu
+  (seules les cases 5 et 10 posées) ; sans repère (aucune brique posée). Toujours 12 briques à poser.
+- **Quelle opération ?** (`operation.html`, version 113) : une petite situation dessinée (« 6 boîtes de 4 œufs »,
+  « 32 billes partagées entre 4 ») ; tu choisis d'abord l'opération (+, −, ×, ÷), puis tu calcules sous un schéma en
+  barres. 8 problèmes, deux par opération, avec des pièges de mots (« il en a perdu 5, il en avait combien avant ? »
+  se fait avec +). 3 niveaux : petits nombres ; plus grands nombres ; des problèmes en deux étapes. Joue les quatre
+  opérations, quelles que soient celles choisies dans l'app.
+- **La chasse au nombre** (`chasse.html`, version 113, D10) : un nombre (24) ; trouve toutes les multiplications des
+  tables qui le donnent (3 × 8, 4 × 6…), chacune dessinée en rectangle. Le calcul miroir (8 × 3 après 3 × 8) est un
+  petit bonus. « Un indice » donne la table à essayer, puis la multiplication. 6 nombres par partie, dans les tables
+  déjà vues (jusqu'à 12 avec les tables de 11 et 12). En ÷, chaque chemin donne deux divisions ; en + et −, la
   partie se joue en multiplication (le menu le dit).
 
 **Chaque jeu vise un type d'erreur** (lot D, `JEUX` et `JEU_POUR` dans `js/commun/memoire.js`) : Rectangles le
 calcul miroir, la table voisine et les paires qui se mélangent ; Le mur les paires qui se mélangent (puis la table
-voisine) ; Bulles la table voisine, les chiffres inversés et
+voisine) ; La chasse au nombre le calcul miroir ; Quelle opération ? l'opération confondue ; Bulles la table voisine, les chiffres inversés et
 l'opération confondue ; Le nombre caché la table voisine et l'opération confondue en division, l'erreur à 1 près et
 l'opération confondue en + et − (`JEU_POUR_OP`) ; Vrai ou faux express les chiffres inversés et l'opération confondue
 (puis la retenue et l'erreur à 1 près) ; La Pêche et Canard Race les calculs justes mais lents ; Le Phare la retenue et le reste.
@@ -183,25 +200,27 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 
 ## Outils
 
-| Commande              | Ce qu'elle fait                                                                                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, thème, jeux ouverts sans réseau (4 min) |
-| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                                                      |
-| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                |
-| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                               |
-| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                     |
-| `npm run simu`        | trois élèves simulés, 30 jours de séances : leçons apprises, jour de la première division, calculs fragiles (`JOURS=20 MIN=15 DETAIL=1`)                                                  |
-| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                     |
-| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                   |
+| Commande              | Ce qu'elle fait                                                                                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, Quelle opération ?, La chasse au nombre, thème, jeux ouverts sans réseau (4 min) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                                                                                               |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                                                         |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                                                                        |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                                                              |
+| `npm run simu`        | trois élèves simulés, 30 jours de séances : leçons apprises, jour de la première division, calculs fragiles (`JOURS=20 MIN=15 DETAIL=1`)                                                                                           |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                                                              |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                                                            |
 
 Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 
 ## Organisation des fichiers
 
 ```
-index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html  cache.html  vraifaux.html  mur.html   ← les pages : seulement le HTML
+index.html  clash.html  bulles.html  peche.html  phare.html  rectangles.html  cache.html  vraifaux.html  mur.html
+operation.html  chasse.html   ← les pages : seulement le HTML
 css/
-  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css  cache.css  vraifaux.css  mur.css   ← les styles, un fichier par page
+  app.css  clash.css  bulles.css  peche.css  phare.css  rectangles.css  cache.css  vraifaux.css  mur.css
+  operation.css  chasse.css   ← les styles, un fichier par page
   menu-jeux.css      ← les menus des jeux, au style de l'app
   police.css         ← la police Nunito, embarquée (marche hors ligne)
 fonts/               ← fichiers de la police Nunito + sa licence (OFL)
@@ -224,6 +243,8 @@ js/
   cache.js           ← Le nombre caché (un seul fichier)
   vraifaux.js        ← Vrai ou faux express (un seul fichier)
   mur.js             ← Le mur (un seul fichier)
+  operation.js       ← Quelle opération ? (un seul fichier)
+  chasse.js          ← La chasse au nombre (un seul fichier)
 img/                 ← les images de la présentation de Clash
 sw.js                ← le service worker (cache hors ligne)
 scripts/version.js   ← monte la version et vérifie la liste des fichiers hors ligne
@@ -273,7 +294,9 @@ Pour ajouter une arène : un nouveau fichier `arene-*.js` qui remplit `ART.<thè
 | `rect-v1`           | Rectangles : nombre de rectangles faits, de parties sans erreur, niveau choisi (× et ÷)     |
 | `cache-v1`          | Le nombre caché : nombres trouvés, parties sans erreur, niveau choisi (× ÷ et + −)          |
 | `vf-v1`             | Vrai ou faux express : nombre de cartes jouées et de pièges repérés                         |
-| `mur-v1`            | Le mur : nombre de briques posées et de murs sans erreur                                    |
+| `mur-v1`            | Le mur : nombre de briques posées et de murs sans erreur, niveau choisi (× et ÷)            |
+| `qop-v1`            | Quelle opération ? : problèmes résolus, bonnes opérations, parties parfaites, niveau choisi |
+| `chasse-v1`         | La chasse au nombre : nombres chassés, chemins trouvés, miroirs                             |
 | `tables-theme`      | le thème choisi dans Réglages : `light` ou `dark` (absent : comme le téléphone)             |
 | `tables-token`      | le jeton du compte en ligne (créé à la première partie en ligne)                            |
 

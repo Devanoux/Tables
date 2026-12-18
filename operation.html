@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Quelle opération ? · Tables du jour</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Tables" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="stylesheet" href="css/police.css" />
+    <link rel="stylesheet" href="css/operation.css" />
+    <link rel="stylesheet" href="css/menu-jeux.css" />
+    <script src="js/commun/theme.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- ================= MENU ================= -->
+      <section class="screen on ac ac-qop" id="menu">
+        <div class="ac-top">
+          <a class="backb" href="./#jeux"
+            ><svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" /></svg
+            >Jeux</a
+          >
+          <button class="ac-snd" id="snd" aria-label="Son" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+              <path
+                class="on"
+                d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+              <path
+                class="off"
+                d="M16.5 9.5l5 5M21.5 9.5l-5 5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ac-ban">
+          <svg class="ac-art" viewBox="0 0 358 134" aria-hidden="true" id="art"></svg>
+          <h1>Quelle opération ?</h1>
+          <p id="sub">Une petite situation : choisis d’abord l’opération, puis calcule.</p>
+        </div>
+
+        <div class="ac-stats">
+          <div><b id="stTot">0</b><span id="stTotT">problème résolu</span></div>
+          <div><b id="stPerf">0</b><span id="stPerfT">bonne opération</span></div>
+          <div><b id="stWk">0</b><span id="stWkT">partie cette semaine</span></div>
+        </div>
+
+        <h2 class="ac-sec">Niveau</h2>
+        <div class="ac-lvl" id="lvl"></div>
+        <p class="ac-lvd" id="lvlTxt"></p>
+
+        <h2 class="ac-sec">Comment jouer</h2>
+        <ol class="ac-steps">
+          <li><i>1</i><span>Lis la situation : « Tu ranges 42 œufs dans des boîtes de 6 »</span></li>
+          <li><i>2</i><span>Choisis l’opération : +, −, × ou ÷</span></li>
+          <li><i>3</i><span>Puis calcule : 42&nbsp;÷&nbsp;6&nbsp;=&nbsp;7 boîtes</span></li>
+        </ol>
+
+        <div class="ac-dock"><button class="btn" id="play">Jouer</button></div>
+      </section>
+
+      <!-- ================= LE JEU ================= -->
+      <section class="screen" id="game">
+        <h1 class="sr">Quelle opération ? : partie en cours</h1>
+        <div class="hud">
+          <button class="quit" id="quit" aria-label="Quitter la partie">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                d="M12.5 4l-6 6 6 6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="ttl"><b>Quelle opération ?</b><span class="sr" id="cnt"></span></div>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+        </div>
+        <div class="board">
+          <div class="card" id="card">
+            <svg id="scene" viewBox="10 12 300 128" role="img" aria-label=""></svg>
+            <p class="story" id="story" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="gsheet">
+          <p class="say" id="say" aria-live="polite"></p>
+          <div class="ops" id="ops">
+            <button data-op="+"><i>+</i>plus</button>
+            <button data-op="-"><i>−</i>moins</button>
+            <button data-op="x"><i>×</i>fois</button>
+            <button data-op=":"><i>÷</i>divisé par</button>
+          </div>
+          <div class="calc" id="calc" hidden></div>
+          <div class="pad" id="pad" hidden></div>
+        </div>
+      </section>
+    </main>
+
+    <div id="over" role="dialog" aria-modal="true" aria-labelledby="resT">
+      <div class="sheet">
+        <div class="rstars" id="resStars"></div>
+        <h2 class="res" id="resT">Bien joué !</h2>
+        <p class="nrec" id="resR"></p>
+        <div class="stats">
+          <div><b id="stGood">0</b><span>bonnes opérations</span></div>
+          <div><b id="stOk">0</b><span id="stOkT">calculs justes</span></div>
+          <div><b id="stBad">0</b><span id="stBadT">erreurs de calcul</span></div>
+        </div>
+        <div class="rev" id="rev"></div>
+        <p class="coins" id="resC"></p>
+        <div class="row">
+          <button class="btn btn2" id="toMenu">Menu</button><button class="btn" id="again">Rejouer</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/duck.js"></script>
+    <script src="js/commun/outils.js"></script>
+    <script src="js/commun/operations.js"></script>
+    <script src="js/commun/memoire.js"></script>
+    <script src="js/commun/son.js"></script>
+    <script src="js/commun/semaine.js"></script>
+    <script src="js/commun/lien-app.js"></script>
+    <script src="js/operation.js"></script>
+  </body>
+</html>

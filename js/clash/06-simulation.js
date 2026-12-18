@@ -22,7 +22,7 @@ function step(dt) {
   if (G.wait.length && G.p.el >= G.wait[0].cost) {
     const w = G.wait.shift();
     G.p.el -= w.cost;
-    launch(w.lane, w.a, w.b, w.mir);
+    launch(w.lane, w.a, w.b, w.mir, w.bo);
   }
   // « À ton rythme » : le bot garde le même niveau toute la partie (audit v93 : il accélérait quand tu menais, et on
   // ne gagnait qu'une partie sur trois) ; il change seulement d'une partie à l'autre (ST.lvl, 17-ecrans.js)

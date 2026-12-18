@@ -312,6 +312,18 @@ const JEUX = {
     mis: true,
     aide: 'Vrai ou faux express montre des résultats presque justes : tu apprends à repérer le piège.'
   },
+  qop: {
+    n: 'Quelle opération ?',
+    href: 'operation.html',
+    ops: ['x', '+', '-', ':'],
+    aide: 'Quelle opération ? fait choisir l’opération avant de calculer : on ne mélange plus + et ×.'
+  },
+  chasse: {
+    n: 'La chasse au nombre',
+    href: 'chasse.html',
+    ops: ['x', ':'],
+    aide: 'La chasse au nombre cherche tous les calculs d’un même résultat : 7 × 8 et 8 × 7 vont ensemble.'
+  },
   race: {
     n: 'Canard Race',
     ops: ['x', '+', '-', ':'],
@@ -326,11 +338,11 @@ const JEUX = {
 };
 // pour chaque type d'erreur, les jeux qui aident, du plus utile au moins utile
 const JEU_POUR = {
-  miroir: ['rect', 'peche'],
+  miroir: ['rect', 'chasse', 'peche'],
   voisine: ['rect', 'mur', 'bulles'],
   paire: ['mur', 'rect', 'bulles'],
   inverse: ['vf', 'bulles'],
-  signe: ['vf', 'bulles'],
+  signe: ['vf', 'qop', 'bulles'],
   lent: ['race', 'peche', 'bulles'],
   retenue: ['phare', 'vf', 'bulles'],
   unpres: ['bulles', 'vf', 'phare'],
@@ -339,9 +351,9 @@ const JEU_POUR = {
 // dans une opération, un autre ordre quand un jeu y aide mieux : en division, Le nombre caché passe par la
 // multiplication (56 ÷ 8, c'est 8 × ? = 56) ; en + et −, il montre le bond et le relie à l'opération inverse
 const JEU_POUR_OP = {
-  ':': { voisine: ['cache', 'mur', 'rect', 'bulles'], signe: ['cache', 'bulles'] },
-  '+': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] },
-  '-': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'bulles'] }
+  ':': { voisine: ['cache', 'mur', 'rect', 'bulles'], signe: ['cache', 'qop', 'bulles'] },
+  '+': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'qop', 'bulles'] },
+  '-': { unpres: ['cache', 'bulles', 'phare'], signe: ['cache', 'qop', 'bulles'] }
 };
 // ce qui coince le plus en ce moment, pour l'opération op (« * » : toutes) : { ty, n, g } ou null.
 // Dans l'ordre : les paires qui se mélangent, puis le type d'erreur le plus fréquent des 14 derniers jours

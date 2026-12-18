@@ -65,6 +65,16 @@ const GAMES = {
     n: 'Le mur',
     why: () => '1 mur : 12 briques à poser dans leur table.',
     href: 'mur.html'
+  },
+  qop: {
+    n: 'Quelle opération ?',
+    why: () => '1 partie : 8 petits problèmes, choisis la bonne opération.',
+    href: 'operation.html'
+  },
+  chasse: {
+    n: 'La chasse au nombre',
+    why: () => '1 partie : 6 nombres, trouve tous leurs calculs.',
+    href: 'chasse.html'
   }
 };
 const PK = () => 'prog'; // où est rangé le programme du jour (le même pour les quatre opérations)
@@ -124,7 +134,7 @@ function pickGame(used) {
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
   if (day === 0 || day === 6) return 'clash';
-  const list = ['phare', 'peche', 'rect', 'cache', 'vf', 'mur', 'bulles', 'race'].filter(
+  const list = ['phare', 'peche', 'rect', 'cache', 'vf', 'mur', 'qop', 'chasse', 'bulles', 'race'].filter(
     g =>
       !used.includes(g) &&
       // sans chrono : ni course ni Pêche ; « plus vite de tête » : les jeux de vitesse (premier lancement)
@@ -132,7 +142,9 @@ function pickGame(used) {
       !(prefGoal() === 'vite' && !calm() && !SPEED.includes(g)) &&
       JEUX[g].ops.some(isMine) &&
       !(g === 'phare' && filNiv() < 2) &&
-      !(['peche', 'rect', 'mur'].includes(g) && !isDone('t3-d')) &&
+      !(['peche', 'rect', 'mur', 'chasse'].includes(g) && !isDone('t3-d')) &&
+      // Quelle opération ? : des problèmes qui mélangent les quatre opérations, une fois quelques tables vues
+      !(g === 'qop' && unitsSeen() < 4) &&
       // Le nombre caché : en × et ÷, après la table de 3 ; en + et −, tout de suite
       !(g === 'cache' && !isDone('t3-d') && !isMine('+') && !isMine('-'))
   );

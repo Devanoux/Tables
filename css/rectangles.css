@@ -189,6 +189,23 @@ button:focus-visible {
   background: var(--op);
 }
 
+/* le calcul visé, au-dessus du rectangle (audit v93) : « 7 × 8 = ? », puis le résultat en vert */
+.goal {
+  flex: none;
+  margin: min(10px, 1.4dvh) 16px 0;
+  text-align: center;
+  font-size: min(30px, 4.2dvh);
+  font-weight: 900;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.goal b {
+  color: var(--mute);
+}
+.goal.done b {
+  color: var(--okink);
+}
+
 /* le rectangle prend la place qui reste : le pavé, lui, est toujours entier à l'écran */
 .board {
   flex: 1 1 0;
@@ -251,6 +268,24 @@ button:focus-visible {
   stroke-width: 1;
   stroke-dasharray: 2.2 2;
   stroke-linecap: round;
+}
+/* la coupe au choix : la poignée sous la ligne ; on glisse le doigt sur le rectangle */
+#board.pick {
+  touch-action: none;
+  cursor: ew-resize;
+}
+#board .hdl circle {
+  fill: var(--ink);
+}
+#board .hdl path {
+  fill: none;
+  stroke: var(--card);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#board .cutl.hl {
+  stroke-dasharray: none;
 }
 #board #bg {
   transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1);
