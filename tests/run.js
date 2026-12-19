@@ -357,8 +357,8 @@ test('depart', async ({ b, url }) => {
   await p.waitForTimeout(300);
   if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
   await p.evaluate(() => startPlace());
-  // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3
-  for (let n = 0; n < 120; n++) {
+  // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3 (version 113 : une opération à la fois)
+  for (let n = 0; n < 500; n++) {
     const st = await p.evaluate(() => ({
       quiz: $('quiz').classList.contains('on'),
       lock: Q.lock,
@@ -369,7 +369,8 @@ test('depart', async ({ b, url }) => {
     else if (!st.lock)
       await p.evaluate(() => {
         const it = Q.items[Q.i],
-          v = Q.place.niv <= 1 ? opAns(it) : opAns(it) + 1;
+          niv = FIL.find(e => e.op === it.op && e.t === +it.pu.split('|')[1]).niv,
+          v = niv <= 1 ? opAns(it) : opAns(it) + 1;
         String(v).split('').forEach(key);
         check();
       });
@@ -1444,7 +1445,7 @@ test('audit-debut', async ({ b, url }) => {
     else if (!st.lock)
       tape = await p.evaluate(tape => {
         const it = Q.items[Q.i],
-          faux = !tape++ || it.pu === 'x|3' || Q.place.niv > 1;
+          faux = !tape++ || it.pu === 'x|3';
         String(opAns(it) + (faux ? 1 : 0))
           .split('')
           .forEach(key);
@@ -1485,6 +1486,48 @@ test('audit-debut', async ({ b, url }) => {
 // le test de départ part de l'échelle du premier lancement (version 111) : une opération à « Pas encore » n'est pas
 // testée ; × à « 8 × 9 » commence au niveau 3 (les tables d'avant sont comptées comme sues) ; chaque opération
 // s'arrête à son propre niveau raté. Sans chrono : pas d'horloge, la révision en calculs plutôt qu'en course.
+test('regle-depart', async ({ b, url }) => {
+  // la règle du test de départ, pas à pas : une opération à la fois, de plus en plus dur,
+  // un seul droit à l'erreur, puis on passe à la suivante ; échelle trop haute : on redescend en coupant en deux
+  const { ctx, p } = await neuf(b, url, {
+    ops: ['x', '+'],
+    min: 10,
+    S0: { place: { seed: { x: 4, '+': 1 } } }
+  });
+  const d = await p.evaluate(() => {
+    startPlace();
+    const P = Q.place,
+      log = [],
+      rep = good => {
+        const it = Q.items[Q.items.length - 1];
+        log.push(
+          it.op +
+            it.step +
+            (good ? '+' : '-') +
+            (it.label.includes('encore') ? 'j' : '') +
+            (it.newOp ? 'n' : '')
+        );
+        placeNext(good, 2000, it);
+      };
+    // × part de « 12 × 7 » (échelon 7) : raté, raté (joker), puis 3 juste, 5 raté, 4 juste → acquis jusqu'à 4
+    [false, false, true, false, true].forEach(rep);
+    const x = { k: P.k, best: P.ops[0].best };
+    // + part du début : 0, 1 justes, 2 raté, 2 raté (joker) → fin, acquis jusqu'à 1
+    [true, true, false, false].forEach(rep);
+    return { log: log.join(' '), x, k: P.k, plus: P.ops[1].best, n: Q.items.length };
+  });
+  if (
+    d.log !== 'x7-n x7-j x3+ x5- x4+ +0+n +1+ +2- +2-j' ||
+    d.x.k !== 1 ||
+    d.x.best !== 4 ||
+    d.k !== 2 ||
+    d.plus !== 1 ||
+    d.n !== 9
+  )
+    throw new Error(`règle : ${JSON.stringify(d)}`);
+  await ctx.close();
+});
+
 test('test-echelle', async ({ b, url }) => {
   const { ctx, p } = await neuf(b, url, {
     ops: ['x', '+', '-'],
@@ -1497,13 +1540,18 @@ test('test-echelle', async ({ b, url }) => {
     startPlace();
   });
   const d = await p.evaluate(() => ({
-    niv: Q.place.niv,
-    ops: Object.keys(Q.place.ops).join(''),
+    ops: Q.place.ops.map(o => o.op + o.s).join(''),
     clock: $('clock').textContent,
-    first: [...new Set(Q.items.map(it => it.op))].join('')
+    first: Q.items[0].op + Q.items[0].step,
+    lab: Q.items[0].label
   }));
-  // − à « 72 − 37 » : niveau 2 ; × à « 8 × 9 » : niveau 3 ; le test commence au plus bas des deux
-  if (d.niv !== 1 || d.ops !== 'x-' || d.clock !== '' || d.first !== '-')
+  // une opération à la fois : × d'abord (à « 8 × 9 » : l'échelon de la table de 8), puis − (« 43 − 8 »)
+  if (
+    d.ops !== 'x5-2' ||
+    d.clock !== '' ||
+    d.first !== 'x5' ||
+    d.lab !== 'Multiplications · de plus en plus dur'
+  )
     throw new Error(`début du test : ${JSON.stringify(d)}`);
   const seen = new Set();
   for (let n = 0; n < 400; n++) {
@@ -1517,7 +1565,7 @@ test('test-echelle', async ({ b, url }) => {
     else if (!st.lock) {
       const op = await p.evaluate(() => {
         const it = Q.items[Q.i],
-          faux = it.op === '-' && Q.place.niv >= 2; // − ne passe pas le niveau 3
+          faux = it.op === '-' && it.step >= 3; // − ne passe pas « 100 − 46 »
         String(opAns(it) + (faux ? 1 : 0))
           .split('')
           .forEach(key);
@@ -2298,9 +2346,18 @@ test('progression', async ({ b, url }) => {
       )
     );
     load();
-    const ops = {};
-    for (const o of OPLIST) ops[o] = { start: 0, best: 1 };
-    Q = { place: { ops, res: {} } };
+    // le test réussi jusqu'à la fin du niveau 2 dans les 4 opérations
+    const nv = (op, r) => (FIL.find(e => e.op === op && e.t === refT(op, r)) || { niv: 9 }).niv;
+    Q = {
+      place: {
+        ops: OPLIST.map(op => ({
+          op,
+          s: 0,
+          slow: {},
+          best: PLACE_STEPS[op].findLastIndex(st => st.u.every(r => nv(op, r) <= 1))
+        }))
+      }
+    };
     placeDone();
     const P = prog(),
       les = P.steps.filter(s => s.k === 'lesson').map(s => s.id);

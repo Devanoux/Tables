@@ -58,14 +58,16 @@ function showQ() {
   // le test de départ ajoute des calculs en route : la barre se règle sur ce qu'il devrait encore poser, et ne
   // recule jamais (avant : elle reculait 2 à 4 fois par test)
   const pc = Q.place
-    ? (Q.pc = Math.max(Q.pc || 0, Q.i / (Q.items.length + placeLeft(Q.place.niv, Q.place.ops))))
+    ? (Q.pc = Math.max(Q.pc || 0, Q.i / (Q.items.length + placeLeft(Q.place))))
     : Q.i / Q.items.length;
   $('progBar').style.width = pc * 100 + '%';
   $('progWrap').setAttribute('aria-valuenow', Math.round(pc * 100));
   $('progWrap').setAttribute(
     'aria-valuetext',
-    Q.place ? `Calcul ${Q.i + 1}` : `Calcul ${Q.i + 1} sur ${Q.items.length}`
+    Q.place ? `${it.label.split(' · ')[0]}, calcul ${Q.i + 1}` : `Calcul ${Q.i + 1} sur ${Q.items.length}`
   );
+  // test de départ : une nouvelle opération commence (17b-mon-programme.js)
+  if (Q.place && it.newOp) cheer(`${Q.i ? 'Maintenant' : 'On commence'}&nbsp;: ${PLACE_NAME[it.op]}`);
   $('pad').style.display = 'grid';
   $('nextBtn').style.display = 'none';
   Q.lock = false;
@@ -76,7 +78,7 @@ function showQ() {
 function qSize() {
   const el = $('qText'),
     c = $('qcard'),
-    long = Q.items
+    long = (Q.sizeItems || Q.items)
       .flatMap(it =>
         it.rest ? [{ ask: true, rp: 0 }, { rp: 1 }].map(v => opQ(Object.assign({}, it, v))) : [opQ(it)]
       )
@@ -189,7 +191,7 @@ function check() {
   Q.run = good ? (Q.run || 0) + 1 : 0;
   if (good) {
     c.classList.add('good');
-    if (Q.run % 5 === 0) cheer(`Série de ${Q.run}&nbsp;!`);
+    if (Q.run % 5 === 0 && !Q.place) cheer(`Série de ${Q.run}&nbsp;!`);
     sfx(Q.run % 5 === 0 ? 'series' : 'ok');
     setTimeout(next, it.hinted ? 1100 : 450);
   } else {
@@ -199,6 +201,11 @@ function check() {
     // la correction, dans le sens affiché, et ce que l'erreur veut dire (memoire.js)
     const shown = it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it;
     $('fix').textContent = opFull(shown);
+    // test de départ : la bonne réponse, un instant, puis la suite (pas d'astuce ni de bouton : ce n'est pas une leçon)
+    if (Q.place) {
+      $('pad').style.display = 'none';
+      return setTimeout(next, 1400);
+    }
     const why = errWhy(shown, +Q.input),
       tip = tipOf(it).full;
     $('how').innerHTML = (why ? `<b>${why}</b><br>` : '') + (tip ? cap(tip) : '');

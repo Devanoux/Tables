@@ -76,32 +76,34 @@ const GOAL_ICO = {
   bases: '<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/>',
   forme: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'
 };
-// l'échelle : le plus dur que tu fais de tête sans hésiter ; [le calcul, le niveau de Mon programme où il est]
-// Le test de départ commence à ce niveau pour cette opération ; ceux d'avant sont comptés comme sus.
+// l'échelle : le plus dur que tu fais de tête sans hésiter ; [le calcul, l'échelon du test de départ où il est
+// (PLACE_STEPS, 17b-mon-programme.js)]. Le test commence à cet échelon pour cette opération ; ceux d'avant sont
+// comptés comme sus. (version 113 : les exemples vont vraiment du plus facile au plus dur ; avant, « 36 + 25 » valait
+// « 47 + 38 », et « 72 − 37 » était plus dur que « 100 − 46 », placé après)
 const LADDER = {
   x: [
-    ['3 × 4', 0],
-    ['6 × 7', 1],
-    ['8 × 9', 2],
-    ['12 × 11', 4]
+    ['3 × 8', 1],
+    ['6 × 7', 3],
+    ['8 × 9', 5],
+    ['12 × 7', 7]
   ],
   '+': [
     ['8 + 5', 0],
-    ['36 + 25', 1],
-    ['47 + 38', 3],
-    ['356 + 478', 4]
+    ['47 + 8', 2],
+    ['47 + 38', 5],
+    ['356 + 478', 7]
   ],
   '-': [
     ['13 − 6', 0],
-    ['72 − 37', 1],
-    ['100 − 46', 2],
-    ['803 − 278', 4]
+    ['43 − 8', 2],
+    ['72 − 37', 5],
+    ['803 − 278', 7]
   ],
   ':': [
-    ['10 ÷ 2', 1],
-    ['20 ÷ 5', 2],
+    ['35 ÷ 5', 1],
+    ['24 ÷ 4', 2],
     ['56 ÷ 7', 3],
-    ['144 ÷ 12', 4]
+    ['144 ÷ 12', 8]
   ]
 };
 const MIN_NAME = { 5: 'Un petit peu', 10: 'Tranquille', 15: 'Sérieux', 20: 'À fond' };
@@ -193,7 +195,7 @@ const OB_SCREENS = [
   () =>
     `${obEgg()}<h2>Comment on t'appelle&nbsp;?</h2><p>Ton pseudo, pour ton canard et pour jouer en ligne avec tes amis.</p><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
   () =>
-    `${obEgg()}<h2>On vérifie en quelques calculs</h2><p>Quelques minutes, à partir de ce que tu as touché. ${OB.calm ? 'Pas de chrono&nbsp;: prends ton temps.' : 'Un calcul juste mais lent compte quand même.'} Il s'arrête tout seul quand ça devient dur&nbsp;: c'est normal.</p>`
+    `${obEgg()}<h2>On vérifie en quelques calculs</h2><p>Une opération à la fois, de plus en plus dur, à partir de ce que tu as touché. À la première erreur, on passe à la suivante&nbsp;: c'est normal. ${OB.calm ? 'Pas de chrono&nbsp;: prends ton temps.' : 'Un calcul juste compte, même lent.'}</p>`
 ];
 function onbShow() {
   const last = obLast();

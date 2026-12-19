@@ -157,76 +157,155 @@ function unlockedOf(op, id) {
 // (la table de 1 n'a que sa découverte)
 const unitDone = (op, t) => LOF[op].filter(l => l.type !== 'cp' && l.t === t).every(l => isDone(l.id));
 
-// ================= Test de départ (lots B8 et C4, version 111) =================
-// Au premier lancement, tu touches pour chaque opération le plus dur que tu fais de tête (S.place.seed, 17c) : le
-// test commence là pour cette opération (les niveaux d'avant sont comptés comme sus), et une opération à « Pas
-// encore » n'est pas testée (elle commence au début). Il avance niveau par niveau (un ou deux calculs par unité),
-// chaque opération à son compte : une opération s'arrête au premier niveau qu'elle rate (au plus une unité ratée si
-// elle a 4 calculs ou plus dans le niveau, aucune sinon), les autres continuent. Une première faute dans une unité a
-// droit à une 2e chance (un autre calcul, à la fin du niveau). Un calcul juste mais lent compte : sa mémoire le garde
-// « fragile » (memoire.js), il reviendra vite. Sont validés, par opération : les niveaux sous son point de départ,
-// les niveaux réussis, et dans le niveau raté les unités réussies (chaque opération gardant son ordre).
-// Sans S.place.seed (test relancé depuis Réglages, ancienne sauvegarde) : toutes tes opérations, depuis le début.
-const PLACE = { ms: 30000 };
+// ================= Test de départ (lots B8 et C4, version 113) =================
+// Une opération à la fois (dans l'ordre de tes opérations), de plus en plus dur : chaque opération a une échelle
+// d'échelons (PLACE_STEPS), du plus facile au plus dur, dans l'ordre de son parcours. On monte d'un échelon à chaque
+// bonne réponse ; à la première erreur, l'opération s'arrête et on passe à la suivante, jusqu'à les avoir toutes
+// faites. Un seul droit à l'erreur par opération (une faute de frappe : un autre calcul du même échelon, « encore une
+// chance »). Point de départ : l'échelon touché sur l'échelle du premier lancement (S.place.seed, LADDER dans 17c) ;
+// les échelons d'avant sont comptés comme sus. Raté dès le départ (échelle trop haute) : on redescend en coupant en
+// deux (3 calculs au plus) pour trouver le dernier échelon su. « Pas encore » : l'opération n'est pas testée (elle commence au début). Sans
+// S.place.seed (test relancé depuis Réglages, ancienne sauvegarde) : toutes tes opérations, depuis le bas.
+// Un calcul juste compte, même lent : sa mémoire le garde « fragile » (il revient dès le lendemain).
+// Sont validés, par opération : les unités de tous les échelons jusqu'au dernier réussi (un échelon peut en
+// regrouper plusieurs : la table de 4 valide aussi celle de 5, qui vient juste après dans le parcours).
+// (version 113 : avant, les 4 opérations étaient mélangées par niveau de 9 unités, la difficulté ne montait pas d'un
+// calcul à l'autre, et une opération pouvait rater chaque unité une fois sans jamais s'arrêter)
 // (pas de test au premier lancement : S.place.skip, on ne le propose plus ; Réglages le garde)
 const placeable = () => !(S.place && (S.place.fil || S.place.skip)) && filNiv() <= 1;
-// au-delà de 30 secondes (ou 45 pour les calculs lents de nature), on considère que le calcul n'est pas su
-const placeMs = it => Math.max(PLACE.ms, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 4000);
-const placeItem = (op, t, label, pu) =>
-  Object.assign(
-    uItemOf(op, t, label),
-    // en ×, pas de × 11 ni × 12 dans le test (ils sont au niveau 5 : une faute sur 9 × 11 fermait la table de 9)
-    op === 'x' && t < 11 ? { b: pickOne([2, 3, 4, 5, 6, 7, 8, 9]) } : {},
-    { pu }
-  );
-// le point de départ de chaque opération testée : { op : niveau } (null : pas testée)
+// au-delà de ce temps, un calcul juste est « lent » : validé, mais fragile
+const placeSlow = it => Math.max(8000, opSlow(opKey(it.op, it.a, it.b, it.gap)) * 2500);
+// des calculs qui départagent (version 113 : « 3 × 2 », « 68 − 1 » ou « 200 − 100 » ne disaient rien)
+const twoD = (lo = 1, hi = 8) => ri(lo, hi) * 10 + ri(1, 9); // un nombre à 2 chiffres, pas rond
+const nCarry = () => {
+  const a = twoD(1, 7),
+    b = ri(10 - (a % 10), 9) + ri(1, Math.max(1, 8 - Math.floor(a / 10))) * 10;
+  return a + b < 100 ? { a, b } : { a: 47, b: 38 };
+};
+const nBorrow = () => {
+  const a = ri(3, 9) * 10 + ri(0, 8),
+    b = ri((a % 10) + 1, 9) + ri(1, Math.floor(a / 10) - 1) * 10;
+  return b < a ? { a, b } : { a: 72, b: 37 };
+};
+// les échelons : u, les unités validées (dans l'ordre du parcours) ; g, un calcul de cet échelon
+const PLACE_STEPS = {
+  x: [
+    { u: [1, 2], g: () => ({ a: 2, b: ri(6, 9) }) },
+    { u: [3], g: () => ({ a: 3, b: ri(6, 9) }) },
+    { u: [4, 5], g: () => ({ a: 4, b: ri(6, 9) }) },
+    { u: [6], g: () => ({ a: 6, b: ri(6, 9) }) },
+    { u: [7], g: () => ({ a: 7, b: ri(7, 9) }) },
+    { u: [8], g: () => ({ a: 8, b: ri(6, 9) }) },
+    { u: [9, 10], g: () => ({ a: 9, b: ri(6, 9) }) },
+    { u: [11, 12], g: () => ({ a: pickOne([11, 12]), b: ri(3, 9) }) }
+  ],
+  '+': [
+    { u: ['a10', 'a20'], g: () => ({ a: ri(6, 9), b: ri(4, 9) }) },
+    { u: ['dz', '21s'], g: () => ({ a: twoD(1, 6), b: ri(1, 3) * 10 }) },
+    { u: ['21r'], g: () => (a => ({ a, b: ri(10 - (a % 10), 9) }))(twoD(2, 8)) },
+    { u: ['c100'], f: it => it.gap && it.a % 5 > 0 },
+    {
+      u: ['22s'],
+      g: () =>
+        (a => ({ a, b: ri(1, 8 - Math.floor(a / 10)) * 10 + ri(1, 9 - (a % 10)) }))(ri(1, 6) * 10 + ri(1, 8))
+    },
+    { u: ['22r'], g: nCarry },
+    {
+      u: ['ct', '32'],
+      g: () => (a => ({ a, b: ri(1, 8) * 10 + ri(10 - (a % 10), 9) }))(ri(1, 8) * 100 + twoD(1, 8))
+    },
+    {
+      u: ['33'],
+      g: () =>
+        (a => ({ a, b: ri(1, 8 - Math.floor(a / 100)) * 100 + twoD(1, 8) }))(ri(1, 6) * 100 + twoD(1, 8))
+    },
+    { u: ['44'] }
+  ],
+  '-': [
+    { u: ['s10', 's20'], g: () => (a => ({ a, b: ri(a - 9, 9) }))(ri(11, 18)) },
+    { u: ['dz', '21s'], g: () => (a => ({ a, b: ri(1, Math.floor(a / 10) - 1) * 10 }))(twoD(3, 9)) },
+    { u: ['21r'], g: () => (a => ({ a, b: ri((a % 10) + 1, 9) }))(ri(2, 9) * 10 + ri(1, 8)) },
+    { u: ['c100'], f: it => it.b % 5 > 0 },
+    {
+      u: ['22s'],
+      g: () => (a => ({ a, b: ri(1, Math.floor(a / 10) - 1) * 10 + ri(1, a % 10) }))(twoD(3, 9))
+    },
+    { u: ['22r'], g: nBorrow },
+    {
+      u: ['ct', '32'],
+      g: () =>
+        (a => ({ a, b: ri(1, 9) * 10 + ri((a % 10) + 1, 9) }))(ri(2, 9) * 100 + ri(1, 8) * 10 + ri(0, 8))
+    },
+    {
+      u: ['33'],
+      g: () =>
+        (a => ({ a, b: ri(1, Math.floor(a / 100) - 1) * 100 + ri(0, 9) * 10 + ri((a % 10) + 1, 9) }))(
+          ri(3, 9) * 100 + ri(1, 9) * 10 + ri(0, 7)
+        )
+    },
+    { u: ['44'] }
+  ],
+  ':': [
+    { u: ['mf'], f: it => it.gap && it.a / it.b >= 6 },
+    { u: ['d25'], f: it => !it.gap && it.a / it.b >= 6 },
+    { u: ['d34'], f: it => it.a / it.b >= 6 },
+    { u: ['d67'], f: it => it.a / it.b >= 6 },
+    { u: ['d89'], f: it => it.a / it.b >= 6 },
+    { u: ['r'], f: it => it.b >= 4 && it.a / it.b >= 3 },
+    { u: ['dz'] },
+    { u: ['g'], f: it => it.b <= 6 && it.a < 200 },
+    { u: ['d1112'], f: it => it.a / it.b >= 6 }
+  ]
+};
+const PLACE_NAME = {
+  x: 'les multiplications',
+  '+': 'les additions',
+  '-': 'les soustractions',
+  ':': 'les divisions'
+};
+// un calcul de l'échelon i (pu : l'unité qu'il représente, la dernière de l'échelon ; avoid : pas le même calcul)
+function placeCalc(op, i, avoid) {
+  const st = PLACE_STEPS[op][i],
+    t = refT(op, st.u[st.u.length - 1]);
+  let it;
+  for (let n = 0; n < 60; n++) {
+    it = st.g ? Object.assign({ op }, st.g()) : uItemOf(op, t);
+    if ((!st.f || st.f(it)) && !(avoid && it.a === avoid.a && it.b === avoid.b)) break;
+  }
+  const name = cap(PLACE_NAME[op].replace(/^les /, ''));
+  return Object.assign(it, { op, pu: op + '|' + t, step: i, label: `${name} · de plus en plus dur` });
+}
+// le point de départ de chaque opération : l'échelon (null : « Pas encore », pas testée)
 function placeStart(op) {
   const sd = S.place && S.place.seed;
   if (!sd) return 0;
   const r = sd[op] | 0;
-  return r > 0 && LADDER[op] ? LADDER[op][r - 1][1] : null;
+  return r > 0 && LADDER[op] ? Math.min(PLACE_STEPS[op].length - 1, LADDER[op][r - 1][1]) : null;
 }
-// les calculs d'un niveau, pour les opérations encore en jeu
-function placeItems(niv, ops) {
-  const us = NIV[niv].u.filter(([op]) => ops[op] && !ops[op].stop && ops[op].start <= niv),
-    per = us.length <= 4 ? 2 : 1;
-  return shuffle(
-    us.flatMap(([op, ref]) =>
-      Array.from({ length: per }, () =>
-        placeItem(op, refT(op, ref), `Test de départ · niveau ${niv + 1}`, op + '|' + refT(op, ref))
-      )
-    )
-  );
-}
-// combien de calculs le test devrait encore poser après ce niveau (pour une barre qui n'avance que vers la fin)
-const placeLeft = (niv, ops) =>
-  NIV.slice(niv + 1).reduce((n, nv) => {
-    const k = nv.u.filter(([op]) => ops[op] && !ops[op].stop).length;
-    return n + (k <= 4 ? 2 * k : k);
-  }, 0);
-// au début d'un niveau : combien d'erreurs chaque opération y a le droit
-function placeLevel(P, items) {
-  for (const op in P.ops) {
-    const n = items.filter(it => it.op === op).length;
-    Object.assign(P.ops[op], { err: 0, allow: n >= 4 ? 1 : 0, in: n > 0 });
-  }
+// combien de calculs le test devrait encore poser (pour une barre qui avance sans reculer)
+function placeLeft(P) {
+  let n = 0;
+  P.ops.forEach((O, k) => {
+    const len = PLACE_STEPS[O.op].length;
+    if (k > P.k) n += Math.ceil((len - O.s) * 0.6);
+    if (k === P.k) n += O.down ? 1 : Math.ceil((len - 1 - O.ask) * 0.6);
+  });
+  return n;
 }
 function startPlace() {
   sfx('tap');
-  const ops = {};
-  for (const op of myOps()) {
-    const st = placeStart(op);
-    if (st != null) ops[op] = { start: st, best: st - 1 };
-  }
-  let niv = Math.min(...Object.values(ops).map(o => o.start), NIV.length - 1),
-    items = Object.keys(ops).length ? placeItems(niv, ops) : [];
-  while (!items.length && niv < NIV.length - 1 && Object.keys(ops).length) items = placeItems(++niv, ops);
-  if (!items.length) return placeEmpty();
-  const P = { niv, ops, res: {} };
-  placeLevel(P, items);
+  const ops = myOps()
+    .map(op => ({ op, s: placeStart(op) }))
+    .filter(O => O.s != null)
+    .map(O => Object.assign(O, { ask: O.s, best: O.s - 1, joker: 1, down: false, slow: {} }));
+  if (!ops.length) return placeEmpty();
+  const P = { k: 0, ops, ts: [] },
+    first = Object.assign(placeCalc(ops[0].op, ops[0].s), { newOp: 1 });
   startQuiz({
     title: 'Test de départ',
-    items,
+    items: [first],
+    // la taille du calcul : un calcul de chaque échelon des opérations testées (les calculs arrivent un par un)
+    sizeItems: ops.flatMap(O => PLACE_STEPS[O.op].map((_, i) => placeCalc(O.op, i))),
     hints: false,
     retry: false,
     timer: !calm(),
@@ -240,58 +319,52 @@ function placeEmpty() {
   save();
   go('home');
 }
-// après chaque réponse : le niveau continue, le suivant commence, ou le test s'arrête
+// après chaque réponse : on monte, on redescend, ou l'opération s'arrête et la suivante commence
 function placeNext(good, ms, it) {
   const P = Q.place,
-    ok = good && ms < placeMs(it);
-  if (good) (P.ts = P.ts || []).push(ms / 1000); // ton rythme (S.rh), réglé à la fin du test
-  // une première faute dans une unité (une faute de frappe, peut-être) : une 2e chance, avec un autre calcul de la
-  // même unité à la fin du niveau ; c'est elle qui compte (audit v93 : une seule faute renvoyait au niveau 1)
-  P.tried = P.tried || {};
-  if (!ok && it.pu && !P.tried[it.pu]) {
-    P.tried[it.pu] = 1;
-    const [op, t] = it.pu.split('|');
-    Q.items.push(placeItem(op, +t, it.label, it.pu));
-    Q.total = Q.items.length;
-    return;
+    O = P.ops[P.k];
+  if (!O || it.op !== O.op) return;
+  const steps = PLACE_STEPS[O.op],
+    push = x => {
+      Q.items.push(x);
+      Q.total = Q.items.length;
+    };
+  if (good) {
+    P.ts.push(ms / 1000); // ton rythme (S.rh), réglé à la fin du test
+    if (ms > placeSlow(it)) O.slow[O.ask] = 1;
+  } else if (O.joker) {
+    // le droit à l'erreur (une faute de frappe ?) : un autre calcul du même échelon
+    O.joker = 0;
+    return push(
+      Object.assign(placeCalc(O.op, O.ask, it), { label: `${it.label.split(' · ')[0]} · encore une chance` })
+    );
   }
-  const O = P.ops[it.op];
-  if (it.pu) P.res[it.pu] = P.res[it.pu] !== false && ok;
-  if (!ok && O) O.err++;
-  // trop d'erreurs pour cette opération dans ce niveau : elle s'arrête là, ses calculs suivants sont retirés
-  if (O && !O.stop && O.err > O.allow) {
-    O.stop = true;
-    const rest = Q.items.splice(Q.i + 1).filter(x => x.op !== it.op);
-    Q.items.push(...rest);
-    Q.total = Q.items.length;
-  }
-  if (Q.i < Q.items.length - 1) return;
-  // fin du niveau : les opérations qui l'ont réussi passent au suivant ; un niveau où une opération n'a rien (ou
-  // qui est sous son point de départ) ne l'arrête pas
-  const pass = () => {
-    for (const op in P.ops) {
-      const O = P.ops[op];
-      if (!O.stop && (O.in || O.best === P.niv - 1)) O.best = Math.max(O.best, P.niv);
-    }
-  };
-  pass();
-  let its = [];
-  while (!its.length && P.niv < NIV.length - 1) {
-    its = placeItems(++P.niv, P.ops);
-    if (!its.length) {
-      for (const op in P.ops) P.ops[op].in = false;
-      pass();
-    }
-  }
-  if (!its.length) return;
-  placeLevel(P, its);
-  Q.items.push(...its);
-  Q.total = Q.items.length;
+  let done = false;
+  if (O.down) {
+    // on cherche entre le bas (lo, réussi ; -1 : rien) et l'échelon raté (hi), en coupant en deux
+    if (good) O.lo = O.ask;
+    else O.hi = O.ask;
+    O.best = O.lo;
+    if (O.hi - O.lo <= 1) done = true;
+    else O.ask = (O.lo + O.hi) >> 1;
+  } else if (good) {
+    O.best = Math.max(O.best, O.ask);
+    if (O.ask >= steps.length - 1) done = true;
+    else O.ask++;
+  } else if (O.ask === O.s && O.s > 0) {
+    // raté dès le départ : l'échelle était trop haute ; on redescend en coupant en deux (3 calculs au plus)
+    Object.assign(O, { down: true, lo: -1, hi: O.s, best: -1, ask: (O.s - 1) >> 1 });
+  } else done = true;
+  if (!done) return push(placeCalc(O.op, O.ask));
+  P.k++;
+  const N = P.ops[P.k];
+  if (N) push(Object.assign(placeCalc(N.op, N.ask), { newOp: 1 }));
 }
 // à la fin : on valide ce qui est su (voir plus haut) ; renvoie le nombre d'unités validées
 function placeDone() {
   const P = Q.place,
     okU = new Set(),
+    frag = new Set(),
     stop = {};
   (S.place = S.place || {}).fil = TODAY();
   // ton rythme : le temps médian de tes bonnes réponses (avant : 3 s pour tout le monde, jusqu'à une Canard Race)
@@ -300,15 +373,14 @@ function placeDone() {
     S.rh = Math.min(8, Math.max(0.6, t[t.length >> 1]));
   }
   S[PK()] = null; // le programme du jour est refait avec ce qu'on vient d'apprendre de toi
-  NIV.forEach((nv, n) =>
-    nv.u.forEach(([op, ref]) => {
-      const O = P.ops[op],
-        k = op + '|' + refT(op, ref);
-      if (!O) return; // pas testée : elle commence au début
-      // une unité ratée n'est jamais validée, même dans un niveau réussi (audit v93)
-      if (n < O.start || (n <= O.best && P.res[k] !== false) || (n === O.best + 1 && P.res[k])) okU.add(k);
-    })
-  );
+  for (const O of P.ops)
+    PLACE_STEPS[O.op].forEach((st, i) => {
+      if (i > O.best) return;
+      for (const r of st.u) {
+        okU.add(O.op + '|' + refT(O.op, r));
+        if (O.slow && O.slow[i]) frag.add(O.op + '|' + refT(O.op, r));
+      }
+    });
   let n = 0;
   for (const e of FIL) {
     if (stop[e.op] || !isMine(e.op)) continue;
@@ -318,7 +390,7 @@ function placeDone() {
     }
     if (!isDone(e.id)) S.path[e.id] = { done: true, best: 1, bestTime: null };
     if (e.type !== 'cp' && LOF[e.op][unitEnd(e.op, e.t)].id === e.id) n++;
-    if (e.type === 'd') placeMem(e.op, e.t);
+    if (e.type === 'd') placeMem(e.op, e.t, frag.has(e.op + '|' + e.t));
   }
   return n;
 }
@@ -341,12 +413,14 @@ function placeCard() {
 // une unité validée par le test : ses calculs pas encore vus reçoivent une mémoire de « déjà su » (2 étoiles, à
 // revoir dans 3 jours). Sans ça, la séance ne les révisait jamais (pas vus) et la porte de l'unité suivante restait
 // fermée (« bien en tête : 0 sur 9 » juste après un test réussi) : 3 jours sans rien de nouveau (version 110).
-function placeMem(op, t) {
+function placeMem(op, t, fragile) {
   const T = TODAY(),
     keys = op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t);
   for (const k of keys) {
     const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
     if (f.s != null) continue;
-    Object.assign(f, { s: 3, df: 5, lr: T, box: memBox(3), next: wkAdd(T, 3) });
+    // juste mais lent au test : fragile, à revoir dès demain
+    const sc = fragile ? 2 : 3;
+    Object.assign(f, { s: sc, df: 5, lr: T, box: memBox(sc), next: wkAdd(T, fragile ? 1 : 3) });
   }
 }

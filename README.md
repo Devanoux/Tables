@@ -64,12 +64,16 @@ sous le bouton dit pourquoi la séance est faite comme ça. `npm run simu` fait 
   élève qui progresse (`apprend`), des calculs qui coincent (`cible`) et un jeu tous les 3 jours (`tous`).
 
 Fermé avant la fin, le premier lancement reprend à la question où il s'est arrêté (`S.onb`). Le test de départ
-commence, pour chaque opération, au niveau du calcul touché sur l'échelle (les niveaux d'avant sont comptés comme sus ;
-une opération à « Pas encore » n'est pas testée) ; chaque opération s'arrête à son premier niveau raté, les autres
-continuent. Un calcul juste mais lent compte (sa mémoire le garde fragile). Il donne une 2e chance après une première
-faute dans une unité (un autre calcul, à la fin du niveau) et ne valide jamais une unité ratée. Sa fin montre « Ton point
-de départ » : les 5 niveaux de chaque opération et où tu commences. Relancé depuis Réglages, il teste tout depuis le
-début. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
+(`PLACE_STEPS`, 17b) prend **une opération à la fois**, dans des calculs de plus en plus durs (× : table de 2 → 12 ;
+
+- et − : sans retenue → 4 chiffres ; ÷ : tables → reste → grands nombres). Chaque opération commence à l'échelon du
+  calcul touché sur l'échelle (les échelons d'avant sont comptés comme sus ; « Pas encore » : pas testée). Une seule
+  erreur est permise par opération (« encore une chance » : un autre calcul du même échelon) ; à la deuxième, on passe à
+  l'opération suivante. Raté dès le premier calcul : l'échelle était trop haute, on redescend en coupant en deux (3
+  calculs au plus). Un calcul juste mais lent compte (sa mémoire le garde fragile). Il ne valide jamais une unité ratée
+  (test `regle-depart`). Sa fin montre « Ton point
+  de départ » : les 5 niveaux de chaque opération et où tu commences. Relancé depuis Réglages, il teste tout depuis le
+  début. La table de 1 n'a qu'une leçon (sa découverte) : le premier jour enchaîne avec la table de 2.
 
 **L'éclosion** (`17d-oeuf.js`) termine le premier lancement (après le test, s'il est fait) : un œuf, cinq touchers
 pour le fendre, il tombe sur le côté et le caneton sort : « Voici ton mini toi ». Ton canard est unique : son ADN
