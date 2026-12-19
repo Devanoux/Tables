@@ -197,11 +197,12 @@ function hostAct(p) {
   const ok = d => Number.isInteger(d) && d >= 1 && d <= 15,
     lane = p.lane === 1 ? 1 : 0;
   if (p.k === 'troop' && ok(p.a) && ok(p.b)) {
+    const bo = p.bo === 10 ? 10 : 0; // le bonus d'un calcul fragile (16-interface.js)
     G.think.e = null;
     if (G.co) {
-      const t = spawn('p', G.co.inf.mod === 'pont' ? 0 : 1, p.a, p.b, false, !!p.m);
+      const t = spawn('p', G.co.inf.mod === 'pont' ? 0 : 1, p.a, p.b, false, !!p.m, bo);
       t.own = 'g';
-    } else spawn('e', lane, p.a, p.b, false, !!p.m);
+    } else spawn('e', lane, p.a, p.b, false, !!p.m, bo);
   } else if (p.k === 'fizz' && ok(p.a) && ok(p.b)) {
     G.think.e = null;
     const q = G.co ? spawnPos('p', G.co.inf.mod === 'pont' ? 0 : 1) : spawnPos('e', lane);
@@ -388,7 +389,7 @@ function guestStep(dt) {
   if (G.wait.length && G.p.el >= G.wait[0].cost) {
     const w = G.wait.shift();
     G.p.el -= w.cost;
-    launch(w.lane, w.a, w.b, w.mir);
+    launch(w.lane, w.a, w.b, w.mir, w.bo);
   }
   const f = Math.min(1, dt * 9);
   for (const t of G.troops) {

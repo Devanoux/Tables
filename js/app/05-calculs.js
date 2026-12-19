@@ -52,10 +52,44 @@ const toTrain = () =>
     const f = S.facts[k];
     return !f || f.box == null || !f.next || f.next <= TODAY();
   });
-// n calculs pour une liste de clés : les plus fragiles d'abord ; une compétence peut revenir plusieurs fois
+// la signature d'un calcul : 7 + 8 et 8 + 7 sont le même (le quiz retourne les calculs une fois sur deux)
+function itSig(it) {
+  const op = it.op || 'x',
+    [a, b] = opComm(op) && !it.gap ? [Math.min(it.a, it.b), Math.max(it.a, it.b)] : [it.a, it.b];
+  return `${a}${op}${b}${it.gap ? 'g' : ''}${it.rest ? 'r' : ''}`;
+}
+// n calculs pour une liste de clés : les plus fragiles d'abord ; une compétence peut revenir plusieurs fois, mais
+// avec un calcul différent à chaque fois. Avant (v113), une compétence redonnait son dernier calcul raté une fois
+// sur deux : le même calcul pouvait revenir 3 fois de suite, surtout en addition.
 function itemsFor(keys, n, label) {
   const ks = pickWeak(keys, n),
-    sk = keys.filter(isSkill);
-  while (ks.length < n && keys.length) ks.push(sk.length ? pickOne(sk) : pickOne(keys));
-  return ks.map(k => item(k, typeof label === 'function' ? label(k) : label));
+    sk = keys.filter(isSkill),
+    more = shuffle(keys.slice());
+  // pas assez de calculs : une compétence (un nouveau calcul à chaque fois), sinon on refait le tour de la liste
+  for (let j = 0; ks.length < n && keys.length; j++) ks.push(sk.length ? pickOne(sk) : more[j % more.length]);
+  const seen = new Set();
+  return ks.map(k => {
+    const lab = typeof label === 'function' ? label(k) : label;
+    let it = item(k, lab);
+    for (let i = 0; seen.has(itSig(it)) && i < 20; i++) it = item(k, lab);
+    seen.add(itSig(it));
+    return it;
+  });
+}
+// jamais deux fois le même calcul de suite (une étape qui a peu de calculs les redonne, mais pas à la suite)
+function noRepeat(items) {
+  const same = (x, y) => !!x && !!y && itSig(x) === itSig(y);
+  for (let i = 1; i < items.length; i++) {
+    if (!same(items[i], items[i - 1])) continue;
+    const j = items.findIndex(
+      (x, j) =>
+        j > i &&
+        !same(x, items[i - 1]) &&
+        !same(x, items[i + 1]) &&
+        !same(items[i], items[j - 1] === items[i] ? null : items[j - 1]) &&
+        !same(items[i], items[j + 1])
+    );
+    if (j > 0) [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
 }

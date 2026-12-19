@@ -153,6 +153,8 @@ const COPY_KEYS = [
   'cache-v1',
   'vf-v1',
   'mur-v1',
+  'qop-v1',
+  'chasse-v1',
   'tables-theme'
 ];
 function copyData() {

@@ -4,6 +4,7 @@ let Q = null,
   clockT = null;
 const fmt = s => (s >= 60 ? Math.floor(s / 60) + 'm' + pad2(s % 60) : s + 's');
 function startQuiz(cfg) {
+  if (!cfg.place) noRepeat(cfg.items);
   Q = Object.assign({ hints: false, retry: true, timer: false, need: 0 }, cfg, {
     i: 0,
     first: 0,
@@ -18,6 +19,15 @@ function startQuiz(cfg) {
   });
   go('quiz');
   qSize();
+  // la police n'était pas encore prête : on remesure dès qu'elle l'est
+  const q = Q;
+  if (document.fonts && document.fonts.status !== 'loaded')
+    document.fonts.ready.then(() => {
+      if (Q === q && $('quiz').classList.contains('on')) {
+        qSize();
+        qFit();
+      }
+    });
   $('hintBtn').style.display = Q.hints ? 'block' : 'none';
   $('clock').textContent = '';
   if (Q.timer && !calm()) {
@@ -85,19 +95,49 @@ function qSize() {
       .reduce((a, t) => (t.length > a.length ? t : a), ''),
     max = Math.min(76, innerWidth * 0.19, innerHeight * 0.09);
   c.style.removeProperty('--qfs');
-  el.style.fontSize = '100px';
-  el.textContent = long;
-  const r = document.createRange();
-  r.selectNodeContents(el);
-  const w = r.getBoundingClientRect().width,
-    room = c.clientWidth - 40;
-  el.style.fontSize = '';
+  const w = qWidth(long, 100),
+    room = qRoom();
   if (w && room > 0) c.style.setProperty('--qfs', Math.floor(Math.min(max, (100 * room) / w)) + 'px');
+}
+// la largeur d'un texte écrit comme le calcul, à cette taille (en pixels de mise en page : une animation de l'écran
+// qui l'agrandit ou le rétrécit ne fausse pas la mesure)
+function qWidth(txt, fs) {
+  const sp = document.createElement('span');
+  sp.style.cssText = `position:absolute;visibility:hidden;white-space:nowrap;font-size:${fs}px;letter-spacing:-0.02em`;
+  sp.textContent = txt;
+  $('qText').appendChild(sp);
+  const w = sp.offsetWidth;
+  sp.remove();
+  return w;
+}
+// la place pour le calcul dans la carte, avec une petite marge
+function qRoom() {
+  const c = $('qcard'),
+    cs = getComputedStyle(c);
+  return c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 12;
+}
+// filet de sécurité : si le calcul affiché dépasse quand même (police chargée après la mesure, écran tourné,
+// texte plus grand dans les réglages du téléphone…), il rapetisse, et garde cette taille pour la suite du test.
+// Avant (v113), « 46 ÷ 9 = 5 reste ? » pouvait sortir de la carte dans un défi, et on ne voyait plus la fin.
+function qFit() {
+  const el = $('qText'),
+    fs = parseFloat(getComputedStyle(el).fontSize),
+    w = qWidth(el.textContent, fs),
+    room = qRoom();
+  if (w > room && room > 0) $('qcard').style.setProperty('--qfs', Math.floor((fs * room) / w) + 'px');
 }
 // le calcul en grand
 function showText(it) {
   $('qText').textContent = opQ(it.flip ? Object.assign({}, it, { a: it.b, b: it.a }) : it);
+  qFit();
 }
+// l'écran tourne : on remesure
+addEventListener('resize', () => {
+  if (Q && $('quiz').classList.contains('on')) {
+    qSize();
+    qFit();
+  }
+});
 $('pad').innerHTML =
   [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('') +
   '<button class="del" data-k="del" aria-label="Effacer">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok" aria-label="Valider">✓</button>';

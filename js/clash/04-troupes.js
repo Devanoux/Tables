@@ -8,8 +8,9 @@ const SPN = ['très rapide', 'rapide', 'moyen', 'lent', 'très lent'];
 const spdK = P => (P <= 9 ? 0 : P <= 20 ? 1 : P <= 35 ? 2 : P <= 56 ? 3 : 4);
 const spdTag = P => `<span class="sp s${spdK(P)}">${SPN[spdK(P)]}</span>`;
 const spawnPos = (side, lane) => ({ x: LANES[lane], y: side === 'p' ? 392 : 172 });
-function spawn(side, lane, a, b, quiet, mirror) {
-  const P = a * b,
+// bo : le bonus de force d'un calcul fragile réussi (16-interface.js)
+function spawn(side, lane, a, b, quiet, mirror, bo = 0) {
+  const P = a * b + bo,
     pos = spawnPos(side, lane);
   let y = pos.y;
   if (G.troops.some(o => o.side === side && Math.abs(o.x - pos.x) < 30 && Math.abs(o.y - y) < 24))
@@ -37,7 +38,15 @@ function spawn(side, lane, a, b, quiet, mirror) {
   const hide = side === 'e' && G.co && (G.co.inf.mod === 'brume' || G.co.inf.pow === 'ninja');
   if (!quiet) {
     dust(t.x, t.y + t.r * 0.6, 14);
-    if (!hide) float(t.x, t.y - t.r - 34, CL_OP === 'x' ? `${a} × ${b} = ${P}` : `${P}`, '#fff', 1.7, 15);
+    if (!hide)
+      float(
+        t.x,
+        t.y - t.r - 34,
+        CL_OP === 'x' ? `${a} × ${b} = ${a * b}${bo ? ` +${bo}` : ''}` : `${P}`,
+        '#fff',
+        1.7,
+        15
+      );
     sfx('spawn');
   }
   return t;

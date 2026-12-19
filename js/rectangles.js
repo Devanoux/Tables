@@ -42,6 +42,7 @@ const prefs = () => {
 // les touches sont muettes ; juste monte d'une note par étape ; le rectangle tourne dans un souffle
 const SFX = {
   del: () => sErase(),
+  tick: () => tone(NT.G5, 0.05, 'sine', 0.03),
   ok: k => {
     const f = [NT.C5, NT.E5, NT.G5][Math.min(k || 0, 2)];
     bell(f, 0.22, 0.085);
@@ -245,42 +246,58 @@ function makeRound(it, i, F) {
     };
     return R;
   }
-  // couper : le grand côté en deux morceaux faciles (5 + le reste, 10 + le reste, ou deux moitiés)
+  // couper (audit v93, coupe au choix) : tu glisses la ligne là où tu veux couper le grand côté. Elle part d'une
+  // coupe facile (5 + le reste, 10 + le reste, ou deux moitiés) ; les étapes suivent ta coupe, jusqu'à ta première
+  // réponse (cutSteps)
   const [a, b] = it.a <= it.b ? [it.a, it.b] : [it.b, it.a],
-    s = b > 10 ? 10 : b > 5 ? 5 : Math.max(1, Math.floor(b / 2)),
-    r = b - s;
-  R.steps.push(
+    s = b > 10 ? 10 : b > 5 ? 5 : Math.max(1, Math.floor(b / 2));
+  Object.assign(R, { pick: true, ca: a, cb: b });
+  R.whole = ['x', a, b];
+  setCut(R, s);
+  return R;
+}
+// les étapes d'un rectangle a × b coupé après la colonne s : à gauche a × s, à droite a × (b − s), puis on rassemble
+function setCut(R, s) {
+  const a = R.ca,
+    b = R.cb,
+    r = b - s,
+    p = a * b,
+    V = (more = {}) => Object.assign({ rows: a, cols: b, cut: s, top: [s, r], left: [a] }, more);
+  R.cut = s;
+  R.steps = [
     {
       q: X(a, s),
       v: a * s,
       rec: s >= 2 ? ['x', a, s] : null,
-      view: { rows: a, cols: b, cut: s, focus: 1, top: [s, r], left: [a] },
-      say: `On coupe le rectangle en deux. À gauche : ${a} rangées de ${s}.`,
-      tip: `Compte de ${s} en ${s} : ${countBy(s, a)}.`
+      view: V({ focus: 1 }),
+      say: `À gauche : ${a} rangées de ${s}.`,
+      tip: s === 1 ? `Une colonne de ${a} cases, c'est ${a}.` : `Compte de ${s} en ${s} : ${countBy(s, a)}.`
     },
     {
       q: X(a, r),
       v: a * r,
       rec: r >= 2 ? ['x', a, r] : null,
-      view: { rows: a, cols: b, cut: s, focus: 2, top: [s, r], left: [a] },
+      view: V({ focus: 2 }),
       say: `À droite : ${a} rangées de ${r}.`,
-      tip: `Compte de ${r} en ${r} : ${countBy(r, a)}.`
+      tip: r === 1 ? `Une colonne de ${a} cases, c'est ${a}.` : `Compte de ${r} en ${r} : ${countBy(r, a)}.`
     },
     {
       q: `${a * s} + ${a * r}`,
       v: p,
       rec: null,
-      view: { rows: a, cols: b, cut: s, top: [s, r], left: [a] },
+      view: V(),
       say: `On rassemble les deux morceaux.`,
       tip: `${a * s} + ${a * r} = ${p}.`
     }
-  );
-  R.whole = ['x', a, b];
+  ];
+  // une coupe facile : un morceau de 5 ou de 10, deux moitiés, ou de petits morceaux (2, 3)
+  const easy = [s, r].some(x => x === 5 || x === 10) || s === r || Math.max(s, r) <= 3;
   R.end = {
-    view: { rows: a, cols: b, cut: s, top: [s, r], left: [a] },
-    say: `Donc ${X(a, b)} = ${X(a, s)} + ${X(a, r)} = ${p}.`
+    view: V(),
+    say:
+      `Donc ${X(a, b)} = ${X(a, s)} + ${X(a, r)} = ${p}.` +
+      (easy ? '' : ` Astuce : couper à 5 ou à 10 rend souvent le calcul plus facile.`)
   };
-  return R;
 }
 // ---------- niveaux 2 et 3 : de grands rectangles, en blocs ----------
 // Une vue en blocs : { blocks: true, cols: [largeurs], rows: [hauteurs], vals: { 'r,c': nombre de cases écrit
@@ -528,9 +545,13 @@ const P = 10, // une case et son espace
   GAP = 5, // l'écart entre les deux morceaux coupés
   M = 13; // la place pour les nombres autour
 function drawBoard(view, R, how = {}) {
-  if (view.blocks) return drawBlocks(view);
+  if (view.blocks) {
+    BD = null;
+    $('board').classList.remove('pick');
+    return drawBlocks(view);
+  }
   const { rows, cols, add, ghost, cut, focus, top, left } = view,
-    side = Math.max(6, R.size) * P + (cut ? GAP : 0),
+    side = Math.max(6, R.size) * P + (cut ? GAP : 0) + (how.pick ? 8 : 0),
     half = side / 2 + M,
     w = cols * P - (P - C) + (cut ? GAP : 0),
     h = rows * P - (P - C),
@@ -563,7 +584,16 @@ function drawBoard(view, R, how = {}) {
       'middle',
       focus === 1 ? 'dim' : ''
     );
-    lb += `<path class="cutl" d="M${(x0 + cut * P + (GAP - (P - C)) / 2).toFixed(1)} ${(y0 - 2).toFixed(1)}V${(y0 + h + 2).toFixed(1)}"/>`;
+    const xc = (x0 + cut * P + (GAP - (P - C)) / 2).toFixed(1);
+    lb += `<path class="cutl" d="M${xc} ${(y0 - 2).toFixed(1)}V${(y0 + h + 2).toFixed(1)}"/>`;
+    // la coupe au choix : une poignée sous la ligne, qu'on glisse d'une colonne à l'autre
+    if (how.pick) {
+      const yh = y0 + h + 8.5;
+      lb +=
+        `<path class="cutl hl" d="M${xc} ${(y0 + h + 2).toFixed(1)}V${(yh - 4.6).toFixed(1)}"/>` +
+        `<g class="hdl" transform="translate(${xc} ${yh.toFixed(1)})"><circle r="5"/>` +
+        `<path d="M-1.4 -2.2L-3.2 0L-1.4 2.2M1.4 -2.2L3.2 0L1.4 2.2"/></g>`;
+    }
   } else lb += txt(0, y0 - 3.5, top[0]);
   if (add != null) {
     lb += txt(x0 - 3.5, y0 + (add * P - (P - C)) / 2 + fs * 0.35, left[0], 'end');
@@ -573,7 +603,10 @@ function drawBoard(view, R, how = {}) {
   svg.setAttribute('viewBox', `${-half} ${-half} ${2 * half} ${2 * half}`);
   svg.innerHTML = `<g id="bg">${o}${lb}</g>`;
   svg.setAttribute('aria-label', boardLabel(view));
+  svg.classList.toggle('pick', !!how.pick);
+  BD = { x0, cols, pick: !!how.pick };
 }
+let BD = null; // le dernier rectangle dessiné : où commencent ses colonnes (pour la poignée de la coupe)
 function boardLabel({ rows, cols, add, ghost, cut }) {
   if (cut)
     return `Un rectangle de ${rows} rangées de ${cols} cases, coupé en ${rows} rangées de ${cut} et ${rows} rangées de ${cols - cut}.`;
@@ -604,7 +637,7 @@ function turnBoard(next, R, done) {
 const HOW = {
   x: [
     '7&nbsp;×&nbsp;8, ce sont 7 rangées de 8 cases',
-    'On le coupe en morceaux faciles, on additionne (ou on enlève une bande)'
+    'Glisse la ligne pour le couper en morceaux faciles, puis additionne'
   ],
   ':': [
     '56&nbsp;÷&nbsp;8 : 56 cases rangées par 8. Combien de rangées ?',
@@ -614,7 +647,7 @@ const HOW = {
 // les trois niveaux, pour × et pour ÷
 const LVL = {
   x: [
-    { n: 'Les tables', d: '7 × 8 en cases : on le coupe, on lui ajoute une rangée.' },
+    { n: 'Les tables', d: '7 × 8 en cases : tu choisis où le couper, on lui ajoute une rangée.' },
     { n: '2 chiffres × 1', d: '7 × 24 = 7 × 20 + 7 × 4 ; 7 × 19 = 7 × 20 − 7.' },
     { n: '2 chiffres × 2', d: '13 × 17 = 10 × 17 + 3 × 17 ; 14 × 19 = 14 × 20 − 14.' }
   ],
@@ -749,15 +782,67 @@ function nextRound() {
   $('mode').textContent = MODE[R.mode];
   $('cnt').textContent = `${G.n + 1} sur ${G.rounds.length}`;
   dots();
-  drawBoard(R.steps[0].view, R);
+  goal(R);
+  G.pick = !!R.pick; // la coupe au choix : la ligne se glisse jusqu'à la première réponse
+  drawBoard(R.steps[0].view, R, { pick: G.pick });
   stepIn();
 }
+// le calcul visé, au-dessus du rectangle (audit v93) : « 7 × 8 = ? », puis « 7 × 8 = 56 » à la fin
+function goal(R, done) {
+  const { op, a, b } = R.it,
+    [x, y] = R.whole ? [R.whole[1], R.whole[2]] : [a, b],
+    q = R.mode === 'turn' ? `${X(a, b)} et ${X(b, a)}` : `${x} ${OPSYM[op]} ${y}`;
+  $('goal').innerHTML = `${q} = <b>${done ? opCalc(op, x, y) : '?'}</b>`;
+  $('goal').classList.toggle('done', !!done);
+}
+// la phrase de la coupe au choix : où est la ligne, ce que ça donne
+const pickSay = R =>
+  `Glisse la ligne : où veux-tu couper ? <b>Ta coupe : ${X(R.ca, R.cut)} et ${X(R.ca, R.cb - R.cut)}.</b>`;
 function stepIn() {
-  const s = cur().steps[G.si];
+  const R = cur(),
+    s = R.steps[G.si];
   s.t0 = performance.now();
-  $('say').textContent = s.say;
+  if (G.pick) $('say').innerHTML = pickSay(R);
+  else $('say').textContent = s.say;
   renderSteps();
 }
+// déplacer la coupe (doigt, souris ou flèches) : les étapes et le dessin suivent
+function moveCut(s) {
+  const R = G && cur();
+  if (!R || !G.pick || G.lock) return;
+  s = Math.max(1, Math.min(R.cb - 1, s));
+  if (s === R.cut) return;
+  setCut(R, s);
+  sfx('tick');
+  vibrate(6, PREF.noVibe);
+  drawBoard(R.steps[0].view, R, { pick: true });
+  stepIn();
+}
+// la première réponse fixe la coupe : la poignée disparaît
+function pickDone() {
+  if (!G.pick) return;
+  G.pick = false;
+  const R = cur();
+  drawBoard(R.steps[G.si].view, R);
+  $('say').textContent = R.steps[G.si].say;
+}
+function cutAt(e) {
+  const svg = $('board'),
+    m = svg.getScreenCTM();
+  if (!BD || !m) return;
+  const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x;
+  moveCut(Math.round((x - BD.x0) / P));
+}
+$('board').addEventListener('pointerdown', e => {
+  if (!G || !G.pick || G.lock) return;
+  e.preventDefault();
+  audioOn();
+  $('board').setPointerCapture?.(e.pointerId);
+  cutAt(e);
+});
+$('board').addEventListener('pointermove', e => {
+  if (G && G.pick && e.buttons) cutAt(e);
+});
 function renderSteps() {
   const R = cur();
   $('steps').innerHTML = R.steps
@@ -778,7 +863,10 @@ function key(k) {
   } else if (k === 'ok') {
     if (G.inp) check();
     return;
-  } else if (G.inp.length < len) G.inp += k;
+  } else if (G.inp.length < len) {
+    pickDone(); // une réponse commence : la coupe est choisie
+    G.inp += k;
+  }
   renderSteps();
   // la réponse a le nombre de chiffres attendu : on valide, juste ou faux (audit v93 : on pouvait essayer des réponses
   // jusqu'à tomber sur la bonne, et l'app croyait que tu savais)
@@ -840,6 +928,7 @@ function roundDone() {
     appRec(R.whole[0], R.whole[1], R.whole[2], true, performance.now() - R.t0, 'Rectangles');
   drawBoard(R.end.view, R);
   renderSteps();
+  goal(R, true);
   $('say').innerHTML = `<b>${R.end.say}</b>`;
   sfx('done');
   G.n++;
@@ -907,7 +996,9 @@ $('pad').addEventListener('pointerdown', e => {
 });
 addEventListener('keydown', e => {
   if (!G || !$('game').classList.contains('on')) return;
-  if (/^[0-9]$/.test(e.key)) key(e.key);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    if (G.pick) moveCut(cur().cut + (e.key === 'ArrowLeft' ? -1 : 1));
+  } else if (/^[0-9]$/.test(e.key)) key(e.key);
   else if (e.key === 'Backspace') key('del');
   else if (e.key === 'Enter') key('ok');
 });

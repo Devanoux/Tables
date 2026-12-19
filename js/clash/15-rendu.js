@@ -530,14 +530,14 @@ function render(T) {
   [...G.towers].sort((a, b) => a.y - b.y).forEach(o => drawTower(c, o, T));
   for (const w of G.wait) {
     const p = spawnPos('p', w.lane),
-      r = rOf(w.a * w.b);
+      r = rOf(w.a * w.b + (w.bo || 0));
     c.setLineDash([4, 4]);
     c.strokeStyle = '#fff';
     c.lineWidth = 2;
     ell(c, p.x, p.y + 6, r, r * 0.5);
     c.stroke();
     c.setLineDash([]);
-    bubble(c, p.x, p.y - 12, `${w.a * w.b} · attend ${w.cost}`);
+    bubble(c, p.x, p.y - 12, `${w.a * w.b + (w.bo || 0)} · attend ${w.cost}`);
   }
   if (MI && MI.mod === 'brume') {
     const g = c.createLinearGradient(0, 40, 0, RIVER);

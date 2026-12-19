@@ -19,6 +19,9 @@
 //     menu et joués jusqu'au bout (niveaux) ; Vrai ou faux express joué jusqu'au bout dans les quatre
 //     opérations, un piège accepté classé comme la réponse fausse (vf) ; Le mur joué jusqu'au bout en × et en ÷,
 //     une brique posée sur la case d'à côté classée « table voisine », les calculs du programme (mur) ;
+//   - version 113 : Quelle opération ?, La chasse au nombre, les niveaux du mur, la coupe au choix de Rectangles et
+//     les cartes fragiles de Clash (idees) ;
+//   - version 114 : un défi ne répète plus le même calcul, et le calcul en grand ne sort plus de la carte (defi) ;
 //   - le service worker : chaque jeu s'ouvre sans réseau, depuis le cache (horsligne) ;
 //   - en −, les révisions et l'atelier du programme restent en −, la fin de séance montre ton canard (moncanard) ;
 //   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; Progrès sans « Ce qui coince » ;
@@ -106,6 +109,8 @@ test('pages', async ({ b, url }) => {
       'cache.html',
       'vraifaux.html',
       'mur.html',
+      'operation.html',
+      'chasse.html',
       'clash.html'
     ]) {
       await p.goto(url + page);
@@ -197,7 +202,9 @@ test('jeux', async ({ b, url }) => {
       ['rectangles.html', 'start()'],
       ['cache.html', 'start()'],
       ['vraifaux.html', 'start()'],
-      ['mur.html', 'start()']
+      ['mur.html', 'start()'],
+      ['operation.html', 'start()'],
+      ['chasse.html', 'start()']
     ]) {
       const p = await ctx.newPage();
       const errs = [];
@@ -277,7 +284,9 @@ test('programme', async ({ b, url }) => {
       S[PK()] = null;
       return prog().steps.map(s => s.k + (s.play ? ':' + s.play : s.g ? ':' + s.g : ''));
     });
-    const joues = st.filter(s => /:(race|bulles|peche|clash|phare|rect|cache|vf|mur)$/.test(s)).length;
+    const joues = st.filter(s =>
+      /:(race|bulles|peche|clash|phare|rect|cache|vf|mur|qop|chasse)$/.test(s)
+    ).length;
     if (joues < 2) throw new Error(`${op} : trop peu de jeux dans le programme (${st.join(', ')})`);
     // la course des révisions : les calculs choisis, et l'étape cochée à l'arrivée
     const iRev = st.findIndex(s => s.startsWith('rev'));
@@ -1072,6 +1081,304 @@ test('mur', async ({ b, url }) => {
   }
 });
 
+// version 113 : les idées de l'audit v93. « Quelle opération ? » joué jusqu'au bout (niveau 1 : 8 problèmes ;
+// niveau 3 : 6 problèmes en deux étapes ; une mauvaise opération choisie au début) ; « La chasse au nombre » joué jusqu'au bout en × et en ÷, avec un miroir ; les
+// niveaux 2 et 3 du mur (le mur nu : seules les cases 5 et 10 posées) ; la coupe au choix de Rectangles ; les cartes
+// fragiles de Clash (+10 de force sur un calcul qui t'a déjà piégé)
+test('idees', async ({ b, url }) => {
+  const neuf = async (op, extra = {}) => {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(
+      ([op, extra]) => {
+        const st = window.setTimeout;
+        window.setTimeout = (f, ms, ...a) => st(f, Math.min(ms || 0, 120), ...a);
+        if (sessionStorage.getItem('ok')) return;
+        sessionStorage.setItem('ok', 1);
+        const A = { name: 'Test', op, facts: {}, path: {}, dna: 'k3x9a1z', hatch: '2026-01-01' };
+        for (const t of [2, 3, 4, 5, 6, 7]) A.path[`t${t}-d`] = { done: 1 };
+        localStorage.setItem('tables-du-jour-v1', JSON.stringify(Object.assign(A, extra.A)));
+        for (const [k, v] of Object.entries(extra.ls || {})) localStorage.setItem(k, JSON.stringify(v));
+      },
+      [op, extra]
+    );
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(e.message));
+    return { ctx, p, errs };
+  };
+  const fin = p => p.evaluate(() => $('over').classList.contains('on'));
+  // Quelle opération ?
+  for (const L of [1, 3]) {
+    const { ctx, p, errs } = await neuf('x', { ls: { 'qop-v1': { lvl: L } } });
+    await p.goto(url + 'operation.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    let faux = false;
+    for (let n = 0; n < 400 && !(await fin(p)); n++) {
+      faux = await p.evaluate(faux => {
+        if (!G || G.lock) return faux;
+        const s = st();
+        if (G.phase === 'op') {
+          // une seule fois, la mauvaise opération
+          pickOp(faux ? s.op : ['+', '-', 'x', ':'].find(o => o !== s.op));
+          return true;
+        }
+        String(s.v).split('').forEach(key);
+        return faux;
+      }, faux);
+      await p.waitForTimeout(60);
+    }
+    await p
+      .waitForFunction(() => $('over').classList.contains('on'), null, { timeout: 8000 })
+      .catch(() => {});
+    const r = await p.evaluate(() => ({
+      over: $('over').classList.contains('on'),
+      pbs: G.pbs.length,
+      two: G.pbs.filter(P => P.steps.length > 1).length,
+      good: G.good,
+      nop: G.nop,
+      err: G.err,
+      ops: [...new Set(G.pbs.flatMap(P => P.steps.map(s => s.op)))].sort().join(''),
+      st: JSON.parse(localStorage.getItem('qop-v1')),
+      facts: Object.keys(appLoad().facts).length,
+      wrong: $('rev').textContent
+    }));
+    if (
+      !r.over ||
+      r.pbs !== (L === 3 ? 6 : 8) ||
+      r.err ||
+      r.good !== r.nop - 1 ||
+      r.ops !== '+-:x' ||
+      r.two !== (L === 3 ? 6 : 0) ||
+      r.st.tot !== r.pbs ||
+      !r.facts ||
+      !/hésité/.test(r.wrong)
+    )
+      throw new Error(`Quelle opération ? niveau ${L} : ${JSON.stringify(r)}`);
+    if (errs.length) throw new Error(`Quelle opération ? niveau ${L} : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+  // La chasse au nombre
+  for (const op of ['x', ':']) {
+    const { ctx, p, errs } = await neuf(op);
+    await p.goto(url + 'chasse.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    const nb = await p.evaluate(() =>
+      G.rounds.map(R => [R.n, R.w.every(([a, b]) => a * b === R.n && a >= 2 && b >= 2 && a <= b), R.w.length])
+    );
+    if (nb.length !== 6 || nb.some(([, ok]) => !ok) || !nb.some(([, , l]) => l > 1))
+      throw new Error(`La chasse (${op}) : nombres ${JSON.stringify(nb)}`);
+    let mir = false;
+    for (let n = 0; n < 200 && !(await fin(p)); n++) {
+      mir = await p.evaluate(mir => {
+        if (!G || G.lock) return mir;
+        const R = cur(),
+          i = R.st.findIndex((s, i) => s && !s.mir && R.w[i][0] !== R.w[i][1]);
+        // une fois, le miroir d'un chemin déjà trouvé
+        if (!mir && i >= 0) {
+          key(String(R.st[i].b));
+          key(String(R.st[i].a));
+          return true;
+        }
+        const w = R.w.find((w, i) => !R.st[i]);
+        if (w) w.forEach(d => key(String(d)));
+        return mir;
+      }, mir);
+      await p.waitForTimeout(60);
+    }
+    await p
+      .waitForFunction(() => $('over').classList.contains('on'), null, { timeout: 8000 })
+      .catch(() => {});
+    const r = await p.evaluate(() => ({
+      over: $('over').classList.contains('on'),
+      found: G.found,
+      mir: G.mir,
+      err: G.err,
+      st: JSON.parse(localStorage.getItem('chasse-v1'))
+    }));
+    const tous = nb.reduce((s, [, , l]) => s + l, 0);
+    if (!r.over || r.found !== tous || r.mir !== (mir ? 1 : 0) || r.err || r.st.tot !== 6)
+      throw new Error(`La chasse (${op}) : ${JSON.stringify(r)} (${tous} chemins)`);
+    if (errs.length) throw new Error(`La chasse (${op}) : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+  // Le mur nu et Sans repère : plus de cases vides que de briques, 12 briques quand même
+  {
+    const { ctx, p, errs } = await neuf('x');
+    for (const L of [2, 3]) {
+      await p.goto(url + 'mur.html');
+      await p.waitForTimeout(300);
+      await p.click(`#lvl [data-l="${L}"]`);
+      await evalMax(p, 'start()');
+      const w = await p.evaluate(() => ({
+        vides: G.wall.empty.length,
+        briques: G.wall.bricks.length,
+        posees: [...document.querySelectorAll('#wall .ln:not(.hd) span.br')].map(e => +e.dataset.c),
+        place: G.wall.bricks.every(v => G.wall.empty.some(([r, c]) => r * c === v))
+      }));
+      const bon = L === 2 ? w.vides === 21 && w.posees.every(c => c === 5 || c === 10) : w.vides === 27;
+      if (!bon || w.briques !== 12 || !w.place) throw new Error(`Le mur niveau ${L} : ${JSON.stringify(w)}`);
+      for (let n = 0; n < 12; n++) {
+        await p.waitForFunction(() => G && !G.lock, null, { timeout: 5000 });
+        await p.evaluate(() => {
+          const v = cur(),
+            h = [...document.querySelectorAll('#wall .hole')].find(e => e.dataset.r * e.dataset.c === v);
+          h.click();
+        });
+      }
+      await p.waitForSelector('#over.on', { timeout: 5000 });
+    }
+    if (errs.length) throw new Error(`Le mur : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+  // Rectangles : la ligne se glisse, les étapes suivent, le 1er chiffre la fixe
+  {
+    const { ctx, p, errs } = await neuf('x', { ls: { 'rect-v1': { lvl: { x: 1 } } } });
+    await p.goto(url + 'rectangles.html');
+    await p.waitForTimeout(300);
+    await evalMax(p, 'start()');
+    const r = await p.evaluate(() => {
+      G.rounds[0] = makeRound({ op: 'x', a: 7, b: 8, k: '7x8' }, 0, {});
+      G.n = 0;
+      nextRound();
+      const R = cur(),
+        avant = R.steps.map(s => s.v).join();
+      moveCut(5);
+      const apres = R.steps.map(s => s.v).join(),
+        but = $('goal').textContent;
+      String(R.steps[0].v).split('').forEach(key);
+      moveCut(2);
+      return { avant, apres, but, fixe: R.steps.map(s => s.v).join(), pick: G.pick };
+    });
+    if (r.apres !== '35,21,56' || r.fixe !== r.apres || !/7 × 8/.test(r.but) || r.pick)
+      throw new Error(`Rectangles, coupe au choix : ${JSON.stringify(r)}`);
+    if (errs.length) throw new Error(`Rectangles : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+  // Clash : 7 × 8 t'a piégé dans l'app : badge +10, et la troupe a 66 de force
+  {
+    const { ctx, p, errs } = await neuf('x', {
+      A: { facts: { '7x8': { box: 0, w: 2 } } },
+      ls: { 'clash-tables-v1': { tuto: 1, v: 2, diff: 'adapt', story: { top: 1, stars: {} } } }
+    });
+    await p.goto(url + 'clash.html');
+    await p.waitForTimeout(400);
+    const r = await p.evaluate(() => {
+      $('playBtn').click();
+      G.p.hand = [7, 8, 3, 4];
+      G.p.el = 20;
+      handKey = '';
+      tapCard(0);
+      ui();
+      const badge = [...document.querySelectorAll('#cards .card.frg')].map(c => +c.dataset.i).join();
+      tapCard(1);
+      deploy(0);
+      '56'.split('').forEach(key);
+      return {
+        badge,
+        force: G.troops
+          .filter(t => t.side === 'p')
+          .map(t => t.max)
+          .join(),
+        encore: fragile(7, 8)
+      };
+    });
+    if (r.badge !== '1' || r.force !== '66' || r.encore)
+      throw new Error(`Clash, cartes fragiles : ${JSON.stringify(r)}`);
+    if (errs.length) throw new Error(`Clash : ${errs.join(' | ')}`);
+    await ctx.close();
+  }
+});
+
+// version 114 : dans un défi, une compétence (une étape d'addition, par exemple) redonnait son dernier calcul raté
+// une fois sur deux : le même calcul revenait jusqu'à 11 fois sur 12, souvent à la suite. Maintenant, chaque calcul
+// une seule fois, et jamais deux fois de suite. Et le calcul en grand ne sort plus de la carte (« 46 ÷ 9 = 5 reste ? »)
+test('defi', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 320, height: 640 } });
+  const p = await app(ctx, url, '+');
+  const r = await p.evaluate(() => {
+    const out = [];
+    OPU['+'].forEach((u, i) => {
+      const ks = uKeysOf('+', i + 1);
+      for (const k of ks.filter(isSkill)) {
+        const it = opItem(k);
+        S.facts[k] = { box: 0, w: 2, s: 1, ex: it.a + ',' + it.b };
+      }
+      for (let n = 0; n < 20; n++) {
+        const L = noRepeat(itemsFor(ks, 12, 'Défi')),
+          c = {};
+        L.forEach((it, j) => {
+          c[itSig(it)] = (c[itSig(it)] || 0) + 1;
+          if (j && itSig(it) === itSig(L[j - 1])) out.push(`${u.id} : ${opQ(it)} deux fois de suite`);
+        });
+        const max = Math.max(...Object.values(c));
+        if (max > 1) out.push(`${u.id} : un calcul ${max} fois`);
+      }
+    });
+    // peu de calculs (3 pour 12 questions) : ils reviennent, mais jamais à la suite
+    const few = noRepeat(itemsFor(['2+3', '4+1', '5+2'], 12, 'Défi'));
+    few.forEach(
+      (it, j) => j && itSig(it) === itSig(few[j - 1]) && out.push(`3 calculs : ${opQ(it)} à la suite`)
+    );
+    return [...new Set(out)];
+  });
+  if (r.length) throw new Error(r.slice(0, 5).join(' ; '));
+  // un calcul trop grand pour la carte (mesure faite avant la police, par exemple) rapetisse
+  const f = await p.evaluate(() => {
+    S.op = ':';
+    save();
+    const t = OPU[':'].findIndex(u => u.sk === 'r') + 1;
+    startLesson(L.findIndex(l => l.type === 'c' && l.t === t));
+    $('qcard').style.setProperty('--qfs', '140px');
+    const it = Q.items[0];
+    showText(it);
+    const r = document.createRange();
+    r.selectNodeContents($('qText'));
+    return {
+      txt: $('qText').textContent,
+      w: r.getBoundingClientRect().width,
+      card: $('qcard').clientWidth - 32
+    };
+  });
+  if (!(f.w <= f.card)) throw new Error(`le calcul dépasse de la carte : ${JSON.stringify(f)}`);
+  // le test de départ ajoute en route des calculs plus longs (« 8900 − 1200 », « 69 ÷ 9 = ? reste ? ») : avant
+  // (v113), ils sortaient de la carte ; ils doivent tous tenir
+  await p.evaluate(() => {
+    S.pref = Object.assign({}, S.pref, { ops: ['x', '+', '-', ':'], calm: true });
+    S.place = { seed: { x: 1, '+': 1, '-': 1, ':': 1 } };
+    save();
+    startPlace();
+  });
+  const sortis = [];
+  for (let n = 0; n < 600; n++) {
+    const st = await p.evaluate(() => ({
+      quiz: $('quiz').classList.contains('on'),
+      lock: Q && Q.lock,
+      nb: $('nextBtn').style.display
+    }));
+    if (!st.quiz) break;
+    if (st.nb === 'block') await p.evaluate(() => next());
+    else if (!st.lock) {
+      const o = await p.evaluate(() => {
+        const C = $('qcard').getBoundingClientRect(),
+          rg = document.createRange();
+        rg.selectNodeContents($('qText'));
+        const R = rg.getBoundingClientRect(),
+          txt = $('qText').textContent;
+        String(opAns(Q.items[Q.i])).split('').forEach(key);
+        check();
+        return R.left < C.left || R.right > C.right ? txt : null;
+      });
+      if (o) sortis.push(o);
+    }
+    await p.waitForTimeout(20);
+  }
+  if (sortis.length) throw new Error(`test de départ, calculs hors de la carte : ${sortis.join(' ; ')}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 // en −, les révisions du programme du jour (la course) et son atelier restent en soustraction, même avec beaucoup
 // de × déjà joués ; la fin d'une séance montre ton canard (sa couleur, son chapeau), pas un canard tout jaune
 test('moncanard', async ({ b, url }) => {
@@ -1162,7 +1469,14 @@ test('horsligne', async ({ b, url }) => {
     r => r.serviceWorker() && !/sw\.js$/.test(r.url()) && demandes.push(r.url().replace(url, ''))
   );
   const pages = ['index.html', 'phare.html', 'peche.html?prog=0', 'bulles.html', 'rectangles.html'];
-  for (const page of pages.concat('cache.html', 'vraifaux.html', 'mur.html', 'clash.html')) {
+  for (const page of pages.concat(
+    'cache.html',
+    'vraifaux.html',
+    'mur.html',
+    'operation.html',
+    'chasse.html',
+    'clash.html'
+  )) {
     await p.goto(url + page);
     await p.waitForTimeout(250);
   }

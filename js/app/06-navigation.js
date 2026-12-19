@@ -293,7 +293,7 @@ document.addEventListener('keydown', e => {
   }
 });
 $('opSw').addEventListener('contextmenu', e => e.preventDefault());
-// l'onglet Jeux : La Pêche (? × ? = 36), Rectangles et Le mur servent pour la multiplication et la division ;
+// l'onglet Jeux : La Pêche (? × ? = 36), Rectangles, Le mur et La chasse au nombre servent pour la multiplication et la division ;
 // si les tuiles montrées sont en nombre impair, la dernière prend toute la largeur (pas de trou dans la grille)
 // Seuls les jeux de tes opérations sont montrés (Clash joue les quatre : il est toujours là).
 function renderGames() {
@@ -312,7 +312,9 @@ function renderGames() {
     ['rectNew', 'rect', 'rect-v1'],
     ['cacheNew', 'cache', 'cache-v1'],
     ['vfNew', 'vf', 'vf-v1'],
-    ['murNew', 'mur', 'mur-v1']
+    ['murNew', 'mur', 'mur-v1'],
+    ['qopNew', 'qop', 'qop-v1'],
+    ['chasseNew', 'chasse', 'chasse-v1']
   ])
     $(id).hidden = localStorage.getItem(k) != null || !!(tile && d.g === g);
   raceArt($('raceArt'));

@@ -27,6 +27,8 @@ const GNAME = {
   cache: 'Le nombre caché',
   vf: 'Vrai ou faux express',
   mur: 'Le mur',
+  qop: 'Quelle opération ?',
+  chasse: 'La chasse au nombre',
   clash: 'Clash des Tables',
   radeau: 'Le Radeau'
 };

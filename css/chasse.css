@@ -1,0 +1,612 @@
+/* La chasse au nombre : styles.
+   Un fond sable : en haut le nombre dans sa cible, le compteur et un rectangle par chemin trouvé ; en bas un
+   panneau blanc (noir en mode sombre) avec la phrase, le calcul composé, l'indice et les touches de 2 à 10.
+   Le menu suit le style des autres jeux (menu-jeux.css). */
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1c1c1e, #f5f5f7);
+  --mute: light-dark(#636366, #a1a1a8);
+  --line: light-dark(#e5e5ea, #3a3a3c);
+  --card: light-dark(#ffffff, #000000); /* le panneau du bas */
+  --card2: light-dark(#f5f5f7, #1c1c1e); /* les étapes, les touches */
+  --card3: light-dark(#ebebf0, #2c2c2e); /* une touche appuyée */
+  --paper: light-dark(#fff3d6, #241d10); /* le fond */
+  --ring: light-dark(#ff9f43, #c86f1c); /* la cible */
+  --ring2: light-dark(#ffc933, #b08a1c);
+  --curbg: light-dark(#fff6d6, #3a3214); /* l'étape en cours */
+  --okbg: light-dark(#e8f6ec, #15301f);
+  --okink: light-dark(#1f7a3e, #7fd6a0);
+  --red: light-dark(#d2463a, #ff8a80);
+  --redbg: light-dark(#fce3de, #4a1f1f);
+  --op: #ffc933; /* les cases, le bouton : la couleur de l'opération */
+  --gold: #ffc933;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  height: 100%;
+  height: 100dvh;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    500 17px/1.45 Nunito,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  background-color: var(--paper);
+}
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:focus-visible {
+  outline: 3px solid light-dark(#0a64d8, #8db8ff);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.screen.on {
+  display: flex;
+}
+
+/* ---------- menu ---------- */
+.backb {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 16px 0 10px;
+  border-radius: 22px;
+  font:
+    800 16px Nunito,
+    system-ui;
+  text-decoration: none;
+}
+.backb svg {
+  width: 22px;
+  height: 22px;
+}
+#menu {
+  overflow-y: auto;
+  padding: calc(env(safe-area-inset-top) + 66px) 16px calc(env(safe-area-inset-bottom) + 18px);
+}
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  border-radius: 999px;
+  background: var(--op);
+  color: #1c1c1e;
+  font:
+    900 20px Nunito,
+    system-ui,
+    sans-serif;
+}
+
+/* ---------- le jeu ---------- */
+#game {
+  padding: calc(env(safe-area-inset-top) + 10px) 0 0;
+}
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.quit {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  color: var(--ink);
+}
+.quit svg {
+  width: 22px;
+  height: 22px;
+}
+.ttl {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ttl b {
+  font-weight: 900;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dots {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.dots i {
+  width: 12px;
+  height: 6px;
+  border-radius: 3px;
+  background: light-dark(#f1dfb5, #3a3020);
+}
+.dots i.ok {
+  background: var(--okink);
+}
+.dots i.ok.bad {
+  background: var(--red);
+}
+.dots i.cur {
+  background: var(--op);
+}
+
+/* le haut : le nombre à chasser dans sa cible, le compteur, un rectangle par chemin */
+.board {
+  flex: 1 1 0;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(8px, 1dvh);
+  padding: min(12px, 1.6dvh) 16px;
+  overflow: hidden;
+}
+.target {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(84px, 14dvh, 118px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 8px var(--ring),
+    inset 0 0 0 16px var(--card),
+    inset 0 0 0 20px var(--ring2),
+    0 8px 22px light-dark(#a0721a26, #00000066);
+}
+.target b {
+  font-size: clamp(30px, 5.4dvh, 44px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.target.in {
+  animation: pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.target.done {
+  box-shadow:
+    inset 0 0 0 8px var(--okink),
+    inset 0 0 0 16px var(--card),
+    inset 0 0 0 20px var(--okink),
+    0 8px 22px light-dark(#1f7a3e33, #00000066);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+.left {
+  flex: none;
+  margin: 0;
+  font-size: min(15px, 2.1dvh);
+  font-weight: 900;
+  color: var(--mute);
+}
+.rects {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 10px;
+}
+.rc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: calc(50% - 5px);
+  max-width: 170px;
+  height: min(100%, 140px);
+  min-height: 70px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.rc svg {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.rc rect {
+  fill: var(--op);
+}
+.rc.given rect {
+  fill: light-dark(#d1d1d6, #48484a);
+}
+.rc.wait {
+  background: none;
+  border: 2px dashed light-dark(#e2c98f, #5a4a26);
+}
+.rc .rq {
+  flex: none;
+  font-size: min(17px, 2.4dvh);
+  font-weight: 900;
+}
+.rc.wait .rq {
+  color: var(--mute);
+}
+.rc.given .rq {
+  color: var(--mute);
+}
+.rc .mir {
+  font-style: normal;
+  color: light-dark(#c25e00, #ffb46b);
+}
+.rc.pop {
+  animation: pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+/* le panneau du bas : la phrase, les étapes, le pavé */
+.gsheet {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: min(12px, 1.5dvh);
+  padding: min(18px, 2.4dvh) 20px calc(env(safe-area-inset-bottom) + min(22px, 2.6dvh));
+  border-radius: 30px 30px 0 0;
+  background: var(--card);
+}
+.say {
+  margin: 0;
+  min-height: 2.7em;
+  text-align: center;
+  font-size: min(16px, 2.2dvh);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--mute);
+}
+.say b {
+  color: var(--ink);
+  font-weight: 900;
+}
+/* le calcul composé (« 4 × 6 = 24 ») et le bouton d'indice */
+.crow {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+.comp {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: min(52px, 6.5dvh);
+  padding: 0 12px;
+  border-radius: 16px;
+  background: var(--curbg);
+  box-shadow: inset 0 0 0 2px var(--op);
+  font: 900 min(22px, 3dvh) Nunito;
+  font-variant-numeric: tabular-nums;
+}
+.comp .slot {
+  display: grid;
+  place-items: center;
+  min-width: 1.9em;
+  height: 1.6em;
+  border-radius: 10px;
+  background: var(--card);
+}
+.comp .slot.cur {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.comp .x,
+.comp .eq {
+  color: var(--mute);
+}
+.comp.good {
+  background: var(--okbg);
+  box-shadow: inset 0 0 0 2px var(--okink);
+}
+.comp.bad {
+  background: var(--redbg);
+  box-shadow: inset 0 0 0 2px var(--red);
+  animation: shake 0.4s;
+}
+.comp.same {
+  box-shadow: inset 0 0 0 2px var(--mute);
+}
+.hint {
+  flex: none;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: var(--card2);
+  color: var(--ink);
+  font-size: min(15px, 2.1dvh);
+  font-weight: 900;
+}
+.hint:active {
+  transform: scale(0.96);
+}
+.pad.p12 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.pad button {
+  min-height: clamp(46px, 7dvh, 62px);
+  border-radius: 16px;
+  background: var(--card2);
+  font:
+    800 min(28px, 3.8dvh) Nunito,
+    system-ui,
+    sans-serif;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.pad button:active {
+  transform: scale(0.95);
+  background: var(--card3);
+}
+.pad .del {
+  color: var(--mute);
+}
+.pad .ok,
+.pad .ok:active {
+  background: var(--op);
+  color: #1c1c1e;
+}
+
+/* ---------- fin : une feuille comme dans l'app ---------- */
+#over {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: #00000059;
+}
+#over.on {
+  display: flex;
+}
+#over .sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: 28px 28px 0 0;
+  padding: 12px 20px calc(env(safe-area-inset-bottom) + 20px);
+  background: var(--card);
+  color: var(--ink);
+  text-align: center;
+  animation: up 0.3s ease-out;
+}
+#over .sheet::before {
+  content: '';
+  display: block;
+  width: 36px;
+  height: 5px;
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: light-dark(#d1d1d6, #3a3a3c);
+}
+@keyframes up {
+  from {
+    transform: translateY(60%);
+  }
+}
+.rstars {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 48px;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.rstars em {
+  font-style: normal;
+  color: light-dark(#e5e5ea, #3a3a3c);
+}
+.rstars em.y {
+  color: var(--gold);
+  animation: star 0.5s var(--d) both cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes star {
+  from {
+    transform: scale(0);
+  }
+}
+.res {
+  margin: 0;
+  font:
+    900 30px/1.1 Nunito,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.nrec {
+  margin: 4px 0 16px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--mute);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+.stats div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 20px;
+  background: var(--card2);
+}
+.stats b {
+  font: 900 24px/1.1 Nunito;
+  font-variant-numeric: tabular-nums;
+}
+.stats span {
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--mute);
+}
+.rev {
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: var(--card2);
+  text-align: left;
+}
+.rev h3 {
+  font: 900 16px Nunito;
+  margin: 0 0 2px;
+}
+.rev p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mute);
+}
+/* après la partie : ce qui a progressé (ou ce qu'il faut retenir), juste au-dessus de « À revoir » */
+.rev.les {
+  margin-bottom: 10px;
+}
+.rev.les p {
+  color: var(--ink);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.chips span {
+  background: var(--redbg);
+  color: var(--red);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-weight: 900;
+  font-size: 14px;
+}
+.coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--mute);
+}
+.coins:empty {
+  display: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+#over .btn {
+  min-height: 56px;
+  font-size: 19px;
+  text-decoration: none;
+  display: grid;
+  place-items: center;
+}
+#over .btn2 {
+  background: var(--card2);
+  color: var(--ink);
+  font-size: 18px;
+}
+
+/* très petits écrans : le pavé passe avant le dessin */
+@media (max-height: 560px) {
+  .board {
+    min-height: 120px;
+  }
+  .say {
+    min-height: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .target.in,
+  .rc.pop,
+  .comp.bad,
+  .rstars em.y,
+  #over .sheet {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* texte lu par les lecteurs d'écran, invisible à l'œil */
+.sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
