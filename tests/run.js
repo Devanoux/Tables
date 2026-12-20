@@ -2157,19 +2157,12 @@ test('audit-temps', async ({ b, url }) => {
   if (c.goal !== c.n || txt !== `0 / ${c.n}`)
     throw new Error(`course des révisions : ${JSON.stringify(c)} ${txt}`);
   await p.evaluate(() => leaveRace(true));
-  // les erreurs du jour : cochée seule s'il n'y en a pas ; sinon, une séance avec les calculs ratés
+  // plus d'étape « erreurs du jour » à la fin de la séance (version 117), même dans un programme déjà fixé
   const e = await p.evaluate(() => {
-    const P = prog(),
-      i = P.steps.findIndex(s => s.k === 'errs');
-    P.steps.slice(0, i).forEach(s => (s.done = true));
-    const seul = stepDone(P.steps[i]);
-    P.steps[i].done = false;
-    record({ op: 'x', a: 4, b: 7, t0: Date.now() - 3000 }, false, false, 'Test', 20);
-    const avec = stepDone(P.steps[i]);
-    runStep(P.steps[i], i);
-    return { seul, avec, quiz: Q && Q.items.some(it => it.a * it.b === 28), err: errsToday() };
+    S.prog.steps.push({ k: 'errs', n: 4, min: 1 });
+    return prog().steps.map(s => s.k);
   });
-  if (!e.seul || e.avec || !e.quiz) throw new Error(`erreurs du jour : ${JSON.stringify(e)}`);
+  if (e.includes('errs')) throw new Error(`erreurs du jour : ${JSON.stringify(e)}`);
   // une faute sur un calcul su depuis longtemps : il revient vite, sans repartir de zéro
   const f = await p.evaluate(() => {
     const T = TODAY(),

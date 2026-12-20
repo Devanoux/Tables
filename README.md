@@ -27,7 +27,7 @@ jour parmi les jeux de vitesse ; « garder la forme » donne la moitié du jeu d
 reste ensuite dans les opérations choisies (`S.pref.ops`, `myOps()`) : le bouton du milieu, ALL IN (seulement s'il y en
 a plusieurs), les jeux, Mon programme, le programme du jour et le test de départ. La séance remplit le temps
 choisi, en minutes réelles (`BUDGET`, `17-programme.js`) : des étapes plus longues, pas plus nombreuses (révisions, leçon,
-jeu sur la table du moment, atelier, les anciennes, les erreurs du jour, jeu du jour). Le nombre de calculs suit ton
+jeu sur la table du moment, atelier, les anciennes, jeu du jour ; plus de contrôle des erreurs à la fin : elles reviennent dans les révisions et le retour du soir). Le nombre de calculs suit ton
 rythme (`S.rh`) ; une étape peut demander plusieurs parties (`r`, « 2 parties » dans la liste) ; une partie jouée
 jusqu'au bout compte, quel que soit le score. Tout se change dans Réglages, « Ma séance ».
 

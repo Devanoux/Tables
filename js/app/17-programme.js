@@ -359,9 +359,7 @@ function buildProgram() {
       g = og.g === (mg && mg.g) ? ['vf', 'bulles', ...(calm() ? [] : ['race'])].find(x => x !== og.g) : og.g;
     steps.push({ k: 'old', op: wu.op, t: wu.t, play: g, n: 16, r: rounds(g, B.old), min: B.old });
   }
-  // 6. les erreurs du jour : à la fin, les calculs ratés aujourd'hui (s'il n'y en a pas, l'étape se coche seule)
-  if (B.errs && pool.length >= 6) steps.push({ k: 'errs', n: calcs(B.errs, 3), min: B.errs });
-  // 7. le jeu du jour, pour le plaisir (pas à 5 minutes)
+  // 6. le jeu du jour, pour le plaisir (pas à 5 minutes)
   if (B.game) {
     const g = pickGame(steps.map(st => st.play).filter(Boolean));
     steps.push({ k: 'game', g, n: g === 'clash' ? 1 : rounds(g, B.game), min: B.game });
@@ -513,18 +511,20 @@ const lessonKeys = e =>
     : uKeysOf(e.op, e.t);
 // Le temps de la séance (audit v93 : réglée sur 15 minutes, elle en durait 5). Des étapes plus longues, pas plus
 // nombreuses, en minutes réelles, selon ton temps par jour (S.pref.min) :
-//              rev  les  mix  hard  old  errs  game
-//   5 minutes  1,5  1,5  1,5   –     –   0,5    –
-//  10 minutes  2    2,5  1,5   1     –   1      2
-//  15 minutes  2,5  2,5  1,5   1,5  2,5  1      3,5
-//  20 minutes  3    2,5  1,5   2    4,5  1,5    5
+//              rev  les  mix  hard  old  game
+//   5 minutes  2    1,5  1,5   –     –    –
+//  10 minutes  3    2,5  1,5   1     –    2
+//  15 minutes  3,5  2,5  1,5   1,5  2,5  3,5
+//  20 minutes  4,5  2,5  1,5   2    4,5   5
 // rev : révisions ; les : la leçon, ou ce qui bloque ; mix : le jeu sur la table du moment ; hard : l'atelier ;
-// old : le mélange des anciennes ; errs : les erreurs du jour ; game : le jeu du jour.
+// old : le mélange des anciennes ; game : le jeu du jour. (Version 117 : plus d'étape « erreurs du jour » à la fin :
+// un contrôle en fin de séance n'avait pas de sens ; son temps va aux révisions, et les erreurs reviennent dans les
+// révisions des jours suivants et dans le retour du soir.)
 const BUDGET = {
-  5: { rev: 1.5, les: 1.5, mix: 1.5, hard: 0, old: 0, errs: 0.5, game: 0 },
-  10: { rev: 2, les: 2.5, mix: 1.5, hard: 1, old: 0, errs: 1, game: 2 },
-  15: { rev: 2.5, les: 2.5, mix: 1.5, hard: 1.5, old: 2.5, errs: 1, game: 3.5 },
-  20: { rev: 3, les: 2.5, mix: 1.5, hard: 2, old: 4.5, errs: 1.5, game: 5 }
+  5: { rev: 2, les: 1.5, mix: 1.5, hard: 0, old: 0, game: 0 },
+  10: { rev: 3, les: 2.5, mix: 1.5, hard: 1, old: 0, game: 2 },
+  15: { rev: 3.5, les: 2.5, mix: 1.5, hard: 1.5, old: 2.5, game: 3.5 },
+  20: { rev: 4.5, les: 2.5, mix: 1.5, hard: 2, old: 4.5, game: 5 }
 };
 // la part du temps pour les leçons selon ta forme (progMode) ; le reste garde ses proportions. On consolide : la moitié
 // du jeu du jour va à l'atelier.
@@ -533,7 +533,7 @@ function budget(mode = 'normal') {
   const B = Object.assign({ tot: prefMin() }, BUDGET[prefMin()]),
     les = Math.max(B.les, B.tot * LES_PART[mode]),
     f = (B.tot - les) / (B.tot - B.les);
-  for (const k of ['rev', 'mix', 'hard', 'old', 'errs', 'game']) B[k] *= f;
+  for (const k of ['rev', 'mix', 'hard', 'old', 'game']) B[k] *= f;
   B.les = les;
   if (mode === 'doux') {
     B.hard += B.game / 2;
@@ -573,6 +573,11 @@ function prog() {
     S[k] = fresh;
     save();
   }
+  // l'étape « erreurs du jour » n'existe plus (version 117) : retirée d'un programme déjà fixé aujourd'hui
+  if (S[k].steps.some(st => st.k === 'errs')) {
+    S[k].steps = S[k].steps.filter(st => st.k !== 'errs');
+    save();
+  }
   // jeux retirés (La Mosaïque, Le Radeau) : un programme déjà fixé aujourd'hui passe à Bulles
   for (const s of S[k].steps) if (s.k === 'game' && !GAMES[s.g]) Object.assign(s, { g: 'bulles', n: 1 });
   return S[k];
@@ -587,12 +592,6 @@ function stepDone(s) {
   if (s.k === 'lesson' && !unlockedOf(s.op, s.id)) {
     const P = S[PK()];
     if (P && P.steps.some(x => x.k === 'lesson' && x.miss && x !== s)) return (s.done = s.skip = true);
-  }
-  // les erreurs du jour : rien à refaire quand tu y arrives (les étapes d'avant faites, aucune erreur) : elle se coche
-  if (s.k === 'errs' && !errsToday().length) {
-    const P = S[PK()],
-      i = P ? P.steps.indexOf(s) : -1;
-    if (i >= 0 && P.steps.slice(0, i).every(stepDone)) return (s.done = true);
   }
   if (s.k === 'game' && S.gd && S.gd.d === TODAY() && S.gd.g && (S.gd.g[s.g] || 0) >= (s.n || 1))
     return (s.done = true);
@@ -680,16 +679,6 @@ function stepInfo(s) {
       x: `Ce que tu as appris avant, en commençant par le plus fragile. ${s.r > 1 ? `${s.r} parties.` : ''}`.trim(),
       min: m(2.5)
     };
-  if (s.k === 'errs') {
-    const n = errsToday().length;
-    return {
-      t: 'Réviser · tes erreurs du jour',
-      x: n
-        ? `${n} calcul${n > 1 ? 's' : ''} raté${n > 1 ? 's' : ''} aujourd'hui, à refaire avant qu'ils ne restent.`
-        : "Aucune erreur aujourd'hui pour l'instant : si tu n'en fais pas, cette étape se coche seule.",
-      min: m(1)
-    };
-  }
   if (s.k === 'hard') {
     const pr = pairsNow('*')[0];
     return {
@@ -1033,30 +1022,6 @@ function runStep(s, i) {
       ks = seen.filter(k => !own.includes(k));
     return playStep(s, i, byForget(ks.length >= 8 ? ks : seen).slice(0, s.n), 'Les anciennes', op);
   }
-  if (s.k === 'errs') {
-    // les calculs ratés aujourd'hui, avec les astuces ; s'il en manque, les plus fragiles
-    const e = errsToday().slice(0, s.n);
-    if (!e.length) {
-      s.done = true;
-      save();
-      return renderProgram();
-    }
-    const more =
-      e.length < 4
-        ? pickWeak(
-            pool.filter(k => !e.includes(k)),
-            4 - e.length
-          )
-        : [];
-    return startQuiz({
-      title: 'Erreurs du jour',
-      src: 'Programme du jour',
-      prog: i,
-      items: shuffle(e.map(k => item(k, 'Raté aujourd’hui')).concat(more.map(k => item(k, 'Révision')))),
-      hints: true,
-      retry: true
-    });
-  }
   if (s.k === 'hard') {
     // la porte d'une nouvelle unité : les calculs de son opération ; sinon, ceux de l'opération choisie
     const items = s.before
@@ -1102,12 +1067,6 @@ function progSuite() {
     i = progLeft(),
     s = i >= 0 && P.steps[i];
   if (!s || (s.k === 'lesson' && !unlockedOf(s.op, s.id))) return go('home');
-  // les erreurs du jour, sans erreur aujourd'hui : rien à faire, on passe
-  if (s.k === 'errs' && !errsToday().length) {
-    s.done = true;
-    save();
-    return progSuite();
-  }
   sfx('tap');
   runStep(s, i);
 }
