@@ -266,7 +266,7 @@ function buildFacts() {
       const [a, b] = k.split('x').map(Number);
       if (a >= 2 && b >= 2) add(a, b, 1);
     }
-    if (!m.size) for (const a of DIG) for (const b of DIG) if (a <= b && a <= 10) add(a, b, 1);
+    if (m.size < 4) for (const a of DIG) for (const b of DIG) if (a <= b && a <= 10) add(a, b, 1);
   } else if (T.length) {
     for (const t of T) for (const b of DIG) add(t, b, b === 10 ? 0.3 : 1);
   } else {
@@ -477,6 +477,8 @@ function newTarget(free, quiet) {
     G.miss.splice(mi, 1);
   } else {
     let c = FACTS.filter(x => !G.recent.includes(x.v));
+    // peu de nombres : au moins pas le même que juste avant (version 118)
+    if (!c.length) c = FACTS.filter(x => x.v !== G.recent[G.recent.length - 1]);
     if (!c.length) c = FACTS;
     f = wpick(c, x => x.w);
   }

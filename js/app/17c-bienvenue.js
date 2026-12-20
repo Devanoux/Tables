@@ -195,7 +195,7 @@ const OB_SCREENS = [
   () =>
     `${obEgg()}<h2>Comment on t'appelle&nbsp;?</h2><p>Ton pseudo, pour ton canard et pour jouer en ligne avec tes amis.</p><div class="field"><input id="obName" class="nocase" maxlength="16" placeholder="Ton pseudo" autocomplete="nickname" enterkeyhint="next" value="${esc(S.name || $('nameIn').value || '')}" /></div><p class="err" id="obErr"></p>`,
   () =>
-    `${obEgg()}<h2>On vérifie en quelques calculs</h2><p>Une opération à la fois, de plus en plus dur, à partir de ce que tu as touché. À la première erreur, on passe à la suivante&nbsp;: c'est normal. ${OB.calm ? 'Pas de chrono&nbsp;: prends ton temps.' : 'Un calcul juste compte, même lent.'}</p>`
+    `${obEgg()}<h2>On vérifie en quelques calculs</h2><p>Une opération à la fois, de plus en plus dur, à partir de ce que tu as touché. Tu as droit à une erreur par opération&nbsp;; à la deuxième, on passe à la suivante&nbsp;: c'est normal. ${OB.calm ? 'Pas de chrono&nbsp;: prends ton temps.' : 'Un calcul juste compte, même lent.'}</p>`
 ];
 function onbShow() {
   const last = obLast();

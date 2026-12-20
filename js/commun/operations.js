@@ -551,7 +551,8 @@ function opSkill(op, a, b, gap) {
       return s >= 100 ? '33' : '32';
     }
     if (s + g === 100 && s >= 10) return 'c100';
-    if (s % 10 === 0) return 'dz';
+    // un nombre rond, petit ou grand (15 + 30 aussi : avant, il était rangé dans « 22s »)
+    if (s % 10 === 0 || (g % 10 === 0 && s >= 10)) return 'dz';
     if (s < 10) return (g % 10) + s >= 10 ? '21r' : '21s';
     return (s % 10) + (g % 10) >= 10 ? '22r' : '22s';
   }

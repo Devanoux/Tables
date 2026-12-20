@@ -302,7 +302,7 @@ function renderGames() {
   const shown = [...document.querySelectorAll('#games .gtiles > .gtile')].filter(g => !g.hidden);
   shown.forEach((g, i) => g.classList.toggle('wide', shown.length % 2 === 1 && i === shown.length - 1));
   // lot D, D1 : le jeu qui aide pour ce qui coince en ce moment (memDiag, memoire.js), avec une pastille « Pour toi »
-  const d = memDiag(S, TODAY(), POOL());
+  const d = memDiag(S, TODAY(), POOL(), g => !(calm() && (g === 'peche' || g === 'race'))); // sans chrono : ni course ni Pêche
   document.querySelectorAll('#games .tag.pour').forEach(t => t.remove());
   const tile = d && document.querySelector(`#games [data-g="${d.g}"]`);
   if (tile) tile.insertAdjacentHTML('beforeend', '<span class="tag pour">Pour toi</span>');

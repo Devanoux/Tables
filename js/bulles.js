@@ -475,6 +475,7 @@ function ask() {
     G.miss.splice(mi, 1);
   } else {
     let c = FACTS.filter(x => avail.has(x.v) && !G.recent.includes(x.k));
+    if (!c.length) c = FACTS.filter(x => avail.has(x.v) && x.k !== G.recent[G.recent.length - 1]);
     if (!c.length) c = FACTS.filter(x => avail.has(x.v));
     if (c.length) {
       const vs = [...avail];

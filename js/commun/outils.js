@@ -47,3 +47,20 @@ function storeFail() {
   d.querySelector('button').onclick = () => d.remove();
   document.body.append(d);
 }
+// jamais deux fois de suite le même calcul dans une liste (version 118 : un jeu avec peu de calculs les redonnait à la
+// suite) : on la refait dans le même ordre, en plaçant d'abord le calcul qui finirait sinon forcément en double
+const calcSig = x => `${x.a}${x.op || 'x'}${x.b}${x.gap ? 'g' : ''}`;
+function sansSuite(l, sig = calcSig) {
+  const rest = l.slice(),
+    out = [];
+  while (rest.length) {
+    const last = out.length ? sig(out[out.length - 1]) : null,
+      n = {};
+    for (const x of rest) n[sig(x)] = (n[sig(x)] || 0) + 1;
+    let j = rest.findIndex(x => sig(x) !== last && n[sig(x)] * 2 > rest.length);
+    if (j < 0) j = rest.findIndex(x => sig(x) !== last);
+    out.push(rest.splice(Math.max(0, j), 1)[0]);
+  }
+  l.splice(0, l.length, ...out);
+  return l;
+}

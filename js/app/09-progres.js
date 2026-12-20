@@ -124,7 +124,7 @@ $('heat').onclick = e => {
 $('resetBtn').onclick = () =>
   confirmBox(
     'Tout effacer ?',
-    "Ton parcours, ta série de jours et tes stats seront supprimés (ton pseudo est gardé). Impossible d'annuler.",
+    "Ton parcours, ta série de jours, tes stats, tes pièces et tes habits seront supprimés (ton pseudo est gardé). Impossible d'annuler.",
     () => {
       // on garde le pseudo, les réglages, l'opération choisie et ton canard (audit v93 : après un « Tout effacer »
       // depuis +, le bouton du milieu disait « + » et le parcours montrait les tables)

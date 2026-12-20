@@ -110,8 +110,8 @@ function pickItems() {
     out = [];
   if (MIS) {
     const ms = MIS.keys.map(keyItem).filter(Boolean);
-    for (let i = 0; ms.length && out.length < N_RECT; i++) out.push(ms[i % ms.length]);
-    if (out.length >= N_RECT) return shuffle(out);
+    for (let i = 0; ms.length && out.length < N_RECT && i < ms.length * 2; i++) out.push(ms[i % ms.length]);
+    if (out.length >= N_RECT) return sansSuite(shuffle(out));
   }
   const pool = poolKeys(S)
     .map(keyItem)
@@ -121,7 +121,7 @@ function pickItems() {
     out.push(it);
     pool.splice(pool.indexOf(it), 1);
   }
-  return shuffle(out);
+  return sansSuite(shuffle(out));
 }
 const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) {

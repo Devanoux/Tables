@@ -77,19 +77,20 @@ function itemsFor(keys, n, label) {
   });
 }
 // jamais deux fois le même calcul de suite (une étape qui a peu de calculs les redonne, mais pas à la suite)
+// (version 118 : reconstruit dans l'ordre mélangé ; avant, avec 2 ou 3 calculs différents, le même revenait souvent
+// deux fois de suite)
 function noRepeat(items) {
-  const same = (x, y) => !!x && !!y && itSig(x) === itSig(y);
-  for (let i = 1; i < items.length; i++) {
-    if (!same(items[i], items[i - 1])) continue;
-    const j = items.findIndex(
-      (x, j) =>
-        j > i &&
-        !same(x, items[i - 1]) &&
-        !same(x, items[i + 1]) &&
-        !same(items[i], items[j - 1] === items[i] ? null : items[j - 1]) &&
-        !same(items[i], items[j + 1])
-    );
-    if (j > 0) [items[i], items[j]] = [items[j], items[i]];
+  const rest = items.slice(),
+    out = [];
+  while (rest.length) {
+    const last = out.length ? itSig(out[out.length - 1]) : null,
+      n = {};
+    for (const x of rest) n[itSig(x)] = (n[itSig(x)] || 0) + 1;
+    // un calcul qui reviendrait forcément deux fois de suite plus tard passe d'abord ; sinon le premier différent
+    let j = rest.findIndex(x => itSig(x) !== last && n[itSig(x)] * 2 > rest.length);
+    if (j < 0) j = rest.findIndex(x => itSig(x) !== last);
+    out.push(rest.splice(Math.max(0, j), 1)[0]);
   }
+  items.splice(0, items.length, ...out);
   return items;
 }

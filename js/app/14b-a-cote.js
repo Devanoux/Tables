@@ -314,7 +314,7 @@ async function acAnswer(code) {
   await LAN.pc.setRemoteDescription({ type: 'answer', sdp: acSdp(d, 'answer') });
   setTimeout(() => {
     if (LAN.step === 'gwait' && !(R && R.joined))
-      acState('Pas de connexion. Vérifiez que vous êtes sur le même Wi-Fi, puis recommencez.', false, true);
+      acState('Pas de connexion. Vérifie que tu es sur le même Wi-Fi, puis recommence.', false, true);
   }, 12000);
 }
 // on quitte : tout se ferme

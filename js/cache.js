@@ -115,11 +115,11 @@ function makeRounds(L) {
     const out = [];
     if (MIS) {
       const ms = MIS.keys.map(keyItem).filter(Boolean);
-      for (let i = 0; ms.length && out.length < 10; i++)
+      for (let i = 0; ms.length && out.length < 10 && i < ms.length * 2; i++)
         out.push(ms[i % ms.length].k === ':@mf' ? keyItem(':@mf') : ms[i % ms.length]);
     }
     if (out.length < 10) out.push(...drawFacts(poolKeys(S), 10 - out.length, F));
-    return shuffle(out).map(round1);
+    return sansSuite(shuffle(out)).map(round1);
   }
   if (OPR === '+' || OPR === '-') return shuffle(Array.from({ length: 8 }, (_, i) => roundBig(L, i)));
   // × et ÷ : les tables à ton niveau (les fragiles d'abord) servent de cœur aux grands calculs

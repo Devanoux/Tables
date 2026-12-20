@@ -11,6 +11,7 @@ function load() {
   } catch (e) {}
   S = Object.assign(blank(), raw || {});
   if (!S.path) S.path = {};
+  if (!S.facts || typeof S.facts !== 'object') S.facts = {}; // une sauvegarde abîmée ne bloque plus l'app
   // v91 : une seule opération préférée (pref.op, « * » pour tout) → la liste de celles que tu travailles
   if (S.pref && !Array.isArray(S.pref.ops) && S.pref.op) {
     S.pref.ops = S.pref.op === '*' ? [...OPLIST] : [S.pref.op];

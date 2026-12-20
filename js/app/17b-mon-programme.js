@@ -270,7 +270,11 @@ function placeCalc(op, i, avoid) {
   let it;
   for (let n = 0; n < 60; n++) {
     it = st.g ? Object.assign({ op }, st.g()) : uItemOf(op, t);
-    if ((!st.f || st.f(it)) && !(avoid && it.a === avoid.a && it.b === avoid.b)) break;
+    if (
+      (!st.f || st.f(it)) &&
+      !(avoid && ((it.a === avoid.a && it.b === avoid.b) || (it.a === avoid.b && it.b === avoid.a)))
+    )
+      break;
   }
   const name = cap(PLACE_NAME[op].replace(/^les /, ''));
   return Object.assign(it, { op, pu: op + '|' + t, step: i, label: `${name} · de plus en plus dur` });
@@ -415,12 +419,12 @@ function placeCard() {
 // fermée (« bien en tête : 0 sur 9 » juste après un test réussi) : 3 jours sans rien de nouveau (version 110).
 function placeMem(op, t, fragile) {
   const T = TODAY(),
-    keys = op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t);
+    keys = op === 'x' ? Array.from({ length: 9 }, (_, n) => ck(t, n + 2)) : uKeysOf(op, t),
+    sc = fragile ? 2 : 3; // juste mais lent au test : fragile, à revoir dès demain
   for (const k of keys) {
     const f = S.facts[k] || (S.facts[k] = { ok: 0, err: 0, w: 0, box: null, next: null });
-    if (f.s != null) continue;
-    // juste mais lent au test : fragile, à revoir dès demain
-    const sc = fragile ? 2 : 3;
+    // déjà vu avant aujourd'hui, raté au test, ou déjà plus solide : on garde sa mémoire ; juste au test : 3 jours aussi
+    if (f.s != null && (f.lr !== T || f.box === 0 || f.s >= sc)) continue;
     Object.assign(f, { s: sc, df: 5, lr: T, box: memBox(sc), next: wkAdd(T, fragile ? 1 : 3) });
   }
 }

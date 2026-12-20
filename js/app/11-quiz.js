@@ -450,7 +450,9 @@ function finish() {
               : 'Leçon terminée, la suivante est débloquée.'
             : newly
               ? 'Tu as terminé tout le parcours !'
-              : 'Séance terminée.') + streakTxt;
+              : progRun != null && progLeft() >= 0
+                ? 'Étape faite.' // la séance du jour continue (« Étape suivante » juste en dessous)
+                : 'Séance terminée.') + streakTxt;
   $('kScore').textContent = Q.first + '/' + Q.total;
   $('kTime').textContent = fmt(secs);
   $('kStreak').textContent = S.streak;

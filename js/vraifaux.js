@@ -94,7 +94,8 @@ function pickItems() {
     };
   if (MIS) {
     const ks = MIS.keys.filter(k => plain(opItem(k)));
-    for (let i = 0; ks.length && out.length < N_CARD; i++) add(plain(opItem(ks[i % ks.length])));
+    for (let i = 0; ks.length && out.length < N_CARD && i < ks.length * 2; i++)
+      add(plain(opItem(ks[i % ks.length])));
   }
   for (let n = 0; out.length < N_CARD && n < 60; n++) add(oneItem(S, used));
   // rien à ton niveau dans cette opération (cas rare) : les tables de 2 à 5, en × ou en ÷
@@ -104,7 +105,7 @@ function pickItems() {
     add(OPR === ':' ? { op: ':', a: b * h, b } : { op: 'x', a: b, b: h });
   }
   for (let i = 0, m = out.length; out.length < N_CARD; i++) add(out[i % m]); // peu de calculs : on en reprend
-  return shuffle(out).slice(0, N_CARD);
+  return sansSuite(shuffle(out).slice(0, N_CARD));
 }
 const shuffle = a => {
   for (let i = a.length - 1; i > 0; i--) {

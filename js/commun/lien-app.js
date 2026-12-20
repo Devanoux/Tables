@@ -55,7 +55,10 @@ function appDay(game) {
     T = dkey();
   if (game) {
     if (!S.gd || S.gd.d !== T) S.gd = { d: T, g: {} };
-    S.gd.g[game] = (S.gd.g[game] || 0) + 1;
+    // une partie jouée pour une autre étape de la séance (?prog) ne compte pas pour le jeu du jour (version 118)
+    // (All in ouvre aussi les jeux avec ?prog, mais sans étape : S.mis.i = -1, et compte)
+    if (!(/[?&]prog\b/.test(location.search) && S.mis && S.mis.i >= 0))
+      S.gd.g[game] = (S.gd.g[game] || 0) + 1;
     wkGame(S, game);
   }
   if (game && APP_FREE) appNextPaint(appFreeLeft(S, game));
@@ -190,6 +193,8 @@ function appMissionUI(M, { after, hide = [], back }) {
     a.className = back.className;
     a.href = './';
     a.textContent = 'Accueil';
+    // un lien qui ressemble au bouton qu'il remplace (pas souligné, texte au milieu)
+    a.style.cssText = 'text-decoration:none;display:flex;align-items:center;justify-content:center';
     back.replaceWith(a);
   }
 }

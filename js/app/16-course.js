@@ -30,7 +30,7 @@ function startSolo(mis = null) {
     lvl: rlvl().id,
     mis,
     // ALL IN : la course mélange les calculs de tes quatre opérations (allKeys, 06-navigation.js)
-    all: !mis && ALL() && allKeys(null).length >= 4 ? allKeys(null, 30) : null,
+    all: !mis && ALL() && allKeys(null).length >= 12 ? allKeys(null, 30) : null,
     tables: mis ? [] : okTabs(S.raceTables),
     players: [
       { id: 'me', pseudo: S.name || 'Toi', color, host: true },
@@ -156,8 +156,9 @@ function makeQs(seed, weak, tables, max = 12, allow = null) {
     tries = 0;
   while (q.length < 80) {
     let a, b;
-    if (weak && weak.length >= 4 && q.length % 3 === 2)
-      [a, b] = weak[((q.length / 3) | 0) % weak.length].split('x').map(Number);
+    const wk =
+      weak && weak.length >= 4 && q.length % 3 === 2 ? weak[((q.length / 3) | 0) % weak.length] : null;
+    if (wk && !recent.includes(ck(...wk.split('x').map(Number)))) [a, b] = wk.split('x').map(Number);
     else if (T) {
       if (!bag.length) {
         for (const t of T) for (const n of BT) bag.push([t, n]);
@@ -388,7 +389,7 @@ function finishRace() {
   sendRoom('fin', { ms });
   track('done');
   dayDone();
-  playedGame('race'); // compte pour le programme du jour
+  playedGame('race', !!R.mis); // compte pour le programme du jour (pas une course d'une autre étape)
   R.les = memLesson(R.snap, S); // D2 : ce qui a progressé pendant la course (memoire.js)
   $('rfix').textContent = '';
   $('rq').textContent = 'Arrivé !';

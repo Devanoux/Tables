@@ -795,8 +795,10 @@ test('lotd', async ({ b, url }) => {
   if (!/calcul miroir/.test(ban))
     throw new Error('Rectangles : le bandeau du programme ne dit pas pourquoi : ' + ban);
   await evalMax(p, 'start()');
-  const ks = await p.evaluate(() => [...new Set(G.rounds.map(R => R.it.k))].sort().join());
-  if (ks !== '6x7,7x8,7x9') throw new Error('Rectangles : pas les calculs du programme : ' + ks);
+  // tous les calculs du programme (le jeu complète avec les siens : chacun 2 fois au plus, version 118)
+  const ks = await p.evaluate(() => [...new Set(G.rounds.map(R => R.it.k))]);
+  if (!['6x7', '7x8', '7x9'].every(k => ks.includes(k)))
+    throw new Error('Rectangles : pas les calculs du programme : ' + ks);
   for (let n = 0; n < 300; n++) {
     if (await p.evaluate(() => $('over').classList.contains('on'))) break;
     await p.evaluate(() => {
@@ -996,10 +998,9 @@ test('vf', async ({ b, url }) => {
       await p.goto(url + 'vraifaux.html?prog=0');
       await p.waitForTimeout(300);
       await evalMax(p, 'start()');
-      const ks = await p.evaluate(() =>
-        [...new Set(G.cards.map(c => opKey('+', c.it.a, c.it.b)))].sort().join()
-      );
-      if (ks !== '6+7,8+9') throw new Error('Vrai ou faux : pas les calculs du programme : ' + ks);
+      const ks = await p.evaluate(() => [...new Set(G.cards.map(c => opKey('+', c.it.a, c.it.b)))]);
+      if (!['6+7', '8+9'].every(k => ks.includes(k)))
+        throw new Error('Vrai ou faux : pas les calculs du programme : ' + ks);
     }
     await ctx.close();
   }
@@ -1830,6 +1831,186 @@ test('course-variee', async ({ b, url }) => {
   });
   if (!(d.diff >= 8) || d.suite) throw new Error(`course des révisions : ${JSON.stringify(d)}`);
   sansErreur(p);
+  await ctx.close();
+});
+
+// ALL IN, onglet Jeux : un jeu reçoit les calculs de tes opérations (allKeys), mais n'en sait jouer que certains
+// (Rectangles, La Pêche : pas de × 1 ; Vrai ou faux, Le nombre caché : pas les compétences). Avec la table de 1 vue et
+// 2 × 7 raté, la partie entière ne posait que 2 × 7 (8 rectangles, 10 manches, 12 cartes, l'étang « = 14 »).
+test('allin-jeux', async ({ b, url }) => {
+  const LIST = {
+    rect: `pickItems().map(it => it.a + it.op + it.b)`,
+    cache: `makeRounds(1).map(r => JSON.stringify(r.jump || r))`,
+    vf: `pickItems().map(it => it.a + it.op + it.b)`,
+    peche: `(buildFacts(), FACTS.map(f => f.k))`
+  };
+  const ko = [];
+  for (const g of Object.keys(LIST)) {
+    const { ctx, p } = await neuf(b, url, { ops: ['x', ':'], done: ['t1-d'], S0: { all: true } });
+    await p.evaluate(() => {
+      opRecord(S, 'x', 2, 7, false, 4000, 'Jeu');
+      save();
+      go('games');
+    });
+    await Promise.all([p.waitForNavigation(), p.click(`a.gtile[data-g="${g}"]`)]);
+    await p.waitForTimeout(400);
+    const r = await p.evaluate(c => {
+      const l = eval(c),
+        n = {};
+      l.forEach(x => (n[x] = (n[x] || 0) + 1));
+      return { mis: !!MIS, diff: Object.keys(n).length, max: Math.max(...Object.values(n)) };
+    }, LIST[g]);
+    // 4 calculs différents au moins (ou plus de mission : le jeu s'ouvre comme d'habitude)
+    if (r.mis && r.diff < 4) ko.push(`${g} : ${JSON.stringify(r)}`);
+    sansErreur(p);
+    await ctx.close();
+  }
+  if (ko.length) throw new Error('le même calcul toute la partie : ' + ko.join(' ; '));
+});
+
+// ALL IN, 4 calculs vus (ici en ÷) : la course libre (menu Canard Race, ou le jeu du jour) ne posait qu'eux, chacun
+// 5 fois sur les 20 de la course (misQs(allKeys), 16-course.js). Elle doit rester variée, comme hors ALL IN.
+test('course-allin', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '+', '-', ':'], S0: { all: true, op: ':' } });
+  const r = await p.evaluate(() => {
+    for (const [a, b] of [
+      [60, 6],
+      [56, 7],
+      [42, 6],
+      [81, 9]
+    ])
+      opRecord(S, ':', a, b, false, 4000, 'Jeu');
+    save();
+    startSolo();
+    const q = R.qs.slice(0, rGoal()).map(opQ),
+      o = {
+        diff: new Set(q).size,
+        suite: q.some((x, j) => j && x === q[j - 1]),
+        ex: q.slice(0, 8).join(' | ')
+      };
+    leaveRace(true);
+    return o;
+  });
+  if (r.diff < 8 || r.suite) throw new Error(`course ALL IN : ${JSON.stringify(r)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// Canard Race en × avec des calculs fragiles : « jamais le même calcul deux fois de suite » (makeQs). Le calcul
+// fragile (une question sur trois) venait juste après lui-même quand le tirage d'avant était tombé dessus : la boucle
+// « recent » le reprenait 30 fois sans en changer, puis le posait quand même.
+test('course-fragiles', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x'] });
+  const r = await evalMax(
+    p,
+    `const out = [];
+     for (const weak of [['3x4', '5x6', '6x7', '7x8', '8x9'], ['2x3', '2x4', '2x5', '2x6']])
+       for (const allow of [null, [2, 3]])
+         for (let s = 1; s <= 200; s++) {
+           const q = makeQs(s, weak, [], 10, allow);
+           const j = q.findIndex((x, j) => j && ck(x.a, x.b) === ck(q[j - 1].a, q[j - 1].b));
+           if (j > 0) out.push(\`graine \${s} : \${q[j].a} × \${q[j].b} deux fois de suite\`);
+         }
+     out`,
+    8000
+  );
+  if (r.length) throw new Error(`${r.length} courses : ${r.slice(0, 3).join(' ; ')}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// Chaque étape de la séance, pour des profils limites (tout neuf ; 1 calcul vu ; 5 vus, juste sous le seuil de 6 ;
+// une seule opération ou les quatre ; ALL IN ; sans chrono) : pas d'erreur, pas de boucle infinie, une course ou un
+// quiz jamais vide ni avec deux fois le même calcul de suite, une course variée, un jeu qui reçoit 4 calculs au moins.
+test('seance-limites', async ({ b, url }) => {
+  const OPS4 = ['x', '+', '-', ':'],
+    EX = {
+      x: [
+        [6, 7],
+        [7, 8],
+        [8, 9],
+        [3, 4],
+        [5, 6]
+      ],
+      '+': [
+        [8, 5],
+        [7, 6],
+        [9, 4],
+        [6, 6],
+        [5, 8]
+      ],
+      '-': [
+        [13, 6],
+        [12, 5],
+        [15, 7],
+        [11, 4],
+        [14, 8]
+      ],
+      ':': [
+        [60, 6],
+        [56, 7],
+        [42, 6],
+        [36, 4],
+        [81, 9]
+      ]
+    },
+    PROFILS = [];
+  for (const ops of [['x'], [':'], OPS4])
+    for (const all of ops.length > 1 ? [false, true] : [false])
+      for (const op of ops.length > 1 ? [':', '-'] : ops)
+        for (const nb of [0, 1, 5]) PROFILS.push({ ops, all, op, nb, calm: nb === 1 && all });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  // un jeu ouvert par la séance : la page reste là (réponse 204), on lit la mission (S.mis)
+  await ctx.route(/\.html\?(prog|suite)/, r => r.fulfill({ status: 204, body: '' }));
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.goto(url + 'index.html');
+  const ko = [];
+  for (const pr of PROFILS) {
+    const nom = `${pr.ops.join('')} ALL=${pr.all} ${pr.nb} vus en ${pr.op}${pr.calm ? ' calme' : ''}`;
+    const r = await evalMax(
+      p,
+      `(() => {
+        const pr = ${JSON.stringify(pr)}, EX = ${JSON.stringify(EX)};
+        localStorage.setItem(KEY, JSON.stringify(Object.assign(blank(), { name: 'T', op: pr.op, all: pr.all,
+          dna: 'k3x9a1z', hatch: '2026-01-01', pref: { ops: pr.ops, min: 20, calm: pr.calm }, place: { skip: 1 }, migP: 1 })));
+        load();
+        for (const [a, b] of EX[pr.op].slice(0, pr.nb)) opRecord(S, pr.op, a, b, false, 4000, 'Jeu');
+        S.prog = null;
+        prog();
+        save();
+        const snap = localStorage.getItem(KEY), out = [];
+        S.prog.steps.forEach((st, i) => {
+          if (st.k === 'lesson' || (st.k === 'game' && st.g !== 'race')) return;
+          localStorage.setItem(KEY, snap);
+          load();
+          const m0 = JSON.stringify(S.mis || null);
+          runStep(S.prog.steps[i], i);
+          const course = !!(R && R.qs && R.qs.length),
+            qs = course ? R.qs.slice(0, rGoal()) : $('quiz').classList.contains('on') ? Q.items : null;
+          if (R) leaveRace(true);
+          go('home');
+          const nom = st.k + (st.play || st.g ? ':' + (st.play || st.g) : '');
+          if (qs) {
+            const l = qs.map(opQ);
+            if (!l.length) out.push(nom + ' : vide');
+            if (l.some((x, j) => j && x === l[j - 1])) out.push(nom + ' : deux fois de suite (' + l.join(' | ') + ')');
+            if (l.length >= 8 && new Set(l).size < (course ? 8 : 4)) out.push(nom + ' : ' + new Set(l).size + ' calculs');
+          } else if (JSON.stringify(S.mis || null) !== m0) {
+            // une compétence (« :@mf ») donne un calcul différent à chaque fois : elle compte pour 4
+            if (S.mis.keys.reduce((n, k) => n + (isSkill(k) ? 4 : 1), 0) < 4) out.push(nom + ' : jeu ' + S.mis.g + ' avec ' + S.mis.keys.join(' '));
+          } else out.push(nom + ' : rien ne se lance');
+        });
+        return out;
+      })()`,
+      8000
+    );
+    await p.waitForTimeout(100);
+    r.forEach(x => ko.push(`${nom} · ${x}`));
+  }
+  if (p.errs.length) ko.push('erreurs JavaScript : ' + p.errs.join(' | '));
+  if (ko.length) throw new Error(`${ko.length} problèmes : ${ko.slice(0, 6).join(' ; ')}`);
   await ctx.close();
 });
 

@@ -119,7 +119,7 @@ function mixGame(op, t) {
     small = tab || ((op === '+' || op === '-') && !!OPU[op][t - 1].f),
     all = op === 'x' ? t > 1 : OPU[op][t - 1].sk !== 'r',
     can = g => g === 'bulles' || (g === 'cache' ? small : g === 'vf' ? all : tab),
-    d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && can(g));
+    d = memDiag(S, TODAY(), op, g => !!JEUX[g].mis && can(g) && !(calm() && (g === 'peche' || g === 'race')));
   if (d) return { g: d.g, ty: d.ty };
   const l = ['bulles', 'peche', 'rect', 'cache', 'vf', 'mur'].filter(
     g => can(g) && !(calm() && g === 'peche')
@@ -130,7 +130,10 @@ const SPEED = ['peche', 'vf', 'bulles', 'race'];
 // le jeu du jour, pour le plaisir : Clash le week-end, sinon un jeu que la séance n'a pas encore utilisé
 function pickGame(used) {
   const day = new Date().getDay(); // 0 = dimanche
-  if (unitsSeen() < 3) return calm() ? 'bulles' : 'race'; // débutant : la course n'utilise que ce qu'on a vu
+  // débutant : la course n'utilise que ce qu'on a vu ; un jeu que la séance n'a pas déjà pris (version 118 : les
+  // parties de l'étape d'avant, dans le même jeu, cochaient aussi le jeu du jour)
+  if (unitsSeen() < 3)
+    return (calm() ? ['bulles', 'vf'] : ['race', 'bulles', 'vf']).find(g => !used.includes(g)) || 'bulles';
   // Le Phare (grands calculs en étapes) : seulement à partir du niveau 3 de Mon programme ;
   // La Pêche : une fois quelques tables de × vues
   if (day === 0 || day === 6) return 'clash';
@@ -306,8 +309,15 @@ function buildProgram() {
     if (gs && !plan.length) gm = lesB - hm;
     // la table de 1 se fait en une leçon : la table de 2 suit le même jour, et c'est elle qu'on joue
     // (dans le fil mixte, d'autres opérations passent entre les deux : on la prend dans le parcours des ×)
-    const i1 = plan.findIndex(e => e.id === 't1-d');
-    if (i1 >= 0 && !isDone('t2-d') && !plan.some(e => e.id === 't2-d') && LOF.x.some(l => l.id === 't2-d'))
+    const i1 = plan.findIndex(e => e.id === 't1-d'),
+      t2 = LOF.x.find(l => l.id === 't2-d');
+    if (
+      i1 >= 0 &&
+      t2 &&
+      !isDone('t2-d') &&
+      !plan.some(e => e.id === 't2-d') &&
+      LOF.x.some(l => l.id === 't2-d')
+    )
       plan.splice(
         i1 + 1,
         0,
@@ -374,6 +384,18 @@ function buildProgram() {
   if (rv && tot() > B.tot + 0.5) {
     rv.min = Math.max(1, rv.min - (tot() - B.tot));
     rv.n = calcs(rv.min);
+  }
+  // encore bien trop long (version 118) : on garde la première leçon, les suivantes attendent demain (avec leur
+  // entraînement « avant »)
+  for (let i = steps.length - 1; i >= 0 && tot() > B.tot + 1.5; i--) {
+    const st = steps[i];
+    if (st.k !== 'lesson' || steps.findIndex(x => x.k === 'lesson') === i) continue;
+    steps.splice(i, 1);
+    const h = steps.findIndex(x => x.k === 'hard' && x.before && x.before[1] === st.id);
+    if (h >= 0) {
+      steps.splice(h, 1);
+      i--;
+    }
   }
   // ce qui n'a pas trouvé sa place (pas d'atelier, pas encore d'anciennes : au début surtout) va pour moitié au jeu
   // sur la table du moment (plus de parties), le reste au jeu du jour ou aux révisions
@@ -469,12 +491,16 @@ function pickLessons(ni, lesB, { mode, back, late, noNew }) {
         pr = i > 0 && LOF[e.op][i - 1];
       return !pr || isDone(pr.id) || (on.has(pr.id) && !stuckL(pr));
     };
+  // les LOOK prochaines cases du fil dans TES opérations (version 118 : les cases des opérations non choisies
+  // comptaient aussi, et une leçon prête un peu plus loin restait hors de vue derrière un défi raté)
+  const near = [];
+  for (let j = ni, c = 0; j < FIL.length && c <= LOOK; j++) if (isMine(FIL[j].op)) (near.push(j), c++);
   let used = 0,
     news = 0;
-  for (let j = ni; j < FIL.length && j <= ni + LOOK; j++) {
+  for (const j of near) {
     const e = FIL[j],
       m = lesMin(e);
-    if (!isMine(e.op) || isDone(e.id) || on.has(e.id) || !ready(e)) continue;
+    if (isDone(e.id) || on.has(e.id) || !ready(e)) continue;
     if (plan.length && used + m / 2 > lesB) break;
     if (e.type === 'd') {
       if (back || noNew || (news && mode === 'doux')) continue;
@@ -490,9 +516,9 @@ function pickLessons(ni, lesB, { mode, back, late, noNew }) {
   // la suivante dans le fil, même porte fermée (l'entraînement de la porte vient alors avant). Pas après une vraie
   // pause, ni quand on rattrape (noNew) : alors seulement les leçons des unités déjà commencées.
   if (!plan.some(e => !stuckL(e)))
-    for (let j = ni; j < FIL.length && j <= ni + LOOK; j++) {
+    for (const j of near) {
       const e = FIL[j];
-      if (!isMine(e.op) || isDone(e.id) || on.has(e.id) || !ready(e) || stuckL(e)) continue;
+      if (isDone(e.id) || on.has(e.id) || !ready(e) || stuckL(e)) continue;
       if (e.type === 'd' && (back || noNew)) continue;
       plan.push(e);
       break;
@@ -726,7 +752,7 @@ function eveHTML() {
   if (!e.length) return '';
   const n = Math.min(EVE.n, e.length),
     ch = e
-      .slice(0, 6)
+      .slice(0, n) // autant de calculs montrés qu'annoncés (avant : « 7 calculs » et 6 montrés)
       .map(k => `<span>${nbOp(opQ(opItem(k)))}</span>`)
       .join('');
   return `<div class="eve"><small>Retour du soir</small><svg class="eve-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
@@ -1012,15 +1038,23 @@ function runStep(s, i) {
       mineK = own.length > 1 ? pickWeak(own, s.first ? own.length : 6) : own,
       rest = s.first
         ? []
-        : byForget(seen.filter(k => !mineK.includes(k) && keyOp(k) === s.op)).slice(0, s.n - mineK.length);
+        : // les calculs vus de l'opération de l'étape (version 118 : pris dans l'opération du début de séance, souvent
+          // vide quand la leçon était dans une autre opération)
+          byForget(
+            trainPool(s.op).filter(k => S.facts[k] && S.facts[k].s != null && !mineK.includes(k))
+          ).slice(0, s.n - mineK.length);
     return playStep(s, i, [...mineK, ...rest], 'Jouer · ' + uShort(s.op, s.t), s.op);
   }
   if (s.k === 'old') {
     // ce que tu as appris avant, le plus près d'être oublié d'abord (sans la table du moment, déjà jouée)
     const mx = (S[PK()] || { steps: [] }).steps.find(x => x.k === 'mix'),
       own = mx ? uKeysOf(mx.op, mx.t) : [],
-      ks = seen.filter(k => !own.includes(k));
-    return playStep(s, i, byForget(ks.length >= 8 ? ks : seen).slice(0, s.n), 'Les anciennes', op);
+      // le jeu a été choisi pour l'opération de l'étape (s.op) : ses calculs viennent d'elle (version 118 : la Pêche
+      // recevait des soustractions et jouait alors d'autres tables)
+      so = s.op || op,
+      sSeen = so === op ? seen : trainPool(so).filter(k => S.facts[k] && S.facts[k].s != null),
+      ks = sSeen.filter(k => !own.includes(k));
+    return playStep(s, i, byForget(ks.length >= 8 ? ks : sSeen).slice(0, s.n), 'Les anciennes', so);
   }
   if (s.k === 'hard') {
     // la porte d'une nouvelle unité : les calculs de son opération ; sinon, ceux de l'opération choisie
@@ -1100,9 +1134,10 @@ function progAfterQuiz(q) {
   save();
 }
 // un jeu de l'app (Canard Race) note qu'on y a joué aujourd'hui, comme le font les autres jeux (lien-app.js)
-function playedGame(g) {
+// mis : une partie jouée pour une autre étape de la séance, qui ne coche pas le jeu du jour (version 118)
+function playedGame(g, mis) {
   if (!S.gd || S.gd.d !== TODAY()) S.gd = { d: TODAY(), g: {} };
-  S.gd.g[g] = (S.gd.g[g] || 0) + 1;
+  if (!mis) S.gd.g[g] = (S.gd.g[g] || 0) + 1;
   wkGame(S, g);
   save();
 }

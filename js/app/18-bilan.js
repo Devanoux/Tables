@@ -34,7 +34,8 @@ const GNAME = {
 };
 const nf = x => String(x).replace('.', ',');
 const plur = (n, s, p = s + 's') => (n > 1 ? p : s);
-const fact = k => opLabel(k, S.facts[k]);
+// une compétence (« Les dizaines ») : son nom, pas un exemple (ses erreurs viennent de calculs différents)
+const fact = k => (isSkill(k) ? opSkName(keyOp(k), k.split('@')[1]) : opLabel(k, S.facts[k]));
 const factR = k => {
   if (isSkill(k)) return opSkName(keyOp(k), k.split('@')[1]);
   const op = keyOp(k),
