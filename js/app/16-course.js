@@ -194,7 +194,13 @@ function misQs(keys) {
   let last = [];
   while (q.length < 80) {
     const bag = shuffle([...keys]).sort((a, b) => last.includes(a) - last.includes(b));
-    for (const k of bag) q.push(opItem(k, S.facts[k]));
+    for (const k of bag) {
+      // jamais deux fois le même calcul de suite (une compétence peut redonner son dernier raté)
+      let it = opItem(k, S.facts[k]);
+      for (let j = 0; j < 10 && q.length && itSig(it) === itSig(q[q.length - 1]); j++)
+        it = opItem(k, S.facts[k]);
+      q.push(it);
+    }
     last = bag.slice(-Math.min(4, Math.floor(keys.length / 2)));
   }
   return q.slice(0, 80);

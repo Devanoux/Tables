@@ -906,6 +906,11 @@ function playStep(s, i, keys, title, op = '*') {
     keys = [
       ...new Set([...keys, ...trainPool(op), ...(s.op ? uKeysOf(s.op, Math.max(1, s.t || 1)) : [])])
     ].slice(0, 14);
+  // toujours pas assez de calculs différents dans cette opération : on mélange les quatre
+  if (keys.length < 4 && op !== '*') {
+    keys = [...new Set([...keys, ...byForget(trainPool('*'))])].slice(0, 14);
+    op = '*';
+  }
   if (op !== '*') switchOp(op);
   if (s.play === 'race') return startSolo({ i, keys, n: s.n });
   S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op, keys, t: title, ty: s.ty || null };
@@ -978,7 +983,9 @@ const stepOp = () => {
   const P = S[PK()];
   if (P && P.d === TODAY() && !P.sop) P.sop = POOL();
   const o = prefOp() || (P && P.sop) || POOL();
-  return o === '*' || trainPool(o).some(k => S.facts[k] && S.facts[k].s != null) ? o : '*';
+  // assez de calculs vus dans cette opération (6, comme pour prévoir les révisions) ; sinon les quatre. Avant (v115),
+  // un seul suffisait : un 60 ÷ 6 raté dans un jeu, et la course des révisions ne posait que lui, 80 fois.
+  return o === '*' || trainPool(o).filter(k => S.facts[k] && S.facts[k].s != null).length >= 6 ? o : '*';
 };
 function runStep(s, i) {
   progRun = i; // lancée depuis la séance : sa fin proposera « Étape suivante »

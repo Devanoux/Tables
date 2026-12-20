@@ -1800,6 +1800,39 @@ test('audit-debut', async ({ b, url }) => {
 // le test de départ part de l'échelle du premier lancement (version 111) : une opération à « Pas encore » n'est pas
 // testée ; × à « 8 × 9 » commence au niveau 3 (les tables d'avant sont comptées comme sues) ; chaque opération
 // s'arrête à son propre niveau raté. Sans chrono : pas d'horloge, la révision en calculs plutôt qu'en course.
+test('course-variee', async ({ b, url }) => {
+  // un seul calcul vu en ÷ (60 ÷ 6, raté dans un jeu) et l'app sur ÷ : la course des révisions ne posait que lui,
+  // 80 fois (v115). Elle doit mélanger tes opérations, sans jamais deux fois le même calcul de suite.
+  const { ctx, p } = await neuf(b, url, {
+    ops: ['x', '+', '-', ':'],
+    min: 15,
+    S0: { place: { seed: { x: 3, '+': 1, '-': 1, ':': 1 } } }
+  });
+  const d = await p.evaluate(() => {
+    startPlace();
+    for (let g = 0; g < 200 && Q.place.k < Q.place.ops.length; g++) {
+      const it = Q.items[Q.items.length - 1];
+      placeNext(it.op === 'x' ? it.step < 5 : false, 3000, it);
+    }
+    placeDone();
+    opRecord(S, ':', 60, 6, false, 4000, 'Jeu');
+    switchOp(':');
+    S.prog = null;
+    save();
+    const P = prog(),
+      i = P.steps.findIndex(s => s.play === 'race');
+    if (i < 0) return { pas: P.steps.map(s => s.k) };
+    runStep(P.steps[i], i);
+    const qs = R.qs.map(opQ),
+      r = { diff: new Set(qs).size, suite: qs.some((q, j) => j && q === qs[j - 1]) };
+    leaveRace(true);
+    return r;
+  });
+  if (!(d.diff >= 8) || d.suite) throw new Error(`course des révisions : ${JSON.stringify(d)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 test('regle-depart', async ({ b, url }) => {
   // la règle du test de départ, pas à pas : une opération à la fois, de plus en plus dur,
   // un seul droit à l'erreur, puis on passe à la suivante ; échelle trop haute : on redescend en coupant en deux
