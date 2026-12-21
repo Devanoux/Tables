@@ -365,7 +365,8 @@ test('depart', async ({ b, url }) => {
   });
   await p.goto(url + 'index.html');
   await p.waitForTimeout(300);
-  if (!(await p.evaluate(() => !!$('placeGo')))) throw new Error("le test de départ n'est pas proposé");
+  // plus de carte « Tu sais déjà calculer ? » dans la séance (version 120) : le test se lance au premier lancement
+  if (await p.evaluate(() => !!$('placeGo'))) throw new Error('la séance propose encore le test de départ');
   await p.evaluate(() => startPlace());
   // la personne réussit les niveaux 1 et 2, puis se trompe au niveau 3 (version 113 : une opération à la fois)
   for (let n = 0; n < 500; n++) {

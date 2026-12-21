@@ -3913,8 +3913,7 @@ body[data-op=':'] {
 .sc .porte {
   display: block;
 }
-.sc .porte summary,
-.sc .porte.place {
+.sc .porte summary {
   display: flex;
   align-items: center;
   gap: 12px;

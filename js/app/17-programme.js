@@ -829,9 +829,8 @@ function renderProgram() {
       return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : s.k === 'lesson' && !unlockedOf(s.op, s.id) ? svg('lock') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? (s.k === 'lesson' && !isDone(s.id) ? 'Demain' : 'Fait') : `${mn} min`}</small></button></li>`;
     })
     .join('');
-  const place = placeable()
-    ? `<button class="porte place" id="placeGo"><span class="gi">${svg('skip')}</span><span><b>Tu sais déjà calculer&nbsp;?</b><small>Un test de 5 minutes te place au bon niveau.</small></span></button>`
-    : '';
+  // (version 120 : plus de carte « Tu sais déjà calculer ? » dans la séance ; le test de départ se fait au premier
+  // lancement, et se relance depuis Réglages)
   const head = all ? 'Tout est fait&nbsp;!' : done ? `Encore ${mins}&nbsp;min` : `${mins}&nbsp;min`;
   $('prog').innerHTML = `<div class="sc"><small>Séance du jour</small>
     <p class="sc-h"><b>${head}</b><span>${all ? 'Ton coffre t’attend.' : `${done ? `${done} étape${done > 1 ? 's' : ''} sur ${st.length} faite${done > 1 ? 's' : ''}` : `${st.length} étapes, dans l’ordre`}`}</span></p>${dk}
@@ -839,7 +838,7 @@ function renderProgram() {
       all
         ? `<button class="btn chest" id="progChest">${chestSVG()} Ouvrir le coffre du jour</button>`
         : `<button class="btn" id="progGo" data-ps="${next}">${done ? 'Continuer' : 'Commencer'}</button>`
-    }${all ? '' : `<p class="sc-why">${MODE_TXT[P.why || P.mode] || MODE_TXT.normal}</p>`}<ol class="sc-list">${list}</ol>${gateHTML(P)}${place}</div>${eveHTML()}`;
+    }${all ? '' : `<p class="sc-why">${MODE_TXT[P.why || P.mode] || MODE_TXT.normal}</p>`}<ol class="sc-list">${list}</ol>${gateHTML(P)}</div>${eveHTML()}`;
   save();
 }
 // toucher ton canard (dans la carte de la séance) : il saute, fait coin-coin, puis ouvre « Mon canard »
@@ -903,7 +902,6 @@ const chestSVG = () =>
 
 $('prog').addEventListener('click', e => {
   if (e.target.closest('#progChest')) return openChest();
-  if (e.target.closest('#placeGo')) return startPlace();
   if (e.target.closest('#scDk')) return duckHop(e.target.closest('#scDk'));
   if (e.target.closest('#eveGo')) return startEve();
   const b = e.target.closest('[data-ps]');
