@@ -26,11 +26,11 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | en cours |
 | 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | en cours |
-| 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | à faire |
+| 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
-| 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | en cours |
+| 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
 | 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
 | – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
 | – | Synthèse, note sur 10, plan | `../audit-v120.md` | à faire |
@@ -52,3 +52,7 @@ Un commit et un push après chaque rapport.
   I4 confirmés dans le code (`placeable()` n'est plus appelée nulle part ; `copyData` lit le stockage).
 - **Rapport 3** : B1 refait au doigt dans Chromium (à la souris, la correction reste) ; à confirmer sur iPhone, car
   Safari choisit autrement la cible d'un toucher. B2, B3 et B5 refaits. B4 non refait : pris dans le rapport.
+- **Rapport 9** : T4 (serveur) et T11 (touche 5 de Clash) confirmés dans le code, absence de vérification automatique
+  confirmée. T1, T3 et les mesures de vitesse non refaits : pris dans le rapport. Le détail de T4 est donné à Devan dans
+  la conversation, pas ici.
+- 22 déc. 2026 : agent 5 lancé (2 et 4 toujours en cours). Ensuite : 6, 7, 8.
