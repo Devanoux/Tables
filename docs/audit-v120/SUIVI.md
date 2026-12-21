@@ -43,4 +43,4 @@ Un commit et un push après chaque rapport.
 ## Journal
 
 - 21 déc. 2026 : branche créée, `npm test` : tout passe sur v120.
-- 21 déc. 2026 : agents 1, 3 et 9 lancés. La reprise automatique n'est pas encore créée (accord de Devan attendu).
+- 21 déc. 2026 : agents 1, 3 et 9 lancés. Reprise automatique créée (toutes les 5 h, première à 1 h 59).
