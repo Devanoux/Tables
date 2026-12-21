@@ -25,9 +25,9 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | vérifié |
 | 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | en cours |
 | 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
-| 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | en cours |
+| 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | vérifié |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
-| 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
+| 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | en cours |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
@@ -56,3 +56,6 @@ Un commit et un push après chaque rapport.
   confirmée. T1, T3 et les mesures de vitesse non refaits : pris dans le rapport. Le détail de T4 est donné à Devan dans
   la conversation, pas ici.
 - 22 déc. 2026 : agent 5 lancé (2 et 4 toujours en cours). Ensuite : 6, 7, 8.
+- **Rapport 4** : C1 et C2 refaits (« 12 × 7 » touché, un seul calcul juste en 9 s : tables validées, puis « Tu as fini
+  tout le programme »). Les durées en jours viennent d'une simulation, non refaites. C4 est à départager avec le rapport 3.
+- 22 déc. 2026 : agent 6 lancé (2 et 5 toujours en cours). Ensuite : 7, 8.
