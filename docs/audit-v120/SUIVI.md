@@ -22,10 +22,10 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 
 | N° | Thème | Rapport | État |
 | --- | --- | --- | --- |
-| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | en cours |
-| 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | à faire |
-| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | en cours |
-| 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | à faire |
+| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | rapport écrit |
+| 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | en cours |
+| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | rapport écrit |
+| 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | en cours |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | à faire |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
@@ -44,3 +44,4 @@ Un commit et un push après chaque rapport.
 
 - 21 déc. 2026 : branche créée, `npm test` : tout passe sur v120.
 - 21 déc. 2026 : agents 1, 3 et 9 lancés. Reprise automatique créée (toutes les 5 h, première à 1 h 59).
+- 22 déc. 2026 : rapports 1 et 3 écrits, vérification en cours. Agents 2 et 4 lancés, 9 toujours en cours.
