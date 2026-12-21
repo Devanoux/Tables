@@ -22,9 +22,9 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 
 | N° | Thème | Rapport | État |
 | --- | --- | --- | --- |
-| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | rapport écrit |
+| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | vérifié |
 | 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | en cours |
-| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | rapport écrit |
+| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | en cours |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | à faire |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
@@ -45,3 +45,10 @@ Un commit et un push après chaque rapport.
 - 21 déc. 2026 : branche créée, `npm test` : tout passe sur v120.
 - 21 déc. 2026 : agents 1, 3 et 9 lancés. Reprise automatique créée (toutes les 5 h, première à 1 h 59).
 - 22 déc. 2026 : rapports 1 et 3 écrits, vérification en cours. Agents 2 et 4 lancés, 9 toujours en cours.
+
+## Vérifications du superviseur
+
+- **Rapport 1** : I1 refait (12 jours → 1 sans la date de départ, 13 avec), I3 refait (leçon perdue 5 fois sur 5), I2 et
+  I4 confirmés dans le code (`placeable()` n'est plus appelée nulle part ; `copyData` lit le stockage).
+- **Rapport 3** : B1 refait au doigt dans Chromium (à la souris, la correction reste) ; à confirmer sur iPhone, car
+  Safari choisit autrement la cible d'un toucher. B2, B3 et B5 refaits. B4 non refait : pris dans le rapport.
