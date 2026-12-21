@@ -22,15 +22,15 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 
 | N° | Thème | Rapport | État |
 | --- | --- | --- | --- |
-| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | à faire |
+| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | en cours |
 | 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | à faire |
-| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | à faire |
+| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | en cours |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | à faire |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | à faire |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
-| 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | à faire |
+| 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | en cours |
 | 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
 | – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
 | – | Synthèse, note sur 10, plan | `../audit-v120.md` | à faire |
@@ -43,3 +43,4 @@ Un commit et un push après chaque rapport.
 ## Journal
 
 - 21 déc. 2026 : branche créée, `npm test` : tout passe sur v120.
+- 21 déc. 2026 : agents 1, 3 et 9 lancés. La reprise automatique n'est pas encore créée (accord de Devan attendu).
