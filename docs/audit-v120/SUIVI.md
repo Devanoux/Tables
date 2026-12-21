@@ -23,12 +23,12 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | N° | Thème | Rapport | État |
 | --- | --- | --- | --- |
 | 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | vérifié |
-| 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | en cours |
+| 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | vérifié |
 | 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | vérifié |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | en cours |
-| 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
+| 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | en cours |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
 | 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
@@ -59,3 +59,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 4** : C1 et C2 refaits (« 12 × 7 » touché, un seul calcul juste en 9 s : tables validées, puis « Tu as fini
   tout le programme »). Les durées en jours viennent d'une simulation, non refaites. C4 est à départager avec le rapport 3.
 - 22 déc. 2026 : agent 6 lancé (2 et 5 toujours en cours). Ensuite : 7, 8.
+- **Rapport 2** : I1 refait (0 étape juste, 3 étoiles, phare 2 ouvert), I4 vu sur capture et dans le code, I2 confirmé dans
+  le code pour Clash, La Pêche et Le mur. I3 et I5 non refaits : pris dans le rapport.
+- 22 déc. 2026 : agent 7 lancé (5 et 6 toujours en cours). Ensuite : 8, puis 10.
