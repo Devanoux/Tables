@@ -2591,12 +2591,16 @@ body[data-op] .ctoast .opt {
   font-weight: 700;
   color: light-dark(#4a4a50, #c7c7cc);
 }
-/* le nom et la description : une ligne chacun, toujours (les tuiles restent basses) */
-.gtile .gtx b,
+/* la description : une ligne, toujours (les tuiles restent basses) ; le nom passe sur deux lignes s'il le faut
+   (« La chasse au nombre », « Quelle opération ? » : le même nom partout, jamais coupé) */
 .gtile .gtx span {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.gtile .gtx b {
+  line-height: 1.15;
+  text-wrap: balance;
 }
 /* petits téléphones : un cran plus petit, pour que tout tienne sans être coupé */
 @media (max-width: 370px) {

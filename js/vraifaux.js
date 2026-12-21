@@ -1,4 +1,4 @@
-// Vrai ou faux express (lot D, D5) : un calcul s'affiche avec un résultat, juste ou faux. Vrai ou Faux ?
+// Vrai ou faux (lot D, D5) : un calcul s'affiche avec un résultat, juste ou faux. Vrai ou Faux ?
 // Les faux résultats sont des pièges plausibles, ceux que l'on fait vraiment (memType, memoire.js) :
 //  - la table voisine (7 × 8 = 63, c'est 7 × 9), les chiffres inversés (65), une autre opération (7 + 8 = 15) ;
 //  - en + et − : à 1 près, une dizaine oubliée ou en trop (retenue), l'autre opération.
@@ -337,7 +337,7 @@ function answer(yes) {
   bar.style.transform = getComputedStyle(bar).transform; // la barre s'arrête où elle en est
   // dans ta mémoire : dire « vrai » à un piège, c'est comme répondre ce résultat ; dire « faux » à un calcul juste,
   // c'est ne pas le reconnaître
-  appRec(op, a, b, ok, ms, 'Vrai ou faux express', ok || !yes ? null : c.shown, { nopay: true });
+  appRec(op, a, b, ok, ms, 'Vrai ou faux', ok || !yes ? null : c.shown, { nopay: true });
   c.ok = ok;
   const fl = ok && ms <= c.lim;
   if (ok) {

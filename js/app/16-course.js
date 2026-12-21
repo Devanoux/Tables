@@ -475,8 +475,12 @@ function renderPodium() {
       .sort((a, b) => a[1] - b[1])
       .findIndex(x => x[0] === R.me) + 1;
   const left = rows.filter(r => r.ms == null && !r.gone).length;
-  $('podLaurel').style.visibility = myRank === 1 ? 'visible' : 'hidden';
-  $('podTitle').textContent = myRank === 1 ? 'Victoire !' : `${myRank}e place`;
+  // seul sur la piste (pas d'autre canard) : pas de « Victoire ! » (version 119)
+  const alone = R.racers.length <= 1;
+  // depuis la séance, le bouton ramène à l'accueil : il le dit, comme les autres écrans de fin
+  $('podQuit').textContent = R.mis || (R.solo && progRun != null) ? 'Accueil' : 'Quitter';
+  $('podLaurel').style.visibility = myRank === 1 && !alone ? 'visible' : 'hidden';
+  $('podTitle').textContent = alone ? 'Arrivé !' : myRank === 1 ? 'Victoire !' : `${myRank}e place`;
   if (R.solo && R.lvl === 'chrono' && !R.mis) {
     const t = x => (x / 1000).toFixed(1).replace('.', ',') + ' s',
       ms = R.fins[R.me];
@@ -492,9 +496,11 @@ function renderPodium() {
       ? `Encore ${left} canard${left > 1 ? 's' : ''} en course…`
       : R.mis
         ? 'Révisions faites ! Ces calculs reviendront juste avant que tu les oublies.'
-        : myRank === 1
-          ? 'Ton canard a été le plus rapide.'
-          : "Les calculs qui t'ont ralenti reviendront dans tes révisions.";
+        : alone
+          ? "Les calculs qui t'ont ralenti reviendront dans tes révisions."
+          : myRank === 1
+            ? 'Ton canard a été le plus rapide.'
+            : "Les calculs qui t'ont ralenti reviendront dans tes révisions.";
   $('podList').innerHTML = rows
     .map(
       (r, i) =>

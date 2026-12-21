@@ -27,7 +27,8 @@
 //   - version 86 : le premier lancement, la séance adaptée à tes choix, ALL IN dans un jeu ; Progrès sans « Ce qui coince » ;
 //     version 88 : le bilan du lundi au premier plan, « Passer », la séance repliée (bienvenue).
 //
-// Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible), PILE=1 (la pile d’un échec).
+// Options : SEUL=lecon,course (ne lancer que ces tests), VOIR=1 (navigateur visible), PILE=1 (la pile d’un échec),
+// PAR=1 (un test à la fois ; 3 par défaut).
 // Le relevé de style écran par écran est à part : `npm run style:ref` puis `npm run style:check` (tests/style.js).
 
 const { execFileSync } = require('child_process');
@@ -2014,6 +2015,55 @@ test('seance-limites', async ({ b, url }) => {
   await ctx.close();
 });
 
+// les petits points de la version 119 : les minutes des étapes font le total, sans chrono pas de temps à l'écran, la
+// séance revient à son opération pour le jeu du jour, un calcul de passage reçoit une mémoire, un seul nom par jeu
+test('petits-points', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['x', '+'], min: 15, done: ['t1-d', 't2-d'] });
+  const d = await p.evaluate(() => {
+    const r = {};
+    r.parts = [minParts([3.4, 2.6, 2.6, 1.2, 1.1, 2.4, 2.7]), minParts([0.4, 0.3])].map(l => l.join('+'));
+    renderProgram();
+    const tot = +($('prog').textContent.match(/(\d+)\s*min/) || [])[1],
+      steps = [...document.querySelectorAll('.sc-st:not(.ok) small')].map(e => parseInt(e.textContent));
+    r.somme = steps.reduce((a, x) => a + x, 0) === tot || !tot;
+    // sans chrono : l'écran de fin n'a pas de temps
+    S.pref.calm = true;
+    startQuiz({ title: 'T', items: [{ a: 2, b: 3, op: 'x' }] });
+    '6'.split('').forEach(key);
+    check();
+    finish();
+    r.temps = $('kTime').parentElement.hidden;
+    S.pref.calm = false;
+    // la séance revient à l'opération du début pour le jeu du jour
+    const P = prog();
+    P.op0 = '+';
+    switchOp('x');
+    const g = P.steps.findIndex(s => s.k === 'game');
+    if (g >= 0) {
+      const href = location.href;
+      try {
+        P.steps[g].g = 'race';
+        runStep(P.steps[g], g);
+        r.op = OP();
+        leaveRace(true);
+      } catch (e) {
+        r.err = e.message;
+      }
+    } else r.op = '+';
+    return r;
+  });
+  if (d.parts[0] !== '4+3+3+1+1+2+2' && d.parts[0].split('+').reduce((a, x) => a + +x, 0) !== 16)
+    throw new Error(`minutes : ${JSON.stringify(d)}`);
+  if (d.parts[1] !== '1+1' || !d.somme || !d.temps || d.op !== '+' || d.err)
+    throw new Error(`petits points : ${JSON.stringify(d)}`);
+  const noms = await p.evaluate(() =>
+    [...document.querySelectorAll('#games .gtx b')].map(e => e.textContent)
+  );
+  for (const n of ['Le nombre caché', 'Vrai ou faux', 'Quelle opération ?', 'La chasse au nombre'])
+    if (!noms.includes(n)) throw new Error(`nom des jeux : ${noms.join(', ')}`);
+  await ctx.close();
+});
+
 test('regle-depart', async ({ b, url }) => {
   // la règle du test de départ, pas à pas : une opération à la fois, de plus en plus dur,
   // un seul droit à l'erreur, puis on passe à la suivante ; échelle trop haute : on redescend en coupant en deux
@@ -2895,7 +2945,11 @@ test('progression', async ({ b, url }) => {
   const { url, srv } = await serve();
   const b = await chromium.launch({ headless: !process.env.VOIR });
   let ko = 0;
-  for (const t of tests.filter(t => !SEUL || SEUL.includes(t.nom))) {
+  // plusieurs tests à la fois (chacun dans ses propres contextes : rien de partagé) ; PAR=1 : un par un
+  const list = tests.filter(t => !SEUL || SEUL.includes(t.nom)),
+    par = Math.max(1, +process.env.PAR || 3);
+  let next = 0;
+  const one = async t => {
     const t0 = Date.now();
     try {
       await t.fn({ b, url });
@@ -2905,7 +2959,12 @@ test('progression', async ({ b, url }) => {
       console.log(`  ÉCHEC ${t.nom} : ${(e.stderr || e.stdout || e.message).toString().trim()}`);
       if (process.env.PILE) console.log(e.stack);
     }
-  }
+  };
+  await Promise.all(
+    Array.from({ length: par }, async () => {
+      while (next < list.length) await one(list[next++]);
+    })
+  );
   await b.close();
   srv.close();
   console.log(ko ? `\n${ko} test(s) en échec.` : '\nTout est bon.');

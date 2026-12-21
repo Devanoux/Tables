@@ -217,7 +217,7 @@ const KIND = {
   },
   c: {
     name: 'Défi',
-    desc: l => `Chrono · ${cNeed(l)} sur 12 pour passer`
+    desc: l => `${calm() ? '' : 'Chrono · '}${cNeed(l)} sur 12 pour passer`
   },
   cp: {
     name: 'Révision',

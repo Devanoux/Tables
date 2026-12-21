@@ -25,7 +25,7 @@ const GNAME = {
   phare: 'Le Phare',
   rect: 'Rectangles',
   cache: 'Le nombre caché',
-  vf: 'Vrai ou faux express',
+  vf: 'Vrai ou faux',
   mur: 'Le mur',
   qop: 'Quelle opération ?',
   chasse: 'La chasse au nombre',

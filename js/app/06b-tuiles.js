@@ -63,7 +63,7 @@ function tileCache() {
     `${Duck.DEFS}<g transform="translate(164 96) scale(.6)">${Duck.body(Duck.skin())}</g>`
   );
 }
-// Vrai ou faux express : une carte juste tamponnée ✓ et une carte piège tamponnée ✗ (la bannière du jeu, en petit)
+// Vrai ou faux : une carte juste tamponnée ✓ et une carte piège tamponnée ✗ (la bannière du jeu, en petit)
 function tileVf() {
   const ink = 'light-dark(#1c1c1e, #f5f5f7)',
     card = (x, r, q, v, ok) =>

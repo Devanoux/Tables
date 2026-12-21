@@ -52,7 +52,7 @@ const GAMES = {
     href: 'rectangles.html'
   },
   cache: {
-    n: 'Nombre caché',
+    n: 'Le nombre caché',
     why: () => '1 partie : 8 nombres cachés à retrouver.',
     href: 'cache.html'
   },
@@ -112,7 +112,7 @@ const prefGoal = () => (S.pref && S.pref.goal) || null;
 // express et Le mur à tour de rôle.
 // La Pêche (? × ? = 36), Rectangles et Le mur ne jouent que des tables de × et de ÷ (pas une compétence comme « avec un reste ») ;
 // Le nombre caché joue aussi les additions et soustractions jusqu'à 20 (les étapes qui ont une liste de calculs) ;
-// Vrai ou faux express joue tout, sauf la division avec un reste.
+// Vrai ou faux joue tout, sauf la division avec un reste.
 // { g : le jeu, ty : le type d'erreur visé, s'il y en a un }
 function mixGame(op, t) {
   const tab = (op === 'x' && t > 1) || (op === ':' && !!OPU[':'][t - 1].f),
@@ -416,15 +416,16 @@ function buildProgram() {
     else if (k.k === 'mix') k.r = rounds(k.play, k.min);
   }
   // la phrase sous le bouton : d'après ce qui est vraiment prévu aujourd'hui
-  const why = !steps.some(st => st.k === 'lesson')
-    ? back
-      ? 'back'
-      : !next
+  // (après une vraie pause, même avec une leçon commencée : pas de « on avance plus vite », version 119)
+  const why = back
+    ? 'back'
+    : !steps.some(st => st.k === 'lesson')
+      ? !next
         ? 'fin'
         : 'tenir'
-    : mode === 'doux' && (progForme().acc ?? 0) >= MODE.doux
-      ? 'neuf'
-      : mode;
+      : mode === 'doux' && (progForme().acc ?? 0) >= MODE.doux
+        ? 'neuf'
+        : mode;
   return {
     v: PV,
     d: TODAY(),
@@ -789,6 +790,15 @@ const stepParts = s => (s.k === 'game' ? (s.g === 'clash' ? 1 : s.n || 1) : s.pl
 // les étapes en clair, une par ligne, la prochaine encadrée. Plus de gros chiffre ni de liste à déplier : on voit
 // tout de suite ce qu'on va faire. Le bouton vient juste sous le temps : il reste visible sur un petit écran, même avec
 // beaucoup d'étapes. Ton canard ouvre « Mon canard ». Sous les étapes, si besoin : la porte et le test.
+// des minutes entières qui font, ensemble, le total arrondi (1 au moins par étape) : les plus gros restes d'abord
+function minParts(l) {
+  const tot = Math.round(l.reduce((a, x) => a + x, 0)),
+    out = l.map(x => Math.max(1, Math.floor(x))),
+    ord = l.map((x, i) => [x - Math.floor(x), i]).sort((a, b) => b[0] - a[0]);
+  for (let k = 0, sum = out.reduce((a, x) => a + x, 0); sum < tot && k < ord.length; k++, sum++)
+    out[ord[k][1]]++;
+  return out;
+}
 function renderProgram() {
   const P = prog(),
     st = P.steps,
@@ -796,7 +806,13 @@ function renderProgram() {
     all = done === st.length,
     next = st.findIndex(s => !stepDone(s)),
     left = st.filter(s => !stepDone(s)),
-    mins = Math.max(1, Math.round(left.reduce((a, s) => a + stepInfo(s).min, 0))),
+    // les minutes de chaque étape, arrondies pour que leur somme fasse le total affiché (version 119 : 3 + 3 + 3 + 1
+    // + 1 + 2 + 3 = 16 sous « 15 min »)
+    per = minParts(left.map(s => stepInfo(s).min)),
+    mins = Math.max(
+      1,
+      per.reduce((a, x) => a + x, 0)
+    ),
     dk = `<button class="sc-dk" id="scDk" aria-label="Mon canard : l'habiller">${Duck.icon(Duck.skin())}</button>`;
   if (P.chest) {
     // séance finie et coffre ouvert : une petite carte, pour laisser la place au parcours
@@ -808,8 +824,9 @@ function renderProgram() {
     .map((s, k) => {
       const f = stepInfo(s),
         ok = stepDone(s),
-        nx = k === next;
-      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : s.k === 'lesson' && !unlockedOf(s.op, s.id) ? svg('lock') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? (s.k === 'lesson' && !isDone(s.id) ? 'Demain' : 'Fait') : `${Math.max(1, Math.round(f.min))} min`}</small></button></li>`;
+        nx = k === next,
+        mn = ok ? 0 : per[left.indexOf(s)];
+      return `<li><button class="sc-st${ok ? ' ok' : nx ? ' nx' : ''}" data-ps="${k}"${nx ? ' aria-current="step"' : ''}><span class="ic">${ok ? svg('ok') : s.k === 'lesson' && !unlockedOf(s.op, s.id) ? svg('lock') : stepIcon(s)}</span><b>${f.op && (f.op !== 'x' || myOps().length > 1) ? `<i class="ch-op" style="--c:${OPCOL[f.op]}" aria-label="${OPNAME[f.op]}">${OPSYM[f.op]}</i>` : ''}${nbOp(f.tb || f.t)}${stepParts(s) > 1 ? ` · ${stepParts(s)} parties` : ''}</b><small>${ok ? (s.k === 'lesson' && !isDone(s.id) ? 'Demain' : 'Fait') : `${mn} min`}</small></button></li>`;
     })
     .join('');
   const place = placeable()
@@ -926,6 +943,11 @@ function playStep(s, i, keys, title, op = '*') {
     keys = [...new Set([...keys, ...byForget(trainPool('*'))])].slice(0, 14);
     op = '*';
   }
+  // tout au début (rien de vu, ÷ seule par exemple) : les calculs des premières unités de tes opérations
+  if (keys.length < 4) {
+    const first = (s.op ? [s.op] : myOps()).flatMap(o => [1, 2].flatMap(t => uKeysOf(o, t)));
+    keys = [...new Set([...keys, ...first.filter(k => !/^1x|x1$/.test(k))])].slice(0, 14);
+  }
   if (op !== '*') switchOp(op);
   if (s.play === 'race') return startSolo({ i, keys, n: s.n });
   S.mis = { d: TODAY(), pk: PK(), i, g: s.play, op, keys, t: title, ty: s.ty || null };
@@ -1004,6 +1026,11 @@ const stepOp = () => {
 };
 function runStep(s, i) {
   progRun = i; // lancée depuis la séance : sa fin proposera « Étape suivante »
+  // l'opération ouverte au début de la séance : les leçons et les jeux passent dans la leur, le jeu du jour et la fin
+  // de la séance y reviennent (version 119 : Clash jouait l'opération de la dernière leçon, et le bouton du milieu
+  // changeait d'un jour à l'autre)
+  const P0 = S[PK()];
+  if (P0 && P0.op0 == null) P0.op0 = OP();
   const op = stepOp(),
     pool = trainPool(op),
     seen = pool.filter(k => S.facts[k] && S.facts[k].s != null);
@@ -1080,6 +1107,7 @@ function runStep(s, i) {
   // le jeu du jour : ouvert avec « ?suite », sa fin de partie propose l'étape suivante (lien-app.js) ; la course part
   // tout de suite
   const g = GAMES[s.g] || GAMES.bulles;
+  if (P0 && P0.op0 && isMine(P0.op0)) switchOp(P0.op0);
   if (g.href) location.href = g.href + '?suite';
   else startSolo();
 }
@@ -1100,6 +1128,7 @@ function progSuite() {
   const P = prog(),
     i = progLeft(),
     s = i >= 0 && P.steps[i];
+  if (!s && P.op0 && isMine(P.op0)) switchOp(P.op0); // séance finie : l'opération du début
   if (!s || (s.k === 'lesson' && !unlockedOf(s.op, s.id))) return go('home');
   sfx('tap');
   runStep(s, i);

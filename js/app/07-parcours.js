@@ -237,7 +237,7 @@ function openLesson(i) {
   $('lsTitle').textContent = cpName(l);
   $('lsText').textContent = k.desc(l);
   $('lsBest').textContent = r
-    ? `Meilleur score : ${Math.round(r.best * 100)} %${r.bestTime ? ' en ' + fmt(r.bestTime) : ''}`
+    ? `Meilleur score : ${Math.round(r.best * 100)} %${r.bestTime && !calm() ? ' en ' + fmt(r.bestTime) : ''}`
     : '';
   const go_ = $('lsGo');
   if (!unlocked(i)) {

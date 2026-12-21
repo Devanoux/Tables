@@ -69,7 +69,7 @@ Fermé avant la fin, le premier lancement reprend à la question où il s'est ar
 - et − : sans retenue → 4 chiffres ; ÷ : tables → reste → grands nombres). Chaque opération commence à l'échelon du
   calcul touché sur l'échelle (les échelons d'avant sont comptés comme sus ; « Pas encore » : pas testée). Une seule
   erreur est permise par opération (« encore une chance » : un autre calcul du même échelon) ; à la deuxième, on passe à
-  l'opération suivante. Raté dès le premier calcul : l'échelle était trop haute, on redescend en coupant en deux (3
+  l'opération suivante. Raté dès le premier calcul : l'échelle était trop haute, on redescend en coupant en deux (4
   calculs au plus). Un calcul juste mais lent compte (sa mémoire le garde fragile). Il ne valide jamais une unité ratée
   (test `regle-depart`). Sa fin montre « Ton point
   de départ » : les 5 niveaux de chaque opération et où tu commences. Relancé depuis Réglages, il teste tout depuis le
@@ -204,16 +204,16 @@ Le mode hors ligne (service worker) ne s'active qu'en `https` (ou sur `localhost
 
 ## Outils
 
-| Commande              | Ce qu'elle fait                                                                                                                                                                                                                    |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, Quelle opération ?, La chasse au nombre, thème, jeux ouverts sans réseau (4 min) |
-| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                                                                                               |
-| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                                                         |
-| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                                                                        |
-| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                                                              |
-| `npm run simu`        | trois élèves simulés, 30 jours de séances : leçons apprises, jour de la première division, calculs fragiles (`JOURS=20 MIN=15 DETAIL=1`)                                                                                           |
-| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                                                              |
-| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                                                            |
+| Commande              | Ce qu'elle fait                                                                                                                                                                                                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`            | ouvre l'app et les jeux dans Chromium : pas d'erreur, une leçon jouée en × + − ÷, Canard Race, Rectangles, Le nombre caché, Vrai ou faux, Le mur, Quelle opération ?, La chasse au nombre, thème, jeux ouverts sans réseau (3 min, 3 tests à la fois ; `PAR=1` : un par un) |
+| `npm run version`     | vérifie la liste `FILES` de `sw.js`, puis monte la version (`npm run version -- 75` pour la choisir)                                                                                                                                                                        |
+| `npm run check:files` | vérifie seulement `FILES` (les fichiers gardés hors ligne)                                                                                                                                                                                                                  |
+| `npm run style:ref`   | avant de toucher au CSS : relève le style de chaque élément dans 186 états de l'app (2 min)                                                                                                                                                                                 |
+| `npm run style:check` | après : refait le relevé et liste les éléments dont le style a changé                                                                                                                                                                                                       |
+| `npm run simu`        | trois élèves simulés, 30 jours de séances : leçons apprises, jour de la première division, calculs fragiles (`JOURS=20 MIN=15 DETAIL=1`)                                                                                                                                    |
+| `npm run equilibrage` | équilibrage du mode histoire de Clash (de vraies parties en accéléré)                                                                                                                                                                                                       |
+| `npm run format`      | met en forme tout le code avec Prettier                                                                                                                                                                                                                                     |
 
 Les tests ont besoin de Playwright et de Chromium : `npm i -D playwright` puis `npx playwright install chromium`.
 

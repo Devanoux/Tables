@@ -25,7 +25,13 @@ const W = {
 };
 
 // ---------- lien avec l'app Tables : mêmes niveaux de calculs, même série de jours, erreurs dans l'entraînement ----------
-const appRecord = (a, b, ok, ms, g) => appRec('x', a, b, ok, ms, 'La Pêche', g); // js/commun/lien-app.js
+// une division de la mission (56 ÷ 8 se joue en 7 × 8) est notée aussi, sinon elle restait à revoir (version 119)
+function appRecord(a, b, ok, ms, g) {
+  appRec('x', a, b, ok, ms, 'La Pêche', g); // js/commun/lien-app.js
+  if (!MIS) return;
+  const v = a * b;
+  for (const d of new Set([a, b])) if (MIS.keys.includes(`${v}:${d}`)) appRec(':', v, d, ok, ms, 'La Pêche');
+}
 // une partie confiée par le programme du jour : les calculs choisis pour toi, et l'étape cochée à la fin
 const MIS = appMission('peche');
 

@@ -38,7 +38,7 @@ function startQuiz(cfg) {
   showQ();
 }
 function showQ() {
-  const it = Q.queue ? Q.queue[Q.i] : Q.items[Q.i];
+  const it = Q.items[Q.i];
   it.op = it.op || 'x';
   it.flip = it.flip ?? (opComm(it.op) && !it.gap && Math.random() < 0.5); // une fois sur deux, 8 × 7 au lieu de 7 × 8
   // division avec un reste : d'abord le nombre de fois (38 ÷ 7 = ? reste ?), puis le reste (rp)
@@ -371,6 +371,9 @@ function finish() {
         r.best = Math.max(r.best, score);
         S.path[l.id] = r;
       }
+    // comme le test de départ : les calculs des unités sautées reçoivent une mémoire (version 119 : sans elle, la porte
+    // de l'unité suivante restait fermée)
+    for (let t = 1; t <= t1; t++) placeMem(OP(), t, false);
   }
   if (Q.lesson != null && pass) {
     const id = L[Q.lesson].id,
@@ -378,7 +381,7 @@ function finish() {
     newly = !r.done;
     r.done = true;
     r.best = Math.max(r.best, score);
-    if (Q.timer && (!r.bestTime || secs < r.bestTime)) r.bestTime = secs;
+    if (Q.timer && !calm() && (!r.bestTime || secs < r.bestTime)) r.bestTime = secs;
     S.path[id] = r;
   }
   // une leçon ratée : on note les jours où elle a coincé (S.lf), pour que la séance ne bloque pas dessus (17-programme.js)
@@ -455,6 +458,11 @@ function finish() {
                 : 'Séance terminée.') + streakTxt;
   $('kScore').textContent = Q.first + '/' + Q.total;
   $('kTime').textContent = fmt(secs);
+  // sans chrono : pas de temps à l'écran (version 119)
+  $('kTime').parentElement.hidden = calm();
+  $('kTime').parentElement.parentElement.style.gridTemplateColumns = calm()
+    ? 'repeat(2, minmax(0, 1fr))'
+    : '';
   $('kStreak').textContent = S.streak;
   $('kStreakT').textContent = S.streak > 1 ? 'jours de suite' : 'jour de suite';
   $('resMiss').textContent = Q.missed.size

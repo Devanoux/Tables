@@ -306,11 +306,11 @@ const JEUX = {
     aide: 'Le mur range chaque résultat à sa place dans sa table : on voit la table comme une suite.'
   },
   vf: {
-    n: 'Vrai ou faux express',
+    n: 'Vrai ou faux',
     href: 'vraifaux.html',
     ops: ['x', '+', '-', ':'],
     mis: true,
-    aide: 'Vrai ou faux express montre des résultats presque justes : tu apprends à repérer le piège.'
+    aide: 'Vrai ou faux montre des résultats presque justes : tu apprends à repérer le piège.'
   },
   qop: {
     n: 'Quelle opération ?',
