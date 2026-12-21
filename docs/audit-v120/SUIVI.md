@@ -1,0 +1,45 @@
+# Suivi de l'audit v120
+
+Ce fichier dit où en est l'audit. Toute session qui reprend le travail le lit en premier et le met à jour.
+
+- **Version auditée** : v120, commit `ee78488`. Ne pas suivre `main` si elle bouge : on audite cette version.
+- **Branche** : `claude/audit-v120`. Ne jamais écrire sur `main`, ne pas ouvrir de pull request.
+- **On n'écrit que dans** `docs/audit-v120/`. Le code de l'app n'est pas modifié pendant l'audit.
+- **Le dépôt est public** : aucune information personnelle, aucun secret. Une faille exploitable du serveur est
+  signalée ici en termes généraux seulement ; le détail est donné à Devan dans la conversation.
+
+## Verrou
+
+Une seule session travaille à la fois. Dernier signe de vie = date du dernier commit de la branche.
+S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », une autre session travaille : s'arrêter.
+
+- **État** : en cours
+
+## Les agents
+
+À faire → en cours → rapport écrit → vérifié (le superviseur a refait les constats graves lui-même).
+« En cours » sans rapport après une coupure = à relancer, en gardant ce que le brouillon contient déjà.
+
+| N° | Thème | Rapport | État |
+| --- | --- | --- | --- |
+| 1 | Bugs du cœur : séance, sauvegarde, dates, navigation, réglages | `01-bugs-coeur.md` | à faire |
+| 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | à faire |
+| 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | à faire |
+| 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | à faire |
+| 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | à faire |
+| 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | à faire |
+| 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | à faire |
+| 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
+| 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | à faire |
+| 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
+| – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
+| – | Synthèse, note sur 10, plan | `../audit-v120.md` | à faire |
+
+## Ordre
+
+Groupes de 3 au plus (2 processeurs) : 1-3-9, puis 2-4-5, puis 6-7-8, puis 10, la contre-vérification, la synthèse.
+Un commit et un push après chaque rapport.
+
+## Journal
+
+- 21 déc. 2026 : branche créée, `npm test` : tout passe sur v120.
