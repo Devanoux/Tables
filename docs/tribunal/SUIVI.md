@@ -64,3 +64,4 @@ travaille, s'arrêter.
 - Attaques du Fidèle (2, 12, 16) reçues. Il a raison sur l'affaire 2 : le gain du fragile (« 54 au lieu de 57 ») est du bruit ; texte de l'affaire corrigé.
 - Attaques du Nouveau (9, 13) reçues. Réponses demandées : Nouveau (4, 5), Copain (14, 15).
 - Réponses du Nouveau (4, 5) reçues, textes finaux prêts.
+- Réponses du Copain (14, 15) reçues ; la barque est retirée par son auteur. Réponses restantes : 6 Artiste (3, 6, 17), 4 Fidèle (7, 8, 9), 9 Témoin (10), 1 Prof (1, 2), 2 Joueur (11, 12, 13), 8 Procureur (16), 7 Mécano (18). On attend les attaques du Joueur, du Prof et du Mécano.
