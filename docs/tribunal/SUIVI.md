@@ -65,3 +65,7 @@ travaille, s'arrêter.
 - Attaques du Nouveau (9, 13) reçues. Réponses demandées : Nouveau (4, 5), Copain (14, 15).
 - Réponses du Nouveau (4, 5) reçues, textes finaux prêts.
 - Réponses du Copain (14, 15) reçues ; la barque est retirée par son auteur. Réponses restantes : 6 Artiste (3, 6, 17), 4 Fidèle (7, 8, 9), 9 Témoin (10), 1 Prof (1, 2), 2 Joueur (11, 12, 13), 8 Procureur (16), 7 Mécano (18). On attend les attaques du Joueur, du Prof et du Mécano.
+- Attaque du Prof (7) et relecture reçues. Il retire ses jours 20 et 27, confirme l'essai du Procureur (48 → 37,5 ; rien
+  pour le fragile) et trouve mieux : hors des leçons, ne poser que les 12 calculs les moins sûrs parmi les 36, puis 9 + 3 de
+  11-12 dès 30 sus. Fragile 54 → 34, débutant 48 → 33 (simulé). **À contre-vérifier par le superviseur avant le verdict.**
+- Réponses demandées : Prof (1, 2), Artiste (6, 17).
