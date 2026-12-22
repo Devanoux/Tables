@@ -21,12 +21,12 @@ travaille, s'arrêter.
 | 2. Proposition 4 Fidèle | fait |
 | 2. Proposition 3 Nouveau | fait |
 | 2. Proposition 1 Prof | fait |
-| 2. Proposition 2 Joueur | en cours |
+| 2. Proposition 2 Joueur | fait |
 | 2. Proposition 5 Copain | fait |
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
 | 2. Proposition 9 Témoin | fait |
-| 2. Proposition 8 Procureur (lit les autres) | à faire |
+| 2. Proposition 8 Procureur (lit les autres) | en cours |
 | 3. Affaires | à faire |
 | 4. Plaidoiries et réponses | à faire |
 | 5. Votes | à faire |
@@ -54,3 +54,4 @@ travaille, s'arrêter.
   fausse en × seul pour qui joue tous les jours : l'intervalle est bien prévu, mais le calcul revient avant.
 - Témoignage reçu ; les probabilités de la grille refaites (0,2 % ; 1,2 % ; 60 % ; 26 %) : justes. **À trancher par le
   Juge** : les 7 seuils contestés par le Témoin. Restent 2 et 7, puis 8.
+- Proposition du Joueur reçue, prototype jouable rangé dans maquettes/le-chenal.html. Il vote contre la tournée du rapport 10. Canard 8 appelé ; le 7 finit.
