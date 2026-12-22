@@ -51,3 +51,8 @@
 > **Après le dernier calcul neuf**, l'accueil dit ce qui reste : « 27 sur 36, il en reste 9 », puis l'arrivée (affaire 7).
 > **À essayer d'abord** : la même simulation avec le vrai code. On retire si le fragile gagne moins de 7 jours, ou si trois personnes
 > sur cinq trouvent que les mêmes calculs reviennent trop.
+
+## Précision du superviseur, avant le vote
+
+Les **deux calculs évidents par jour** (affaires 1 et 2) sont **obligatoires** : sans eux, 4 adultes simulés sur 5 n'ont jamais
+assez de réponses pour mesurer « leur temps », donc jamais un seul « su » (essai du Procureur). On vote ce texte-là.

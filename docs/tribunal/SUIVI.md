@@ -80,3 +80,4 @@ travaille, s'arrêter.
 - Réponses du Joueur (11, 12, 13) reçues. Restent : Artiste (3), Fidèle (7, 8, 9), Procureur (16), et le Mécano (18).
 - Réponse de l'Artiste (3) reçue, maquette du port corrigée. Restent : Fidèle (7, 8, 9), Procureur (16), Mécano (18).
 - Réponses du Fidèle (7, 8, 9) reçues : l'alerte du Prof est confirmée, plus de « Rien aujourd'hui » avant l'arrivée. Restent : Procureur (16), Mécano (18).
+- Réponse du Procureur (16) reçue. Il refait l'essai du Prof avec son code : débutant 50 → 33 ou 34, fragile 57 → 40, et retire son attaque. Reste le Mécano (18) avant les votes.
