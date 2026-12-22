@@ -17,9 +17,10 @@ travaille, s'arrêter.
 
 | Étape | État |
 | --- | --- |
-| 1. Grille du 9/10 (canard 10) | en cours |
+| 1. Grille du 9/10 (canard 10) | fait |
 | 2. Propositions 1 Prof, 2 Joueur, 3 Nouveau, 4 Fidèle | en cours |
-| 2. Propositions 5 Copain, 6 Artiste, 7 Mécano, 9 Témoin, puis 8 Procureur (lit les autres) | à faire |
+| 2. Proposition 5 Copain | en cours |
+| 2. Propositions 6 Artiste, 7 Mécano, 9 Témoin, puis 8 Procureur (lit les autres) | à faire |
 | 3. Affaires | à faire |
 | 4. Plaidoiries et réponses | à faire |
 | 5. Votes | à faire |
@@ -32,3 +33,5 @@ travaille, s'arrêter.
 ## Journal
 
 - 22 déc. 2026 : tribunal ouvert. Canards 10, 1, 2, 3 et 4 appelés.
+- Grille écrite, relue, moyenne pesée recalculée (6,05). Plafond sans vrais joueurs : 7,5. Les seuils sont des avis ; ils
+  ne bougent plus après les votes, sauf source ouverte apportée par le Témoin. Canard 5 appelé.
