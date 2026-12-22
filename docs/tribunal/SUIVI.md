@@ -61,3 +61,4 @@ travaille, s'arrêter.
 - Attaques du Copain (4, 17) reçues. Canards 1, 6 et 8 appelés pour attaquer.
 - Attaques du Témoin (1, 11, 14) reçues : sur « su », seuil = ton temps **plus** un temps fixe, pas multiplié ; pas d'attente réelle exigée par calcul.
 - Attaques de l'Artiste (5, 15) reçues. L'attaque de l'affaire 6 est celle du réquisitoire (08) ; celle de la 18 attend le Mécano.
+- Attaques du Fidèle (2, 12, 16) reçues. Il a raison sur l'affaire 2 : le gain du fragile (« 54 au lieu de 57 ») est du bruit ; texte de l'affaire corrigé.

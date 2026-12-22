@@ -11,7 +11,7 @@ personne n'attaque.
 | N° | L'affaire | Le texte jugé | Défend | Attaque |
 | --- | --- | --- | --- | --- |
 | 1 | **Que veut dire « su » ?** | Une seule règle partout : tapé, de tête (dans **ta** vitesse, mesurée sur des calculs évidents), mémoire estimée à 21 jours, et ça redescend. Un choix dans un jeu ne suffit jamais. Contre-texte : « moins de 3 s, 21 jours » (audit, grille). Question en plus : faut-il exiger une vraie attente de 21 jours, alors que l'app repose le calcul avant ? | 1 Prof | 9 Témoin |
-| 2 | **Tes calculs du moment** | Quelques calculs neufs par jour, choisis pour toi et mêlés à ceux que tu sais, au lieu de tables entières. À temps égal, le débutant simulé est su au jour 38 au lieu de 50, le fragile au jour 54 au lieu de 57. | 1 Prof | 4 Fidèle |
+| 2 | **Tes calculs du moment** | Quelques calculs neufs par jour, choisis pour toi et mêlés à ceux que tu sais, au lieu de tables entières. À temps égal, le débutant simulé est su vers le jour 38 à 40 au lieu de 50 (deux essais) ; pour le fragile, aucun gain net (l'écart tient du hasard). | 1 Prof | 4 Fidèle |
 | 3 | **Le canard montre** | Après une erreur : un dessin en points coupé en deux, à partir d'un calcul voisin si tu en sais un, puis tu retapes. Le même dessin dans la Découverte. | 6 Artiste | 2 Joueur |
 | 4 | **Ne jamais deviner** | Le test de départ de × disparaît. 10 calculs d'abord, les 26 autres dans les deux premières séances ; rien n'est validé sans avoir été vu. | 3 Nouveau | 5 Copain |
 | 5 | **L'œuf s'ouvre en calculant** | Premier écran : l'œuf et « 2 × 5 ». Chaque réponse fend la coquille, même « Je ne sais pas ». Le nom, le temps et le chrono viennent après. | 3 Nouveau | 6 Artiste |
