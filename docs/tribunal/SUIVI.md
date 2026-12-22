@@ -19,7 +19,8 @@ travaille, s'arrêter.
 | --- | --- |
 | 1. Grille du 9/10 (canard 10) | fait |
 | 2. Proposition 4 Fidèle | fait |
-| 2. Propositions 1 Prof, 2 Joueur, 3 Nouveau | en cours |
+| 2. Proposition 3 Nouveau | fait |
+| 2. Propositions 1 Prof, 2 Joueur | en cours |
 | 2. Proposition 5 Copain | fait |
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
@@ -42,3 +43,4 @@ travaille, s'arrêter.
 - Proposition du Copain reçue. Canard 6 appelé. Le canard 2 attend une autorisation de lecture d'une page web.
 - Proposition de l'Artiste reçue, maquette rangée dans maquettes/le-port.html. Canard 7 appelé.
 - Proposition du Fidèle reçue. Canard 9 appelé.
+- Proposition du Nouveau reçue, prototype jetable rangé dans maquettes/oeuf-prototype.html. Restent 1, 2, 7 et 9, puis 8.
