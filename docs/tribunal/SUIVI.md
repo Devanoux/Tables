@@ -25,7 +25,7 @@ travaille, s'arrêter.
 | 2. Proposition 5 Copain | fait |
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
-| 2. Proposition 9 Témoin | en cours |
+| 2. Proposition 9 Témoin | fait |
 | 2. Proposition 8 Procureur (lit les autres) | à faire |
 | 3. Affaires | à faire |
 | 4. Plaidoiries et réponses | à faire |
@@ -48,3 +48,9 @@ travaille, s'arrêter.
 - Proposition du Prof reçue. **À vérifier par le superviseur avant les votes** : « en × seul, presque aucune révision après
   7 jours ou plus » (contredit « la mémoire espace bien » de l'audit). **À trancher par le Juge** : le critère « 3 secondes,
   tenu 21 jours » de la grille, contesté par le Prof (21 jours réels, vitesse personnelle).
+- **Vérifié par le superviseur** (avec `tests/simulation.js`, pas l'élève du Prof ; 60 jours joués tous les jours, 2e moitié
+  de la période) : en × seul, 65 % des calculs revus le sont dès le lendemain, 0 % après 7 jours ou plus. Avec les 4
+  opérations : 35 % et 14 %. Le constat du Prof tient. La phrase de l'audit « la mémoire espace bien les révisions » est
+  fausse en × seul pour qui joue tous les jours : l'intervalle est bien prévu, mais le calcul revient avant.
+- Témoignage reçu ; les probabilités de la grille refaites (0,2 % ; 1,2 % ; 60 % ; 26 %) : justes. **À trancher par le
+  Juge** : les 7 seuils contestés par le Témoin. Restent 2 et 7, puis 8.
