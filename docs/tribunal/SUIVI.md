@@ -79,3 +79,4 @@ travaille, s'arrêter.
 - Réponse du Témoin (10) reçue : essai à part avec 14 personnes, rien dans l'app de tous. Il **retire toutes ses baisses de seuils**.
 - Réponses du Joueur (11, 12, 13) reçues. Restent : Artiste (3), Fidèle (7, 8, 9), Procureur (16), et le Mécano (18).
 - Réponse de l'Artiste (3) reçue, maquette du port corrigée. Restent : Fidèle (7, 8, 9), Procureur (16), Mécano (18).
+- Réponses du Fidèle (7, 8, 9) reçues : l'alerte du Prof est confirmée, plus de « Rien aujourd'hui » avant l'arrivée. Restent : Procureur (16), Mécano (18).
