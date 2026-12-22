@@ -27,8 +27,8 @@ travaille, s'arrêter.
 | 2. Proposition 7 Mécano | en cours |
 | 2. Proposition 9 Témoin | fait |
 | 2. Proposition 8 Procureur (lit les autres) | fait |
-| 3. Affaires | à faire |
-| 4. Plaidoiries et réponses | à faire |
+| 3. Affaires | fait (18 : en attente du Mécano) |
+| 4. Plaidoiries et réponses | en cours : attaques |
 | 5. Votes | à faire |
 | 6. Verdicts | à faire |
 | 7. Plan vers 9/10, contre-vérifié par un agent neuf | à faire |
@@ -55,3 +55,6 @@ travaille, s'arrêter.
 - Témoignage reçu ; les probabilités de la grille refaites (0,2 % ; 1,2 % ; 60 % ; 26 %) : justes. **À trancher par le
   Juge** : les 7 seuils contestés par le Témoin. Restent 2 et 7, puis 8.
 - Proposition du Joueur reçue, prototype jouable rangé dans maquettes/le-chenal.html. Il vote contre la tournée du rapport 10. Canard 8 appelé ; le 7 finit.
+- 18 affaires formées. Déroulé des débats : **(a)** chaque canard écrit ses attaques dans `plaidoiries/attaques-NN-nom.md` ;
+  **(b)** les défenseurs répondent dans `plaidoiries/reponses-NN-nom.md` avec leur texte final ; **(c)** votes séparés.
+  Attaques : 9 (affaires 1, 11, 14), 4 (2, 12, 16), 2 (3, 8), 5 (4, 17), 6 (5, 15), 8 (6, 18), 1 (7), 3 (9, 13), 7 (10).
