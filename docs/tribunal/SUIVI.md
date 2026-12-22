@@ -18,11 +18,13 @@ travaille, s'arrêter.
 | Étape | État |
 | --- | --- |
 | 1. Grille du 9/10 (canard 10) | fait |
-| 2. Propositions 1 Prof, 2 Joueur, 3 Nouveau, 4 Fidèle | en cours |
+| 2. Proposition 4 Fidèle | fait |
+| 2. Propositions 1 Prof, 2 Joueur, 3 Nouveau | en cours |
 | 2. Proposition 5 Copain | fait |
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
-| 2. Proposition 9 Témoin, puis 8 Procureur (lit les autres) | à faire |
+| 2. Proposition 9 Témoin | en cours |
+| 2. Proposition 8 Procureur (lit les autres) | à faire |
 | 3. Affaires | à faire |
 | 4. Plaidoiries et réponses | à faire |
 | 5. Votes | à faire |
@@ -39,3 +41,4 @@ travaille, s'arrêter.
   ne bougent plus après les votes, sauf source ouverte apportée par le Témoin. Canard 5 appelé.
 - Proposition du Copain reçue. Canard 6 appelé. Le canard 2 attend une autorisation de lecture d'une page web.
 - Proposition de l'Artiste reçue, maquette rangée dans maquettes/le-port.html. Canard 7 appelé.
+- Proposition du Fidèle reçue. Canard 9 appelé.
