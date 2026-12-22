@@ -27,7 +27,7 @@ personne n'attaque.
 | 15 | **Débrancher** | Le jeu en ligne et le serveur ferment. Clash en ligne et son mode histoire sont retirés. Clash garde le bot, réglé, et on n'y ajoute plus rien. | 5 Copain | 6 Artiste |
 | 16 | **Moins de récompenses, mieux placées** | Le bilan du lundi (9 pages) et le coffre du jour s'en vont ; les prix des habits baissent. Pas de confettis pour une leçon ratée ; une fête quand un calcul est su, une plus grande pour une table entière. | 8 Procureur | 4 Fidèle |
 | 17 | **Une couleur, un sens** | Bouton principal toujours noir (blanc la nuit), jaune = gagné, vert = juste, rouge = faux. D'abord les boutons et les réponses, partout. Les fonds des jeux ensuite, ou jamais. | 6 Artiste | 5 Copain |
-| 18 | **Le filet de sécurité** | Proposition du Mécano (à compléter dès qu'elle arrive). | 7 Mécano | 8 Procureur |
+| 18 | **Le filet de sécurité** | Des tests à chaque envoi, Clash joué jusqu'au bout, la copie de la veille, un bouton commun. Texte complet : `plaidoiries/reponses-07-mecano.md`. | 7 Mécano | 8 Procureur |
 
 **Les textes finaux**, corrigés par les défenseurs après les attaques, sont dans `plaidoiries/reponses-*.md`. Ce sont eux qu'on vote.
 
