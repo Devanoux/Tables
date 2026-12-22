@@ -69,3 +69,6 @@ travaille, s'arrêter.
   pour le fragile) et trouve mieux : hors des leçons, ne poser que les 12 calculs les moins sûrs parmi les 36, puis 9 + 3 de
   11-12 dès 30 sus. Fragile 54 → 34, débutant 48 → 33 (simulé). **À contre-vérifier par le superviseur avant le verdict.**
 - Réponses demandées : Prof (1, 2), Artiste (6, 17).
+- **Vérifié par le superviseur** (élèves de `tests/simulation.js`, 30 jours, 3 tirages par profil) : 47 à 53 % des questions
+  sont hors des 36 (× 1 : 17 à 26 %, × 10 : 7 à 14 %, × 11 et × 12 : 20 à 29 % à eux deux). Le Prof disait 39 à 47 % : la cause
+  tient. Le gain en jours (54 → 34, 48 → 33) vient de sa seule simulation : à annoncer comme tel.
