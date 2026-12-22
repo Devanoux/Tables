@@ -30,8 +30,8 @@ travaille, s'arrêter.
 | 3. Affaires | fait (18) |
 | 4. Plaidoiries et réponses | fait |
 | 5. Votes | fait (10 bulletins, `votes/depouillement.md`) |
-| 6. Verdicts | en cours |
-| 7. Plan vers 9/10, contre-vérifié par un agent neuf | à faire |
+| 6. Verdicts | fait |
+| 7. Plan vers 9/10, contre-vérifié par un agent neuf | en cours |
 | Document Claude privé, état « terminé », tâche planifiée mise en pause | à faire |
 
 5 canards à la fois au plus. Un commit et un push après chaque groupe.
@@ -85,3 +85,4 @@ travaille, s'arrêter.
 - Proposition du Mécano (7) et attaque de l'affaire 10 reçues. Restent : attaque (Procureur) et réponse (Mécano) sur l'affaire 18, réponse du Témoin (10), puis les votes.
 - Affaire 18 plaidée (le Procureur : 5 cassures vues sur 10 avec ses propres choix), affaire 10 corrigée. Votes ouverts : modèle dans votes/MODELE.md ; canards 1 à 5, puis 6 à 10.
 - 10 votes reçus et dépouillés (votes/depouillement.md). Rejets nets : 12 (10 non), 10 et 11 (6 non). Le Juge écrit verdict.md.
+- Verdicts rendus (verdict.md) : 7 adoptées, 6 sous condition, 3 à essayer d'abord, 3 rejetées. Le superviseur écrit le plan.
