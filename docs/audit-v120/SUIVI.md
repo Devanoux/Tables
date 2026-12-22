@@ -13,7 +13,7 @@ Ce fichier dit où en est l'audit. Toute session qui reprend le travail le lit e
 Une seule session travaille à la fois. Dernier signe de vie = date du dernier commit de la branche.
 S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », une autre session travaille : s'arrêter.
 
-- **État** : en cours
+- **État** : terminé
 
 ## Les agents
 
@@ -79,3 +79,4 @@ Un commit et un push après chaque rapport.
 - Contre-vérification lancée. Ensuite : synthèse `docs/audit-v120.md`, document Claude, état « terminé », fin de la reprise.
 - **Contre-vérification** : 20 constats refaits, 0 faux, 9 nuancés ; les nuances sont reprises dans la synthèse.
 - Synthèse écrite : `docs/audit-v120.md`, note globale 6/10.
+- 22 déc. 2026 : audit terminé, synthèse publiée dans un document Claude privé, reprise automatique arrêtée.
