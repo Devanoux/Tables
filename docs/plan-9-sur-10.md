@@ -97,8 +97,8 @@ Compte tes proches et les inconnus à part : tes proches seront gentils.
   part le même jour que les nouveaux prix, avec trois règles de pièces au plus.
 - **Les couleurs** : un bouton principal noir (blanc la nuit), écrit à un seul endroit.
 - **Ne jamais deviner, en +, − et ÷** : une étape jamais posée est « pas vérifiée », jamais « faite ».
-- **Deux simulations** : du neuf ou un but chaque semaine jusqu'à la 12e, débutant ou adulte, et la séance qui ne répète pas ses jeux. Si la première montre un trou, les petites arrivées par
-  table et l'arrivée passent avant. Sinon, la Motivation reste à 6,5 ; la note globale reste à 7.
+- **Deux simulations** : du neuf ou un but chaque semaine jusqu'à la 12e, débutant ou adulte, et la séance qui ne répète pas ses jeux. Si la première montre un trou, fais passer avant les petites
+  arrivées par table et l'arrivée. Si tu ne le fais pas, la Motivation reste à 6,5, et la note globale à 7.
 - **Sept jours de suite sur ton iPhone**, dans Safari puis en app installée, sans rien perdre.
 
 **Trois idées à essayer avant de les construire.** Elles ne comptent dans aucune note du tableau :
@@ -117,7 +117,7 @@ l'ont trouvé, avec le même modèle de mémoire : ce n'est pas encore une preuv
 - **L'essai** : dix personnes, sur leur téléphone, sans aucun rappel de ta part. **Bon signe** : 6 sur 10 jouent encore au moins 2 jours en semaine 4, et 90 % de leurs calculs « sus » sont
   justes à l'oral. **Moins de 3 sur 10** : arrête d'ajouter, et demande pourquoi.
 
-**La fin du voyage s'écrit à part, quand quelqu'un passe 25 calculs sus.** Ces 4 semaines ne la testeront pas : en simulation, l'adulte arrive entre les jours 38 et 81, le débutant entre 91 et 124.
+**La fin du voyage s'écrit à part, quand quelqu'un passe 25 calculs sus**, ou plus tôt si la simulation de l'étape 4 montre un trou. Ces 4 semaines ne la testeront pas : en simulation, l'adulte arrive entre les jours 38 et 81, le débutant entre 91 et 124.
 
 - **L'arrivée** : quand les 36 ont été sus au moins une fois : « Au début, 25 venaient de tête. Aujourd'hui, 34. » Le canard prend sa forme finale.
 - **Le rendez-vous**, après l'arrivée seulement : les 36 calculs, 3 minutes, le jour que tu choisis. En simulation, le débutant en garde 87 % après 6 mois, contre 62 % sans rien.
@@ -219,7 +219,7 @@ Les trois premières sont rejetées par le vote. Le port attend. Les autres sont
 - **L'idée de tout réécrire** : aucun joueur n'y gagnerait cette année (avis).
 
 **Laissé de côté pour l'instant**, sans être oublié : plus d'énoncés dans Quelle opération ?, des adversaires à ton niveau dans Canard Race en solo, Clash proposé le week-end malgré « Le chrono
-me stresse », Rectangles coupé dans Safari. Les deux derniers sont de petits bugs : glisse-les dans l'étape 1 ou 4 si tu as une heure.
+me stresse », Rectangles coupé dans Safari. Le bug de Clash est petit : glisse-le dans l'étape 1. Celui de Rectangles demande plus de travail.
 
 ## Ce qui n'est pas sûr
 

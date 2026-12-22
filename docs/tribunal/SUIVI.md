@@ -11,7 +11,7 @@ Toute session qui reprend le travail lit ce fichier en premier, puis `REGLES.md`
 Dernier signe de vie = dernier commit de la branche. Moins de 90 minutes et état non « terminé » : une autre session
 travaille, s'arrêter.
 
-- **État** : en cours
+- **État** : terminé
 
 ## Étapes
 
@@ -31,8 +31,8 @@ travaille, s'arrêter.
 | 4. Plaidoiries et réponses | fait |
 | 5. Votes | fait (10 bulletins, `votes/depouillement.md`) |
 | 6. Verdicts | fait |
-| 7. Plan vers 9/10, contre-vérifié par un agent neuf | en cours |
-| Document Claude privé, état « terminé », tâche planifiée mise en pause | à faire |
+| 7. Plan vers 9/10, contre-vérifié par un agent neuf | fait |
+| Document Claude privé, état « terminé », tâche planifiée mise en pause | fait |
 
 5 canards à la fois au plus. Un commit et un push après chaque groupe.
 
@@ -88,3 +88,4 @@ travaille, s'arrêter.
 - Verdicts rendus (verdict.md) : 7 adoptées, 6 sous condition, 3 à essayer d'abord, 3 rejetées. Le superviseur écrit le plan.
 - Plan écrit (plan-9-sur-10.md), envoyé à un agent neuf pour contre-vérification.
 - Contre-vérification reçue : 3 points graves (« 9 possible » contredisait le verdict, fin de l'étape 2 impossible, étape 3 trop chargée), 8 importants, 9 petits. Tous corrigés dans le plan. Relecture finale demandée au même agent.
+- Relecture finale : tous les points sont réglés, deux petites erreurs neuves corrigées. **Tribunal terminé.** Plan : `../plan-9-sur-10.md`.
