@@ -31,8 +31,8 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | vérifié |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | vérifié |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
-| 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | en cours |
-| – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
+| 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | vérifié |
+| – | Contre-vérification par un agent neuf | `11-contre-verification.md` | en cours |
 | – | Synthèse, note sur 10, plan | `../audit-v120.md` | à faire |
 
 ## Ordre
@@ -74,3 +74,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 8** : D1 rejoué avec le script de l'agent (dans l'app installée sur un écran de 844 px, le bouton reste
   visible) ; A2 confirmé dans le code (une seule feuille a le rôle « dialog »). Le reste est pris dans le rapport.
 - Agent 10 lancé. Ensuite : contre-vérification, puis synthèse.
+- **Rapport 10** : relu en entier ; le piège du service worker est confirmé dans `sw.js`. Point à changer dans la synthèse :
+  le durcissement du jeu en ligne passe au tout début, pas à l'étape 6. Les idées restent des avis, sans prototype.
+- Contre-vérification lancée. Ensuite : synthèse `docs/audit-v120.md`, document Claude, état « terminé », fin de la reprise.
