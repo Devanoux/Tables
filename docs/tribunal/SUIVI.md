@@ -26,7 +26,7 @@ travaille, s'arrêter.
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
 | 2. Proposition 9 Témoin | fait |
-| 2. Proposition 8 Procureur (lit les autres) | en cours |
+| 2. Proposition 8 Procureur (lit les autres) | fait |
 | 3. Affaires | à faire |
 | 4. Plaidoiries et réponses | à faire |
 | 5. Votes | à faire |
