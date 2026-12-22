@@ -87,3 +87,4 @@ travaille, s'arrêter.
 - 10 votes reçus et dépouillés (votes/depouillement.md). Rejets nets : 12 (10 non), 10 et 11 (6 non). Le Juge écrit verdict.md.
 - Verdicts rendus (verdict.md) : 7 adoptées, 6 sous condition, 3 à essayer d'abord, 3 rejetées. Le superviseur écrit le plan.
 - Plan écrit (plan-9-sur-10.md), envoyé à un agent neuf pour contre-vérification.
+- Contre-vérification reçue : 3 points graves (« 9 possible » contredisait le verdict, fin de l'étape 2 impossible, étape 3 trop chargée), 8 importants, 9 petits. Tous corrigés dans le plan. Relecture finale demandée au même agent.

@@ -89,7 +89,7 @@ Qu'on retient, qu'on s'amuse, qu'on comprend l'écran, qu'on revient. C'est le c
 **D'où 7,5** : je donne à chaque partie le plus qu'elle peut avoir sans personne, puis je pèse. Technique 9, bugs du cœur et des
 jeux 8,5, design, apprentissage et courbe 7,5, le reste 7. Total : 7,5. C'est un plafond, pas une promesse.
 
-## L'essai, pour un étudiant seul
+## L'essai, pour une personne seule
 
 | Vague | Qui                                                 | Durée                 | Ce que tu regardes                                    |
 | ----- | --------------------------------------------------- | --------------------- | ----------------------------------------------------- |
