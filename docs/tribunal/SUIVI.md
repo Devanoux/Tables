@@ -72,3 +72,4 @@ travaille, s'arrêter.
 - **Vérifié par le superviseur** (élèves de `tests/simulation.js`, 30 jours, 3 tirages par profil) : 47 à 53 % des questions
   sont hors des 36 (× 1 : 17 à 26 %, × 10 : 7 à 14 %, × 11 et × 12 : 20 à 29 % à eux deux). Le Prof disait 39 à 47 % : la cause
   tient. Le gain en jours (54 → 34, 48 → 33) vient de sa seule simulation : à annoncer comme tel.
+- Réponses de l'Artiste (6, 17) reçues : il choisit la grille d'abord, le port ensuite s'il plaît. Maquette : maquettes/la-grille.html.
