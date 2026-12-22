@@ -20,7 +20,8 @@ travaille, s'arrêter.
 | 1. Grille du 9/10 (canard 10) | fait |
 | 2. Proposition 4 Fidèle | fait |
 | 2. Proposition 3 Nouveau | fait |
-| 2. Propositions 1 Prof, 2 Joueur | en cours |
+| 2. Proposition 1 Prof | fait |
+| 2. Proposition 2 Joueur | en cours |
 | 2. Proposition 5 Copain | fait |
 | 2. Proposition 6 Artiste | fait |
 | 2. Proposition 7 Mécano | en cours |
@@ -44,3 +45,6 @@ travaille, s'arrêter.
 - Proposition de l'Artiste reçue, maquette rangée dans maquettes/le-port.html. Canard 7 appelé.
 - Proposition du Fidèle reçue. Canard 9 appelé.
 - Proposition du Nouveau reçue, prototype jetable rangé dans maquettes/oeuf-prototype.html. Restent 1, 2, 7 et 9, puis 8.
+- Proposition du Prof reçue. **À vérifier par le superviseur avant les votes** : « en × seul, presque aucune révision après
+  7 jours ou plus » (contredit « la mémoire espace bien » de l'audit). **À trancher par le Juge** : le critère « 3 secondes,
+  tenu 21 jours » de la grille, contesté par le Prof (21 jours réels, vitesse personnelle).
