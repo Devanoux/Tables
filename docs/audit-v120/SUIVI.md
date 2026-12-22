@@ -28,7 +28,7 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | vérifié |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | vérifié |
-| 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | en cours |
+| 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | vérifié |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | en cours |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
 | 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
@@ -65,3 +65,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 6** : plafond du bot (3,2 s) et Clash proposé le week-end même sans chrono confirmés dans le code ; course en
   ligne bloquée vue sur capture, avec la cause dans le code. Les taux de victoire viennent d'une simulation, non refaite.
 - 22 déc. 2026 : agent 8 lancé (5 et 7 toujours en cours). Ensuite : 10.
+- **Rapport 7** : M2 (série à 0 après un jour manqué), M4 (croissance arrêtée à 15 jours) et le coffre de M3 (10 pièces
+  plus la série, sans regarder les réponses) confirmés dans le code. Les gains par jour viennent d'une simulation, non refaite.
+- Restent en cours : 5 et 8. Ensuite : 10, contre-vérification, synthèse.
