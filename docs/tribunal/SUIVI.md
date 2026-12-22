@@ -29,8 +29,8 @@ travaille, s'arrêter.
 | 2. Proposition 8 Procureur (lit les autres) | fait |
 | 3. Affaires | fait (18) |
 | 4. Plaidoiries et réponses | fait |
-| 5. Votes | en cours |
-| 6. Verdicts | à faire |
+| 5. Votes | fait (10 bulletins, `votes/depouillement.md`) |
+| 6. Verdicts | en cours |
 | 7. Plan vers 9/10, contre-vérifié par un agent neuf | à faire |
 | Document Claude privé, état « terminé », tâche planifiée mise en pause | à faire |
 
@@ -84,3 +84,4 @@ travaille, s'arrêter.
 - **Reprise** le 22 déc. 2026 à 15 h 25 UTC : proposition 7 et affaire 18 (Mécano) à finir, puis votes.
 - Proposition du Mécano (7) et attaque de l'affaire 10 reçues. Restent : attaque (Procureur) et réponse (Mécano) sur l'affaire 18, réponse du Témoin (10), puis les votes.
 - Affaire 18 plaidée (le Procureur : 5 cassures vues sur 10 avec ses propres choix), affaire 10 corrigée. Votes ouverts : modèle dans votes/MODELE.md ; canards 1 à 5, puis 6 à 10.
+- 10 votes reçus et dépouillés (votes/depouillement.md). Rejets nets : 12 (10 non), 10 et 11 (6 non). Le Juge écrit verdict.md.
