@@ -1,0 +1,34 @@
+# Suivi du tribunal des canards
+
+Toute session qui reprend le travail lit ce fichier en premier, puis `REGLES.md`.
+
+- **Branche** : `claude/tribunal-v120`. Jamais `main`, pas de pull request. On n'écrit que dans `docs/tribunal/` et
+  `docs/plan-9-sur-10.md`. Le code de l'app n'est pas modifié : Devan décide après avoir lu le plan.
+- **Version jugée** : v120, commit `ee78488`.
+
+## Verrou
+
+Dernier signe de vie = dernier commit de la branche. Moins de 90 minutes et état non « terminé » : une autre session
+travaille, s'arrêter.
+
+- **État** : en cours
+
+## Étapes
+
+| Étape | État |
+| --- | --- |
+| 1. Grille du 9/10 (canard 10) | en cours |
+| 2. Propositions 1 Prof, 2 Joueur, 3 Nouveau, 4 Fidèle | en cours |
+| 2. Propositions 5 Copain, 6 Artiste, 7 Mécano, 9 Témoin, puis 8 Procureur (lit les autres) | à faire |
+| 3. Affaires | à faire |
+| 4. Plaidoiries et réponses | à faire |
+| 5. Votes | à faire |
+| 6. Verdicts | à faire |
+| 7. Plan vers 9/10, contre-vérifié par un agent neuf | à faire |
+| Document Claude privé, état « terminé », tâche planifiée mise en pause | à faire |
+
+5 canards à la fois au plus. Un commit et un push après chaque groupe.
+
+## Journal
+
+- 22 déc. 2026 : tribunal ouvert. Canards 10, 1, 2, 3 et 4 appelés.
