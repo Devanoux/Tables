@@ -28,7 +28,7 @@ travaille, s'arrêter.
 | 2. Proposition 9 Témoin | fait |
 | 2. Proposition 8 Procureur (lit les autres) | fait |
 | 3. Affaires | fait (18 : en attente du Mécano) |
-| 4. Plaidoiries et réponses | en cours : attaques |
+| 4. Plaidoiries et réponses | en cours : attaques et réponses |
 | 5. Votes | à faire |
 | 6. Verdicts | à faire |
 | 7. Plan vers 9/10, contre-vérifié par un agent neuf | à faire |
@@ -62,3 +62,4 @@ travaille, s'arrêter.
 - Attaques du Témoin (1, 11, 14) reçues : sur « su », seuil = ton temps **plus** un temps fixe, pas multiplié ; pas d'attente réelle exigée par calcul.
 - Attaques de l'Artiste (5, 15) reçues. L'attaque de l'affaire 6 est celle du réquisitoire (08) ; celle de la 18 attend le Mécano.
 - Attaques du Fidèle (2, 12, 16) reçues. Il a raison sur l'affaire 2 : le gain du fragile (« 54 au lieu de 57 ») est du bruit ; texte de l'affaire corrigé.
+- Attaques du Nouveau (9, 13) reçues. Réponses demandées : Nouveau (4, 5), Copain (14, 15).
