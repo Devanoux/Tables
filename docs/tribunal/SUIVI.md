@@ -59,3 +59,4 @@ travaille, s'arrêter.
   **(b)** les défenseurs répondent dans `plaidoiries/reponses-NN-nom.md` avec leur texte final ; **(c)** votes séparés.
   Attaques : 9 (affaires 1, 11, 14), 4 (2, 12, 16), 2 (3, 8), 5 (4, 17), 6 (5, 15), 8 (6, 18), 1 (7), 3 (9, 13), 7 (10).
 - Attaques du Copain (4, 17) reçues. Canards 1, 6 et 8 appelés pour attaquer.
+- Attaques du Témoin (1, 11, 14) reçues : sur « su », seuil = ton temps **plus** un temps fixe, pas multiplié ; pas d'attente réelle exigée par calcul.
