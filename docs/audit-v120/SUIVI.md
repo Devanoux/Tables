@@ -27,9 +27,9 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | vérifié |
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
-| 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | en cours |
+| 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | vérifié |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | en cours |
-| 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | à faire |
+| 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | en cours |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
 | 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
 | – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
@@ -62,3 +62,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 2** : I1 refait (0 étape juste, 3 étoiles, phare 2 ouvert), I4 vu sur capture et dans le code, I2 confirmé dans
   le code pour Clash, La Pêche et Le mur. I3 et I5 non refaits : pris dans le rapport.
 - 22 déc. 2026 : agent 7 lancé (5 et 6 toujours en cours). Ensuite : 8, puis 10.
+- **Rapport 6** : plafond du bot (3,2 s) et Clash proposé le week-end même sans chrono confirmés dans le code ; course en
+  ligne bloquée vue sur capture, avec la cause dans le code. Les taux de victoire viennent d'une simulation, non refaite.
+- 22 déc. 2026 : agent 8 lancé (5 et 7 toujours en cours). Ensuite : 10.
