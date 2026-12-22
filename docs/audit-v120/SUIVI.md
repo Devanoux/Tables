@@ -26,7 +26,7 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 2 | Bugs des jeux et des calculs | `02-bugs-jeux.md` | vérifié |
 | 3 | Apprentissage : leçons, mémoire, retours après erreur | `03-apprentissage.md` | vérifié |
 | 4 | Courbe d'apprentissage : premier jour, test de départ, 90 jours simulés | `04-courbe.md` | vérifié |
-| 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | en cours |
+| 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | vérifié |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | vérifié |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | vérifié |
 | 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | en cours |
@@ -68,3 +68,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 7** : M2 (série à 0 après un jour manqué), M4 (croissance arrêtée à 15 jours) et le coffre de M3 (10 pièces
   plus la série, sans regarder les réponses) confirmés dans le code. Les gains par jour viennent d'une simulation, non refaite.
 - Restent en cours : 5 et 8. Ensuite : 10, contre-vérification, synthèse.
+- **Rapport 5** : J1 refait au Phare (0 étape juste, 15 erreurs : « Le phare brille ! », 1 étoile, +2 pièces, « Phare
+  suivant ») et règle des étoiles confirmée dans le code des jeux ; J4 confirmé dans le code (liste `TWO`). Le fun est un avis.
+- Reste en cours : 8. Ensuite : 10, contre-vérification, synthèse.
