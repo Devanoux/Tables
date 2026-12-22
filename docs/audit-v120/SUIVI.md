@@ -29,9 +29,9 @@ S'il a moins de 90 minutes et que l'état ci-dessous n'est pas « terminé », u
 | 5 | Les petits jeux : fun, utilité, cohérence entre eux | `05-petits-jeux.md` | vérifié |
 | 6 | Clash, Canard Race et jeu en ligne | `06-clash-course.md` | vérifié |
 | 7 | Motivation : série, pièces, boutique, canard, envie de revenir | `07-motivation.md` | vérifié |
-| 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | en cours |
+| 8 | Design, textes, accessibilité, cohérence de toute l'app | `08-design-coherence.md` | vérifié |
 | 9 | Code, performance, hors ligne, serveur : réécrire ou non ? | `09-technique.md` | vérifié |
-| 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | à faire |
+| 10 | Produit : comparaison, idées, repartir de zéro ? (après les 9 autres) | `10-produit-idees.md` | en cours |
 | – | Contre-vérification par un agent neuf | `11-contre-verification.md` | à faire |
 | – | Synthèse, note sur 10, plan | `../audit-v120.md` | à faire |
 
@@ -71,3 +71,6 @@ Un commit et un push après chaque rapport.
 - **Rapport 5** : J1 refait au Phare (0 étape juste, 15 erreurs : « Le phare brille ! », 1 étoile, +2 pièces, « Phare
   suivant ») et règle des étoiles confirmée dans le code des jeux ; J4 confirmé dans le code (liste `TWO`). Le fun est un avis.
 - Reste en cours : 8. Ensuite : 10, contre-vérification, synthèse.
+- **Rapport 8** : D1 rejoué avec le script de l'agent (dans l'app installée sur un écran de 844 px, le bouton reste
+  visible) ; A2 confirmé dans le code (une seule feuille a le rôle « dialog »). Le reste est pris dans le rapport.
+- Agent 10 lancé. Ensuite : contre-vérification, puis synthèse.
