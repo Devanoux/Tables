@@ -3,6 +3,32 @@
 22 décembre 2026 · v120. Nouvelle maquette : `/tmp/canard-6/grille.html`, la grille avec le même style et les mêmes données que le port.
 Les deux côte à côte : `/tmp/canard-6/cap/port-ou-grille.png`. Regardées par moi seul. Aucune vraie personne.
 
+## Affaire 3 · Le canard montre
+
+- **Je concède au Joueur**, en entier : 56 était écrit avant qu'on le tape, et « Tu l'as retrouvé » était faux. La maquette est refaite sur
+  son idée (`maquettes/le-port.html`, essayée dans Chromium, clair, sombre et petit écran) : 56 n'y est plus écrit avant d'être trouvé.
+- **J'ajoute un piège** : l'app dit parfois « 65 est à l'envers » (`errWhy`, `11-quiz.js`). Avant la réponse, cela la donne aussi.
+- **Je concède au Procureur** : chercher un voisin « su » attend l'affaire 1, et rien ne prouve qu'il aide plus. Il sort du texte.
+- **Je concède au Prof** : une réponse aidée ne fait jamais monter.
+- **Je défends** le dessin : aujourd'hui, rien ne montre ce que veut dire 7 × 8. **Pas prouvé** : qu'on retienne mieux. Et celui qui sait
+  faire 40 + 16 peut répondre sans regarder les points.
+
+**Texte final proposé au vote**
+> **Quand** : première faute du jour sur un calcul de × de 2 à 9, en leçon ou en révision. La faute compte tout de suite.
+> **1. Le dessin** : « 7 × 8 », sans la réponse ; si c'est utile, « 63, c'est 7 × 9 », jamais une phrase qui donne la réponse. Dessous, 7 rangées de 8
+> points, coupées en deux : 5 × 8 = 40 en points pleins, 2 × 8 = 16 en points vides. « En tout ? » Tu tapes, ou tu touches « Montre-moi ».
+> **2. Juste** : 56 s'affiche en vert, « Trouvé ! », et on continue. **3. Faux, ou « Montre-moi »** : « 7 × 8 = 56 ». Tu touches « À moi, sans
+> regarder », tout se cache, tu retapes une fois. Juste ou faux, on continue. **Dans tous les cas**, le calcul revient 3 questions plus loin sans
+> aide, puis le lendemain. Rien de tout cela ne fait monter la mémoire.
+> **Mots de fin** : « 7 × 8, trouvé avec le dessin » (cas 2) ou « 7 × 8 = 56. Tu l'as vu » (cas 3), et toujours « à revoir : 7 × 8 ». Jamais « retrouvé » ni « su ».
+> **Pas de dessin** : calcul déjà « su aujourd'hui » (un doigt a pu glisser : on retape d'abord, le dessin vient si c'est encore faux) ; deuxième faute du jour
+> (la réponse, puis on retape caché ; toucher le canard rouvre le dessin) ; × 1, × 10 et au-delà (l'astuce écrite) ; course, jeux et chrono (la réponse seule).
+> **La coupe** est fixe, et l'astuce écrite dit la même : 2 = 1 + 1, 3 = 2 + 1, 4 = 2 + 2, 6 = 5 + 1, 7 = 5 + 2, 8 = 4 + 4, 9 = 10 − 1, 5 = la moitié de 10. Dans la
+> Découverte, le même dessin vient avant les questions.
+> **+ − ÷** : mêmes étapes, réponse cachée, mais l'astuce écrite au lieu du dessin, une fois les astuces fausses corrigées. Les dessins viennent ensuite, s'ils
+> servent en ×, pour les petits calculs : 8 + 5 passe par 10, 13 − 5 aussi ; 56 ÷ 8 montre 5 rangées de 8, et « il reste 16 » écrit, pas dessiné.
+> **On simplifie** si 3 personnes sur 5 trouvent le dessin long dès la deuxième erreur : il ne vient alors qu'en touchant le canard.
+
 ## Affaire 6 · Un seul but, sur 36 : je choisis C, la grille d'abord
 
 - **Je concède au Procureur** : la grille est plus claire. Une case fait 37 px et montre 56 ; une fenêtre fait 13 px et ne dit pas lequel.

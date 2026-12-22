@@ -78,3 +78,4 @@ travaille, s'arrêter.
 - Attaques du Joueur (3, 8) reçues ; règle des étoiles du chenal simulée : fuir les calculs durs ne paie plus (45 % contre 60). Réponses demandées : Joueur (11, 12, 13), Artiste (3), Procureur (16).
 - Réponse du Témoin (10) reçue : essai à part avec 14 personnes, rien dans l'app de tous. Il **retire toutes ses baisses de seuils**.
 - Réponses du Joueur (11, 12, 13) reçues. Restent : Artiste (3), Fidèle (7, 8, 9), Procureur (16), et le Mécano (18).
+- Réponse de l'Artiste (3) reçue, maquette du port corrigée. Restent : Fidèle (7, 8, 9), Procureur (16), Mécano (18).

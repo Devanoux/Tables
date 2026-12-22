@@ -46,6 +46,10 @@ button:focus-visible,.house:focus-visible{outline:3px solid var(--ink);outline-o
 .box{min-width:132px;height:74px;border-radius:20px;background:var(--bg);display:grid;place-items:center;font-size:42px;font-weight:900}
 .box.ok{color:var(--ok)}
 .calc p{text-align:center}
+.voir{min-height:44px;padding:0 16px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:900}
+.aide{justify-content:flex-start;gap:6px;padding-top:62px;padding-bottom:0}
+.aide .q{font-size:36px}.aide .l{display:flex;gap:10px;align-items:center}.aide .box{height:46px;min-width:96px;font-size:28px;border-radius:16px}
+@media (max-height:700px){.aide{padding-top:16px;gap:3px}.aide .q{font-size:30px}.aide svg{width:220px}}
 .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .keys button{height:62px;border-radius:18px;background:var(--card);font-size:26px;font-weight:900}
 .keys .v{background:var(--ink);color:var(--inv)}
@@ -143,18 +147,25 @@ function fiche(n){const s=app.querySelector('.over'),k=app.querySelector('.scrim
 let AC;const G=[262,294,330,392,440,523,587,659];
 function note(f,at=0,v=.08){try{AC=AC||new AudioContext();const t=AC.currentTime+at;[[f,.35,v],[f*2,.14,v*.12]].forEach(([f,d,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.02)})}catch(e){}}
 const chante=n=>calcs(n).forEach((a,i)=>st(a,n)===3&&note(G[i],i*.16));
-let rep='',faux=false;
+// l'erreur, en étapes : 0 on cherche · 1 le dessin, sans la réponse · 2 trouvé avec le dessin · 3 la réponse, montrée · 4 on la retape, cachée
+let rep='',etape=0,dit='';
+const pourquoi=g=>{for(const [x,y] of [[7,9],[7,7],[8,8],[6,8]])if(x*y===g)return `${g}, c’est ${x} × ${y}.`;return g===15?'15, c’est 7 + 8.':`${g} : pas tout à fait.`};
 const eau=(duck,extra='')=>`<svg viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice">${DEFS}<path d="M-40 352q30-9 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0V460H-40z" fill="var(--sea1)"/>${extra}<g transform="translate(330 376)"><g class="bob"><g transform="scale(-1.25 1.25)">${duck}</g></g><path d="M-26 2q13-6 26 0t26 0v10h-52z" fill="var(--sea1)"/></g></svg>`;
-function lecon(){rep='';faux=false;peint()}
+function lecon(){rep='';etape=0;peint()}
 function peint(){
- app.innerHTML=`<div class="scene"><div class="hello"><button class="x" aria-label="Quitter"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="calc" style="${faux?'justify-content:flex-start;gap:8px':''}">${faux?montre():`<p class="q">7 × 8</p><div class="box" aria-live="polite">${rep}</div>`}</div>${eau(DUCK)}</div><div class="sheet"><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="M9 6h12v12H9l-6-6zM13 10l4 4M17 10l-4 4"/></svg></button><button data-k="0">0</button><button class="v" data-k="ok" aria-label="Valider"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></button></div></div>`;
- app.querySelector('.x').onclick=accueil;app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>touche(b.dataset.k))}
-// le canard montre : 7 rangées de 8, coupées en 5 + 2
+ app.innerHTML=`<div class="scene"><div class="hello"><button class="x" aria-label="Quitter"><svg viewBox="0 0 24 24" width="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="calc${etape%4?' aide':''}">${etape%4?montre():`<p class="q">7 × 8</p><div class="box" aria-live="polite">${rep}</div>`}</div>${eau(etape===2?JOY:DUCK)}</div><div class="sheet"><div class="keys"${etape===2||etape===3?' inert style="opacity:.35"':''}>${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del" aria-label="Effacer"><svg viewBox="0 0 24 24"><path d="M9 6h12v12H9l-6-6zM13 10l4 4M17 10l-4 4"/></svg></button><button data-k="0">0</button><button class="v" data-k="ok" aria-label="Valider"><svg viewBox="0 0 24 24"><path d="M5 13l5 5L20 7"/></svg></button></div></div>`;
+ app.querySelector('.x').onclick=accueil;const v=app.querySelector('.voir');if(v)v.onclick=()=>{etape=etape===1?3:4;rep='';peint()};app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>touche(b.dataset.k))}
+// le canard montre : 7 rangées de 8, coupées en 5 + 2 ; 56 n'est écrit nulle part avant d'être trouvé ou demandé
 function montre(){let d='';for(let r=0;r<7;r++)for(let c=0;c<8;c++)d+=`<circle cx="${12+c*17}" cy="${10+r*15+(r>4?9:0)}" r="5.200" fill="${r>4?'none':'var(--ink)'}" stroke="var(--ink)" stroke-width="1.800"/>`;
- return `<p class="q" style="font-size:40px">7 × 8 = <span style="color:var(--ok)">56</span></p><svg viewBox="0 0 250 124" width="290" role="img" aria-label="7 rangées de 8, coupées en 5 rangées et 2 rangées">${d}<g font-size="15" font-weight="900" fill="var(--ink)"><text x="152" y="45">5 × 8 = 40</text><text x="152" y="105">2 × 8 = 16</text></g></svg><p>40 + 16. À toi, tape-le :</p><div class="box" style="height:52px;font-size:30px" aria-live="polite">${rep}</div>`}
-function touche(k){if(k==='del')rep=rep.slice(0,-1);else if(k==='ok'){if(!rep)return;if(rep==='56')return faux?fin(false):fin(true);faux=true;rep='';note(330);note(262,.12)}else if(rep.length<3)rep+=k;peint()}
-function fin(ok){if(ok)PAS['7x8']=3;const n=su();
- app.innerHTML=`<div class="scene">${port({neuf:ok?'7x8':'',vb:ok?'176 128 224 262':'0 0 390 420',duck:ok?JOY:DUCK,dx:ok?232:96})}</div><div class="sheet" role="status"><p class="big">${ok?'7 × 8, c’est su.':'7 × 8 reviendra tout à l’heure.'}</p><p class="sub">${ok?`Juste, vite, et ça tient depuis 21 jours. Encore ${36-n}.`:'Tu l’as retrouvé avec 5 × 8 et 2 × 8.'}</p><p style="margin-top:14px;font-size:15px"><b>14 sur 15</b> <span style="color:var(--mute)">· à revoir : 6 × 9</span></p><button class="go" id="s">Étape suivante</button><button class="go b" id="h">Accueil</button></div>`;
+ const vu=etape>1;
+ return `<p class="q">7 × 8${vu?' = <span style="color:var(--ok)">56</span>':''}</p><p role="status">${etape===1?dit:etape===2?'Trouvé !':'40 et 16, ça fait 56.'}</p><svg viewBox="0 0 250 124" width="270" role="img" aria-label="7 rangées de 8 points, coupées en 5 rangées et 2 rangées">${d}<g font-size="15" font-weight="900" fill="var(--ink)"><text x="152" y="45">5 × 8 = 40</text><text x="152" y="105">2 × 8 = 16</text></g></svg><div class="l">${etape===1?`<span>En tout ?</span><div class="box" aria-live="polite">${rep}</div><button class="voir">Montre-moi</button>`:etape===3?'<button class="voir">À moi, sans regarder</button>':''}</div>`}
+function touche(k){if(k==='del')rep=rep.slice(0,-1);else if(k==='ok'){if(!rep)return;const ok=rep==='56',g=+rep;rep='';
+  if(etape===0){if(ok)return fin('su');etape=1;dit=pourquoi(g);note(330);note(262,.12)}
+  else if(etape===1){if(ok){etape=2;note(G[4]);note(G[7],.12);setTimeout(()=>etape===2&&app.querySelector('.keys')&&fin('dessin'),1400)}else etape=3}
+  else if(etape===4)return fin('vu')}
+ else if(rep.length<3)rep+=k;peint()}
+function fin(f){const ok=f==='su';if(ok)PAS['7x8']=3;const n=su();
+ app.innerHTML=`<div class="scene">${port({neuf:ok?'7x8':'',vb:ok?'176 128 224 262':'0 0 390 420',duck:ok?JOY:DUCK,dx:ok?232:96})}</div><div class="sheet" role="status"><p class="big">${ok?'7 × 8, su aujourd’hui.':f==='dessin'?'7 × 8, trouvé avec le dessin.':'7 × 8 = 56'}</p><p class="sub">${ok?`Tapé juste, de tête. Encore ${36-n}.`:f==='dessin'?'Il revient demain, sans le dessin.':'Tu l’as vu. Il revient demain.'}</p><p style="margin-top:14px;font-size:15px"><b>14 sur 15</b> <span style="color:var(--mute)">· à revoir : ${ok?'6 × 9':'7 × 8'}</span></p><button class="go" id="s">Étape suivante</button><button class="go b" id="h">Accueil</button></div>`;
  if(ok)note(G[5],.5,.1),note(G[7],.62,.07);
  document.getElementById('s').onclick=lecon;document.getElementById('h').onclick=accueil}
 accueil();
