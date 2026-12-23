@@ -133,7 +133,7 @@ document.addEventListener('click', e => {
 load();
 Duck.use(() => S, save); // ton canard et tes pièces sont rangés dans la même sauvegarde
 
-const liveStreak = () => (S.lastDay === TODAY() || S.lastDay === YEST() ? S.streak : 0);
+const liveStreak = () => (S.lastDay && S.lastDay >= YEST() ? S.streak : 0);
 const doneToday = () => S.lastDay === TODAY();
 const isDone = id => !!(S.path[id] && S.path[id].done);
 const unlocked = i => i === 0 || isDone(L[i - 1].id);

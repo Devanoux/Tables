@@ -235,6 +235,7 @@ js/
     operations.js    ← les quatre opérations : étapes du parcours en +, − et ÷, tirage, affichage, astuces, noter un calcul
     memoire.js       ← la mémoire de chaque calcul, le type de chaque erreur, le jeu qui aide, la phrase de fin de partie
     son.js           ← moteur de sons commun (notes, bruits, vibrations, réglage « Son » partagé)
+    sauvegarde.js    ← le filet de la sauvegarde, chargé en premier : relue avant tout, copie de la veille, téléphone plein
     semaine.js       ← ce qu'on note pour le bilan de la semaine (calculs, vitesse, parties), app et jeux
     lien-app.js      ← lien des jeux avec l'app : même sauvegarde, même série de jours, parties du programme du jour
     theme.js         ← le thème choisi dans Réglages (clair, sombre, auto), appliqué dès le <head> de chaque page

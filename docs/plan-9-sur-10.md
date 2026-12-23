@@ -15,6 +15,26 @@ ne se décrète pas : il se vérifie avec des gens et un vrai iPhone. Neuf canar
 
 **Si tu n'en fais que deux : les étapes 1 et 2.**
 
+## Avancement
+
+**Décidé par Devan le 23 décembre 2026 : le parcours façon Duolingo reste l'écran d'accueil.** Pas de port. La grille
+de 36 cases va dans l'onglet Progrès ; l'accueil n'en montre qu'une ligne (proposition, maquettes à valider).
+
+**Fait en v121 (étape 1, premier paquet)**, chacun avec son test (`v121-…` dans `tests/run.js`), vu rouge avant :
+
+- [x] la correction reste à l'écran au doigt, et avec Entrée gardée appuyée (`v121-doigt`) ; à essayer sur un iPhone
+- [x] une course ou un jeu fini après minuit continue la série ; horloge reculée : rien n'est perdu (`v121-minuit`)
+- [x] sauvegarde illisible : l'app reprend la copie de la veille et le dit ; copie juste quand le téléphone est plein ;
+      une reprise ratée remet tout comme avant (`v121-sauvegarde`)
+- [x] Le Phare : plus de victoire fantôme ni de victoire perdue (`v121-phare`)
+- [x] Quelle opération ? : le schéma dessine le bon nombre de paquets (`v121-schema`)
+- [x] les astuces fausses de + et −, et les retenues qui n'existent pas (`v121-astuces`)
+- [x] les tests partent à chaque envoi (`.github/workflows/tests.yml`), sans bloquer la mise en ligne
+
+**Reste de l'étape 1** : le jeu en ligne, le test de départ quitté, les deux onglets, la séance à cheval sur minuit, les
+tables jamais apprises dans les jeux, 0 étoile sous 50 %, « Étape suivante » toujours visible, le lecteur d'écran,
+Clash joué jusqu'au bout dans les tests, le hasard et l'horloge fixés partout.
+
 ## Ce que chaque étape fait gagner
 
 Les notes suivent la [grille du tribunal](tribunal/grille.md), écrite avant les idées. Un niveau compte seulement si **tous** ses critères passent. Les efforts sont des avis, pour une

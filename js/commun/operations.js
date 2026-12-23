@@ -861,64 +861,98 @@ function divTip(a, b, gap, rest) {
   hint = `découpe : ${a} = ${big} + ${small} ; ${big} ÷ ${b} = ${big / b}, puis ${small} ÷ ${b}`;
   return { hint, full: `${big} ÷ ${b} = ${big / b}, ${small} ÷ ${b} = ${small / b}, donc ${q}` };
 }
+// y a-t-il une retenue en arrivant aux dizaines (p = 10), aux centaines (100), aux milliers (1000) ?
+const opCarry = (op, a, b, p) => (op === '+' ? (a % p) + (b % p) >= p : op === '-' ? a % p < b % p : false);
+const tipUnit = (n, p) => `${n} ${p === 100 ? 'centaine' : 'dizaine'}${n > 1 ? 's' : ''}`;
+// hint : l'indice, sans la réponse ; full : l'astuce entière, avec la réponse. Chaque égalité écrite doit être vraie
+// (test « v121-astuces » ; audit v120, B3 : « 4 + ? = 9 = 5 »). full est écrit à la main quand « indice = réponse » ne
+// se lit pas bien.
 function opTip(op, a, b, gap, rest) {
   if (op === ':') return divTip(a, b, gap, rest);
-  let hint;
+  let hint,
+    full = null;
   const r = opCalc(op, a, b);
   if (op === '+') {
     const s = Math.min(a, b),
       g = Math.max(a, b);
     if (gap) {
       const u = up10(a) > 100 ? 100 : up10(a % 10 ? a - 1 : a);
-      hint =
-        a % 10
-          ? `monte jusqu'à ${u} (+ ${u - a}), puis jusqu'à 100 (+ ${100 - u}) : ${u - a} + ${100 - u}`
-          : `${a / 10} dizaines + ? = 10 dizaines : ${10 - a / 10} dizaines`;
-      return { hint, full: hint + ' = ' + b };
+      if (a % 10 && u < 100)
+        hint = `monte jusqu'à ${u} (+ ${u - a}), puis jusqu'à 100 (+ ${100 - u}) : ${u - a} + ${100 - u}`;
+      else if (a % 10) hint = `de ${a} à 100, il reste quelques unités`;
+      else hint = `${tipUnit(a / 10, 10)} + ? = 10 dizaines`;
+      full = a % 10 && u < 100 ? `${hint} = ${b}` : `${a} + ${b} = 100`;
+      if (!(a % 10)) full = `${tipUnit(a / 10, 10)} + ${tipUnit(10 - a / 10, 10)} = 10 dizaines, donc ${b}`;
+      return { hint, full };
     }
     if (g <= 10) {
-      if (r <= 10)
-        hint =
-          r === 10 ? `${s} + ${g} = 10` : s === g ? `le double de ${s}` : `pars de ${g} et avance de ${s}`;
-      else if (g - s <= 1) hint = `un double : ${s} + ${s} = ${2 * s}, puis + ${g - s}`;
+      if (r === 10) {
+        hint = `${s} et ${g} vont ensemble : ils font un nombre rond`;
+        full = `${s} et ${g} se complètent : ils font 10`;
+      } else if (s === g) hint = `le double de ${s}`;
+      else if (g === 10) {
+        hint = `une dizaine et ${s} unité${s > 1 ? 's' : ''}`;
+        full = `${hint} : ${r}`;
+      } else if (r < 10) {
+        hint = `pars de ${g} et avance de ${s}`;
+        full = `${hint} : ${r}`;
+      } else if (g - s === 1) hint = `un double : ${s} + ${s} = ${2 * s}, puis + 1`;
       else if (g === 9) hint = `+ 9, c'est + 10 − 1 : ${s} + 10 = ${s + 10}, − 1`;
       else hint = `complète à 10 : ${g} + ${10 - g} = 10, puis + ${s - (10 - g)}`;
-    } else if (s < 10 && (g % 10) + s >= 10)
+    } else if (s < 10 && (g % 10) + s >= 10) {
+      const m = up10(g) - g;
       hint =
         s === 9
           ? `+ 9, c'est + 10 − 1 : ${g} + 10 = ${g + 10}, − 1`
-          : `complète la dizaine : ${g} + ${up10(g) - g} = ${up10(g)}, puis + ${s - (up10(g) - g)}`;
-    else if (s % 10 >= 8 && s > 10 && s < 100)
+          : s === m
+            ? `${g % 10} et ${s} font une dizaine de plus`
+            : `complète la dizaine : ${g} + ${m} = ${g + m}, puis + ${s - m}`;
+      if (s === m) full = `${g % 10} et ${s} font 10 : on arrive juste à ${r}`;
+    } else if (s < 10) {
+      hint = `ajoute seulement aux unités : ${g % 10} + ${s}`;
+      full = `ajoute seulement aux unités : ${g % 10} + ${s} = ${(g % 10) + s}, donc ${r}`;
+    } else if (s % 10 >= 8 && s < 100)
       hint = `${s} = ${up10(s)} − ${up10(s) - s} : ${g} + ${up10(s)} = ${g + up10(s)}, − ${up10(s) - s}`;
     else if (parts(s).length === 1) {
-      const p = s >= 100 ? 100 : s >= 10 ? 10 : 1;
-      hint =
-        p > 1 && g % p === 0
-          ? `${g / p} + ${s / p} = ${g / p + s / p} ${p === 100 ? 'centaines' : 'dizaines'}`
-          : `${g} + ${s}`;
+      const p = s >= 100 ? 100 : 10,
+        q = Math.floor(g / p),
+        m = g % p;
+      hint = `${q} + ${tipUnit(s / p, p)}${m ? `, et on garde ${m}` : ''}`;
+      full = `${q} + ${s / p} = ${tipUnit(q + s / p, p)}${m ? `, et on garde ${m} : ${r}` : ` = ${r}`}`;
     } else hint = chain(g, parts(s), 1);
   } else {
-    if (a <= 10) hint = b <= 3 ? `recule de ${b} depuis ${a}` : `complète : ${b} + ? = ${a}`;
-    else if (b === 9 && a < 100) hint = `− 9, c'est − 10 + 1 : ${a} − 10 = ${a - 10}, + 1`;
-    else if (a === 100 && b < 100)
-      hint =
-        b % 10
-          ? `complète : ${b} → ${up10(b)} (+ ${up10(b) - b}) → 100 (+ ${100 - up10(b)}) : ${up10(b) - b} + ${100 - up10(b)}`
-          : `10 dizaines − ${b / 10} dizaines`;
-    else if (b < 10 && a % 10 < b)
-      hint = `recule jusqu'à ${a - (a % 10)} (− ${a % 10}), puis encore − ${b - (a % 10)}`;
-    else if (b % 10 >= 8 && b > 10 && b < 100)
+    const un = a % 10;
+    if (a <= 10) {
+      hint = b <= 3 ? `recule de ${b} depuis ${a}` : `complète : ${b} + ? = ${a}`;
+      full = b <= 3 ? `${hint} : ${r}` : `complète : ${b} + ${r} = ${a}, donc ${r}`;
+    } else if (b === 9 && a < 100) hint = `− 9, c'est − 10 + 1 : ${a} − 10 = ${a - 10}, + 1`;
+    else if (a === 100 && b < 100) {
+      const u = up10(b);
+      if (b % 10 && u < 100)
+        hint = `complète : ${b} → ${u} (+ ${u - b}) → 100 (+ ${100 - u}) : ${u - b} + ${100 - u}`;
+      else {
+        hint = b % 10 ? `complète : ${b} + ? = 100` : `10 dizaines − ${tipUnit(b / 10, 10)}`;
+        full =
+          b % 10 ? `complète : ${b} + ${r} = 100, donc ${r}` : `${hint} : ${tipUnit(r / 10, 10)}, donc ${r}`;
+      }
+    } else if (b < 10 && un < b) {
+      hint = un
+        ? `recule jusqu'à ${a - un} (− ${un}), puis encore − ${b - un}`
+        : `− ${b}, c'est − 10 + ${10 - b} : ${a} − 10 = ${a - 10}, + ${10 - b}`;
+    } else if (b < 10) {
+      hint = `retire seulement aux unités : ${un} − ${b}`;
+      full = `retire seulement aux unités : ${un} − ${b} = ${un - b}, donc ${r}`;
+    } else if (b % 10 >= 8 && b < 100)
       hint = `${b} = ${up10(b)} − ${up10(b) - b} : ${a} − ${up10(b)} = ${a - up10(b)}, + ${up10(b) - b}`;
     else if (parts(b).length === 1) {
-      const p = b >= 100 ? 100 : b >= 10 ? 10 : 1;
-      hint =
-        p > 1 && a % p === 0
-          ? `${a / p} − ${b / p} = ${a / p - b / p} ${p === 100 ? 'centaines' : 'dizaines'}`
-          : `${a} − ${b}`;
+      const p = b >= 100 ? 100 : 10,
+        q = Math.floor(a / p),
+        m = a % p;
+      hint = `${q} − ${tipUnit(b / p, p)}${m ? `, et on garde ${m}` : ''}`;
+      full = `${q} − ${b / p} = ${tipUnit(q - b / p, p)}${m ? `, et on garde ${m} : ${r}` : ` = ${r}`}`;
     } else hint = chain(a, parts(b), -1);
   }
-  const full = hint + (/\d$/.test(hint) ? ' = ' : ' → ') + r;
-  return { hint, full };
+  return { hint, full: full || `${hint} = ${r}` };
 }
 
 // ---------- pour les jeux : piocher un calcul à ton niveau ----------

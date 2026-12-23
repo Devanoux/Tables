@@ -516,7 +516,7 @@
       return;
     }
     try {
-      localStorage.setItem(AK, JSON.stringify(S));
+      saveWrite(JSON.stringify(S)); // commun/sauvegarde.js
     } catch (e) {
       if (typeof storeFail === 'function') storeFail();
     }

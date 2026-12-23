@@ -166,7 +166,7 @@ function memType(op, a, b, g, f, ori, rest, rp) {
   }
   if ((op === '+' && g === Math.abs(a - b)) || (op === '-' && g === a + b)) return 'signe';
   if (g === memRev(v)) return 'inverse';
-  if ([10, 100, 1000].includes(Math.abs(g - v))) return 'retenue';
+  if ([10, 100, 1000].includes(Math.abs(g - v)) && opCarry(op, a, b, Math.abs(g - v))) return 'retenue';
   if (Math.abs(g - v) === 1) return 'unpres';
   return 'autre';
 }

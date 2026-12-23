@@ -115,7 +115,7 @@ const big = (n, dec) => {
   return `<div class="wmega in" style="--d:.1s;--fs:${len <= 2 ? 200 : len === 3 ? 168 : 124}"><b data-n="${n}"${dec ? ' data-dec="1"' : ''}>0</b></div>`;
 };
 function wrapSlides(B, P, preview) {
-  const name = S.name ? ' ' + S.name : '',
+  const name = S.name ? ' ' + esc(S.name) : '',
     nd = B.days.length,
     pct = B.n ? Math.round((B.ok / B.n) * 100) : 0,
     sp = speed(B),

@@ -227,6 +227,7 @@ function countdown(seed, ids, tables, max, op = 'x') {
           })
           .slice(0, 12);
   R.status = 'count';
+  R.day = TODAY(); // finie après minuit, la course compte pour ce jour-là
   R.e0 = S.earned || 0; // pour dire à l'arrivée ce que la course a rapporté
   R.qs = R.mis
     ? misQs(R.mis.keys)
@@ -388,7 +389,7 @@ function finishRace() {
   clearInterval(rclockT);
   sendRoom('fin', { ms });
   track('done');
-  dayDone();
+  dayDone(R.day);
   playedGame('race', !!R.mis); // compte pour le programme du jour (pas une course d'une autre étape)
   R.les = memLesson(R.snap, S); // D2 : ce qui a progressé pendant la course (memoire.js)
   $('rfix').textContent = '';

@@ -162,7 +162,7 @@ document.addEventListener('keydown', e => {
   if (!$('quiz').classList.contains('on')) return;
   if (/^[0-9]$/.test(e.key)) key(e.key);
   else if (e.key === 'Backspace') key('del');
-  else if (e.key === 'Enter') $('nextBtn').style.display === 'block' ? next() : key('ok');
+  else if (e.key === 'Enter' && !e.repeat) $('nextBtn').style.display === 'block' ? next() : key('ok'); // gardée appuyée : une fois
 });
 function key(k) {
   if (Q.lock) return;
@@ -262,6 +262,8 @@ function check() {
       }); // revient à la fin jusqu'à être juste
     $('pad').style.display = 'none';
     $('nextBtn').style.display = 'block';
+    Q.fixAt = Date.now();
+    Q.fixTap = false;
   }
 }
 // ce que la réponse donnée veut dire : « 63, c'est 7 × 9. » (le type d'erreur de memoire.js, en une phrase)
@@ -296,7 +298,8 @@ function errWhy(it, g) {
   }
   const v = opCalc(op, a, b);
   if (g === memRev(v)) return `Attention, ${g} est à l'envers.`;
-  if (Math.abs(g - v) === 10) return 'Pense à la retenue.';
+  if (Math.abs(g - v) === 10)
+    return opCarry(op, a, b, 10) ? 'Pense à la retenue.' : 'Les unités sont justes. Recompte les dizaines.';
   if ((op === '+' && g === Math.abs(a - b)) || (op === '-' && g === a + b))
     return `Regarde bien le signe : ${OPSYM[op]}.`;
   return '';
@@ -333,7 +336,13 @@ function next() {
   Q.i++;
   Q.i >= Q.items.length ? finish() : showQ();
 }
-$('nextBtn').onclick = next;
+// ✓ valide dès que le doigt touche, et « Continuer » apparaît à sa place : la fin du même toucher tombait dessus, et la
+// correction se fermait sans avoir été lue (audit v120, B1). « Continuer » attend donc un nouveau toucher.
+document.addEventListener('pointerdown', () => Q && (Q.fixTap = true), true);
+$('nextBtn').onclick = e => {
+  if (e.detail && !Q.fixTap && Date.now() - Q.fixAt < 1500) return;
+  next();
+};
 $('quitQuiz').onclick = () =>
   confirmBox(
     'Quitter ?',
@@ -345,12 +354,7 @@ $('quitQuiz').onclick = () =>
 // d : le jour où la séance a commencé (audit v93 : commencée à 23 h 57 et finie après minuit, elle compte pour
 // la veille, et la série continue)
 function dayDone(d = TODAY()) {
-  if (S.lastDay && S.lastDay >= d) return; // ce jour (ou un plus récent) compte déjà
-  S.streak = S.lastDay === dkey(addDays(new Date(d + 'T12:00'), -1)) ? S.streak + 1 : 1;
-  S.lastDay = d;
-  S.best = Math.max(S.best, S.streak);
-  if (!S.days.includes(d)) S.days.push(d);
-  S.days = S.days.slice(-120);
+  dayMark(S, d); // la règle est dans semaine.js, la même pour les jeux
   save();
 }
 function finish() {

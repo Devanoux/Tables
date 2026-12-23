@@ -171,12 +171,16 @@ function drawBars(k, a, b, v) {
     // des paquets de b : on ne les dessine pas tous (sinon il suffirait de les compter)
     const n = a / b,
       w = Math.min(W / 4, (W * b) / a);
-    o =
-      seg(X0, w, 'b1', b) +
-      seg(X0 + w, w, 'b1 alt', b) +
-      `<rect class="bar gap" x="${(X0 + 2 * w).toFixed(1)}" y="${Y}" width="${(W - 3 * w - 2).toFixed(1)}" height="${H}" rx="7"/>` +
-      T(X0 + 2 * w + (W - 3 * w) / 2, Y + H / 2 + 6, '…', 'mute') +
-      seg(X0 + W - w, w, 'b1', b) +
+    // 2 ou 3 paquets : le bon nombre, sans « … » (audit v120, I4 : pour 16 ÷ 8, on en voyait 3)
+    if (n <= 3) for (let i = 0; i < n; i++) o += seg(X0 + (i * W) / n, W / n, i % 2 ? 'b1 alt' : 'b1', b);
+    else
+      o =
+        seg(X0, w, 'b1', b) +
+        seg(X0 + w, w, 'b1 alt', b) +
+        `<rect class="bar gap" x="${(X0 + 2 * w).toFixed(1)}" y="${Y}" width="${(W - 3 * w - 2).toFixed(1)}" height="${H}" rx="7"/>` +
+        T(X0 + 2 * w + (W - 3 * w) / 2, Y + H / 2 + 6, '…', 'mute') +
+        seg(X0 + W - w, w, 'b1', b);
+    o +=
       brace(X0, W, a) +
       under(
         X0,

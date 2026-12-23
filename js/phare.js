@@ -431,7 +431,7 @@ function check() {
     const li = $('steps').children[G.si];
     li.classList.add('shake');
     li.querySelector('.v').innerHTML = fixV(s);
-    setTimeout(stepOn, 1800);
+    gLater(stepOn, 1800);
   }
 }
 function stepOn() {
@@ -464,22 +464,30 @@ function calcDone() {
   moveDuck(G.n, true);
   $('cnt').textContent = `Calcul ${Math.min(G.n + 1, N_CALC)} sur ${N_CALC}`;
   phDots();
-  if (G.n >= N_CALC) return setTimeout(lightUp, 900);
-  setTimeout(() => {
+  if (G.n >= N_CALC) {
+    phWin(); // la victoire est gardée tout de suite, même si on quitte avant la fin de l'animation
+    return gLater(lightUp, 900);
+  }
+  gLater(() => {
     G.lock = false;
     nextCalc();
   }, 1300);
 }
-function lightUp() {
+// les 5 calculs sont faits : étoiles, phare suivant, série, pièces (une seule fois par partie)
+function phWin() {
+  if (G.win) return G.win;
   const M = my(),
     stars = G.err <= 1 ? 3 : G.err <= 3 ? 2 : 1,
-    first = !M.st[G.lv],
     better = stars > (M.st[G.lv] || 0);
   if (better) M.st[G.lv] = stars;
   if (G.lv >= M.top && G.lv < 6) M.top = G.lv + 1;
   saveST();
   appDay('phare');
-  const coins = appCoins('phare'); // pièces : ses calculs, et 2 pour un jeu différent du jour
+  // pièces : ses calculs, et 2 pour un jeu différent du jour
+  return (G.win = { stars, coins: appCoins('phare') });
+}
+function lightUp() {
+  const { stars, coins } = phWin();
   $('scene').classList.add('lit');
   sfx('light');
   clearTimeout(overT);

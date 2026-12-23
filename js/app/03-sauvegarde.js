@@ -42,7 +42,7 @@ function load() {
 }
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(S));
+    saveWrite(JSON.stringify(S)); // sauvegarde.js
   } catch (e) {
     storeFail(); // rien n'est enregistré : on le dit (outils.js)
   }

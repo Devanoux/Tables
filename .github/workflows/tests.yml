@@ -1,0 +1,22 @@
+# Les tests partent seuls à chaque envoi (étape 1 du plan vers 9/10, « le filet »).
+# Pour l'instant, ils préviennent : ils ne bloquent pas la mise en ligne.
+name: tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright@1.63.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+        env:
+          PAR: 2

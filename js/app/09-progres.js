@@ -134,6 +134,7 @@ $('resetBtn').onclick = () =>
       if (old.prog && old.prog.chest && old.prog.d === TODAY()) S.prog = old.prog; // pas de 2e coffre le même jour
       L = buildL(opOf(S));
       save();
+      for (const k of [SAVE_COPY, SAVE_BAD]) localStorage.removeItem(k); // la copie de la veille aussi (sauvegarde.js)
       renderOpSw();
       go('home');
     }
@@ -163,6 +164,7 @@ function copyData() {
     const v = localStorage.getItem(k);
     if (v != null) data[k] = v;
   }
+  data[KEY] = JSON.stringify(S); // ce qui est à l'écran : téléphone plein, le stockage est en retard (audit v120, I4)
   return { app: 'tables-du-jour', v: 1, d: TODAY(), data };
 }
 $('copySave').onclick = async () => {
@@ -210,11 +212,24 @@ function restoreCopy(txt) {
     'Reprendre cette copie ?',
     `Copie${jour ? ' du ' + jour : ''} : ${n} leçon${n > 1 ? 's' : ''}, ${pc} pièce${pc > 1 ? 's' : ''}. Elle remplace ce qui est sur ce téléphone.`,
     () => {
+      // l'ancienne progression reste en mémoire le temps d'écrire la copie : si elle n'entre pas, tout redevient comme
+      // avant (audit v120, m4 : on effaçait d'abord, et le téléphone pouvait rester vide)
+      const old = COPY_KEYS.map(k => [k, localStorage.getItem(k)]),
+        put = l => {
+          for (const k of COPY_KEYS) localStorage.removeItem(k);
+          for (const [k, v] of l) if (v != null && COPY_KEYS.includes(k)) localStorage.setItem(k, v);
+        };
       try {
-        for (const k of COPY_KEYS) localStorage.removeItem(k);
-        for (const [k, v] of Object.entries(c.data)) if (COPY_KEYS.includes(k)) localStorage.setItem(k, v);
+        localStorage.removeItem(SAVE_COPY); // la copie de la veille est celle de l'ancienne progression
+        put(Object.entries(c.data));
       } catch (e) {
-        return storeFail();
+        try {
+          put(old);
+        } catch (e2) {}
+        return saveNote(
+          'copyFail',
+          'Cette copie ne tient pas sur ton téléphone. Rien n’a changé : fais de la place, puis réessaie.'
+        );
       }
       location.reload();
     }

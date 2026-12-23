@@ -43,7 +43,7 @@ function appLoad() {
 
 const appSave = S => {
   try {
-    localStorage.setItem(AK, JSON.stringify(S));
+    saveWrite(JSON.stringify(S)); // sauvegarde.js
   } catch (e) {
     storeFail(); // rien n'est enregistré : on le dit (outils.js)
   }
@@ -62,14 +62,7 @@ function appDay(game) {
     wkGame(S, game);
   }
   if (game && APP_FREE) appNextPaint(appFreeLeft(S, game));
-  if (S.lastDay === T) return appSave(S);
-  S.streak = S.lastDay === dkey(-1) ? (S.streak || 0) + 1 : 1;
-  S.lastDay = T;
-  S.best = Math.max(S.best || 0, S.streak);
-  S.days = (S.days || [])
-    .filter(d => d !== T)
-    .concat(T)
-    .slice(-120);
+  dayMark(S, APP_J0 || T); // le jour où la partie a commencé (semaine.js)
   appSave(S);
 }
 
@@ -203,8 +196,9 @@ function appMissionUI(M, { after, hide = [], back }) {
 // appRunStart() au début de la partie (une photo de la mémoire), appLessonHTML() à la fin : un encadré
 // « Ce qui a progressé » ou « À retenir », ou rien s'il n'y a rien à dire.
 let APP_SNAP = null,
-  APP_E0 = null; // les pièces gagnées depuis toujours, au début de la partie
-const appCoinStart = () => (APP_E0 = appLoad().earned || 0);
+  APP_E0 = null, // les pièces gagnées depuis toujours, au début de la partie
+  APP_J0 = null; // le jour où la partie a commencé : finie après minuit, elle compte pour la veille
+const appCoinStart = () => ((APP_J0 = dkey()), (APP_E0 = appLoad().earned || 0));
 const appRunStart = () => (appCoinStart(), (APP_SNAP = memRunStart(appLoad())));
 // fin de partie : 2 pièces si c'est un des 2 premiers jeux différents du jour (payGame, operations.js), puis ce que
 // la partie a rapporté en tout (ses calculs aussi : opRecord). Rien pour gagner, un record ou la vitesse (audit v93).

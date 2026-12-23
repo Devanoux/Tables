@@ -2941,6 +2941,306 @@ test('progression', async ({ b, url }) => {
   await ctx.close();
 });
 
+// ---------- étape 1 du plan vers 9/10 (docs/plan-9-sur-10.md) : un test par bug réparé en v121 ----------
+
+// la correction reste à l'écran quand on valide au doigt (avant : le même toucher fermait la correction)
+test('v121-doigt', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p = await app(ctx, url, 'x');
+  await p.evaluate(() =>
+    startQuiz({
+      title: 'Test',
+      items: Array.from({ length: 12 }, () => ({ a: 7, b: 8, op: 'x', label: 'Test' }))
+    })
+  );
+  await p.waitForTimeout(400);
+  for (let n = 0; n < 10; n++) {
+    await p.touchscreen.tap(...(await milieu(p, '#pad [data-k="6"]')));
+    await p.touchscreen.tap(...(await milieu(p, '#pad [data-k="3"]')));
+    await p.touchscreen.tap(...(await milieu(p, '#pad [data-k="ok"]')));
+    await p.waitForTimeout(150);
+    const vu = await p.evaluate(() => ({ i: Q.i, fix: $('fix').textContent }));
+    if (vu.i !== n || !/56/.test(vu.fix))
+      throw new Error(`erreur ${n + 1} : la correction s'est fermée toute seule ${JSON.stringify(vu)}`);
+    await p.touchscreen.tap(...(await milieu(p, '#nextBtn')));
+    await p.waitForTimeout(80);
+    if ((await p.evaluate(() => Q.i)) !== n + 1)
+      throw new Error(`erreur ${n + 1} : « Continuer » ne répond pas`);
+  }
+  // au clavier : la touche Entrée gardée appuyée ne saute pas la correction, un nouvel appui passe à la suite
+  await p.keyboard.type('63');
+  await p.keyboard.down('Enter');
+  await p.keyboard.down('Enter'); // répétition automatique
+  const garde = await p.evaluate(() => Q.i);
+  await p.keyboard.up('Enter');
+  await p.keyboard.press('Enter');
+  const suite = await p.evaluate(() => Q.i);
+  if (garde !== 10 || suite !== 11) throw new Error(`touche Entrée : ${garde}, puis ${suite}`);
+  sansErreur(p);
+  await ctx.close();
+});
+async function milieu(p, sel) {
+  const r = await p.locator(sel).boundingBox();
+  return [r.x + r.width / 2, r.y + r.height / 2];
+}
+
+// minuit : une course ou un jeu commencé hier et fini aujourd'hui continue la série ; horloge reculée : rien n'est perdu
+test('v121-minuit', async ({ b, url }) => {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Europe/Paris' });
+  const p = await ctx.newPage();
+  p.errs = [];
+  p.on('pageerror', e => p.errs.push(e.message));
+  await p.clock.install({ time: new Date('2026-12-10T23:57:00+01:00') });
+  const pose = S0 =>
+    p.evaluate(S0 => {
+      localStorage.clear();
+      localStorage.setItem(
+        'tables-du-jour-v1',
+        JSON.stringify(
+          Object.assign(
+            { v: 2, facts: {}, path: {}, name: 'T', dna: 'k3x9a1z', hatch: '2026-01-01', op: 'x' },
+            S0
+          )
+        )
+      );
+    }, S0);
+  const lu = () =>
+    p.evaluate(() => {
+      const { streak, lastDay } = JSON.parse(localStorage.getItem('tables-du-jour-v1'));
+      return `${streak} ${lastDay}`;
+    });
+  const hier = { streak: 12, best: 12, lastDay: '2026-12-09', days: ['2026-12-09'] };
+  // un jeu
+  await p.goto(url + 'vraifaux.html');
+  await pose(hier);
+  await p.goto(url + 'vraifaux.html');
+  await p.evaluate(() => appRunStart());
+  await p.clock.setSystemTime(new Date('2026-12-11T00:03:00+01:00'));
+  await p.evaluate(() => appDay('vf'));
+  if ((await lu()) !== '13 2026-12-10') throw new Error(`jeu fini après minuit : ${await lu()}`);
+  // une course
+  await p.clock.setSystemTime(new Date('2026-12-10T23:57:00+01:00'));
+  await pose(hier);
+  await p.goto(url + 'index.html');
+  await p.evaluate(() => {
+    R = { solo: true, me: 'moi', players: [{ id: 'moi', pseudo: 'T' }], racers: [], prog: {}, fins: {} };
+    countdown(1, ['moi'], [2], 10);
+  });
+  await p.clock.setSystemTime(new Date('2026-12-11T00:03:00+01:00'));
+  await p.evaluate(() => {
+    R.start = Date.now() - 60000;
+    R.snap = memRunStart(S);
+    finishRace();
+  });
+  if ((await lu()) !== '13 2026-12-10') throw new Error(`course finie après minuit : ${await lu()}`);
+  // horloge reculée (ou voyage vers l'ouest) : la série s'affiche, et continue, en leçon comme en jeu
+  const demain = { streak: 12, best: 12, lastDay: '2026-12-12', days: ['2026-12-12'] };
+  await pose(demain);
+  await p.goto(url + 'index.html');
+  const affiche = await p.evaluate(() => liveStreak());
+  await p.evaluate(() => dayDone());
+  if (affiche !== 12 || (await lu()) !== '12 2026-12-11')
+    throw new Error(`horloge reculée, leçon : ${affiche}, puis ${await lu()}`);
+  await pose(demain);
+  await p.goto(url + 'vraifaux.html');
+  await p.evaluate(() => appDay('vf'));
+  if ((await lu()) !== '12 2026-12-11') throw new Error(`horloge reculée, jeu : ${await lu()}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// la sauvegarde : illisible, l'app reprend la copie de la veille et le dit ; une reprise qui échoue ne change rien
+test('v121-sauvegarde', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d', 't2-p'], S0: { coins: 77 } });
+  const K = 'tables-du-jour-v1';
+  for (const page of ['index.html', 'vraifaux.html']) {
+    await p.goto(url + 'index.html');
+    await p.evaluate(K => localStorage.setItem(K, localStorage.getItem(K).slice(0, 300)), K);
+    await p.goto(url + page);
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(K => {
+      const S1 = JSON.parse(localStorage.getItem(K));
+      return {
+        pc: S1.coins,
+        n: Object.keys(S1.path).length,
+        dit: document.getElementById('saveNote')?.textContent || '',
+        abime: (localStorage.getItem('tables-abime') || '').length
+      };
+    }, K);
+    if (r.pc !== 77 || r.n !== 3 || !/copie/.test(r.dit) || r.abime !== 300)
+      throw new Error(`${page}, sauvegarde illisible : ${JSON.stringify(r)}`);
+  }
+  // un calcul ou une séance abîmés : l'accueil garde son bouton
+  await p.goto(url + 'index.html');
+  await p.evaluate(K => {
+    const S1 = JSON.parse(localStorage.getItem(K));
+    S1.facts['7x8'] = null;
+    S1.prog = { d: TODAY(), v: PV };
+    localStorage.setItem(K, JSON.stringify(S1));
+  }, K);
+  await p.goto(url + 'index.html');
+  await p.waitForTimeout(300);
+  if (!(await p.evaluate(() => /Commencer|Continuer/.test($('prog').textContent))))
+    throw new Error('une séance abîmée enlève le bouton de l’accueil');
+  // téléphone plein : la copie contient ce qui est à l'écran, pas l'ancienne sauvegarde
+  const plein = await p.evaluate(K => {
+    const vrai = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new Error('QuotaExceededError');
+    };
+    S.coins = 99;
+    save();
+    const c = JSON.parse(copyData().data[K]).coins;
+    Storage.prototype.setItem = vrai;
+    S.coins = 77;
+    save();
+    return c;
+  }, K);
+  if (plein !== 99) throw new Error(`téléphone plein : la copie a ${plein} pièces au lieu de 99`);
+  // une reprise trop grande pour le téléphone : tout redevient comme avant
+  const rate = await p.evaluate(K => {
+    localStorage.setItem('phare-v1', '{"x":1}');
+    const avant = COPY_KEYS.map(k => localStorage.getItem(k)).join('|'),
+      vrai = Storage.prototype.setItem;
+    const c = copyData();
+    c.data[K] = JSON.stringify(Object.assign(JSON.parse(c.data[K]), { trop: 'x'.repeat(5000) }));
+    Storage.prototype.setItem = function (k, v) {
+      if (v.length > 5000) throw new Error('QuotaExceededError');
+      return vrai.call(this, k, v);
+    };
+    restoreCopy(JSON.stringify(c));
+    $('cfOk').click();
+    Storage.prototype.setItem = vrai;
+    return avant === COPY_KEYS.map(k => localStorage.getItem(k)).join('|');
+  }, K);
+  if (!rate) throw new Error('une reprise ratée a changé la progression');
+  // « Tout effacer » efface aussi la copie de la veille
+  await p.goto(url + 'index.html');
+  const reste = await p.evaluate(() => {
+    go('settings');
+    $('resetBtn').click();
+    $('cfOk').click();
+    return [localStorage.getItem('tables-veille'), localStorage.getItem('tables-abime')];
+  });
+  if (reste.some(x => x !== null)) throw new Error('« Tout effacer » laisse la copie de la veille');
+  sansErreur(p);
+  await ctx.close();
+});
+
+// Le Phare : quitter ou relancer pendant une attente ne donne ni ne perd rien
+test('v121-phare', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { done: ['t1-d', 't2-d'] });
+  await p.goto(url + 'phare.html');
+  await p.waitForTimeout(300);
+  // le 5e calcul vient d'être fini : retour au menu tout de suite, la victoire est gardée
+  const gagne = await p.evaluate(() => {
+    start();
+    G.n = 4;
+    calcDone();
+    toMenu();
+    return JSON.stringify(my().st);
+  });
+  if (gagne !== '{"1":3}') throw new Error(`victoire perdue en quittant : ${gagne}`);
+  // relancer : la partie neuve reste à 0
+  const neuve = await p.evaluate(async () => {
+    LV = 2;
+    start();
+    await new Promise(r => setTimeout(r, 2800));
+    return { st: JSON.stringify(my().st), n: G.n, si: G.si, fin: $('over').classList.contains('on') };
+  });
+  if (neuve.st !== '{"1":3}' || neuve.n || neuve.si || neuve.fin)
+    throw new Error(`victoire fantôme : ${JSON.stringify(neuve)}`);
+  // une erreur, puis quitter et relancer : la 1re étape reste à faire
+  const etape = await p.evaluate(async () => {
+    G.inp = '0';
+    check();
+    toMenu();
+    start();
+    await new Promise(r => setTimeout(r, 2100));
+    return { si: G.si, n: G.n };
+  });
+  if (etape.si || etape.n) throw new Error(`étape remplie toute seule : ${JSON.stringify(etape)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
+// Quelle opération ? : le schéma des paquets dessine le bon nombre de paquets
+test('v121-schema', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, {});
+  await p.goto(url + 'operation.html');
+  const r = await p.evaluate(() =>
+    [2, 3, 4, 7].map(n => {
+      const h = drawBars('quot', n * 8, 8, null);
+      return [n, (h.match(/class="bar b1/g) || []).length, h.includes('…')];
+    })
+  );
+  const ok = r.every(([n, barres, etc]) => (n <= 3 ? barres === n && !etc : barres === 3 && etc));
+  if (!ok) throw new Error(`paquets dessinés : ${JSON.stringify(r)}`);
+  await ctx.close();
+});
+
+// les astuces de + et − : chaque égalité écrite est vraie, l'astuce sert à quelque chose, la retenue existe vraiment
+test('v121-astuces', async ({ b, url }) => {
+  const { ctx, p } = await neuf(b, url, { ops: ['+', '-'] });
+  const faux = await p.evaluate(() => {
+    const out = [],
+      val = e => {
+        const t = e.replace(/ (dizaines?|centaines?|unités?)/g, '').split(' ');
+        let v = +t[0];
+        for (let i = 1; i < t.length; i += 2) v = t[i] === '+' ? v + +t[i + 1] : v - +t[i + 1];
+        return v;
+      },
+      lire = (op, a, b, gap) => {
+        const r = opCalc(op, a, b),
+          { hint, full } = opTip(op, a, b, gap),
+          dit = m => out.push(`${a} ${op} ${b} : ${full} (${m})`),
+          txt = full.replace(/\([^)]*\)/g, '').replace(/ +/g, ' ');
+        if (/\? = \d+ = /.test(full)) dit('deux « = » après « ? »');
+        if (/[+−] 0\b/.test(full)) dit('+ 0');
+        if (/\b1 (dizaines|centaines|unités)/.test(full)) dit('1 au pluriel');
+        if (full.trim() === `${a} ${OPSYM[op]} ${b} = ${r}`) dit('répète le calcul');
+        if (!new RegExp(`(^|\\D)${gap ? b : r}(\\D|$)`).test(full)) dit('sans la réponse');
+        // « 47 + 3 = 50 », « 6 − 2 = 4 dizaines » ; « 52 dizaines = 520 » se relit avec son unité
+        for (const m of txt.matchAll(
+          /(\d+(?: (?:dizaines?|centaines?))?(?: [+−] \d+(?: (?:dizaines?|centaines?))?)+) = (\d+)(?: (dizaines?|centaines?) = (\d+))?/g
+        )) {
+          if (val(m[1]) !== +m[2]) dit(m[0]);
+          if (m[4] && +m[2] * (m[3][0] === 'd' ? 10 : 100) !== +m[4]) dit(m[0]);
+        }
+        if (hint === full) dit('l’indice donne la réponse');
+      };
+    for (const op of ['+', '-'])
+      for (const u of OPU[op]) {
+        if (u.f)
+          for (const k of u.f()) {
+            const [a, b] = opSplit(k);
+            lire(op, a, b);
+          }
+        else
+          for (let i = 0; i < 1500; i++) {
+            const it = opGen(op, u.sk);
+            lire(op, it.a, it.b, it.gap);
+          }
+      }
+    return [...new Set(out)];
+  });
+  if (faux.length)
+    throw new Error(`${faux.length} astuces fausses ou vides : ${faux.slice(0, 8).join(' | ')}`);
+  const ret = await p.evaluate(() => {
+    const t = (op, a, b, g) => [memType(op, a, b, g, {}, -1), errWhy({ op, a, b }, g)];
+    return {
+      sans: [t('+', 78, 1, 89), t('-', 64, 20, 34), t('+', 47, 20, 57)],
+      avec: [t('+', 47, 38, 75), t('-', 43, 8, 45), t('+', 472, 58, 430)]
+    };
+  });
+  if (ret.sans.some(([ty, w]) => ty === 'retenue' || /retenue/.test(w)))
+    throw new Error(`une retenue qui n'existe pas : ${JSON.stringify(ret.sans)}`);
+  if (ret.avec.some(([ty]) => ty !== 'retenue'))
+    throw new Error(`retenue ratée : ${JSON.stringify(ret.avec)}`);
+  sansErreur(p);
+  await ctx.close();
+});
+
 (async () => {
   const { chromium } = playwright();
   const { url, srv } = await serve();

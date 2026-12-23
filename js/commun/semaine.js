@@ -20,6 +20,22 @@ const wkAdd = (ymd, n) => {
 const wkKey = (d = new Date()) =>
   wkYmd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7), 12));
 
+// ---------- la série de jours : une seule règle, pour l'app et pour les jeux ----------
+// d : le jour où la leçon, la course ou la partie a commencé (finie après minuit, elle compte pour la veille).
+// Un dernier jour dans le futur (horloge reculée, voyage vers l'ouest) est ramené à aujourd'hui : la série continue.
+function dayMark(S, d = wkYmd(new Date())) {
+  const T = wkYmd(new Date());
+  S.days = Array.isArray(S.days) ? S.days.filter(x => x <= T) : [];
+  if (S.lastDay > T) S.lastDay = T;
+  else if (!S.lastDay || S.lastDay < d) {
+    S.streak = S.lastDay === wkAdd(d, -1) ? (S.streak || 0) + 1 : 1;
+    S.lastDay = d;
+  }
+  S.best = Math.max(S.best || 0, S.streak || 0);
+  if (!S.days.includes(S.lastDay)) S.days.push(S.lastDay);
+  S.days = S.days.slice(-120);
+}
+
 const wkBoxes = S => {
   const b = {};
   for (const [k, f] of Object.entries(S.facts || {})) if (f && f.box != null) b[k] = f.box;
